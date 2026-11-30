@@ -29,3 +29,7 @@ Filter to one workspace: `pnpm --filter @artui/registry test`.
 - Don't introduce ESLint config outside `registry/`. Biome is the linter/formatter elsewhere.
 - Never run `git commit` (or `merge`/`rebase`/`revert`/`cherry-pick`). The user always commits manually in this repo. Stage with `git add` if helpful and stop.
 - Never add a `Co-Authored-By: Claude …` trailer to a commit message, or any other line that names Claude as an author. Claude Code adds one by default: leave it off.
+
+## Pull requests
+
+- A pull request description that Claude wrote ends with the line `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
