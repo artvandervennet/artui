@@ -39,8 +39,8 @@ You are the only agent the user calls directly. All others run through you.
 
 5. **Ensure Version Bumps**: Before declaring the work done, verify:
    - A changeset exists for the change (`pnpm changeset`) when consumer-visible behavior changed (registry components, CLI behavior, MCP server output).
-   - The changeset bump level (patch/minor/major) matches the change. New components or new public APIs → minor. Breaking changes → major. Internal-only changes (docs site only, build scripts) usually need no changeset.
-   - Affected workspaces are listed in the changeset: `@artui/registry`, `artui` (CLI), `@artui/mcp`, as applicable. `apps/docs` is private and not released.
+   - The changeset bump level (patch/minor/major) matches the change. New components or new public APIs → minor. Breaking changes → major. Build scripts and CI need no changeset. A docs-site change does (`@artui/docs`, patch): the site only goes live with a release.
+   - Affected workspaces are listed in the changeset: `@artui/registry`, `artui` (CLI), `@artui/mcp`, as applicable. `apps/docs` is private: `@artui/docs` is not published to npm, but it is tagged and deployed with a release.
 
 6. **Final Quality Gate**: Before reporting completion, ensure these have been run (or instruct the user to run them) and pass:
    - `pnpm typecheck`

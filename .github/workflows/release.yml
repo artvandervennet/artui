@@ -16,6 +16,9 @@ jobs:
     name: Version + publish (Changesets)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      # a docs or registry tag this run made, or nothing: what deploy-docs below puts live
+      site_tag: ${{ steps.tags.outputs.site_tag }}
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -64,7 +67,14 @@ jobs:
       # Tag + GitHub Release for the private workspaces (registry, docs).
       # The CLI is handled by changesets/action's createGithubReleases above.
       # Idempotent: skips any tag already on origin.
+      #
+      # The versions are read from the commit that was pushed, and the tag goes on that commit,
+      # not on whatever is checked out. While a "Version Packages" pull request is open, the
+      # step above leaves the runner on that pull request's branch, with the next versions in
+      # its package.json files. Read from there, a release was tagged before its pull request
+      # was merged, on a commit that never reaches main.
       - name: Tag + release private packages (idempotent)
+        id: tags
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -82,7 +92,7 @@ jobs:
           publish_tag() {
             local pkg_dir="$1" prefix="$2" name="$3"
             local version
-            version=$(node -p "require('./$pkg_dir/package.json').version")
+            version=$(git show "$GITHUB_SHA:$pkg_dir/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
             local tag="$prefix@$version"
 
             if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
@@ -90,17 +100,40 @@ jobs:
               return
             fi
 
-            git tag "$tag"
+            git tag "$tag" "$GITHUB_SHA"
             git push origin "$tag"
 
-            local notes_file
+            local notes_file changelog
             notes_file=$(mktemp)
-            extract_section "$pkg_dir/CHANGELOG.md" "$version" > "$notes_file"
+            changelog=$(mktemp)
+            git show "$GITHUB_SHA:$pkg_dir/CHANGELOG.md" > "$changelog"
+            extract_section "$changelog" "$version" > "$notes_file"
             if [ ! -s "$notes_file" ]; then
               printf "Release %s\n" "$tag" > "$notes_file"
             fi
             gh release create "$tag" --title "$name $version" --notes-file "$notes_file"
+            released="${released:-$tag}"
           }
 
+          released=""
           publish_tag registry registry "@artui/registry"
           publish_tag apps/docs docs "@artui/docs"
+
+          # Both tags are on the same commit, so either one names what to deploy.
+          echo "site_tag=$released" >> "$GITHUB_OUTPUT"
+
+  # A new release of the docs or the registry goes live. Nothing else does: Vercel does not
+  # deploy main by itself (apps/docs/vercel.json).
+  deploy-docs:
+    name: Put the release live
+    needs: release
+    if: needs.release.outputs.site_tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      tag: ${{ needs.release.outputs.site_tag }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
