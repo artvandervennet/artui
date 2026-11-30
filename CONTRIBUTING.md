@@ -64,10 +64,30 @@ Every PR must:
 
 - pass `pnpm turbo run lint typecheck test build`
 - include a Changeset (`pnpm changeset`) if it touches `@artui/cli`,
-  the release workflow needs it
+  the registry or the docs site: the release workflow needs it, and
+  the site only goes live with a release
 - include an accessibility test if the change affects component
   behavior (keyboard, focus, ARIA)
 - update the corresponding docs page if props or behavior changed
+
+## Releases
+
+Nothing goes live from `main` by itself. A change ships when it has a
+Changeset and the "Version Packages" pull request that collects the
+Changesets is merged. The Release workflow then:
+
+- publishes `@artui/cli` to npm
+- tags the registry and the docs (`registry@1.2.3`, `docs@1.2.3`) and
+  makes a GitHub release for each
+- deploys that commit to artui.vandervennet.art when one of those two
+  tags is new
+
+Vercel builds a preview for every pull request, but it does not deploy
+`main` (`apps/docs/vercel.json`). A change to the docs site or the
+registry without a Changeset waits on `main` for the next release.
+
+To put an older release back, run "Deploy the docs" by hand (Actions →
+Deploy the docs → Run workflow) with its tag.
 
 ## Reporting bugs
 
