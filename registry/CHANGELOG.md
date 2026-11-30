@@ -1,5 +1,11 @@
 # @artui/registry
 
+## 0.9.1
+
+### Patch Changes
+
+- 0b1d157: Make the Datepicker's tests pass in any month. Two of them looked for a day in May 2026 in a calendar that opens on today's month, so they failed from June on. The tests now take 20 May 2026 for today; the component is unchanged.
+
 ## 0.9.0
 
 ### Minor Changes

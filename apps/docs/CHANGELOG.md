@@ -1,5 +1,12 @@
 # @artui/docs
 
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies [0b1d157]
+  - @artui/registry@0.9.1
+
 ## 0.4.2
 
 ### Patch Changes
