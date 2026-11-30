@@ -162,6 +162,22 @@
   border-radius: 4px;
 }
 
+/* ── Without JavaScript ─────────────────────────────────────────────────────────────────────
+   The line app/layout.tsx puts first in <body>, shown only by a browser that runs no scripts.
+   It is in Gesso's deep paint, in that paint's accent. */
+.no-js {
+  display: block;
+  padding: var(--space-3) var(--gutter);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* ── Landing page ───────────────────────────────────────────────────────────────────────────
    Built on Gesso's page anatomy (layout.css): a sticky header, painted bands, a hero, two-column
    sections, cards. What is here is the text styling Gesso's base stylesheet would give a plain

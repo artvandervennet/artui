@@ -12,6 +12,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        {/* The pages are sent whole, so they can be read without JavaScript. This line says
+            what can't be used then. Only a browser that runs no scripts shows it
+            (.no-js in global.css). */}
+        <noscript className="no-js" data-paint="deep">
+          JavaScript is off, so search, the light and dark switch and the live demos don’t work. The
+          docs themselves are all here to read.
+        </noscript>
         <RootProvider>{children}</RootProvider>
       </body>
     </html>
