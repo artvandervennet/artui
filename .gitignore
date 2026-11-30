@@ -49,3 +49,5 @@ playwright/.cache/
 CLAUDE.local.md
 document.md
 Bachelorproef.md
+.vercel
+.env*
