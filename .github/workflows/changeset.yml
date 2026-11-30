@@ -1,0 +1,49 @@
+# A pull request that changes a package comes with a changeset: a file in .changeset/ that
+# names the package (@artui/registry, artui or @artui/docs), says whether the change is a
+# patch, a minor or a major one, and what the changelog should say. `pnpm changeset` writes it.
+# The docs site only goes live with a release, and a release is made of changesets, so a change
+# without one would wait on main with nothing to say it is there.
+#
+# A change that nobody using Artui will notice gets an empty one: `pnpm changeset --empty`.
+# A pull request that touches no package (workflows, files in the root) passes without one.
+#
+# The "Version Packages" pull request is the exception: taking the changesets away is its job.
+
+name: Changeset
+
+on:
+  pull_request:
+    branches: [main]
+
+# a newer push to the same pull request makes the older run pointless
+concurrency:
+  group: changeset-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changeset:
+    name: Has a changeset
+    if: github.head_ref != 'changeset-release/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the whole history: the check compares the pull request with main
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # only the changeset command is needed, so nothing is prepared or built
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # fails when the pull request changes a package and adds no changeset
+      - run: pnpm changeset status --since=origin/main
