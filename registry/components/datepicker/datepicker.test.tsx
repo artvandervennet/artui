@@ -9,10 +9,18 @@ import { Datepicker } from "./datepicker";
 // Stable reference date used across tests: 15 May 2026
 const MAY_15 = new Date(2026, 4, 15);
 
+// What the tests take for today. Without a value the calendar opens on today's month, so a
+// test that looks for a day in May 2026 only passes while the clock says May 2026.
+const TODAY = new Date(2026, 4, 20);
+
 describe("Datepicker", () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
+    // Only Date is faked: user-event and React keep their real timers.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TODAY);
+
     __resetDevOverlayCache();
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -33,6 +41,7 @@ describe("Datepicker", () => {
   afterEach(() => {
     errorSpy.mockRestore();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   // -------------------------------------------------------------------------
