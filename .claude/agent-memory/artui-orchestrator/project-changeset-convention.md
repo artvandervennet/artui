@@ -16,6 +16,6 @@ metadata:
 Human-readable description of what changed and why.
 ```
 
-Bump levels: new component or new public API → minor. Breaking change → major. Internal-only docs-site change → no changeset needed (apps/docs is private).
+Bump levels: new component or new public API → minor. Breaking change → major. Docs-site change → patch for `@artui/docs`: the site only goes live with a release, so without a changeset the change waits on main.
 
-Releasable packages: `@artui/registry` and `@artui/cli`. `apps/docs` is private. There is no `@artui/mcp` package (see [[project-mcp-lives-in-docs]]).
+Releasable packages: `@artui/registry` and `@artui/cli`. `apps/docs` (`@artui/docs`) is private: not published to npm, but versioned, tagged and deployed with a release. There is no `@artui/mcp` package (see [[project-mcp-lives-in-docs]]).
