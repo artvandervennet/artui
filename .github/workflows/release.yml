@@ -64,6 +64,12 @@ jobs:
       # Tag + GitHub Release for the private workspaces (registry, docs).
       # The CLI is handled by changesets/action's createGithubReleases above.
       # Idempotent: skips any tag already on origin.
+      #
+      # The versions are read from the commit that was pushed, and the tag goes on that commit,
+      # not on whatever is checked out. While a "Version Packages" pull request is open, the
+      # step above leaves the runner on that pull request's branch, with the next versions in
+      # its package.json files. Read from there, a release was tagged before its pull request
+      # was merged, on a commit that never reaches main.
       - name: Tag + release private packages (idempotent)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -82,7 +88,7 @@ jobs:
           publish_tag() {
             local pkg_dir="$1" prefix="$2" name="$3"
             local version
-            version=$(node -p "require('./$pkg_dir/package.json').version")
+            version=$(git show "$GITHUB_SHA:$pkg_dir/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
             local tag="$prefix@$version"
 
             if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
@@ -90,12 +96,14 @@ jobs:
               return
             fi
 
-            git tag "$tag"
+            git tag "$tag" "$GITHUB_SHA"
             git push origin "$tag"
 
-            local notes_file
+            local notes_file changelog
             notes_file=$(mktemp)
-            extract_section "$pkg_dir/CHANGELOG.md" "$version" > "$notes_file"
+            changelog=$(mktemp)
+            git show "$GITHUB_SHA:$pkg_dir/CHANGELOG.md" > "$changelog"
+            extract_section "$changelog" "$version" > "$notes_file"
             if [ ! -s "$notes_file" ]; then
               printf "Release %s\n" "$tag" > "$notes_file"
             fi
