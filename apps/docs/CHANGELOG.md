@@ -1,5 +1,11 @@
 # @artui/docs
 
+## 0.4.4
+
+### Patch Changes
+
+- 140febf: Use Gesso 1.10.1. What changed: https://github.com/artvandervennet/gesso/blob/v1.10.1/CHANGELOG.md
+
 ## 0.4.3
 
 ### Patch Changes
