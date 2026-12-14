@@ -79,6 +79,19 @@
   --color-fd-idea: var(--warning);
 }
 
+/* In the light scheme the docs don't stand on a paint. A paint is a band's background on the
+   landing page; under a page of text and code it tires the eye. So the light page is Gesso's
+   ground, the "gesso" neutral, with the canvas for what is raised from it (code, cards) and
+   the next neutrals for what is sunk into it and for the rules. The dark scheme keeps the
+   roles above: there the surface is already near-black. */
+:root:not(.dark),
+.light {
+  --color-fd-background: var(--neutral-50);
+  --color-fd-muted: var(--neutral-100);
+  --color-fd-secondary: var(--neutral-100);
+  --color-fd-border: var(--neutral-200);
+}
+
 /* ── The component demos keep the look they had ─────────────────────────────────────────────
    The demos render the real components in the page, not in a frame, and the components inherit
    fonts and colours from whatever surrounds them. So the stage they stand on, and the place
@@ -338,17 +351,25 @@ html:has(.landing) {
 
 /* ── Docs pages ─────────────────────────────────────────────────────────────────────────── */
 
-/* The sidebar is a band of its own: the second paint, beside the page's first. Stated for
-   .dark too, because Fumadocs gives the dark sidebar greys of its own. */
-#nd-sidebar,
-.dark #nd-sidebar {
-  --color-fd-background: var(--paint-2);
-  --color-fd-card: var(--paint-2);
-  --color-fd-muted: var(--paint-2-sunken);
+/* The sidebar is one step sunk into the page, in the page's own hue. The dark values are
+   stated because Fumadocs gives the dark sidebar greys of its own. */
+#nd-sidebar {
+  --color-fd-background: var(--neutral-100);
+  --color-fd-card: var(--neutral-100);
+  --color-fd-muted: var(--neutral-200);
   --color-fd-muted-foreground: var(--ink-muted);
-  --color-fd-secondary: var(--paint-2-sunken);
-  --color-fd-accent: var(--paint-2-sunken);
-  --color-fd-border: var(--paint-2-rule);
+  --color-fd-secondary: var(--neutral-50);
+  --color-fd-accent: var(--neutral-200);
+  --color-fd-border: var(--neutral-300);
+}
+
+.dark #nd-sidebar {
+  --color-fd-background: var(--surface-sunken);
+  --color-fd-card: var(--surface-sunken);
+  --color-fd-muted: var(--surface);
+  --color-fd-secondary: var(--surface);
+  --color-fd-accent: var(--surface-raised);
+  --color-fd-border: var(--rule);
 }
 
 .wordmark {
