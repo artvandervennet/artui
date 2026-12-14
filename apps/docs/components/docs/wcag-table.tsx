@@ -52,7 +52,7 @@ export function WcagTable({ rows }: { rows: WcagTableRow[] }) {
                   className="inline-flex items-center gap-1 rounded bg-fd-primary/10 px-2 py-0.5 font-mono text-xs font-medium text-fd-primary no-underline hover:bg-fd-primary/20"
                 >
                   {row.criterion}
-                  {row.level ? <span className="opacity-70">({row.level})</span> : null}
+                  {row.level ? <span>({row.level})</span> : null}
                 </a>
               </td>
               <td className="px-4 py-3 font-medium text-fd-foreground">{row.name}</td>
