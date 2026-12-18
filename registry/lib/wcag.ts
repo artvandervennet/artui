@@ -2,9 +2,14 @@
 
 export const WCAG_NON_TEXT_CONTENT = '1.1.1';
 export const WCAG_INFO_AND_RELATIONSHIPS = '1.3.1';
+export const WCAG_IDENTIFY_INPUT_PURPOSE = '1.3.5';
 export const WCAG_KEYBOARD = '2.1.1';
 export const WCAG_TIMING_ADJUSTABLE = '2.2.1';
+export const WCAG_FOCUS_ORDER = '2.4.3';
+export const WCAG_LINK_PURPOSE_IN_CONTEXT = '2.4.4';
+export const WCAG_LINK_PURPOSE_LINK_ONLY = '2.4.9';
 export const WCAG_LABEL_IN_NAME = '2.5.3';
 export const WCAG_ERROR_IDENTIFICATION = '3.3.1';
+export const WCAG_LABELS_OR_INSTRUCTIONS = '3.3.2';
 export const WCAG_NAME_ROLE_VALUE = '4.1.2';
 export const WCAG_STATUS_MESSAGES = '4.1.3';

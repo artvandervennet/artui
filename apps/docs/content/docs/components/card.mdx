@@ -1,0 +1,386 @@
+---
+title: Card
+description: A card whose whole surface follows its one main link, while links and buttons inside it keep working.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<CardPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add card
+```
+
+<Only framework="html svelte angular">
+
+Load `card.css` and import `card-element.ts` once in your [entry file](/docs/how-to/framework-setup), then wrap the card's content in `<artui-card>`. The link in its heading becomes the card's link.
+
+</Only>
+
+<Only framework="react">
+
+Put `Card.Link` in the card's heading. In the Next.js App Router, render `Card` from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Card` from `card.vue` and `CardLink` from `card-link.vue`, and put `CardLink` in the card's heading.
+
+</Only>
+
+A press anywhere on the card is a press on that link: `card.css` stretches the link's `::after` over the card, so it works before and without script, and right-click, Cmd- or Ctrl-click, middle-click, long-press and the URL preview all behave as on the link itself. Keyboard and screen reader users meet the link alone: the card adds no Tab stop and no role, so a list of cards reads as a list of headings and links. Text under the link's overlay cannot be selected.
+
+<Example title="Usage" demo={<CardUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<ul class="card-grid">
+  <li>
+    <artui-card>
+      <h3><a href="/work/solid-notes">Solid notes</a></h3>
+      <p>A notes app that keeps your data in your own pod.</p>
+    </artui-card>
+  </li>
+</ul>
+```
+</Only>
+<Only framework="react">
+```tsx title="project-card.tsx"
+import { Card } from '@/components/ui/react/card';
+
+export function ProjectCard() {
+  return (
+    <Card>
+      <h3>
+        <Card.Link href="/work/solid-notes">Solid notes</Card.Link>
+      </h3>
+      <p>A notes app that keeps your data in your own pod.</p>
+    </Card>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="ProjectCard.vue"
+<script setup lang="ts">
+import Card from '@/components/ui/vue/card.vue';
+import CardLink from '@/components/ui/vue/card-link.vue';
+</script>
+
+<template>
+  <Card>
+    <h3><CardLink href="/work/solid-notes">Solid notes</CardLink></h3>
+    <p>A notes app that keeps your data in your own pod.</p>
+  </Card>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Links and buttons inside the card
+
+Other links, buttons and form controls in the card, `label`, `summary` and anything with `tabindex`, rise above the link's overlay in `card.css`, so they keep their own presses and focus rings. You write nothing for it.
+
+<Example title="Links and buttons inside the card" demo={<CardWithControlsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-card>
+  <h3><a href="/work/solid-notes">Solid notes</a></h3>
+  <p>A notes app that keeps your data in your own pod.</p>
+  <p>Made with <a href="https://solidproject.org">the Solid community</a></p>
+  <button type="button">Copy title</button>
+</artui-card>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Card>
+  <h3>
+    <Card.Link href="/work/solid-notes">Solid notes</Card.Link>
+  </h3>
+  <p>A notes app that keeps your data in your own pod.</p>
+  <p>
+    Made with <a href="https://solidproject.org">the Solid community</a>
+  </p>
+  <button type="button" onClick={copyTitle}>Copy title</button>
+</Card>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Card>
+    <h3><CardLink href="/work/solid-notes">Solid notes</CardLink></h3>
+    <p>A notes app that keeps your data in your own pod.</p>
+    <p>Made with <a href="https://solidproject.org">the Solid community</a></p>
+    <button type="button" @click="copyTitle">Copy title</button>
+  </Card>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+The card surrounds every control inside it, so those controls cannot count on space around them for [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Make each one at least 24 by 24 CSS pixels (44 on touch screens), unless it is a link inside a sentence, like the credits link above. The element does not measure them.
+
+### Custom elements and selectable text
+
+CSS cannot see into a shadow root, so a custom element whose buttons live there stays under the overlay. Give it `data-card-lift` and it rises like a button; in development the element reports one that is still covered.
+
+`data-card-lift` also works on a paragraph whose text people should be able to select and copy, such as an address or a code. The trade-off: a press on that paragraph no longer follows the card's link.
+
+```html
+<artui-card>
+  <h3><a href="/stores/ghent">Ghent store</a></h3>
+  <p data-card-lift>Veldstraat 1, 9000 Ghent</p>
+  <my-rating data-card-lift value="4"></my-rating>
+</artui-card>
+```
+
+### Link outside the heading
+
+When the link the card follows is not in its heading, mark it with `data-card-link` (`Card.Link` and `CardLink` do this). Its name must still say where it goes: a screen reader's list of links reads it with nothing around it. Write the subject into the link, as visible text or as visually hidden text after the visible words.
+
+<Example title="Link outside the heading" demo={<CardLinkOutsideHeadingDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-card>
+  <h3>Poached eggs</h3>
+  <p>Two poached eggs served on toasted sourdough.</p>
+  <a href="/recipes/poached-eggs" data-card-link>Read more<span class="visually-hidden"> about poached eggs</span></a>
+</artui-card>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Card>
+  <h3>Poached eggs</h3>
+  <p>Two poached eggs served on toasted sourdough.</p>
+  <Card.Link href="/recipes/poached-eggs">Read more about poached eggs</Card.Link>
+</Card>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Card>
+    <h3>Poached eggs</h3>
+    <p>Two poached eggs served on toasted sourdough.</p>
+    <CardLink href="/recipes/poached-eggs">Read more about poached eggs</CardLink>
+  </Card>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### A router's link
+
+`Card.Link` and `CardLink` render a plain `<a>`. To keep client-side navigation, put your router's link component (`next/link`, `NuxtLink`, `RouterLink`) in the card's heading instead, or give it `data-card-link`. A press on the card is a press on that link, so the router navigates as usual; the element checks the link's name at runtime only.
+
+### Boxes between the card and its link
+
+The overlay covers the nearest box around the link that positions it: that must be the card. Do not give the link, or an element between it and the card, a `position`, `transform`, `filter`, `contain` or `container-type`; the overlay would stop there. The card itself may have `overflow: hidden` or a transform. In development the element reports a box that stops the overlay.
+
+## Do and don't
+
+<Do title="Put the link in the heading">
+```html
+<artui-card>
+  <h3><a href="/work/solid-notes">Solid notes</a></h3>
+  <p>A notes app that keeps your data in your own pod.</p>
+</artui-card>
+```
+</Do>
+
+<Dont title="Name the card link after what you do with it">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-card>
+  <h3>Solid notes</h3>
+  <a href="/work/solid-notes" data-card-link>Read more</a>
+</artui-card>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Card>
+  <h3>Solid notes</h3>
+  <Card.Link href="/work/solid-notes" aria-label="Read more" />  {/* type error */}
+</Card>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Card>
+    <h3>Solid notes</h3>
+    <!-- type error -->
+    <CardLink href="/work/solid-notes" aria-label="Read more" />
+  </Card>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+<Dont title="Wrap the card in a link">
+```html
+<a href="/work/solid-notes">
+  <artui-card>
+    <h3>Solid notes</h3>
+    <p>Made with <a href="https://solidproject.org">the Solid community</a></p>
+  </artui-card>
+</a>
+```
+</Dont>
+
+<Dont title="Put a card inside a card">
+```html
+<artui-card>
+  <h3><a href="/work">Work</a></h3>
+  <artui-card>
+    <h4><a href="/work/solid-notes">Solid notes</a></h4>
+  </artui-card>
+</artui-card>
+```
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Card
+
+Vue: `class` for `className`, slots for `children`. Every other attribute goes to `<artui-card>`, except `role` and `tabindex`, which are type errors: the card takes no focus and has no role.
+
+<RegistryPropsTable component="Card" />
+
+### Card.Link
+
+React `Card.Link`, Vue `CardLink`. Renders `<a href data-card-link>`; other `<a>` attributes go on it. The name is exactly one of the text, `aria-label` or `aria-labelledby`. `tabIndex` and `role` are type errors: the link is how keyboard users reach the card. In Vue the slot text is checked at runtime only.
+
+<RegistryPropsTable component="Card" sub="Card.Link" />
+
+### Card element
+
+`<artui-card>` has no attributes and fires no events. It looks for the link it follows in its content; `card.css` does the rest.
+
+<PropsTable
+  rows={[
+    {
+      name: 'heading link',
+      type: '<a href> inside <h1> to <h6>, or role="heading"',
+      description: 'The link the card follows, when no link is marked. Only one may be in the headings.',
+    },
+    {
+      name: 'data-card-link',
+      type: 'boolean attribute on one <a href>',
+      description: 'Marks the link the card follows; wins over a heading link.',
+    },
+    {
+      name: 'data-card-lift',
+      type: 'boolean attribute',
+      description: 'Lifts an element above the overlay: for controls in a shadow root, or text to select. Presses on it no longer follow the link.',
+    },
+  ]}
+/>
+
+### Styling
+
+The element writes no attributes, and no rule waits for its script: `card.css` reads the card's state from its content with `:has()`. Every rule is wrapped in `:where()`, so any selector of yours overrides it, with two exceptions: the overlay's `::after` counts as (0,0,1), and the rule that removes the link's own outline as (0,1,0). The latter loses to an unlayered `a:focus-visible` rule in your stylesheet, which then draws a second ring around the link; a skin in a cascade layer, such as Gesso's, never beats unlayered `card.css`. The card's link is `a[href][data-card-link]` in a card that has one, else `:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]`.
+
+| Selector | Matches |
+| --- | --- |
+| `artui-card` | Every card: `position: relative` and `isolation: isolate`, which the overlay needs. |
+| `artui-card:has([data-card-link]) a[href][data-card-link]::after`, `artui-card:not(:has([data-card-link])) :is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]::after` | The overlay: `position: absolute; inset: 0; z-index: 1`. |
+| `artui-card :is(a[href], area[href], button, input, select, textarea, label, summary, iframe, embed, object, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable='false']), [data-card-lift])`, except the card's link | Lifted elements: `position: relative; z-index: 2`. |
+| `artui-card:has(a[href][data-card-link]:hover)`, `artui-card:not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:hover)` | The card while the pointer is on it, outside lifted elements. |
+| `artui-card:has(a[href][data-card-link]:focus-visible)`, `artui-card:not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:focus-visible)` | The card while keyboard focus is on its link; the link's own outline is removed. A browser without `:has()` keeps the link's own outline. |
+| `artui-card[data-artui-error]` | A card the element reports in development. |
+
+| Custom property | Default |
+| --- | --- |
+| `--artui-card-bg` | `var(--artui-bg)` |
+| `--artui-card-fg` | `var(--artui-fg)` |
+| `--artui-card-border-color` | `var(--artui-border)` |
+| `--artui-card-radius` | `var(--artui-radius-lg)` |
+| `--artui-card-padding` | `16px` |
+| `--artui-card-hover-bg` | `var(--artui-hover-bg)` |
+| `--artui-card-focus-ring` | `var(--artui-focus-ring)` |
+| `--artui-card-transition-duration` | `150ms` |
+
+`card.css` also sets `--artui-card-overlay: on` on every card. It is not a token: it tells the development checks that the overlay is in effect. A stylesheet that replaces `card.css` sets it too, to keep the layout checks.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard and pointer
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move to the card link, then to other links and buttons in the card; the card itself is no Tab stop' },
+    { keys: ['Enter'], action: 'On the card link: follow it' },
+  ]}
+/>
+
+| Pointer | Result |
+| --- | --- |
+| Click on the card | Follows the card link, in its `target` if it has one. |
+| Ctrl-, Cmd- or Shift-click, middle-click, right-click or long-press on the card | What the browser does for that press on a link: a new tab or window, the link's context menu, its preview. |
+| Click on a link, button, form control, `label`, `summary`, anything with `tabindex` or anything with `data-card-lift` inside the card | That element's own action. |
+| Drag over text in the card | Drags the link; text under the overlay cannot be selected. Lift a paragraph with `data-card-lift` to make it selectable. |
+
+### WCAG
+
+<RegistryAccessibility component="Card" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `The card has no link to follow. Put a link in its heading or mark one with data-card-link; for a card that leads nowhere, use a plain <article>.` | – | No heading link and no `data-card-link`. |
+| `The card has 2 links in its headings and none marked data-card-link. Mark the one the whole card follows with data-card-link.` | – | More than one heading link, none marked. |
+| `2 links carry data-card-link. Keep it on the one link the whole card follows.` | – | More than one marked link. |
+| `data-card-link is on a <button>. Put it on the <a href> the whole card follows.` | – | `data-card-link` on something that is not an `<a href>`. |
+| `The card link has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | The link has no name. |
+| `The card link is named "Image" by its text, which says nothing. Write a name that says what it is for.` | 4.1.2 | Placeholder name. |
+| `This card is inside another <artui-card>. Put cards side by side: the outer card's link would cover the inner card.` | – | A card in a card; the outer card reports that it holds one. |
+| `The card is inside a <a>. Its links cannot work inside another control: move the card out, and let its own link lead the way.` | 4.1.2 | A card inside a link or button. |
+| `The card link has display: contents, so it has no box to stretch over the card. Let it display inline or block.` | – | The link has `display: contents` or `none`. |
+| `The card link has position: relative, so its overlay covers only the link. Leave the link unpositioned.` | – | The link is itself the overlay's containing block. |
+| `The card link's overlay stops at the <h3> around it, which has transform: rotate(1deg). Remove that, so the overlay covers the whole card.` | – | An element between the card and its link has a `position`, transform, `filter`, `backdrop-filter`, `perspective`, `contain`, `container-type` or `will-change` that makes it the containing block. |
+| `The card has position: static, so its link's overlay covers the nearest positioned box around the card instead. Keep artui-card positioned.` | – | The card is not the overlay's containing block. |
+| `The <my-rating> in the card has controls in its shadow root, and the card link's overlay covers them. Add data-card-lift to it.` | – | A focusable element in an open shadow root, not lifted. |
+
+The layout checks read computed styles when the card's content changes, so a stylesheet that loads later is checked at the next change. They run only while `card.css` is in effect: without it there is no overlay to break, the card link works on its own, and a test in jsdom or happy-dom gets no layout reports. To test the layout checks themselves, add `card.css` to the test document as a `<style>` element.
+
+One check is a warning, logged with `console.warn` and without the overlay, because the card still works:
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `The card link is named "Read more", which does not say where it goes when read alone, as in a screen reader's list of links. Text around it may satisfy 2.4.4, but the stricter 2.4.9 fails. Put the link in the card's heading, or add what the card is about to its name, such as "Read more about Solid notes".` | 2.4.4 | A filler name such as "Read more", "Click here" or "Learn more" (English only). |
+
+</PageTab>
+</PageTabs>
