@@ -1,73 +1,205 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
-
 import type { Command } from 'commander';
+import pc from 'picocolors';
 
-import { type ArtuiConfig, readConfig } from '../lib/config.js';
-import { rewriteImports, route } from '../lib/file-router.js';
+import { type ArtuiConfig, CONFIG_FILE, readConfigIfPresent } from '../lib/config.js';
+import { diffLines, formatDiff } from '../lib/diff.js';
+import { DEFAULT_FRAMEWORK } from '../lib/framework.js';
 import { log } from '../lib/log.js';
-import {
-  assertVersionMatch,
-  findComponent,
-  loadRegistry,
-  resolveRegistryUrl,
-} from '../lib/registry.js';
-import { runInit } from './init.js';
+import { firstSentence, toKebabCase } from '../lib/names.js';
+import { detectPackageManager } from '../lib/package-manager.js';
+import { findInstalled, type PlannedFile, planFiles, writeFiles } from '../lib/plan.js';
+import { loadProjectRegistry, type ProjectOptions, resolveCwd } from '../lib/project.js';
+import { ask, isInteractive } from '../lib/prompt.js';
+import { findComponent, type Registry, type RegistryComponent } from '../lib/registry.js';
+import { createConfig } from './setup.js';
 
-interface AddOptions {
-  registry?: string;
+const DOCS_URL = 'https://artui.vandervennet.art/docs/components';
+
+export interface AddOptions extends ProjectOptions {
+  all?: boolean;
   overwrite?: boolean;
   yes?: boolean;
+  dryRun?: boolean;
+  diff?: boolean;
+  /** In `init`, picking no component is a valid answer. */
+  isOptional?: boolean;
 }
 
 export function registerAdd(program: Command): void {
   program
-    .command('add <component>')
-    .description('Copy a component (and its dependencies) into your project.')
-    .option('--registry <source>', 'override registry URL/path for this run')
-    .option('--overwrite', 'overwrite existing files without prompting')
-    .option('-y, --yes', 'skip prompts and accept defaults (runs init automatically if needed)')
-    .action(async (componentName: string, options: AddOptions) => {
-      const cwd = process.cwd();
-
-      let config: ArtuiConfig;
-      try {
-        config = await readConfig(cwd);
-      } catch {
-        log.info('No components.json found — running init first.');
-        config = await runInit(cwd, { yes: options.yes, registry: options.registry });
-      }
-
-      const baseSource = options.registry ?? config.registry;
-      const source = resolveRegistryUrl(baseSource, config.version);
-
-      log.info(
-        config.version
-          ? `Fetching registry v${config.version} from ${source}`
-          : `Fetching registry from ${source}`,
-      );
-      const registry = await loadRegistry(source);
-      assertVersionMatch(registry, config.version);
-      const component = findComponent(registry, componentName);
-
-      log.info(`Adding ${component.name}`);
-
-      for (const file of component.fileContents) {
-        const { outPath, destRelative } = route(file.path, cwd, config);
-        const content = rewriteImports(file.content, file.path, config);
-
-        await mkdir(dirname(outPath), { recursive: true });
-        await writeFile(outPath, content, 'utf8');
-        log.step(`wrote ${destRelative}`);
-      }
-
-      if (component.dependencies) {
-        const deps = Object.entries(component.dependencies)
-          .map(([name, version]) => `${name}@${version}`)
-          .join(' ');
-        log.info(`Install peer dependencies: pnpm add ${deps}`);
-      }
-
-      log.success(`${component.name} added.`);
+    .command('add [components...]')
+    .description('Copy components into your project. Without a name, pick from a list.')
+    .option('-a, --all', 'add every component')
+    .option('-o, --overwrite', 'replace files that differ from the registry without asking')
+    .option('-y, --yes', 'ask nothing: run init if needed, keep files that differ')
+    .option('--dry-run', 'show what would be written, write nothing')
+    .option('--diff', 'show the changes to files that differ, write nothing')
+    .option('--registry <source>', 'registry URL or local path for this run')
+    .option('-c, --cwd <dir>', 'the project directory', process.cwd())
+    .action(async (names: string[], options: AddOptions) => {
+      const cwd = resolveCwd(options);
+      const existing = await readConfigIfPresent(cwd);
+      if (!existing) log.info(`No ${CONFIG_FILE} yet, setting up first.`);
+      const config = existing ?? (await createConfig(cwd, options));
+      await addComponents(cwd, config, names, options);
     });
+}
+
+/** Resolves the names (or asks for them), then copies the files. Shared by `add` and `init`. */
+export async function addComponents(
+  cwd: string,
+  config: ArtuiConfig,
+  names: readonly string[],
+  options: AddOptions,
+): Promise<void> {
+  const registry = await loadProjectRegistry(config, options);
+  const requested = options.all
+    ? registry.components.map((component) => component.name)
+    : names.length > 0
+      ? names
+      : await pickComponents(registry, cwd, config, options.isOptional ?? false);
+  if (requested.length === 0) {
+    log.info('No components added. Add one later with: artui add');
+    return;
+  }
+  // Resolve every name before writing anything, so a typo in the last one writes nothing.
+  const components = requested.map((name) => findComponent(registry, name));
+  await installComponents(components, cwd, config, options);
+}
+
+/** Copies the components' files, asking before it replaces one that differs. Shared with `update`. */
+export async function installComponents(
+  components: RegistryComponent[],
+  cwd: string,
+  config: ArtuiConfig,
+  options: AddOptions,
+): Promise<void> {
+  const plan = await planFiles(components, cwd, config);
+  const fresh = plan.filter((file) => file.kind === 'new');
+  const changed = plan.filter((file) => file.kind === 'changed');
+  const unchangedCount = plan.length - fresh.length - changed.length;
+  const label = components.map((component) => toKebabCase(component.name)).join(', ');
+
+  if (options.diff || options.dryRun) {
+    printPreview(fresh, changed, Boolean(options.diff));
+    log.info(`${label}: nothing written.`);
+    return;
+  }
+
+  const shouldOverwrite = changed.length > 0 && (await confirmOverwrite(changed, options));
+  const toWrite = shouldOverwrite ? [...fresh, ...changed] : fresh;
+  await writeFiles(toWrite);
+  for (const file of toWrite) log.step(file.destRelative);
+
+  const framework = config.framework ?? DEFAULT_FRAMEWORK;
+  if (toWrite.length > 0) {
+    log.success(`${label}: wrote ${countFiles(toWrite.length)} for ${framework}.`);
+  } else if (changed.length === 0) {
+    log.success(`${label}: already up to date.`);
+  }
+  if (toWrite.length > 0 && unchangedCount > 0) {
+    log.info(`${countFiles(unchangedCount)} already up to date.`);
+  }
+  if (changed.length > 0 && !shouldOverwrite) {
+    log.warn(
+      `Kept ${countFiles(changed.length)} with content that differs from the registry. See the changes with --diff, replace with --overwrite.`,
+    );
+  }
+
+  printDependencies(components);
+  for (const component of components) {
+    log.info(`Docs: ${DOCS_URL}/${toKebabCase(component.name)}`);
+  }
+}
+
+async function pickComponents(
+  registry: Registry,
+  cwd: string,
+  config: ArtuiConfig,
+  isOptional: boolean,
+): Promise<string[]> {
+  const available = registry.components.map((component) => toKebabCase(component.name));
+  if (!isInteractive()) {
+    throw new Error(`Name a component: artui add <name>. Available: ${available.join(', ')}`);
+  }
+  const installed = new Set((await findInstalled(registry, cwd, config)).map((c) => c.name));
+  const { picked } = await ask({
+    type: 'multiselect',
+    name: 'picked',
+    message: isOptional
+      ? 'Which components do you want to add now?'
+      : 'Which components do you want to add?',
+    choices: registry.components.map((component, index) => ({
+      title: installed.has(component.name)
+        ? `${available[index]} ${pc.dim('(installed)')}`
+        : (available[index] ?? component.name),
+      description: firstSentence(component.description),
+      value: component.name,
+    })),
+    min: isOptional ? 0 : 1,
+    instructions: false,
+    hint: 'space to select, a for all, enter to confirm',
+  });
+  return picked as string[];
+}
+
+async function confirmOverwrite(changed: PlannedFile[], options: AddOptions): Promise<boolean> {
+  if (options.overwrite) return true;
+  if (options.yes || !isInteractive()) return false;
+
+  log.warn(`Changed in your project (${countFiles(changed.length)}):`);
+  for (const file of changed) log.step(file.destRelative);
+  const { action } = await ask({
+    type: 'select',
+    name: 'action',
+    message: 'What should happen to them?',
+    choices: [
+      { title: 'Keep my versions', value: 'keep' },
+      { title: "Replace with the registry's versions (my edits are lost)", value: 'replace' },
+      { title: 'Show the changes first', value: 'diff' },
+    ],
+    initial: 0,
+  });
+  if (action !== 'diff') return action === 'replace';
+
+  printPreview([], changed, true);
+  const { replace } = await ask({
+    type: 'confirm',
+    name: 'replace',
+    message: "Replace with the registry's versions? Your edits are lost.",
+    initial: false,
+  });
+  return Boolean(replace);
+}
+
+function printPreview(fresh: PlannedFile[], changed: PlannedFile[], withDiff: boolean): void {
+  for (const file of fresh) log.step(`${file.destRelative} ${pc.green('(new)')}`);
+  for (const file of changed) {
+    log.step(`${file.destRelative} ${pc.yellow('(differs)')}`);
+    if (!withDiff) continue;
+    for (const line of formatDiff(diffLines(file.existing ?? '', file.content))) {
+      const paint = line.startsWith('+') ? pc.green : line.startsWith('-') ? pc.red : pc.dim;
+      process.stdout.write(`    ${paint(line)}\n`);
+    }
+  }
+  if (fresh.length + changed.length === 0) log.success('Everything is up to date.');
+}
+
+function printDependencies(components: RegistryComponent[]): void {
+  const dependencies = Object.entries(
+    Object.assign({}, ...components.map((component) => component.dependencies ?? {})) as Record<
+      string,
+      string
+    >,
+  );
+  if (dependencies.length === 0) return;
+
+  const manager = detectPackageManager(process.env.npm_config_user_agent);
+  const install = manager === 'npm' ? 'npm install' : `${manager} add`;
+  const packages = dependencies.map(([name, version]) => `${name}@${version}`).join(' ');
+  log.info(`Install what they need: ${install} ${packages}`);
+}
+
+function countFiles(count: number): string {
+  return count === 1 ? '1 file' : `${count} files`;
 }

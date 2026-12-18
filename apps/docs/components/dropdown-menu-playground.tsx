@@ -3,11 +3,35 @@
 import { DropdownMenu } from '@artui/registry';
 import { useState } from 'react';
 
-import { Playground, PlaygroundToggle } from '@/components/playground';
+import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
 
 type DisabledItem = 'shown' | 'hidden';
 
 const DISABLED_ITEM: DisabledItem[] = ['shown', 'hidden'];
+
+/** One menu item in the generated code: `call` is the statement its action runs. */
+interface MenuAction {
+  label: string;
+  id: string;
+  call: string;
+}
+
+const PROFILE: MenuAction = { label: 'Profile', id: 'profile', call: "go('/profile')" };
+const SETTINGS: MenuAction = { label: 'Settings', id: 'settings', call: "go('/settings')" };
+const DELETE_ACCOUNT: MenuAction = {
+  label: 'Delete account (unavailable)',
+  id: 'delete-account',
+  call: "go('/account/delete')",
+};
+const LIGHT_THEME: MenuAction = {
+  label: 'Light theme',
+  id: 'light-theme',
+  call: "setTheme('light')",
+};
+const DARK_THEME: MenuAction = { label: 'Dark theme', id: 'dark-theme', call: "setTheme('dark')" };
+const SIGN_OUT: MenuAction = { label: 'Sign out', id: 'sign-out', call: 'signOut()' };
+
+const ENABLED_ACTIONS = [PROFILE, SETTINGS, LIGHT_THEME, DARK_THEME, SIGN_OUT];
 
 export function DropdownMenuPlayground() {
   const [disabledItem, setDisabledItem] = useState<DisabledItem>('shown');
@@ -15,57 +39,13 @@ export function DropdownMenuPlayground() {
 
   const showDisabled = disabledItem === 'shown';
 
-  const codeLines: string[] = [];
-  codeLines.push("import { useState } from 'react';");
-  codeLines.push("import { useRouter } from 'next/navigation';");
-  codeLines.push("import { DropdownMenu } from '@/components/ui/dropdown-menu';");
-  codeLines.push('');
-  codeLines.push('function AccountMenu() {');
-  codeLines.push('  const router = useRouter();');
-  codeLines.push('  const [theme, setTheme] = useState<"light" | "dark">("light");');
-  codeLines.push('');
-  codeLines.push('  const signOut = () => {');
-  codeLines.push("    document.cookie = 'session=; Max-Age=0; path=/';");
-  codeLines.push("    router.push('/login');");
-  codeLines.push('  };');
-  codeLines.push('');
-  codeLines.push('  return (');
-  codeLines.push('    <DropdownMenu>');
-  const ind = '      ';
-  codeLines.push(`${ind}<DropdownMenu.Trigger>Account</DropdownMenu.Trigger>`);
-  codeLines.push(`${ind}<DropdownMenu.Content>`);
-  codeLines.push(`${ind}  <DropdownMenu.Item onSelect={() => router.push('/profile')}>`);
-  codeLines.push(`${ind}    Profile`);
-  codeLines.push(`${ind}  </DropdownMenu.Item>`);
-  codeLines.push(`${ind}  <DropdownMenu.Item onSelect={() => router.push('/settings')}>`);
-  codeLines.push(`${ind}    Settings`);
-  codeLines.push(`${ind}  </DropdownMenu.Item>`);
-  if (showDisabled) {
-    codeLines.push(
-      `${ind}  <DropdownMenu.Item onSelect={() => router.push('/account/delete')} disabled>`,
-    );
-    codeLines.push(`${ind}    Delete account (unavailable)`);
-    codeLines.push(`${ind}  </DropdownMenu.Item>`);
-  }
-  codeLines.push(`${ind}  <DropdownMenu.Separator />`);
-  codeLines.push(`${ind}  <DropdownMenu.Sub>`);
-  codeLines.push(`${ind}    <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>`);
-  codeLines.push(`${ind}    <DropdownMenu.SubContent>`);
-  codeLines.push(`${ind}      <DropdownMenu.Item onSelect={() => setTheme('light')}>`);
-  codeLines.push(`${ind}        Light theme`);
-  codeLines.push(`${ind}      </DropdownMenu.Item>`);
-  codeLines.push(`${ind}      <DropdownMenu.Item onSelect={() => setTheme('dark')}>`);
-  codeLines.push(`${ind}        Dark theme`);
-  codeLines.push(`${ind}      </DropdownMenu.Item>`);
-  codeLines.push(`${ind}    </DropdownMenu.SubContent>`);
-  codeLines.push(`${ind}  </DropdownMenu.Sub>`);
-  codeLines.push(`${ind}  <DropdownMenu.Separator />`);
-  codeLines.push(`${ind}  <DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>`);
-  codeLines.push(`${ind}</DropdownMenu.Content>`);
-  codeLines.push('    </DropdownMenu>');
-  codeLines.push('  );');
-  codeLines.push('}');
-  const code = codeLines.join('\n');
+  const code: PlaygroundCode = {
+    html: getHtmlCode(showDisabled),
+    react: getReactCode(showDisabled),
+    vue: getVueCode(showDisabled),
+    svelte: getSvelteCode(showDisabled),
+    angular: getAngularCode(showDisabled),
+  };
 
   return (
     <Playground
@@ -130,4 +110,218 @@ export function DropdownMenuPlayground() {
       }
     />
   );
+}
+
+/**
+ * The element markup, the same in HTML, Svelte and Angular apart from how an
+ * item runs its action. A disabled item needs no action: the element stops its click.
+ */
+function getMarkup(
+  showDisabled: boolean,
+  itemAction: (action: MenuAction) => string,
+  hr: string,
+): string {
+  const item = (action: MenuAction) =>
+    `<button type="button"${itemAction(action)}>${action.label}</button>`;
+  return [
+    '<artui-menu>',
+    '  <button type="button" commandfor="account-menu" command="toggle-popover">Account</button>',
+    '  <div id="account-menu" popover>',
+    '    <div focusgroup="menu nomemory">',
+    `      ${item(PROFILE)}`,
+    `      ${item(SETTINGS)}`,
+    ...(showDisabled
+      ? [`      <button type="button" aria-disabled="true">${DELETE_ACCOUNT.label}</button>`]
+      : []),
+    `      ${hr}`,
+    '      <button type="button" commandfor="theme-menu" command="toggle-popover">Preferences</button>',
+    '      <div id="theme-menu" popover>',
+    '        <div focusgroup="menu nomemory">',
+    `          ${item(LIGHT_THEME)}`,
+    `          ${item(DARK_THEME)}`,
+    '        </div>',
+    '      </div>',
+    `      ${hr}`,
+    `      ${item(SIGN_OUT)}`,
+    '    </div>',
+    '  </div>',
+    '</artui-menu>',
+  ].join('\n');
+}
+
+/** The DropdownMenu tree of the React and Vue layers. */
+function getLayerTree(
+  showDisabled: boolean,
+  tag: (part: string) => string,
+  item: (action: MenuAction, isDisabled?: boolean) => string,
+): string {
+  return [
+    `<${tag('')}>`,
+    `  <${tag('Trigger')}>Account</${tag('Trigger')}>`,
+    `  <${tag('Content')}>`,
+    `    ${item(PROFILE)}`,
+    `    ${item(SETTINGS)}`,
+    ...(showDisabled ? [`    ${item(DELETE_ACCOUNT, true)}`] : []),
+    `    <${tag('Separator')} />`,
+    `    <${tag('Sub')}>`,
+    `      <${tag('SubTrigger')}>Preferences</${tag('SubTrigger')}>`,
+    `      <${tag('SubContent')}>`,
+    `        ${item(LIGHT_THEME)}`,
+    `        ${item(DARK_THEME)}`,
+    `      </${tag('SubContent')}>`,
+    `    </${tag('Sub')}>`,
+    `    <${tag('Separator')} />`,
+    `    ${item(SIGN_OUT)}`,
+    `  </${tag('Content')}>`,
+    `</${tag('')}>`,
+  ].join('\n');
+}
+
+function getHtmlCode(showDisabled: boolean): string {
+  const markup = getMarkup(
+    showDisabled,
+    (action) => ` id="${action.id}"`,
+    '<hr aria-hidden="true">',
+  );
+  return [
+    markup,
+    '',
+    '<script type="module">',
+    indent(getActionFunctions(''), 1),
+    '',
+    ...ENABLED_ACTIONS.map(
+      (action) =>
+        `  document.getElementById('${action.id}').addEventListener('click', ${toCallback(action.call)});`,
+    ),
+    '</script>',
+  ].join('\n');
+}
+
+function getReactCode(showDisabled: boolean): string {
+  const tree = getLayerTree(
+    showDisabled,
+    (part) => (part ? `DropdownMenu.${part}` : 'DropdownMenu'),
+    (action, isDisabled) =>
+      `<DropdownMenu.Item onSelect={${toCallback(action.call)}}${isDisabled ? ' disabled' : ''}>${action.label}</DropdownMenu.Item>`,
+  );
+  return [
+    "import { DropdownMenu } from '@/components/ui/react/dropdown-menu';",
+    '',
+    getActionFunctions(': string', ": 'light' | 'dark'"),
+    '',
+    'export function AccountMenu() {',
+    '  return (',
+    indent(tree, 2),
+    '  );',
+    '}',
+  ].join('\n');
+}
+
+function getVueCode(showDisabled: boolean): string {
+  const tree = getLayerTree(
+    showDisabled,
+    (part) => `DropdownMenu${part}`,
+    (action, isDisabled) => {
+      const handler = action.call.endsWith('()') ? action.call.slice(0, -2) : action.call;
+      return `<DropdownMenuItem${isDisabled ? ' disabled' : ''} @select="${handler}">${action.label}</DropdownMenuItem>`;
+    },
+  );
+  const parts = ['', 'Content', 'Item', 'Separator', 'Sub', 'SubContent', 'SubTrigger', 'Trigger'];
+  return [
+    '<script setup lang="ts">',
+    ...parts.map(
+      (part) =>
+        `import DropdownMenu${part} from '@/components/ui/vue/dropdown-menu${toFileSuffix(part)}.vue';`,
+    ),
+    '',
+    getActionFunctions(': string', ": 'light' | 'dark'"),
+    '</script>',
+    '',
+    '<template>',
+    indent(tree, 1),
+    '</template>',
+  ].join('\n');
+}
+
+function getSvelteCode(showDisabled: boolean): string {
+  const markup = getMarkup(
+    showDisabled,
+    (action) => ` onclick={${toCallback(action.call)}}`,
+    '<hr aria-hidden="true" />',
+  );
+  return [
+    '<script lang="ts">',
+    indent(getActionFunctions(': string', ": 'light' | 'dark'"), 1),
+    '</script>',
+    '',
+    markup,
+  ].join('\n');
+}
+
+function getAngularCode(showDisabled: boolean): string {
+  const markup = getMarkup(
+    showDisabled,
+    (action) => ` (click)="${action.call}"`,
+    '<hr aria-hidden="true" />',
+  );
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-account-menu',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    indent(markup, 2),
+    '  `,',
+    '})',
+    'export class AccountMenu {',
+    '  protected go(path: string): void {',
+    '    location.assign(path);',
+    '  }',
+    '',
+    "  protected setTheme(theme: 'light' | 'dark'): void {",
+    '    document.documentElement.dataset.theme = theme;',
+    '  }',
+    '',
+    '  protected signOut(): void {',
+    "    document.cookie = 'session=; Max-Age=0; path=/';",
+    "    this.go('/login');",
+    '  }',
+    '}',
+  ].join('\n');
+}
+
+/** The functions the items call, with TypeScript parameter types where the language has them. */
+function getActionFunctions(pathType: string, themeType = pathType): string {
+  return [
+    `function go(path${pathType}) {`,
+    '  location.assign(path);',
+    '}',
+    '',
+    `function setTheme(theme${themeType}) {`,
+    '  document.documentElement.dataset.theme = theme;',
+    '}',
+    '',
+    'function signOut() {',
+    "  document.cookie = 'session=; Max-Age=0; path=/';",
+    "  go('/login');",
+    '}',
+  ].join('\n');
+}
+
+/** `signOut()` becomes `signOut`; any other call is wrapped in an arrow function. */
+function toCallback(call: string): string {
+  return call.endsWith('()') ? call.slice(0, -2) : `() => ${call}`;
+}
+
+function toFileSuffix(part: string): string {
+  return part.replace(/([A-Z])/g, '-$1').toLowerCase();
+}
+
+function indent(code: string, depth: number): string {
+  const prefix = '  '.repeat(depth);
+  return code
+    .split('\n')
+    .map((line) => (line ? prefix + line : line))
+    .join('\n');
 }

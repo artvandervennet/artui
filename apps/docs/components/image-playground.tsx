@@ -3,12 +3,17 @@
 import { Image } from '@artui/registry';
 import { useState } from 'react';
 
-import { Playground, PlaygroundTextField, PlaygroundToggle } from '@/components/playground';
+import {
+  Playground,
+  type PlaygroundCode,
+  PlaygroundTextField,
+  PlaygroundToggle,
+} from '@/components/playground';
 
 const SRC = 'https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop';
 
-// Mirrors the (unexported) FORBIDDEN_ALTS constant in the Image component so the
-// playground can detect invalid alt text without importing internals.
+// Mirrors FORBIDDEN_ALTS in image-element.ts, which the @artui/registry entry
+// does not export, so the playground can detect invalid alt text.
 const FORBIDDEN = ['', 'img', 'image', 'photo', 'picture', 'icon'] as const;
 
 function isForbidden(value: string): boolean {
@@ -33,17 +38,14 @@ export function ImagePlayground() {
       ? 'Alt text is empty or contains only whitespace.'
       : `'${alt}' is not meaningful alt text. Describe what the image shows.`;
 
-  const codeLines = ['<Image', `  src="${SRC}"`];
-  if (decorative) {
-    codeLines.push('  decorative');
-  } else {
-    codeLines.push(`  alt="${alt}"`);
-  }
-  if (loading === 'eager') codeLines.push('  loading="eager"');
-  codeLines.push('  width={480}');
-  codeLines.push('  height={270}');
-  codeLines.push('/>');
-  const code = codeLines.join('\n');
+  const markup = getMarkup(decorative, alt, loading);
+  const code: PlaygroundCode = {
+    html: markup,
+    react: getLayerCode(decorative, alt, loading, (value) => `{${value}}`),
+    vue: getVueCode(getLayerCode(decorative, alt, loading, (value) => `"${value}"`)),
+    svelte: markup,
+    angular: getAngularCode(markup),
+  };
 
   return (
     <Playground
@@ -109,7 +111,7 @@ export function ImagePlayground() {
           {isInvalidAlt && (
             <div className="px-4 py-3">
               <div className="rounded-md border border-red-900/40 bg-red-950/20 px-3 py-2 font-mono text-xs text-red-400">
-                &#x2715;&nbsp;[artui] &lt;Image&gt; [WCAG&nbsp;1.1.1]:&nbsp;{consoleError}
+                &#x2715;&nbsp;[artui] &lt;artui-image&gt; [WCAG&nbsp;1.1.1]:&nbsp;{consoleError}
               </div>
             </div>
           )}
@@ -117,4 +119,62 @@ export function ImagePlayground() {
       }
     />
   );
+}
+
+/** `<Image>` for the React and Vue layers; they differ only in how a number is written. */
+function getLayerCode(
+  decorative: boolean,
+  alt: string,
+  loading: 'lazy' | 'eager',
+  toNumber: (value: number) => string,
+): string {
+  const lines = ['<Image', `  src="${SRC}"`];
+  lines.push(decorative ? '  decorative' : `  alt="${alt}"`);
+  if (loading === 'eager') lines.push('  loading="eager"');
+  lines.push(`  width=${toNumber(480)}`, `  height=${toNumber(270)}`, '/>');
+  return lines.join('\n');
+}
+
+/** The element markup, the same in plain HTML and in Svelte and Angular templates. */
+function getMarkup(decorative: boolean, alt: string, loading: 'lazy' | 'eager'): string {
+  return [
+    `<artui-image${decorative ? ' decorative' : ''}>`,
+    `  <img src="${SRC}" alt="${decorative ? '' : alt}" width="480" height="270" loading="${loading}">`,
+    '</artui-image>',
+  ].join('\n');
+}
+
+function getVueCode(template: string): string {
+  return [
+    '<script setup lang="ts">',
+    "import Image from '@/components/ui/vue/image.vue';",
+    '</script>',
+    '',
+    '<template>',
+    indent(template, 1),
+    '</template>',
+  ].join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-photo',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    indent(markup, 2),
+    '  `,',
+    '})',
+    'export class Photo {}',
+  ].join('\n');
+}
+
+function indent(code: string, depth: number): string {
+  const prefix = '  '.repeat(depth);
+  return code
+    .split('\n')
+    .map((line) => prefix + line)
+    .join('\n');
 }

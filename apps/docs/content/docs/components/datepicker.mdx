@@ -1,11 +1,10 @@
 ---
 title: Datepicker
-description: Accessible date input with calendar popup. Text input and calendar are both first-class entry paths.
+description: A labelled native date input with a calendar dialog, validation messages and a required name.
 ---
 
-```bash
-npx artui@latest add datepicker
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,21 +12,129 @@ npx artui@latest add datepicker
 
 ## Usage
 
-### Controlled with visible label
-
-```tsx
-import { useState } from 'react';
-import { Datepicker } from '@artui/registry';
-
-const [date, setDate] = useState<Date | null>(null);
-
-<Datepicker label="Appointment date" value={date} onChange={setDate} />
+```bash
+npx @artui/cli@latest add datepicker
 ```
 
-Every Datepicker needs exactly one of `label`, `aria-label`, or `aria-labelledby`.
+<Only framework="html svelte angular">
+
+Import `datepicker-element.ts` once in your [entry file](/docs/how-to/framework-setup) and put a label and one `<input type="date">` inside `<artui-datepicker>`.
+
+</Only>
+
+<Only framework="react">
+
+Import `Datepicker` from the file the CLI wrote; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Datepicker` from `vue/datepicker.vue` and always bind it with `v-model`, or the picked date never reaches your state.
+
+</Only>
+
+<Example title="Usage" demo={<DatepickerUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-datepicker>
+  <label for="appointment">Appointment date</label>
+  <input id="appointment" type="date" name="appointment">
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
+```tsx title="appointment-date.tsx"
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function AppointmentDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return <Datepicker label="Appointment date" name="appointment" value={date} onChange={setDate} />;
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="AppointmentDate.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
+<template>
+  <Datepicker v-model="date" label="Appointment date" name="appointment" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="AppointmentDate.svelte"
+<script lang="ts">
+  let date = $state('');
+</script>
+
+<artui-datepicker value={date}>
+  <label for="appointment">Appointment date</label>
+  <input
+    id="appointment"
+    type="date"
+    name="appointment"
+    onchange={(event) => (date = event.currentTarget.value)}
+  >
+</artui-datepicker>
+```
+</Only>
+<Only framework="angular">
+```ts title="appointment-date.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-appointment-date',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-datepicker [attr.value]="date()">
+      <label for="appointment">Appointment date</label>
+      <input id="appointment" type="date" name="appointment" (change)="handleChange($event)">
+    </artui-datepicker>
+  `,
+})
+export class AppointmentDate {
+  protected readonly date = signal('');
+
+  protected handleChange(event: Event): void {
+    this.date.set((event.target as HTMLInputElement).value);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### Locale
 
+`locale` sets the calendar's language and first day of the week; the typed date format always follows the visitor's own device.
+
+<Example title="Locale" demo={<DatepickerLocaleDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-datepicker locale="nl-BE">
+  <label for="datum">Datum</label>
+  <input id="datum" type="date" name="datum">
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Datepicker
   label="Datum"
@@ -36,11 +143,80 @@ Every Datepicker needs exactly one of `label`, `aria-label`, or `aria-labelledby
   locale="nl-BE"
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker v-model="date" label="Datum" locale="nl-BE" />
+</template>
+```
+</Only>
+</FrameworkExamples>
 
-`locale` accepts any BCP-47 tag and controls the input date format, the week start day, and the calendar month/year labels. Defaults to `navigator.language`. An invalid tag triggers a dev overlay and falls back to `navigator.language`.
+</Example>
+
+### First day of the week
+
+<Only framework="html svelte angular">
+
+`week-start` takes a lowercase day name and overrides the locale's first day.
+
+</Only>
+
+<Only framework="react vue">
+
+`weekStart` takes a lowercase day name and overrides the locale's first day.
+
+</Only>
+
+<Example title="First day of the week" demo={<DatepickerWeekStartDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-datepicker week-start="sunday">
+  <label for="check-in">Check-in date</label>
+  <input id="check-in" type="date" name="check-in">
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Datepicker
+  label="Check-in date"
+  value={date}
+  onChange={setDate}
+  weekStart="sunday"
+/>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker v-model="date" label="Check-in date" week-start="sunday" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
 
 ### Min and max
 
+The browser marks a typed date outside them invalid, and the calendar cannot pick those days.
+
+<Example title="Min and max" demo={<DatepickerMinMaxDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-datepicker>
+  <label for="event-date">Event date</label>
+  <input id="event-date" type="date" name="event-date" min="2026-01-01" max="2026-12-31">
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Datepicker
   label="Event date"
@@ -50,11 +226,49 @@ Every Datepicker needs exactly one of `label`, `aria-label`, or `aria-labelledby
   max={new Date(2026, 11, 31)}
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker
+    v-model="date"
+    label="Event date"
+    :min="new Date(2026, 0, 1)"
+    :max="new Date(2026, 11, 31)"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
 
-Days outside `[min, max]` render with `aria-disabled="true"` and the `disabled` attribute. They are not focusable and cannot be selected.
+</Example>
 
 ### Disable specific dates
 
+A user can still type a disabled date, so check the value again on change or submit.
+
+<Example title="Disable specific dates" demo={<DatepickerDisableDatesDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-datepicker id="delivery">
+  <label for="delivery-date">Delivery date</label>
+  <input id="delivery-date" type="date" name="delivery-date">
+</artui-datepicker>
+
+<script type="module">
+  import { listDisabledDates } from '@/components/ui/datepicker-dates';
+
+  const picker = document.getElementById('delivery');
+  picker.addEventListener('artui-month-change', (event) => {
+    const weekends = listDisabledDates(event.detail, (day) => day.getDay() === 0 || day.getDay() === 6);
+    picker.setAttribute('disabled-dates', weekends);
+  });
+</script>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Datepicker
   label="Delivery date"
@@ -63,92 +277,249 @@ Days outside `[min, max]` render with `aria-disabled="true"` and the `disabled` 
   isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker
+    v-model="date"
+    label="Delivery date"
+    :is-date-disabled="(day) => day.getDay() === 0 || day.getDay() === 6"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="DeliveryDate.svelte"
+<script lang="ts">
+  import { listDisabledDates } from '@/components/ui/datepicker-dates';
 
-Returning `true` from `isDateDisabled` blocks that date.
+  function isWeekend(day: Date): boolean {
+    return day.getDay() === 0 || day.getDay() === 6;
+  }
+
+  function handleMonthChange(event: CustomEvent<{ start: string; end: string }>) {
+    const picker = event.currentTarget as HTMLElement;
+    picker.setAttribute('disabled-dates', listDisabledDates(event.detail, isWeekend));
+  }
+</script>
+
+<artui-datepicker onartui-month-change={handleMonthChange}>
+  <label for="delivery-date">Delivery date</label>
+  <input id="delivery-date" type="date" name="delivery-date">
+</artui-datepicker>
+```
+</Only>
+<Only framework="angular">
+```ts title="delivery-date.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+import { listDisabledDates } from '@/components/ui/datepicker-dates';
+
+@Component({
+  selector: 'app-delivery-date',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-datepicker (artui-month-change)="handleMonthChange($event)">
+      <label for="delivery-date">Delivery date</label>
+      <input id="delivery-date" type="date" name="delivery-date">
+    </artui-datepicker>
+  `,
+})
+export class DeliveryDate {
+  protected handleMonthChange(event: Event): void {
+    const { detail, currentTarget } = event as CustomEvent<{ start: string; end: string }>;
+    const isWeekend = (day: Date) => day.getDay() === 0 || day.getDay() === 6;
+    (currentTarget as HTMLElement).setAttribute('disabled-dates', listDisabledDates(detail, isWeekend));
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
 
 ### External error
 
+While the message has text, the input has `aria-invalid="true"` and the element leaves your text in place.
+
+<Example title="External error" demo={<DatepickerExternalErrorDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-datepicker>
+  <label for="birth-date">Birth date</label>
+  <input id="birth-date" type="date" name="birth-date" aria-describedby="birth-date-error">
+  <p id="birth-date-error" data-artui-error-message>This date is already booked.</p>
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Datepicker
   label="Birth date"
   value={date}
   onChange={setDate}
-  error={serverError}
+  error="This date is already booked."
 />
 ```
-
-The `error` prop renders below the input and connects via `aria-describedby`.
-
-### Non-visible label
-
-```tsx
-<Datepicker aria-label="Date of birth" value={date} onChange={setDate} />
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker v-model="date" label="Birth date" error="This date is already booked." />
+</template>
 ```
+</Only>
+</FrameworkExamples>
 
-Use when a visible label would be redundant. Mutually exclusive with `label` and `aria-labelledby`.
+</Example>
+
+## Do and don't
+
+<Dont title="Omit the label">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-datepicker>
+  <input type="date" name="dob">
+</artui-datepicker>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Datepicker value={date} onChange={setDate} /> {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Datepicker v-model="date" /> <!-- type error -->
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+</PageTab>
+<PageTab label="API">
 
 ## API
 
+### Datepicker element
+
+Attributes and children of `<artui-datepicker>`, the same in every framework.
+
+<PropsTable
+  rows={[
+    {
+      name: 'locale',
+      type: 'string',
+      default: 'browser language',
+      description: 'Calendar language and first weekday, not the typed format; leaving it off is recommended.',
+    },
+    {
+      name: 'week-start',
+      type: "'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'",
+      default: "the locale's first day",
+      description: "Lowercase day name that overrides the locale's first day; other values are reported.",
+    },
+    {
+      name: 'value',
+      type: 'string (YYYY-MM-DD)',
+      description: 'A change is written to the input; put the starting date on the input.',
+    },
+    {
+      name: 'disabled-dates',
+      type: 'string',
+      description: 'Space-separated YYYY-MM-DD days the calendar disables; set it in artui-month-change.',
+    },
+    {
+      name: '<input type="date">',
+      type: 'one child',
+      description: 'Keeps min, max, required, disabled and readonly; needs exactly one label source.',
+    },
+    {
+      name: 'data-artui-error-message',
+      type: 'optional child element',
+      description: "Receives validation messages; its id must be in the input's aria-describedby.",
+    },
+  ]}
+/>
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `input` | the input | None. Fired while the user types, and after a pick. |
+| `change` | the input | None. Fired when the user changes the date, and after a pick. |
+| `artui-month-change` | `<artui-datepicker>`, bubbles | `{ start: string, end: string }` (`MonthChangeDetail`): the first and last visible day, before a month is drawn. |
+
+### Datepicker
+
 <RegistryPropsTable component="Datepicker" />
 
-## Keyboard
+<Only framework="vue">
 
-Calendar popup follows the [WAI-ARIA APG Date Picker Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
+In Vue, bind with `v-model` instead of `value` and `onChange`; a `value` attribute is a type error.
+
+</Only>
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
 
 <KeyTable
   rows={[
+    { keys: ['Tab'], action: 'Move from the date input to the calendar button. In the calendar: move between the previous-month, next-month and close buttons and the focused day' },
+    { keys: ['Enter', 'Space'], action: 'On the calendar button: open the calendar. In the calendar: pick the focused day unless it is disabled, close and return focus to the calendar button' },
     { keys: ['Arrow Left'], action: 'Previous day' },
     { keys: ['Arrow Right'], action: 'Next day' },
     { keys: ['Arrow Up'], action: 'Previous week' },
     { keys: ['Arrow Down'], action: 'Next week' },
-    { keys: ['Home'], action: 'First day of the current month' },
-    { keys: ['End'], action: 'Last day of the current month' },
-    { keys: ['Page Up'], action: 'Previous month' },
-    { keys: ['Page Down'], action: 'Next month' },
-    { keys: ['Enter'], action: 'Select focused day, close popup, return focus to trigger' },
-    { keys: ['Space'], action: 'Select focused day, close popup, return focus to trigger' },
-    { keys: ['Escape'], action: 'Close popup without selecting' },
-    { keys: ['Tab'], action: 'Cycle: prev-month → next-month → close button' },
+    { keys: ['Home'], action: 'First day of the month' },
+    { keys: ['End'], action: 'Last day of the month' },
+    { keys: ['Page Up'], action: 'Same day in the previous month, or its last day when the month is shorter' },
+    { keys: ['Page Down'], action: 'Same day in the next month, or its last day when the month is shorter' },
+    { keys: ['Escape'], action: 'Close the calendar without picking and return focus to the calendar button' },
   ]}
 />
 
-## Accessibility
+### WCAG
 
 <RegistryAccessibility component="Datepicker" />
 
-## Do
+### Validation messages
 
-<Do title="Provide a label">
-```tsx
-<Datepicker label="Date of birth" value={date} onChange={setDate} />
-```
-</Do>
+| Message | When |
+| --- | --- |
+| `Enter a date.` | The input is `required` and empty. |
+| `Enter a complete, valid date.` | The browser reports the typed date as incomplete or invalid (`badInput`). |
+| `Enter a date on or after January 1, 2026.` | The date is before `min`, formatted with `locale`. |
+| `Enter a date on or before December 31, 2026.` | The date is after `max`, formatted with `locale`. |
 
-<Do title="Use isDateDisabled for custom rules">
-```tsx
-<Datepicker
-  label="Delivery date"
-  value={date}
-  onChange={setDate}
-  isDateDisabled={(d) => isHoliday(d) || d.getDay() === 0}
-/>
-```
-</Do>
+### Development checks
 
-## Don't
+<Reference summary="Development checks: 10 messages">
 
-<Dont title="Omit the label">
-```tsx
-<Datepicker value={date} onChange={setDate} /> {/* compile error */}
-```
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs an <input type="date"> inside it.` | None | No date input. |
+| `It wraps one date input. Give each <input type="date"> its own <artui-datepicker>.` | None | Two or more date inputs. |
+| `The date input has both aria-label and aria-labelledby. Keep one of them.` | 4.1.2 | Both attributes on the input. |
+| `The date input has both a <label> and aria-label. Keep one: aria-label replaces the visible label for screen readers.` | 2.5.3 | A `<label>` plus `aria-label`, or plus an `aria-labelledby` that does not point at it; the message then names `aria-labelledby`. |
+| `The date input has aria-labelledby="dob-label", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | The input's `aria-labelledby` points at nothing. |
+| `The date input has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | The input has no name source. |
+| `The date input is named "image" by its <label>, which says nothing. Write a name that says what it is for.` | 4.1.2 | The label is empty or a placeholder; for `aria-label` it reads `by its aria-label`. |
+| `The error message needs an id that the date input lists in aria-describedby.` | 3.3.1 | The message element has no `id`, or the input does not list it. |
+| `locale="nl_BE" is not a valid BCP-47 language tag. Use a tag such as "nl-BE", or remove it to follow the browser language.` | None | `locale` is not a valid tag; the browser language is used. |
+| `week-start="Monday" is not a day of the week. Use sunday, monday, tuesday, wednesday, thursday, friday or saturday, in lowercase, or remove it to start the week on the first day of the locale.` | None | `week-start` is not a lowercase day name; the locale's first day is used. |
 
-Omitting all three label sources is a TypeScript compile error.
-</Dont>
+</Reference>
 
-<Dont title="Combine label sources">
-```tsx
-<Datepicker label="Date" aria-label="Date" value={date} onChange={setDate} /> {/* compile error */}
-```
-
-`label`, `aria-label`, and `aria-labelledby` are mutually exclusive.
-</Dont>
+</PageTab>
+</PageTabs>

@@ -3,10 +3,14 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Select",
   description:
-    "Accessible dual-mode select control built on native HTML elements. Single mode renders a real styled <select>: platform provides all a11y for free. Multi mode renders a hidden <select multiple> as the form/value source of truth, paired with a unified Control field: chips (inline), a disclosure trigger button, an optional clear-all button, and a decorative caret: all siblings inside one bordered container. Selection is communicated via removable chips and aria-live announcements. Full keyboard contract per APG Listbox, compile-time accessible-name enforcement via AccessibleNameProps, and dev-overlay runtime guards for empty content, empty labels, and duplicate values.",
+    "The <artui-select> custom element wraps a native <select>, which stays the form control and holds the selection. Single mode keeps the styled native <select> and only checks how it is used. Multi mode (<select multiple>) draws a field with removable chips, a trigger and a listbox in the element's shadow root, writes every change back to the options and announces it through a polite live region; the native <select multiple> shows until the script runs and still submits with its form. In React a select without an accessible name is a type error, and in Vue a single select without one; in development the element reports missing names, missing or blank options, unnamed groups, duplicate values and a remove-label without {label} in every framework.",
   status: "stable",
-  files: ["select.tsx", "select.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["select-element.ts", "select-styles.ts", "select-view.ts", "select.css"],
+  frameworks: {
+    react: { files: ["react/select.tsx"], registryDependencies: ["lib/use-element-event.ts"] },
+    vue: { files: ["vue/select-content.vue", "vue/select-control.vue", "vue/select-group.vue", "vue/select-option.vue", "vue/select.vue"] },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/live-region.ts", "lib/roving-focus.ts", "lib/shadow.ts", "lib/visually-hidden.ts", "lib/wcag.ts"],
   props: [
     {
       name: "multiple",
@@ -14,14 +18,14 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "false",
       description:
-        "When true, switches to multi-select mode: renders a hidden <select multiple> and a custom ARIA listbox UI with Control, Content, and optional Group subcomponents. When absent or false, renders a plain native <select>.",
+        "Switches to multi mode: a chip field and listbox over a <select multiple>.",
     },
     {
       name: "value",
       type: "string (single) | readonly string[] (multi)",
       required: false,
       description:
-        "Controlled value. A single string in single mode; an array of strings in multi mode. Pair with onValueChange.",
+        "Controlled value: a string, or an array in multi mode (Vue: v-model).",
     },
     {
       name: "defaultValue",
@@ -34,27 +38,33 @@ export const meta: ComponentMeta = {
       name: "onValueChange",
       type: "(value: string) => void (single) | (value: readonly string[]) => void (multi)",
       required: false,
-      description: "Called whenever the selection changes.",
+      description: "Called when the user changes the selection; multi values come in option order.",
     },
     {
       name: "name",
       type: "string",
       required: false,
       description:
-        "HTML name attribute forwarded to the native <select> (single) or hidden <select multiple> (multi) for form submission.",
+        "Name of the native <select>, so the selection submits with its form.",
     },
     {
       name: "open",
       type: "boolean",
       required: false,
       description:
-        "Multi mode only. When provided, puts the listbox into controlled-open mode. Pair with onOpenChange.",
+        "Multi mode only; opens or closes the listbox (Vue: v-model:open).",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
       required: false,
-      description: "Multi mode only. Called when the panel open state changes.",
+      description: "Multi mode only; called when the user opens or closes the listbox.",
+    },
+    {
+      name: "className",
+      type: "string",
+      required: false,
+      description: "Single mode only: class on the native <select> (Vue: class, in both modes).",
     },
     {
       name: "disabled",
@@ -62,40 +72,40 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "false",
       description:
-        "Disables the native select (single mode) or the trigger and all chip remove/clear-all buttons (multi mode).",
+        "Disables the select, and in multi mode its trigger and buttons.",
     },
     {
       name: "aria-label",
       type: "AccessibleText",
       required: false,
       description:
-        "Single mode only. Accessible name for the native <select>. Exactly one of aria-label or aria-labelledby is required: compile error otherwise.",
+        "Single mode only; exactly one of aria-label or aria-labelledby is required.",
     },
     {
       name: "aria-labelledby",
       type: "string",
       required: false,
       description:
-        "Single mode only. ID of an external element that labels the native <select>.",
+        "Single mode only; id of the element that names the <select>.",
     },
     {
       name: "Control.aria-label",
       type: "AccessibleText",
       required: false,
       description:
-        "Accessible name for the trigger button inside the field. Exactly one of aria-label, aria-labelledby, or children is required: compile error otherwise.",
+        "Name of the multi select; exactly one of aria-label, aria-labelledby or text is required.",
     },
     {
       name: "Control.aria-labelledby",
       type: "string",
       required: false,
-      description: "ID of an external element that labels the trigger button.",
+      description: "Id of the element that names the multi select.",
     },
     {
       name: "Control.children",
       type: "AccessibleText",
       required: false,
-      description: "Visible text label rendered inside the trigger button.",
+      description: "Visible label text, rendered as a <label> before the field (Vue: the slot).",
     },
     {
       name: "Control.placeholder",
@@ -103,14 +113,15 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: '"Select options"',
       description:
-        "Text shown inside the trigger button when nothing is selected. Hidden when chips are present.",
+        "Text in the field while nothing is selected.",
     },
     {
       name: "Control.removeLabel",
       type: "(label: string) => string",
       required: false,
+      defaultValue: '(label) => `Remove ${label}`',
       description:
-        "Customise the remove button's accessible name per chip. Defaults to `Remove ${label}`.",
+        "Names each chip's remove button; called once with \"{label}\", so only wrap it in text.",
     },
     {
       name: "Control.showClearAll",
@@ -118,133 +129,138 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "false",
       description:
-        "When true, renders a clear-all button at the right of the field (left of the caret). Only visible when at least one option is selected.",
+        "Shows a clear-all button while at least one option is selected.",
     },
     {
       name: "Control.clearAllLabel",
       type: "string",
       required: false,
       defaultValue: '"Clear all selections"',
-      description: "Accessible name for the clear-all button.",
+      description: "Accessible name of the clear-all button.",
     },
     {
       name: "Control.className",
       type: "string",
       required: false,
-      description: "Additional CSS class on the control field container.",
+      description: "Class on <artui-select>; style the field with artui-select::part(control).",
     },
     {
       name: "Content.children",
       type: "ReactNode",
       required: true,
       description:
-        "Select.Option and Select.Group elements. An empty Content triggers a dev overlay (WCAG 1.3.1).",
+        "Options and groups of the multi select.",
     },
     {
       name: "Content.className",
       type: "string",
       required: false,
-      description: "Additional CSS class on the listbox panel.",
+      description: "Not rendered; style the listbox with artui-select::part(listbox).",
     },
     {
       name: "Option.value",
       type: "string",
       required: true,
       description:
-        "Unique identifier for this option. Duplicate values trigger a dev overlay (WCAG 4.1.2). In single mode maps to a native <option>; in multi mode maps to both a native <option> and an ARIA option div.",
+        "Value of the option; must be unique.",
     },
     {
       name: "Option.children",
       type: "ReactNode",
       required: true,
       description:
-        "Visible label. Empty or whitespace-only children trigger a dev overlay (WCAG 1.3.1).",
+        "Visible label; must not be blank.",
     },
     {
       name: "Option.disabled",
       type: "boolean",
       required: false,
       description:
-        "Marks the option as disabled. In single mode sets the native disabled attribute. In multi mode sets aria-disabled and excludes the option from keyboard navigation.",
+        "Disables the option, in both modes.",
     },
     {
       name: "Option.className",
       type: "string",
       required: false,
-      description: "Additional CSS class on the option element (multi mode custom panel only).",
+      description: "Class on the native <option>; multi-mode rows use artui-select::part(option).",
     },
     {
       name: "Group.label",
       type: "string",
       required: true,
       description:
-        "Group heading. In single mode maps to <optgroup label>; in multi mode becomes role=group aria-label and a visible (aria-hidden) header. Empty label triggers a dev overlay (WCAG 1.3.1).",
+        "Name of the group; must not be empty.",
     },
     {
       name: "Group.disabled",
       type: "boolean",
       required: false,
       description:
-        "Disables the entire group. In single mode sets the disabled attribute on <optgroup>; in multi mode individual Option children must also be marked disabled for keyboard exclusion.",
+        "Disables every option in the group.",
     },
     {
       name: "Group.children",
       type: "ReactNode",
       required: true,
-      description: "Select.Option elements inside this group.",
+      description: "Options in this group.",
     },
     {
       name: "Group.className",
       type: "string",
       required: false,
-      description: "Additional CSS class on the group container (multi mode custom panel only).",
+      description: "Class on the native <optgroup>; multi-mode groups don't get it.",
     },
   ],
   accessibility: [
     {
       wcag: "1.3.1",
       description:
-        "Selected options are communicated outside the listbox via removable chips inline in the Control field; each chip's remove button has an accessible name derived from the option label (default: 'Remove <label>', customisable via removeLabel). A visually-hidden aria-live=polite region announces every selection change ('Belgium added, 3 selected') and clear-all ('All selections cleared'). Dev overlays fire for: empty Content, empty/whitespace Option labels, empty Group labels. Option groups are conveyed semantically as role=group with aria-label in the custom panel and <optgroup label> in the hidden native select.",
+        "Multi mode shows the selection as chips with named remove buttons. Each group is a named role=\"group\".",
     },
     {
       wcag: "2.1.1",
       description:
-        "Single mode: keyboard fully delegated to the native <select>. Multi mode: Arrow Down/Up move focus between options (no wrap, APG Listbox); Home/End jump to first/last; Space or Enter toggle selection without closing; Escape closes and returns focus to trigger; Tab closes naturally; printable-character typeahead jumps to first match; Backspace on the trigger removes the last chip. All selection changes route through onValueChange (onChange-driven, registry masked-input rule).",
+        "Single mode is the native select. Multi mode has arrow keys, Home, End, typeahead, and Space or Enter to toggle.",
     },
     {
       wcag: "2.4.3",
       description:
-        "Focus moves to the first focusable option when the multi-mode panel opens. Escape and Tab return focus to the trigger. Clear-all moves focus to the trigger after clearing. When the last chip is removed (via remove button or Backspace), focus is rescued to the trigger.",
+        "Opening the listbox focuses its first enabled option; Escape returns focus to the trigger.",
     },
     {
       wcag: "2.4.7",
       description:
-        "Focus indicators: the Control field shows a :focus-within outline scoped to :has(.artui-select-trigger:focus-visible), so only keyboard focus (not mouse clicks) triggers the ring. Individual chip remove buttons and the clear-all button have :focus-visible outlines. All indicators are visible in Windows High Contrast Mode via the forced-colors @media block.",
+        "The select, chips, buttons and options show an outline on :focus-visible.",
     },
     {
       wcag: "2.5.5",
       description:
-        "All interactive elements have a minimum 44px touch target: native select (min-height), Control field (min-height 44px), chip remove buttons (padding), clear-all button (padding). The trigger fills the remaining field width, enlarging the click area proportionally.",
+        "The native select and the multi-mode field are at least 44 px high.",
+    },
+    {
+      wcag: "2.5.3",
+      description:
+        "In development the element reports a <select> with both a <label> and aria-label.",
     },
     {
       wcag: "3.2.2",
       description:
-        "Toggling an option in multi mode never causes an unexpected context change: onValueChange is a local state update only and the panel stays open.",
+        "Toggling an option keeps the listbox open and focus on the option.",
     },
     {
       wcag: "4.1.2",
       description:
-        "Single mode: the native <select> carries role, name, and value automatically. Accessible name enforced at compile time. Multi mode: the trigger inside Control carries aria-haspopup=listbox, aria-expanded, aria-controls; accessible name enforced at compile time via AccessibleNameProps on Control. Custom panel carries role=listbox, aria-multiselectable=true, aria-labelledby. Each custom Option carries role=option and explicit aria-selected (true or false, never omitted). Hidden <select multiple> stays in sync for form submission. The Control container is a presentational div: no interactive nesting violations. Dev overlays fire for duplicate option values and empty content.",
+        "Single mode is the native select. Multi mode exposes a listbox trigger, a multiselectable listbox and selected options.",
     },
     {
       wcag: "4.1.3",
       description:
-        "A visually-hidden role=status region with aria-live=polite and aria-atomic=true announces all selection changes and clear-all to screen readers.",
+        "A polite live region announces each change, such as \"Belgium added, 2 selected\".",
     },
     {
       wcag: "1.4.11",
       description:
-        "CSS uses system color tokens (Canvas, ButtonFace, Highlight, ButtonText) in the forced-colors @media block, preserving 3:1 non-text contrast in Windows High Contrast Mode.",
+        "In forced-colors mode the borders and the selected state use system colors.",
     },
   ],
   examples: [
@@ -262,7 +278,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "Multi mode: basic uncontrolled",
-      description: "Unified control field with removable chips and a custom listbox.",
+      description: "A field with removable chips and a listbox, drawn by the element over a <select multiple>.",
       code: `<Select multiple defaultValue={["be"]} onValueChange={setCountries}>
   <Select.Control aria-label="Countries" />
   <Select.Content>
@@ -304,7 +320,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "Multi mode: controlled",
-      description: "External state manages the selection.",
+      description: "External state holds the selection. onValueChange lists the selected values in option order.",
       code: `const [countries, setCountries] = useState<readonly string[]>(['be']);
 
 <Select multiple value={countries} onValueChange={setCountries}>
@@ -317,7 +333,8 @@ export const meta: ComponentMeta = {
     },
     {
       name: "Multi mode: custom remove label (i18n)",
-      description: "Override the remove-button accessible name for localisation.",
+      description:
+        "Translate the remove-button name. removeLabel is called once with the text {label} and the result becomes the remove-label template, so build a plain string around label.",
       code: `<Select multiple defaultValue={["be"]} onValueChange={setCountries}>
   <Select.Control
     aria-label="Pays"
@@ -328,6 +345,59 @@ export const meta: ComponentMeta = {
   </Select.Content>
 </Select>`,
     },
+    {
+      name: "Vue",
+      description:
+        "Import the parts from the Vue layer files the CLI writes (select.vue, select-option.vue, select-group.vue, select-control.vue, select-content.vue). v-model holds a string in single mode and an array in multi mode; v-model:open holds the multi-mode listbox. class on Select goes to the <select>. vue-tsc rejects a single select without aria-label or aria-labelledby, aria-label on a multi Select, and a v-model of the wrong type for the mode. A SelectControl without a name compiles, because a slot cannot be required; the element reports it in development. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import { ref } from 'vue';
+
+import Select from '@/components/ui/vue/select.vue';
+import SelectContent from '@/components/ui/vue/select-content.vue';
+import SelectControl from '@/components/ui/vue/select-control.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+
+const country = ref('be');
+const countries = ref<string[]>(['be']);
+</script>
+
+<template>
+  <Select v-model="country" aria-label="Country">
+    <SelectOption value="be">Belgium</SelectOption>
+    <SelectOption value="nl">Netherlands</SelectOption>
+  </Select>
+
+  <Select v-model="countries" multiple name="countries">
+    <SelectControl aria-label="Countries" show-clear-all />
+    <SelectContent>
+      <SelectOption value="be">Belgium</SelectOption>
+      <SelectOption value="nl">Netherlands</SelectOption>
+    </SelectContent>
+  </Select>
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Wrap one native <select> in <artui-select> and import select-element.ts once in your bundle. The same markup works in Svelte and Angular templates; in Svelte write the remove-label template as a string expression, remove-label={'Remove {label}'}, because Svelte reads braces as an expression. Name the <select> with aria-label, aria-labelledby or a <label for>. A single <select> stays the native control. With multiple, the native list shows until the script runs; the element then draws the field and listbox, and the <select> keeps submitting with its form. Host attributes, multiple only: open, placeholder, show-clear-all, clear-all-label and remove-label (a template with {label}). Events: input and change on the <select> after every change, and artui-open-change on the host, detail { open: boolean }, when the user opens or closes the listbox. Script that sets option.selected should dispatch change on the <select> so the element redraws.",
+      code: `<label for="country">Country</label>
+<artui-select>
+  <select id="country" name="country">
+    <option value="be">Belgium</option>
+    <option value="nl">Netherlands</option>
+  </select>
+</artui-select>
+
+<artui-select placeholder="Pick countries" show-clear-all remove-label="Remove {label}">
+  <select multiple name="countries" aria-label="Countries">
+    <optgroup label="Benelux">
+      <option value="be" selected>Belgium</option>
+      <option value="nl">Netherlands</option>
+    </optgroup>
+    <option value="fr" disabled>France</option>
+  </select>
+</artui-select>`,
+    },
   ],
   related: ["DropdownMenu"],
   donts: [
@@ -336,35 +406,47 @@ export const meta: ComponentMeta = {
   <Select.Option value="be">Belgium</Select.Option>
 </Select>`,
       reason:
-        "Single mode with no accessible name. Compile error: aria-label or aria-labelledby is required so screen reader users know what the control is for.",
+        "Single mode with no accessible name. A type error in React and Vue: aria-label or aria-labelledby is required so screen reader users know what the control is for.",
     },
     {
       code: `<Select.Control />`,
       reason:
-        "No accessible name on Control. Compile error: every multi-mode Control must have aria-label, aria-labelledby, or children.",
+        "No accessible name on Control. A type error in React: every multi-mode Control must have aria-label, aria-labelledby, or children. Vue's SelectControl cannot require its slot, so there the element reports the missing name in development.",
     },
     {
       code: `<Select.Content>{false}</Select.Content>`,
       reason:
-        "Empty Content. A dev overlay fires with WCAG 1.3.1. A listbox with no options gives keyboard and screen reader users nothing to interact with.",
+        "No options. In development the element reports \"The <select> has no options\" (WCAG 1.3.1). A listbox with no options gives keyboard and screen reader users nothing to interact with.",
     },
     {
       code: `<Select.Option value="x">{"  "}</Select.Option>`,
       reason:
-        "Whitespace-only label. A dev overlay fires with WCAG 1.3.1. Screen readers announce nothing useful for this option.",
+        "Whitespace-only label. In development the element reports an option without text (WCAG 1.3.1). Screen readers announce nothing useful for this option.",
     },
     {
       code: `<Select.Option value="x">A</Select.Option>
 <Select.Option value="x">B</Select.Option>`,
       reason:
-        "Duplicate value. A dev guard logs with WCAG 4.1.2. Duplicate values make selection state ambiguous for both the UI and assistive technology.",
+        "Duplicate value. In development the element reports it (WCAG 4.1.2). Duplicate values make the selection ambiguous for the form and for assistive technology.",
     },
     {
       code: `<Select.Group label="">
   <Select.Option value="be">Belgium</Select.Option>
 </Select.Group>`,
       reason:
-        "Empty group label. A dev overlay fires with WCAG 1.3.1. Screen readers cannot identify the group.",
+        "Empty group label. This compiles, but in development the element reports an <optgroup> without a label (WCAG 1.3.1). Screen readers cannot identify the group.",
+    },
+    {
+      code: `<Select.Control aria-label="Countries" removeLabel={() => "Remove"} />`,
+      reason:
+        "Every remove button would get the same name. The result has no {label}, so the element reports it in development (WCAG 4.1.2).",
+    },
+    {
+      code: `<Select aria-label="Country">
+  <Select.Control aria-label="Country" />
+</Select>`,
+      reason:
+        "Select.Control and Select.Content belong to multi mode. This compiles, but Select.Control throws when it renders outside <Select multiple>, as SelectControl and SelectContent do in Vue. In single mode put Option and Group directly in the root.",
     },
   ],
 };

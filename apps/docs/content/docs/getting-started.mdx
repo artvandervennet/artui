@@ -1,121 +1,191 @@
 ---
 title: Getting started
-description: Install the CLI, initialise a registry config, and add your first Artui component.
+description: Install the CLI and add your first Artui component.
 ---
 
-Artui is distributed shadcn-style: there is no runtime package. The CLI copies
-component source into your repo, where it becomes yours to edit.
+Artui has no runtime package. The CLI copies each component's source into your repo, and the code is yours. Pick your framework in the menu at the top of the page.
 
 ## Prerequisites
 
 - Node.js 20+
-- A React 18 or 19 project (Next.js, Remix, Vite, plain CRA, or anything that
-  understands TSX)
+- A build that compiles TypeScript and bundles CSS imports, such as Vite, the Angular CLI, Next.js or Remix
+- Safari 26.2, Chrome or Edge 135, or Firefox 144. Older browsers get no fallback.
+- React 19 for the React layer, Vue 3.5.41+ for the Vue layer. The examples are tested with Svelte 5 and Angular 22.
 
 ## 1. Initialise your project
 
 From the root of your app:
 
 ```bash
-npx artui@latest init
+npx @artui/cli@latest init
 ```
 
-Or, if you prefer to install the CLI once for all projects:
+Or install the CLI once for all projects:
 
 ```bash
 npm install -g @artui/cli
 artui init
 ```
 
-This writes a `components.json` that pins the registry URL and a version. The
-version pin guarantees `artui add ...` will install the same source today as
-six months from now.
+`init` asks your framework (it detects it), where files go, and which components to add. It writes `components.json`. To pin a registry version, set `version` in that file.
 
 ## 2. Add a component
 
 ```bash
 # via npx
-npx artui@latest add accordion
+npx @artui/cli@latest add accordion
 
 # or globally installed CLI
 artui add accordion
 ```
 
-The CLI copies the component's `.tsx` + `.css` and any shared lib files into
-your project. Everything lands in `components/` (or whatever you configured)
-and is yours to modify.
+Name several at once (`add accordion dialog`), or leave the name out to pick from a list. `artui list` shows them all. A file you changed is never replaced without asking.
 
-## 3. Use it
-
-```tsx
-import { Accordion } from '@/components/accordion';
-
-<Accordion headingLevel={3}>
-  <Accordion.Item value="shipping">
-    <Accordion.Header>
-      <Accordion.Trigger>Shipping and delivery</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Orders ship within 2 business days.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-</Accordion>
-```
-
-If you forget `headingLevel`, leave a trigger empty, or pass a placeholder
-string like `"image"`, TypeScript will refuse to compile. That is the point of
-Artui: the accessible path is the only path that builds.
-
-## 4. Lint your components
-
-`artui lint` runs [eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y)
-recommended rules against your components directory. It catches runtime-level
-accessibility issues that TypeScript alone can't prevent — incorrect ARIA
-attribute usage, interactive elements without an accessible name derived from
-dynamic content, and similar violations.
-
-First, install the peer dependencies in your project:
+## 3. Keep components up to date
 
 ```bash
-pnpm add -D eslint eslint-plugin-jsx-a11y
+artui info     # what is installed, and what differs from the registry
+artui diff     # the changes, line by line
+artui update   # take the new versions; asks before replacing a file you changed
 ```
 
-Then run the linter:
+[Framework setup](/docs/how-to/framework-setup#files) lists the files it writes.
 
-```bash
-# via npx
-npx artui@latest lint
+## 4. Use it
 
-# or globally installed CLI
-artui lint
+<Only framework="html svelte angular">
+
+Copy `artui-tokens.css` into your project. Import it and `accordion-element.ts` from your entry file, then write the markup. [Framework setup](/docs/how-to/framework-setup#tokens) shows how.
+
+</Only>
+
+<Only framework="vue">
+
+Copy `artui-tokens.css` into your project and import it from your entry file. Import each part from its `.vue` file. [Framework setup](/docs/how-to/framework-setup#tokens) shows how.
+
+</Only>
+
+<Only framework="react">
+
+Import the component. [Framework setup](/docs/how-to/framework-setup#tokens) shows where the tokens go.
+
+</Only>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-accordion>
+  <h3>
+    <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
+  </h3>
+  <div id="shipping-panel" data-value="shipping" hidden="until-found">
+    <p>Orders ship within 2 business days.</p>
+  </div>
+</artui-accordion>
 ```
+</Only>
+<Only framework="react">
+```tsx title="faq.tsx"
+import { Accordion } from '@/components/ui/react/accordion';
 
-Options:
+export function Faq() {
+  return (
+    <Accordion headingLevel={3}>
+      <Accordion.Item value="shipping">
+        <Accordion.Header>
+          <Accordion.Trigger>Shipping and delivery</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Orders ship within 2 business days.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Faq.vue"
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
 
-- `--fix` — auto-fix violations where possible
-- `--path <dir>` — override the directory to lint (defaults to the `paths.components` value from `components.json`)
+<template>
+  <Accordion :heading-level="3">
+    <AccordionItem value="shipping">
+      <AccordionHeader>
+        <AccordionTrigger>Shipping and delivery</AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel>
+        <p>Orders ship within 2 business days.</p>
+      </AccordionPanel>
+    </AccordionItem>
+  </Accordion>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Faq.svelte"
+<artui-accordion>
+  <h3>
+    <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
+  </h3>
+  <div id="shipping-panel" data-value="shipping" hidden="until-found">
+    <p>Orders ship within 2 business days.</p>
+  </div>
+</artui-accordion>
+```
+</Only>
+<Only framework="angular">
+```ts title="faq.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-faq',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-accordion>
+      <h3>
+        <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
+      </h3>
+      <div id="shipping-panel" data-value="shipping" hidden="until-found">
+        <p>Orders ship within 2 business days.</p>
+      </div>
+    </artui-accordion>
+  `,
+})
+export class Faq {}
+```
+</Only>
+</FrameworkExamples>
+
+<Only framework="react">
+
+Leave out `headingLevel` or a trigger's name, and TypeScript refuses to compile.
+
+</Only>
+
+<Only framework="vue">
+
+Leave out `heading-level`, and `vue-tsc` refuses to compile. `vite build` does not run it.
+
+</Only>
+
+<Only framework="html svelte angular">
+
+In development, misuse turns the element red and logs the WCAG criterion. See [development checks](/docs/how-to/framework-setup#development-checks).
+
+</Only>
 
 ## Next
 
 <FeatureGrid>
-  <CardLink
-    href="/docs/components/accordion"
-    title="Accordion"
-    description="Native <details>/<summary> with APG keyboard navigation."
-  />
-  <CardLink
-    href="/docs/components/dialog"
-    title="Dialog"
-    description="Native <dialog> with focus trap and scroll lock."
-  />
-  <CardLink
-    href="/docs/components/image"
-    title="Image"
-    description="Alt text enforced at compile time, with decorative escape hatch."
-  />
-  <CardLink
-    href="/docs/faq"
-    title="Why accessibility-first?"
-    description="The contract this library promises and why it matters."
-  />
+  <CardLink href="/docs/components/accordion" title="Accordion" description="A real heading per item." />
+  <CardLink href="/docs/components/dialog" title="Dialog" description="Native <dialog> with invoker commands." />
+  <CardLink href="/docs/components/image" title="Image" description="Alt text required." />
+  <CardLink href="/docs/faq" title="FAQ" description="Distribution, versions and scope." />
 </FeatureGrid>

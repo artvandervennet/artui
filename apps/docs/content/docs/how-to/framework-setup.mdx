@@ -1,101 +1,280 @@
 ---
 title: Framework setup
-description: Wire Artui into Next.js App Router, Vite, or Remix, from initialisation through importing styles and handling React Server Components.
+description: Load Artui's elements and tokens in plain HTML, React, Vue, Svelte or Angular.
 ---
 
-Artui works in any project that understands TSX. The CLI copies component source into your repo, so there is no runtime package to install and no peer-dependency conflict to manage.
+Run [Getting started](/docs/getting-started) first.
 
-## Step 1: initialise
+## Config
 
-Run `init` once from your project root:
+`init` records the first of `react`, `vue`, `svelte` or `@angular/core` it finds in your `package.json`, or `html` when it finds none. With `--yes` in a project without a framework:
 
-```bash
-npx artui@latest init
-```
-
-This writes `components.json`, which pins the registry URL and a version. Every later `add` call reads from that file.
-
-## Step 2: add components
-
-```bash
-npx artui@latest add accordion dialog slider
-```
-
-Components land in the directory you configured (default: `components/`). Each one is a `.tsx` + `.css` pair, plus any shared lib files they depend on, such as `lib/dev-overlay.tsx` and `lib/a11y-types.ts`.
-
-## Step 3: import the styles
-
-Artui ships its design tokens in a standalone CSS file. Import it once in your global stylesheet, before any of your own rules:
-
-```css
-/* globals.css or app/global.css */
-@import 'artui-tokens.css';
-```
-
-Each component's CSS is pulled in by the component file itself through a side-effect `import './accordion.css'` in the TSX, so you never import component CSS manually.
-
-## Next.js App Router
-
-Artui components use React hooks (`useState`, `useEffect`, `useRef`), so they cannot run as React Server Components. The CLI does **not** add `"use client"` to the copied files. Add it yourself at the top of any copied component you intend to use in the App Router:
-
-```tsx
-'use client';
-// registry/components/accordion/accordion.tsx: add this as the first line
-```
-
-You can also wrap the component at the point of use:
-
-```tsx
-// app/faq/page.tsx
-import { Accordion } from '@/components/accordion';
-
-// Accordion is a Client Component; rendering it inside a Server Component page is fine.
-export default function FaqPage() {
-  return (
-    <main>
-      <h1>Frequently asked questions</h1>
-      <Accordion headingLevel={2}>
-        <Accordion.Item value="shipping">
-          <Accordion.Header>
-            <Accordion.Trigger>Shipping</Accordion.Trigger>
-          </Accordion.Header>
-          <Accordion.Panel>
-            <p>Orders ship within 2 business days.</p>
-          </Accordion.Panel>
-        </Accordion.Item>
-      </Accordion>
-    </main>
-  );
+```json
+{
+  "$schema": "https://artui.vandervennet.art/schema.json",
+  "registry": "https://artui.vandervennet.art/registry.json",
+  "paths": {
+    "components": "components/ui",
+    "lib": "lib/artui",
+    "hooks": "hooks/artui"
+  },
+  "style": "app/globals.css",
+  "framework": "html"
 }
 ```
 
-Next.js treats the subtree containing `Accordion` as a client boundary automatically. To avoid marking a whole page as a client boundary, create a thin wrapper:
+A file without `framework` counts as `react`. Edit the field to change it.
+
+## Files
+
+With the default paths, `add accordion` writes:
+
+- `components/ui/accordion-element.ts` and `components/ui/accordion.css`, in every project
+- `components/ui/react/accordion.tsx`, in React projects
+- `components/ui/vue/accordion.vue`, one file per part and `lib/artui/vue/use-required-inject.ts`, in Vue projects
+- shared files such as `artui-element.ts`, `dev-report.ts` and `dev-report.css` in `lib/artui/`
+
+Paths are relative to where you run the CLI, not to `src/`.
+
+<Only framework="react">
+
+The docs import from `@/components/ui/react/<name>`. Adjust that path to your `paths.components`.
+
+</Only>
+
+<Only framework="vue">
+
+The docs import from `@/components/ui/vue/<file>.vue`. In a create-vue project `@` maps to `src/`, so `src/App.vue` imports `../components/ui/vue/accordion.vue`.
+
+</Only>
+
+### Upgrading from the React components
+
+`add` leaves your old `accordion.tsx` and `lib/dev-overlay.tsx` in place. Import from `react/accordion.tsx`, then delete them.
+
+## Tokens
+
+Copy [`registry/styles/artui-tokens.css`](https://github.com/artvandervennet/artui/blob/main/registry/styles/artui-tokens.css) into your project, for example to `src/artui-tokens.css`. The CLI does not copy it yet.
+
+## Load the elements
+
+Your build must compile TypeScript and bundle CSS imports. Importing an element file registers its tag.
+
+<FrameworkExamples>
+<Only framework="html">
+
+Import the tokens and each element once from your entry file. Vite needs no configuration for this.
+
+```ts title="src/main.ts"
+import './artui-tokens.css';
+import '../components/ui/accordion-element';
+import '../components/ui/dialog-element';
+```
+
+```html title="index.html"
+<script type="module" src="/src/main.ts"></script>
+```
+
+</Only>
+<Only framework="react">
+
+Import the component. It loads its element and CSS.
+
+```tsx
+import { Accordion } from '@/components/ui/react/accordion';
+```
+
+Import the tokens once from your global stylesheet:
+
+```css title="app/globals.css"
+@import './artui-tokens.css';
+```
+
+Next.js, Vite and Remix need a little more: see [React frameworks](#react-frameworks).
+
+</Only>
+<Only framework="vue">
+
+Import the components from `components/ui/vue/`. Import the tokens once in `src/main.ts`:
+
+```ts title="src/main.ts"
+import { createApp } from 'vue';
+
+import './artui-tokens.css';
+import App from './App.vue';
+
+createApp(App).mount('#app');
+```
+
+`vite build` does not type-check. Run `vue-tsc --noEmit` in your build or CI, or misuse builds without an error.
+
+To write the `artui-` tags yourself, import each element file in `src/main.ts` and mark the tags as custom elements:
+
+```ts title="vite.config.ts"
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith('artui-'),
+        },
+      },
+    }),
+  ],
+});
+```
+
+</Only>
+<Only framework="svelte">
+
+Import the tokens and each element once in `src/main.ts`. Svelte needs no setting for the tags.
+
+```ts title="src/main.ts"
+import { mount } from 'svelte';
+
+import './artui-tokens.css';
+import '../components/ui/accordion-element';
+import App from './App.svelte';
+
+mount(App, { target: document.getElementById('app')! });
+```
+
+</Only>
+<Only framework="angular">
+
+Import each element once in `src/main.ts`:
+
+```ts title="src/main.ts"
+import { bootstrapApplication } from '@angular/platform-browser';
+
+import '../components/ui/accordion-element';
+import { App } from './app/app';
+import { appConfig } from './app/app.config';
+
+bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+```
+
+Add `CUSTOM_ELEMENTS_SCHEMA` to each component that uses an `artui-` tag:
+
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-faq',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './faq.html',
+})
+export class Faq {}
+```
+
+Angular ignores CSS imported from TypeScript. List the tokens and each CSS file in `angular.json`:
+
+```json title="angular.json"
+"styles": [
+  "src/artui-tokens.css",
+  "components/ui/accordion.css",
+  "lib/artui/dev-report.css",
+  "src/styles.css"
+]
+```
+
+Declare the CSS imports for TypeScript:
+
+```ts title="src/artui.d.ts"
+declare module '*.css';
+```
+
+</Only>
+</FrameworkExamples>
+
+<Only framework="html svelte angular">
+
+The tags need no type declarations. Each element file exports its event `detail` types, such as `AccordionChangeDetail`.
+
+</Only>
+
+## Development checks
+
+In development each element checks its markup. On a problem it sets `data-artui-error`, which `dev-report.css` paints red, and logs once:
+
+```
+[artui] <artui-dialog> [WCAG 4.1.2]: The dialog has no title. Add a heading inside the <dialog>, or point aria-labelledby at its title.
+```
+
+The checks report when any of these is true:
+
+- `process.env.NODE_ENV` is not `"production"`. Vite, the Angular CLI and Next.js set it at build time.
+- The page sets `globalThis.ARTUI_DEV = true`.
+- The page has `<meta name="artui-dev">`.
+
+Without a bundler, `process` does not exist. Add the meta tag before the element scripts, and remove it before you ship:
+
+```html
+<head>
+  <meta name="artui-dev">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+```
+
+## React frameworks
+
+<Only framework="html vue svelte angular">
+
+This section is for React projects.
+
+</Only>
+
+### Next.js App Router
+
+The CLI does not add `'use client'`. Add it as the first line of each copied `.tsx` file you use:
+
+```tsx
+'use client';
+// components/ui/react/accordion.tsx: the first line of the file
+```
+
+A Server Component gets `undefined` for dot parts such as `Accordion.Item` and cannot pass functions as props. Put that markup in its own client file:
 
 ```tsx
 // components/faq-accordion.tsx
 'use client';
-export { Accordion } from '@/components/accordion';
+
+import { Accordion } from '@/components/ui/react/accordion';
+
+export function FaqAccordion() {
+  return (
+    <Accordion headingLevel={2}>
+      <Accordion.Item value="shipping">
+        <Accordion.Header>
+          <Accordion.Trigger>Shipping and delivery</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Orders ship within 2 business days.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
 ```
 
-Then import `FaqAccordion` into your server page.
-
-Import `artui-tokens.css` from your root `app/layout.tsx`:
+Import the tokens from `app/layout.tsx`:
 
 ```tsx
 // app/layout.tsx
 import '@/app/globals.css';  /* globals.css imports artui-tokens.css */
 ```
 
-## Vite
+### Vite
 
-No special configuration is needed. Add the import to your entry CSS:
+Import the tokens from your entry CSS, and that CSS from `src/main.tsx`:
 
 ```css
 /* src/index.css */
-@import 'artui-tokens.css';
+@import './artui-tokens.css';
 ```
-
-Then import that stylesheet from your entry point:
 
 ```tsx
 // src/main.tsx
@@ -111,64 +290,49 @@ createRoot(document.getElementById('root')!).render(
 );
 ```
 
-The components are plain React, so no Vite plugin is required.
+### Remix
 
-## Remix
-
-Import styles in your `app/root.tsx` through Remix's `links` export:
+Load the tokens through the `links` export in `app/root.tsx`:
 
 ```tsx
 // app/root.tsx
 import type { LinksFunction } from '@remix-run/node';
-import artuiTokens from 'artui-tokens.css?url';
+import artuiTokens from './artui-tokens.css?url';
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: artuiTokens },
 ];
 ```
 
-Interactive components have to render inside a client boundary. In Remix every route component runs on both the server and the client by default, which is fine for Artui components as long as you do not import anything browser-only at the module level. If you call `useEffect` directly in a route module and hit hydration errors, move the Artui component into a separate file and lazy-load it with `React.lazy` or Remix's `ClientOnly` helper.
+On hydration errors, move the component into its own file and load it with `React.lazy` or Remix's `ClientOnly`.
 
-## Do
+## Do and don't
 
 <Do title="Import artui-tokens.css once, before your own rules">
 ```css
 /* globals.css */
-@import 'artui-tokens.css';
+@import './artui-tokens.css';
 
 :root {
   --artui-accent: oklch(0.65 0.20 300);
 }
 ```
-
-Importing it after your own rules lets the token defaults overwrite your overrides.
 </Do>
-
-<Do title="Add 'use client' to copied files you use in Next.js App Router">
-```tsx
-'use client';
-
-import { type ReactElement, useState, useEffect } from 'react';
-/* rest of dialog.tsx */
-```
-
-Artui components use hooks. Without `'use client'`, Next.js throws a build error when it encounters a hook in a Server Component tree.
-</Do>
-
-## Don't
 
 <Dont title="Install Artui as a runtime npm dependency">
 ```bash
 npm install artui  # this is the CLI, not a component library
 ```
-
-There is no runtime package. The CLI is a one-shot installer. Run it with `npx` and keep it out of `dependencies` and `devDependencies`.
 </Dont>
 
-<Dont title="Skip init and run add directly">
-```bash
-npx artui@latest add accordion  # without init
+<Dont title="Load the element files with a plain script tag">
+```html
+<script type="module" src="/components/ui/accordion-element.ts"></script>
 ```
+</Dont>
 
-`add` reads `components.json` to learn where to install files and which registry version to target. Without that file the CLI has no install destination and errors out.
+<Dont title="Pass --overwrite over a component you changed">
+```bash
+npx @artui/cli@latest add accordion --overwrite  # replaces your edited accordion files
+```
 </Dont>

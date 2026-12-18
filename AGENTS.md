@@ -1,13 +1,13 @@
 # Artui
 
-Accessibility-first React component library. Components in `registry/` are the source of truth and are copied verbatim into consumer projects by the CLI (shadcn-style distribution) — there is no published runtime package.
+Accessibility-first components built as custom elements, usable from plain HTML, React, Vue, Svelte and Angular. React and Vue get a typed layer that turns misuse into compile errors; the other frameworks get the elements' development checks. Components in `registry/` are the source of truth and are copied verbatim into consumer projects by the CLI (shadcn-style distribution) — there is no published runtime package.
 
 ## Commands
 
 ```bash
 pnpm build           # turbo run build
 pnpm test            # vitest via turbo
-pnpm typecheck       # tsc --noEmit across workspace
+pnpm typecheck       # tsc --noEmit across workspace, vue-tsc for the Vue layers
 pnpm lint            # biome check (ESLint in registry only)
 pnpm format          # biome format --write .
 pnpm dev             # turbo run dev (docs site)
@@ -18,8 +18,8 @@ Filter to one workspace: `pnpm --filter @artui/registry test`.
 
 ## Architecture
 
-- `registry/` — source-of-truth components. Self-contained, no cross-component imports, no dependencies on `packages/`. Anything imported here ships into the consumer's repo.
-- `packages/cli` (`artui`) — installs registry components into a consumer project. Built with tsup.
+- `registry/` — source-of-truth components: per component a custom element (`components/<name>/<name>-element.ts`) at the folder root, its React layer in `react/<name>.tsx` and its Vue layer in `vue/*.vue`, plus shared files in `lib/`. Tests in `tests/<name>/` use the same `react/` and `vue/` subfolders. Self-contained, no cross-component imports, no dependencies on `packages/`. Anything imported here ships into the consumer's repo.
+- `packages/cli` (`artui`) — installs registry components into a consumer project: the element files in every project, the React layer only when `components.json` has `"framework": "react"`, the Vue layer only when it has `"framework": "vue"`. Built with tsup.
 - `apps/docs` — Fumadocs (Next.js 16 + Tailwind v4) docs site. Prebuild copies the registry. Also hosts the MCP server at `/api/mcp` (Streamable HTTP) using `mcp-handler`; tools and registry loader live in `apps/docs/lib/mcp/`.
 
 ## Don'ts

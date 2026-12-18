@@ -3,46 +3,56 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Toast",
   description:
-    "Accessible toast notification system following WAI-ARIA live-region patterns. Supports info/success/warning/error types, auto-dismiss with pause-on-hover, keyboard focus management (Alt+T shortcut), and compile-time enforcement of accessible notification titles.",
+    "Toast notifications shown through a framework-neutral `toast` API and rendered by the page's one <artui-toaster> element in a top-layer popover. Info and success toasts are announced politely, warning and error toasts assertively. Timers pause on hover, on focus and while the page is hidden, and do not run when the user prefers reduced motion. Alt+T moves focus to the newest toast. An empty or placeholder title or action label is a compile error in TypeScript, Vue templates included; in development the toaster reports it on any page. React's ToastProvider and Vue's Toaster render the toaster for you.",
   status: "stable",
-  files: ["toast.tsx", "toast.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["toast-element.ts", "toast-item.ts", "toast-rules.ts", "toast-styles.ts", "toast-timers.ts", "toast-types.ts", "toast.css"],
+  frameworks: {
+    react: { files: ["react/toast.tsx"], registryDependencies: ["lib/use-required-context.ts"] },
+    vue: { files: ["vue/toaster.vue"] },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/live-region.ts", "lib/shadow.ts", "lib/visually-hidden.ts", "lib/wcag.ts"],
   props: [
     {
       name: "children",
       type: "ReactNode",
       required: true,
       description:
-        "Application content. Mount exactly one ToastProvider at the root of your app.",
+        "Your app, rendered before the page's <artui-toaster>; React only, Vue's Toaster has none.",
     },
     {
       name: "maxVisible",
       type: "number",
       required: false,
-      defaultValue: "3",
       description:
-        "Maximum number of toasts visible at once per region. Oldest is collapsed when the limit is exceeded.",
+        "Most toasts shown at once; a new one over the limit dismisses the oldest.",
     },
     {
       name: "defaultDuration",
       type: "number | null",
       required: false,
-      defaultValue: "5000",
+      defaultValue: "10000",
       description:
-        "Default auto-dismiss duration in milliseconds. Pass null for persistent toasts that require explicit dismissal.",
+        "Auto-dismiss time in ms for toasts without a duration; null keeps them until dismissed.",
+    },
+    {
+      name: "position",
+      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+      required: false,
+      description:
+        "Where the stack sits; without it, at the top on the inline-end side.",
     },
     {
       name: "ToastOptions.title",
       type: "AccessibleText",
       required: true,
       description:
-        "Required accessible title for the notification. Empty strings and placeholder values are rejected at compile time.",
+        "The message; \"\", \" \" or a placeholder such as \"image\" is a compile error.",
     },
     {
       name: "ToastOptions.description",
       type: "string",
       required: false,
-      description: "Optional secondary body text shown below the title.",
+      description: "Secondary text shown below the title.",
     },
     {
       name: "ToastOptions.type",
@@ -50,87 +60,139 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: '"info"',
       description:
-        "Notification severity. info and success are polite; warning and error are assertive.",
+        "Severity; info and success are announced politely, warning and error assertively.",
     },
     {
       name: "ToastOptions.duration",
       type: "number | null",
       required: false,
       description:
-        "Per-toast duration override. null makes the toast persistent. Action toasts have a 10 s minimum.",
+        "Auto-dismiss time in ms, at least 10000 with an action; null keeps it.",
     },
     {
       name: "ToastOptions.action",
       type: "ToastAction",
       required: false,
       description:
-        "Optional action button. Rendered as a real <button>; invoking it dismisses the toast.",
+        "A real <button>; pressing it runs onAction and dismisses the toast.",
     },
     {
       name: "ToastAction.label",
       type: "AccessibleText",
       required: true,
-      description: "Visible label for the action button. Placeholder values are compile errors.",
+      description:
+        "Button text; \"\", \" \" or a placeholder such as \"icon\" is a compile error.",
     },
     {
       name: "ToastAction.onAction",
       type: "() => void",
       required: true,
-      description: "Called when the action button is activated.",
+      description: "Runs when the button is pressed.",
     },
   ],
   accessibility: [
     {
       wcag: "4.1.3",
       description:
-        "Info and success toasts are rendered in an aria-live=polite region (role=status). Warning and error toasts are rendered in an aria-live=assertive region (role=alert). Both regions are mounted as persistent DOM nodes so screen readers maintain their subscription even after all toasts dismiss.",
+        "Info and success are announced politely (role=\"status\"), warning and error assertively (role=\"alert\"). Both live regions exist before the first toast. The announcement is the title, the description, then \"Actions available\" when there is an action.",
     },
     {
       wcag: "2.2.1",
       description:
-        "Timers pause on hover, keyboard focus, document hidden, and prefers-reduced-motion. The 10 s minimum is enforced for action toasts. A dev warning fires for error toasts with short durations.",
+        "Timers pause on hover, on focus and while the page is hidden. Under reduced motion they do not run. A toast with an action stays at least 10000 ms.",
     },
     {
       wcag: "2.1.1",
       description:
-        "Esc dismisses the focused toast. Alt+T moves focus to the most-recent toast's action or close button. Action and close are real <button> elements activatable by keyboard.",
+        "Esc dismisses the focused toast and Alt+T focuses the newest one. Action and close are real <button> elements.",
     },
     {
       wcag: "2.4.3",
       description:
-        "Toasts do not steal focus on render. Focus returns to the element that was focused when show() was called, when the toast is dismissed via close/action/Esc: unless the user has already moved focus elsewhere.",
+        "Showing a toast never moves focus. When a focused toast goes away, focus moves to the next toast's close button, or back to where it was when the toast was shown.",
+    },
+    {
+      wcag: "4.1.2",
+      description:
+        "The stack is a region named \"Notifications\" and the close button is named \"Dismiss notification\".",
     },
     {
       wcag: "1.4.1",
       description:
-        "Type (info/success/warning/error) is conveyed via a visually-hidden text prefix on the title, not color alone.",
+        "Each title starts with a visually hidden type prefix, such as \"Error:\", so the type never depends on colour and icon alone.",
     },
     {
       wcag: "2.4.7",
       description:
-        "Focus indicators on action and close buttons use outline (not box-shadow) to remain visible in Windows High Contrast Mode.",
+        "Focus rings on the action and close buttons use outline, so they stay visible in forced colours.",
     },
   ],
   examples: [
     {
       name: "Basic",
-      description: "Show a simple informational toast.",
-      code: `const toast = useToast();
-toast.info("Profile saved.");`,
+      description: "Show an informational toast. The toast API comes from toast-element.ts and is the same in every framework.",
+      code: `import { toast } from '@/components/ui/toast-element';
+
+toast.info('Profile saved.');`,
     },
     {
       name: "Error with action",
-      description: "Persistent error toast with an undo action.",
-      code: `const toast = useToast();
-toast.error("Upload failed.", {
+      description: "Persistent error toast with a retry action.",
+      code: `toast.error('Upload failed.', {
   duration: null,
-  action: { label: "Retry", onAction: retryUpload },
+  action: { label: 'Retry', onAction: retryUpload },
 });`,
     },
     {
       name: "Custom duration",
       description: "Override the default auto-dismiss duration.",
-      code: `toast.show({ title: "Copied!", type: "success", duration: 2000 });`,
+      code: `toast.show({ title: 'Copied!', type: 'success', duration: 2000 });`,
+    },
+    {
+      name: "React",
+      description:
+        "Render one ToastProvider at the root of the app; it renders the page's <artui-toaster>. Show toasts with toast from toast-element.ts, or with useToast(), which returns the same object and throws outside the provider.",
+      code: `import { ToastProvider } from '@/components/ui/react/toast';
+import { toast } from '@/components/ui/toast-element';
+
+export function App() {
+  return (
+    <ToastProvider position="bottom-right" maxVisible={3}>
+      <button type="button" onClick={() => toast.success('Profile saved.')}>
+        Save profile
+      </button>
+    </ToastProvider>
+  );
+}`,
+    },
+    {
+      name: "Vue",
+      description:
+        "Import Toaster from toaster.vue, the Vue layer file the CLI writes, and render it once next to your root view; toaster.vue imports the element. Show toasts with toast from toast-element.ts. vue-tsc rejects a position outside the six values and a max-visible or default-duration that is not a number. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import Toaster from '@/components/ui/vue/toaster.vue';
+import { toast } from '@/components/ui/toast-element';
+</script>
+
+<template>
+  <button type="button" @click="toast.success('Profile saved.')">Save profile</button>
+  <Toaster position="bottom-right" :max-visible="3" />
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Put one <artui-toaster> in the page, once, at the root, and call the toast API from a module your bundler builds; importing toast-element.ts registers the element. The same toaster markup works in Svelte and Angular templates. Host attributes: position (top-left, top-center, top-right, bottom-left, bottom-center, bottom-right), max-visible (a whole number of 1 or more) and default-duration (milliseconds, or \"none\"). The toaster takes no content and fires no events. Its live regions are in the page before the first toast; without a toaster, the first toast adds one to <body>.",
+      code: `<artui-toaster position="bottom-right" max-visible="3" default-duration="8000"></artui-toaster>
+<button type="button" id="save-profile">Save profile</button>
+
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
+
+  document.getElementById('save-profile').addEventListener('click', () => {
+    toast.success('Profile saved.');
+  });
+</script>`,
     },
   ],
   related: ["Dialog"],
@@ -138,12 +200,18 @@ toast.error("Upload failed.", {
     {
       code: `toast.show({ title: "" })`,
       reason:
-        "Empty title is not an accessible name. Compile error: AccessibleText rejects empty strings.",
+        "An empty title is not an accessible name. A compile error in any TypeScript file, because AccessibleText rejects it. In development the toaster also reports a title that arrives empty at runtime.",
     },
     {
       code: `toast.error("Deleted.", { duration: 3000 })`,
       reason:
-        "Error toasts with short durations and no action fail WCAG 2.2.1. A dev warning fires and duration should be null or ≥ 10 s.",
+        "An error toast without an action that disappears after 3000 ms fails WCAG 2.2.1. The toaster reports it in development but keeps the 3000 ms. Use duration: null, or 10000 ms or more.",
+    },
+    {
+      code: `<artui-toaster></artui-toaster>
+<artui-toaster position="bottom-left"></artui-toaster>`,
+      reason:
+        "Only the first <artui-toaster> on a page shows toasts. The second one is ignored and reported in development. In React, mount one ToastProvider; in Vue, one Toaster.",
     },
   ],
 };

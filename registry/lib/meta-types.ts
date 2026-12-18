@@ -31,12 +31,25 @@ export interface ComponentExample {
 
 export type ComponentStatus = 'stable' | 'beta' | 'experimental';
 
+/** Frameworks a component can ship an extra layer for. `html` means none. */
+export type Framework = 'react' | 'vue' | 'svelte' | 'angular' | 'html';
+
+/** Files copied only into projects that use one framework. */
+export interface FrameworkLayer {
+  /** Files relative to the component dir, inside the layer's folder: `react/accordion.tsx`. */
+  files: string[];
+  /** `lib/*` and `hooks/*` files only this layer needs. */
+  registryDependencies?: string[];
+}
+
 export interface ComponentMeta {
   name: string;
   description: string;
   status: ComponentStatus;
   /** Files (relative to the component dir) to copy when the CLI runs `artui add <name>`. */
   files: string[];
+  /** Extra files per framework, on top of `files`. */
+  frameworks?: Partial<Record<Framework, FrameworkLayer>>;
   /** npm peer dependencies needed in the consumer project. */
   dependencies?: Record<string, string>;
   /** Other registry components this one depends on (e.g. Modal pulls in focus-trap). */

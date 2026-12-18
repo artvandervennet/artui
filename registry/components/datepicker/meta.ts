@@ -3,45 +3,46 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Datepicker",
   description:
-    "Accessible date input with calendar popup. Follows WAI-ARIA APG Date Picker Dialog pattern. Passes all 9 WCAG criteria where peer libraries fail.",
+    "The <artui-datepicker> custom element wraps a labelled native <input type=\"date\">, which handles typing, validation (min, max, required) and form submission before any script runs. The element adds a calendar button and a modal month grid that follows the WAI-ARIA APG Date Picker Dialog pattern, writes validation messages, and in development reports a missing or doubled name. In React and Vue the label source is checked at compile time.",
   status: "stable",
-  files: ["datepicker.tsx", "datepicker.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["datepicker-calendar.ts", "datepicker-dates.ts", "datepicker-element.ts", "datepicker.css"],
+  frameworks: {
+    react: { files: ["react/datepicker.tsx"], registryDependencies: ["lib/use-element-event.ts"] },
+    vue: { files: ["vue/datepicker.vue"] },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/light-dismiss.ts", "lib/live-region.ts", "lib/shadow.ts", "lib/visually-hidden.ts", "lib/wcag.ts"],
   props: [
     {
       name: "label",
       type: "AccessibleText",
       required: false,
       description:
-        "Visible label for the date input. Exactly one of label, aria-label, or aria-labelledby is required; passing none or two is a compile error.",
+        "Visible label; exactly one of label, aria-label or aria-labelledby, or a compile error.",
     },
     {
       name: "aria-label",
       type: "AccessibleText",
       required: false,
-      description:
-        "Non-visible accessible name. Use when a visible label is not desired. Mutually exclusive with label and aria-labelledby.",
+      description: "Name without a visible label; excludes label and aria-labelledby.",
     },
     {
       name: "aria-labelledby",
       type: "string",
       required: false,
       description:
-        "ID of an existing element that labels this input. Mutually exclusive with label and aria-label.",
+        "Id of an existing element that labels the input; excludes label and aria-label.",
     },
     {
       name: "value",
       type: "Date | null",
       required: true,
-      description:
-        "The currently selected date, or null when no date is selected.",
+      description: "React: the date, or null; a date the user enters stays until value changes.",
     },
     {
       name: "onChange",
       type: "(next: Date | null) => void",
       required: true,
-      description:
-        "Called when the user selects a date via the calendar or types a valid date.",
+      description: "React: called on change with the date, or null when empty or incomplete.",
     },
     {
       name: "locale",
@@ -49,93 +50,107 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "navigator.language",
       description:
-        "BCP-47 locale tag controlling date format and calendar week start. Defaults to the browser language. Passing an invalid BCP-47 tag triggers a dev overlay.",
+        "Calendar language and first weekday, not the typed format; leaving it off is recommended.",
+    },
+    {
+      name: "weekStart",
+      type: "WeekdayName",
+      required: false,
+      defaultValue: "the locale's first day",
+      description:
+        "Lowercase day name that overrides the locale's first day; other values are type errors.",
     },
     {
       name: "min",
       type: "Date",
       required: false,
       description:
-        "Earliest selectable date (inclusive). Days before this are disabled.",
+        "Earliest valid date; typed dates before it are invalid, and the calendar disables them.",
     },
     {
       name: "max",
       type: "Date",
       required: false,
       description:
-        "Latest selectable date (inclusive). Days after this are disabled.",
+        "Latest valid date; typed dates after it are invalid, and the calendar disables them.",
     },
     {
       name: "isDateDisabled",
       type: "(date: Date) => boolean",
       required: false,
-      description: "Custom predicate to disable individual dates.",
+      description:
+        "Disables days in the calendar only; check typed dates again on change or submit.",
     },
     {
       name: "error",
       type: "string",
       required: false,
-      description:
-        "External validation error message displayed below the input and wired to the input via aria-describedby.",
+      description: "Error under the input; sets aria-invalid, and the element never replaces it.",
     },
     {
       name: "required",
       type: "boolean",
       required: false,
-      description: "Maps to aria-required on the text input.",
+      description: "Native required; after a change or failed submit, empty shows \"Enter a date.\"",
+    },
+    {
+      name: "name",
+      type: "string",
+      required: false,
+      description: "Form field name; the date submits as YYYY-MM-DD.",
     },
   ],
   accessibility: [
     {
       wcag: "1.3.1",
       description:
-        "Text input is a first-class entry path. Parse errors are wired to the input via aria-describedby. The calendar heading is a semantic <h2>.",
+        "The label, the input and the error message are page markup, so they work before any script runs. The calendar heading labels the dialog and the day grid.",
     },
     {
       wcag: "2.1.1",
       description:
-        'Day cells are focusable role="gridcell" elements with a roving tabindex (APG Date Picker Dialog pattern); arrow keys are forwarded to the grid to move focus between days. Prev/next/close are native <button> elements. Tab cycles only among those three buttons inside the dialog.',
+        "Typing uses the browser's own date input. The day grid has one roving tab stop; the month and close buttons are native <button> elements.",
     },
     {
       wcag: "2.1.2",
       description:
-        "Focus trap inside the dialog is limited to three buttons (prev, next, close). Escape always exits. Selecting a date also exits.",
+        "The calendar is a modal <dialog>. Escape, the close button, a press outside it and picking a day all close it.",
     },
     {
       wcag: "2.4.3",
       description:
-        'DOM order enforces logical focus sequence: prev-month → next-month → close button. Dialog is role="dialog" with aria-labelledby pointing at the month/year <h2>.',
+        "Opening the calendar focuses the previous-month button; closing it returns focus to the calendar button.",
     },
     {
       wcag: "2.4.7",
       description:
-        "Focus ring uses outline (not box-shadow) on every interactive element including day cells, preserving visibility in Windows High Contrast mode.",
+        "The date input, the calendar button, the month and close buttons and the focused day show an outline from --artui-focus-ring.",
     },
     {
       wcag: "3.3.1",
       description:
-        "Invalid typed dates produce an error message that is referenced by the input's aria-describedby. External errors from the error prop are handled identically.",
+        "After a change or a failed submit, the element writes the reason into the message element and sets aria-invalid. Text you wrote there stays.",
     },
     {
       wcag: "3.3.2",
       description:
-        "The label prop renders a visible <label> element. aria-label and aria-labelledby are alternate sources. Exactly one is required at compile time.",
+        "label renders a visible <label for>. React and Vue require exactly one label source at compile time; elsewhere the element reports a missing or doubled name in development.",
     },
     {
       wcag: "4.1.2",
       description:
-        'Each day gridcell has an aria-label with the full date; the selected day has aria-selected="true", today has aria-current="date", and disabled days have aria-disabled="true". Nav buttons have aria-label with the target month name. aria-haspopup="dialog" and aria-expanded on the trigger.',
+        "Each day has its full date as its name, with aria-selected, aria-current=\"date\" or aria-disabled. The calendar button is named \"Open date picker\".",
     },
     {
       wcag: "4.1.3",
       description:
-        'An aria-live="polite" aria-atomic region always present in the DOM announces the new month name when the user navigates between months.',
+        "Polite live regions announce the date and month in the calendar, and a new validation error half a second later.",
     },
   ],
   examples: [
     {
       name: "Controlled with visible label",
-      description: "Standard controlled usage with a visible label.",
+      description: "React. Controlled usage with a visible label.",
       code: `const [date, setDate] = useState<Date | null>(null);
 <Datepicker label="Appointment date" value={date} onChange={setDate} />`,
     },
@@ -152,7 +167,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "With isDateDisabled",
-      description: "Blocks weekends from being selectable.",
+      description: "Disables weekends in the calendar. A typed weekend date still reaches onChange.",
       code: `<Datepicker
   label="Delivery date"
   value={date}
@@ -173,8 +188,40 @@ export const meta: ComponentMeta = {
     {
       name: "nl-BE locale",
       description:
-        "Belgian Dutch locale with DD/MM/YYYY format and Monday week start.",
+        "Dutch month and day names and a Monday week start in the calendar. The typed format of the date input follows the browser, not locale.",
       code: `<Datepicker label="Datum" value={date} onChange={setDate} locale="nl-BE" />`,
+    },
+    {
+      name: "Week starting on Sunday",
+      description:
+        "Starts the calendar week on Sunday whatever the locale. The month and day names still follow the visitor's browser language. On the element and in Vue: week-start=\"sunday\".",
+      code: `<Datepicker label="Check-in date" value={date} onChange={setDate} weekStart="sunday" />`,
+    },
+    {
+      name: "Vue",
+      description:
+        "Import Datepicker from datepicker.vue, the Vue layer file the CLI writes; datepicker.vue imports the element. v-model takes a Date or null. vue-tsc rejects a Datepicker without label, aria-label or aria-labelledby, or with two of them. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
+<template>
+  <Datepicker v-model="date" label="Appointment date" name="appointment" />
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Write the label, the date input and an optional error message inside <artui-datepicker> and import datepicker-element.ts once in your bundle. The same markup works in Svelte and Angular templates. Host attributes: locale, week-start (sunday to saturday, in lowercase), value (a change is written to the input) and disabled-dates (space-separated YYYY-MM-DD days the calendar disables). The input keeps min, max, required and name, and submits the date as YYYY-MM-DD. Events: the input's own input and change after a pick, and artui-month-change on the host with detail.start and detail.end (ISO dates) before each month is drawn.",
+      code: `<artui-datepicker locale="en-GB">
+  <label for="dob">Date of birth</label>
+  <input id="dob" type="date" name="dob" min="1900-01-01" max="2026-12-31" required aria-describedby="dob-error">
+  <p id="dob-error" data-artui-error-message></p>
+</artui-datepicker>`,
     },
   ],
   related: ["Image"],
@@ -182,17 +229,26 @@ export const meta: ComponentMeta = {
     {
       code: `<Datepicker value={date} onChange={setDate} />`,
       reason:
-        "Missing label source. Compile error: every Datepicker must have label, aria-label, or aria-labelledby so screen reader users know what the field is for.",
+        "Missing label source. Compile error in React and Vue: every Datepicker needs label, aria-label or aria-labelledby so screen reader users know what the field is for. Where you write the input yourself (HTML, Svelte, Angular), the element reports an unnamed date input in development.",
     },
     {
       code: `<Datepicker label="Date" aria-label="Date" value={date} onChange={setDate} />`,
       reason:
-        "Two label sources at once. Compile error: pass exactly one of label, aria-label, or aria-labelledby.",
+        "Two label sources at once. Compile error in React and Vue: pass exactly one of label, aria-label or aria-labelledby. Where you write the input yourself (HTML, Svelte, Angular), the element reports two name sources in development, unless aria-labelledby points at the <label>.",
     },
     {
-      code: `<Datepicker label="Date" value={date} onChange={setDate} locale="not-a-locale" />`,
+      code: `<Datepicker label="Date" value={date} onChange={setDate} locale="nl_BE" />`,
       reason:
-        "Invalid BCP-47 locale tag; dev overlay fires and the component falls back to navigator.language.",
+        "Not a BCP-47 tag (the separator is a hyphen: nl-BE). The calendar falls back to the browser language and the element reports the tag in development.",
+    },
+    {
+      code: `<artui-datepicker>
+  <label for="dob">Date of birth</label>
+  <input id="dob" type="date">
+  <p data-artui-error-message></p>
+</artui-datepicker>`,
+      reason:
+        "An error message the input does not reference. Screen readers never connect it to the field. Give it an id and list that id in the input's aria-describedby; the element reports the gap in development (WCAG 3.3.1).",
     },
   ],
 };

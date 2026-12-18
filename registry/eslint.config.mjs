@@ -2,12 +2,13 @@ import js from '@eslint/js';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'registry.json'],
+    ignores: ['dist/**', 'node_modules/**', '.remember/**', 'registry.json'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -37,6 +38,20 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+    },
+  },
+  // Error-prevention rules only: Biome-style formatting rules would fight the
+  // one-line templates of the type tests.
+  ...pluginVue.configs['flat/essential'],
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { parser: tseslint.parser },
+    },
+    rules: {
+      // Component names mirror the React layer's: Image, Dialog.
+      'vue/multi-word-component-names': 'off',
     },
   },
 );

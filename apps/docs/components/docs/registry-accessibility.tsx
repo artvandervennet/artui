@@ -22,6 +22,7 @@ const wcagMeta: Record<string, { name: string; level: 'A' | 'AA' | 'AAA' }> = {
   '2.4.3': { name: 'Focus Order', level: 'A' },
   '2.4.7': { name: 'Focus Visible', level: 'AA' },
   '2.4.10': { name: 'Section Headings', level: 'AAA' },
+  '2.5.3': { name: 'Label in Name', level: 'A' },
   '2.5.5': { name: 'Target Size (Enhanced)', level: 'AAA' },
   '3.2.2': { name: 'On Input', level: 'A' },
   '3.3.1': { name: 'Error Identification', level: 'A' },

@@ -98,7 +98,7 @@
    toasts are mounted, are pinned to the values the site had before it was repainted. Artui
    ships components, not a look: the demos must show them as a fresh install would. */
 .demo-stage,
-#artui-toast-container {
+artui-toaster {
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
@@ -134,7 +134,7 @@
 }
 
 .dark .demo-stage,
-.dark #artui-toast-container {
+.dark artui-toaster {
   --color-fd-background: hsl(0, 0%, 7.04%);
   --color-fd-foreground: hsl(0, 0%, 92%);
   --color-fd-card: hsl(0, 0%, 9.8%);
@@ -153,8 +153,8 @@
   --color-fd-ring: var(--brand-400);
 }
 
-/* Toasts are mounted on <body>, outside the prose, where the text colour was the plain foreground. */
-#artui-toast-container {
+/* The toaster sits outside the prose, where the text colour was the plain foreground. */
+artui-toaster {
   color: var(--color-fd-foreground);
 }
 
@@ -189,6 +189,238 @@
   line-height: var(--leading-body);
   text-align: center;
   text-wrap: balance;
+}
+
+/* ── Framework examples ─────────────────────────────────────────────────────────────────────
+   Every page carries each example in every framework it has. The <head> script in
+   app/layout.tsx sets data-framework on <html>; these rules show the matching variant. With no
+   data-framework (no JavaScript) or "html", the HTML variant shows. See lib/framework.ts and
+   components/docs/framework-examples.tsx. */
+[data-framework-variant],
+[data-framework-fallback] {
+  display: none;
+}
+
+:root:not(
+    [data-framework="react"],
+    [data-framework="vue"],
+    [data-framework="svelte"],
+    [data-framework="angular"]
+  )
+  [data-framework-variant~="html"],
+:root[data-framework="react"] [data-framework-variant~="react"],
+:root[data-framework="vue"] [data-framework-variant~="vue"],
+:root[data-framework="svelte"] [data-framework-variant~="svelte"],
+:root[data-framework="angular"] [data-framework-variant~="angular"] {
+  display: block;
+}
+
+/* A group without a variant for the selected framework shows its HTML variant, under a note
+   that says so. */
+:root[data-framework="react"]
+  .framework-examples:not([data-has~="react"])
+  > [data-framework-variant~="html"],
+:root[data-framework="vue"]
+  .framework-examples:not([data-has~="vue"])
+  > [data-framework-variant~="html"],
+:root[data-framework="svelte"]
+  .framework-examples:not([data-has~="svelte"])
+  > [data-framework-variant~="html"],
+:root[data-framework="angular"]
+  .framework-examples:not([data-has~="angular"])
+  > [data-framework-variant~="html"],
+:root[data-framework="html"] [data-framework-fallback="html"],
+:root[data-framework="react"] [data-framework-fallback="react"],
+:root[data-framework="vue"] [data-framework-fallback="vue"],
+:root[data-framework="svelte"] [data-framework-fallback="svelte"],
+:root[data-framework="angular"] [data-framework-fallback="angular"] {
+  display: block;
+}
+
+.framework-fallback {
+  margin-block: 1em 0.5em;
+  font-size: 0.875rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* The framework menu in the docs top bar: a slanted divider after the wordmark, then artui's
+   own <Select> without a box, so it reads as "Artui / Vue". The box only shows on hover and
+   focus. The look is set through the select's tokens; the chevron and the focus ring are
+   artui's. Without JavaScript the menu can't do anything, so it is not shown. */
+.framework-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: 0.75rem;
+}
+
+:root:not([data-framework]) .framework-select {
+  display: none;
+}
+
+.framework-select::before {
+  content: "";
+  inline-size: 1px;
+  block-size: 1.25rem;
+  background: var(--color-fd-border);
+  rotate: 20deg;
+}
+
+.framework-select artui-select {
+  --artui-select-control-min-width: 0;
+  --artui-select-control-min-height: 2.25rem;
+  --artui-select-control-padding: 0 0.625rem;
+  --artui-bg: transparent;
+  --artui-border: transparent;
+  --artui-radius: 0.5rem;
+}
+
+.framework-select artui-select > select {
+  /* as wide as the chosen name where the browser can, so the chevron stays next to it */
+  field-sizing: content;
+  color: var(--color-fd-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.framework-select artui-select > select:hover,
+.framework-select artui-select > select:focus-visible {
+  border-color: var(--color-fd-border);
+  background-color: var(--color-fd-accent);
+}
+
+/* a finger needs a taller target than a mouse pointer */
+@media (pointer: coarse) {
+  .framework-select artui-select {
+    --artui-select-control-min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .framework-select artui-select > select {
+    transition: none;
+  }
+}
+
+/* ── Reference ──────────────────────────────────────────────────────────────────────────────
+   Long code and long secondary tables, closed until opened (components/docs/reference.tsx). The summary is drawn like
+   the framework menu: as tall as any other target, with a chevron in the text colour that
+   points to the inline end when closed and down when open. The focus ring is the global one. */
+.reference {
+  margin-block: 0.75rem 1.5rem;
+}
+
+.reference > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: fit-content;
+  min-block-size: 2.75rem;
+  padding-inline: 0.875rem 1rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--color-fd-secondary) 50%, transparent);
+  color: var(--color-fd-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.reference > summary::-webkit-details-marker {
+  display: none;
+}
+
+.reference > summary:hover {
+  background: var(--color-fd-accent);
+}
+
+.reference > summary::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  rotate: -45deg;
+}
+
+.reference > summary:dir(rtl)::before {
+  rotate: 135deg;
+}
+
+.reference[open] > summary::before {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reference > summary::before {
+    transition: rotate 0.15s ease-out;
+  }
+}
+
+/* ── Examples ───────────────────────────────────────────────────────────────────────────────
+   A live demo over its code (components/docs/example.tsx). The code block loses its own frame
+   and closes the example's. */
+.example-code figure.shiki {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* ── Page tabs ──────────────────────────────────────────────────────────────────────────────
+   Usage, API and Accessibility on a component page (components/docs/page-tabs.tsx). The open
+   tab is data-page-tab on <html>, set by script, so without JavaScript there is no attribute:
+   no tab row, and every panel shows. */
+.page-tabs-list {
+  display: flex;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--color-fd-border);
+  overflow-x: auto;
+}
+
+/* The panel's first heading sits under the tab row, not a section's distance away. */
+[data-page-panel] > :first-child {
+  margin-block-start: 1.5rem;
+}
+
+.page-tabs-list [role="tab"] {
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  background: none;
+  color: var(--color-fd-muted-foreground);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.page-tabs-list [role="tab"]:hover {
+  color: var(--color-fd-foreground);
+}
+
+.page-tabs-list [role="tab"][aria-selected="true"] {
+  border-block-end-color: var(--color-fd-primary);
+  color: var(--color-fd-foreground);
+}
+
+@media (forced-colors: active) {
+  .page-tabs-list [role="tab"][aria-selected="true"] {
+    border-block-end-color: Highlight;
+  }
+}
+
+:root:not([data-page-tab]) .page-tabs-list,
+:root[data-page-tab="usage"] [data-page-panel]:not([data-page-panel="usage"]),
+:root[data-page-tab="api"] [data-page-panel]:not([data-page-panel="api"]),
+:root[data-page-tab="accessibility"] [data-page-panel]:not([data-page-panel="accessibility"]) {
+  display: none;
 }
 
 /* ── Landing page ───────────────────────────────────────────────────────────────────────────
@@ -352,7 +584,9 @@ html:has(.landing) {
 /* ── Docs pages ─────────────────────────────────────────────────────────────────────────── */
 
 /* The sidebar is one step sunk into the page, in the page's own hue. The dark values are
-   stated because Fumadocs gives the dark sidebar greys of its own. */
+   stated because Fumadocs gives the dark sidebar greys of its own. Under the top bar
+   (nav mode "top") Fumadocs leaves the sidebar unpainted, so its paint and the rule along its
+   edge are set here. */
 #nd-sidebar {
   --color-fd-background: var(--neutral-100);
   --color-fd-card: var(--neutral-100);
@@ -361,6 +595,25 @@ html:has(.landing) {
   --color-fd-secondary: var(--neutral-50);
   --color-fd-accent: var(--neutral-200);
   --color-fd-border: var(--neutral-300);
+  background-color: var(--color-fd-card);
+  border-inline-end: 1px solid var(--color-fd-border);
+}
+
+/* Wider than the layout (97rem), the page is centred between empty margins. The sidebar's paint
+   reaches into the left margin, as it did before the top bar, but the bar covers only the centre,
+   so its rule would stop short of the sidebar's corner. The rule is carried to both edges of the
+   screen; the layout clips anything wider (overflow-x: clip), so it adds no sideways scroll. */
+#nd-subnav [data-header-body] {
+  position: relative;
+}
+
+#nd-subnav [data-header-body]::after {
+  content: "";
+  position: absolute;
+  inset-inline: -100vw;
+  inset-block-end: -1px;
+  border-block-end: 1px solid var(--color-fd-border);
+  pointer-events: none;
 }
 
 .dark #nd-sidebar {

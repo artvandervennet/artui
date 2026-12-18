@@ -1,11 +1,10 @@
 ---
 title: Slider
-description: Accessible single-thumb and range slider following WAI-ARIA APG Slider patterns, with compile-time per-thumb name enforcement, automatic aria-valuetext, and dynamic dependent aria-valuemin/aria-valuemax.
+description: A slider made of one or two native range inputs, whose thumbs cannot cross.
 ---
 
-```bash
-npx artui@latest add slider
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,84 +12,322 @@ npx artui@latest add slider
 
 ## Usage
 
-### Single thumb with formatted value
-
-```tsx
-import { Slider } from '@/components/slider';
-
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  defaultValue={250}
-  aria-label="Maximum price"
-  formatValue={(v) => `€${v}`}
-/>
+```bash
+npx @artui/cli@latest add slider
 ```
+
+<Only framework="html svelte angular">
+
+Import `slider-element.ts` once in your [entry file](/docs/how-to/framework-setup) and put one `<input type="range">` inside `<artui-slider>`, or two for a range.
+
+</Only>
+
+<Only framework="react">
+
+Import `Slider` from the file the CLI wrote; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Slider` from `vue/slider.vue`; it loads the element itself, so Vue needs no compiler setting.
+
+</Only>
+
+<Example title="Usage" demo={<SliderUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-slider>
+  <input type="range" id="max-price" name="max-price" min="0" max="1000" step="10" value="250" aria-label="Maximum price" aria-valuetext="€250">
+</artui-slider>
+
+<script type="module">
+  const input = document.getElementById('max-price');
+  input.addEventListener('input', () => {
+    input.setAttribute('aria-valuetext', `€${input.value}`);
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="price-filter.tsx"
+import { Slider } from '@/components/ui/react/slider';
+
+export function PriceFilter() {
+  return (
+    <Slider
+      min={0}
+      max={1000}
+      step={10}
+      defaultValue={250}
+      aria-label="Maximum price"
+      formatValue={(value) => `€${value}`}
+    />
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PriceFilter.vue"
+<script setup lang="ts">
+import Slider from '@/components/ui/vue/slider.vue';
+</script>
+
+<template>
+  <Slider
+    :min="0"
+    :max="1000"
+    :step="10"
+    :default-value="250"
+    aria-label="Maximum price"
+    :format-value="(value) => `€${value}`"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PriceFilter.svelte"
+<script lang="ts">
+  let price = $state(250);
+</script>
+
+<artui-slider>
+  <input
+    type="range"
+    name="max-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="250"
+    aria-label="Maximum price"
+    aria-valuetext={`€${price}`}
+    oninput={(event) => (price = event.currentTarget.valueAsNumber)}
+  >
+</artui-slider>
+```
+</Only>
+<Only framework="angular">
+```ts title="price-filter.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-price-filter',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-slider>
+      <input
+        type="range"
+        name="max-price"
+        min="0"
+        max="1000"
+        step="10"
+        value="250"
+        aria-label="Maximum price"
+        [attr.aria-valuetext]="'€' + price()"
+        (input)="handleInput($event)"
+      >
+    </artui-slider>
+  `,
+})
+export class PriceFilter {
+  protected readonly price = signal(250);
+
+  protected handleInput(event: Event): void {
+    this.price.set((event.target as HTMLInputElement).valueAsNumber);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### Range with per-thumb labels
 
-```tsx
-import { Slider } from '@/components/slider';
+The thumbs stop at each other, so the first value is never above the second.
 
+<Example title="Range with per-thumb labels" demo={<SliderRangeDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-slider aria-label="Price range">
+  <input type="range" name="min-price" min="0" max="1000" step="10" value="100" aria-label="Minimum price">
+  <input type="range" name="max-price" min="0" max="1000" step="10" value="750" aria-label="Maximum price">
+</artui-slider>
+```
+</Only>
+<Only framework="react">
+```tsx
 <Slider
   min={0}
   max={1000}
   step={10}
   defaultValue={[100, 750]}
   aria-label="Price range"
-  formatValue={(v) => `€${v}`}
   thumbs={[
     { 'aria-label': 'Minimum price' },
     { 'aria-label': 'Maximum price' },
   ]}
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Slider
+    :min="0"
+    :max="1000"
+    :step="10"
+    :default-value="[100, 750]"
+    aria-label="Price range"
+    :thumbs="[{ 'aria-label': 'Minimum price' }, { 'aria-label': 'Maximum price' }]"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
 
-Each thumb in `thumbs` must carry an accessible name. Omitting both `aria-label` and `aria-labelledby` is a TypeScript compile error.
+</Example>
 
 ### Controlled
 
-```tsx
-import { Slider } from '@/components/slider';
+<Only framework="html svelte">
 
-const [budget, setBudget] = useState(500);
+`artui-change` gives every thumb's value in `event.detail.value`; write it back to `value`.
 
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  value={budget}
-  onValueChange={setBudget}
-  aria-label="Budget"
-  formatValue={(v) => `€${v}`}
-/>
+</Only>
+
+<Only framework="angular">
+
+Write `event.detail.value` back with `[attr.value]`, not `[value]`: the element reads the attribute.
+
+</Only>
+
+<Example title="Controlled" demo={<SliderControlledDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-slider id="budget" value="500">
+  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext="€500">
+</artui-slider>
+
+<script type="module">
+  const slider = document.getElementById('budget');
+  slider.addEventListener('artui-change', (event) => {
+    const [budget] = event.detail.value;
+    slider.setAttribute('value', String(budget));
+    slider.querySelector('input').setAttribute('aria-valuetext', `€${budget}`);
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx title="budget.tsx"
+import { useState } from 'react';
 
-### Non-numeric domain
+import { Slider } from '@/components/ui/react/slider';
 
-```tsx
-import { Slider } from '@/components/slider';
+export function Budget() {
+  const [budget, setBudget] = useState(500);
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-<Slider
-  min={0}
-  max={6}
-  step={1}
-  defaultValue={1}
-  aria-label="Pickup day"
-  formatValue={(v) => WEEKDAYS[v]}
-/>
+  return (
+    <Slider
+      min={0}
+      max={1000}
+      step={10}
+      value={budget}
+      onValueChange={setBudget}
+      aria-label="Budget"
+      formatValue={(value) => `€${value}`}
+    />
+  );
+}
 ```
+</Only>
+<Only framework="vue">
+```vue title="Budget.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
 
-`formatValue` wires the returned string to `aria-valuetext` automatically so screen readers announce "Monday" instead of "1".
+import Slider from '@/components/ui/vue/slider.vue';
+
+const budget = ref(500);
+</script>
+
+<template>
+  <Slider
+    v-model="budget"
+    :min="0"
+    :max="1000"
+    :step="10"
+    aria-label="Budget"
+    :format-value="(value) => `€${value}`"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Budget.svelte"
+<script lang="ts">
+  let budget = $state(500);
+
+  function handleChange(event: CustomEvent<{ value: number[] }>) {
+    budget = event.detail.value[0];
+  }
+</script>
+
+<artui-slider value={budget} onartui-change={handleChange}>
+  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext={`€${budget}`}>
+</artui-slider>
+```
+</Only>
+<Only framework="angular">
+```ts title="budget.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-budget',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-slider [attr.value]="budget()" (artui-change)="handleChange($event)">
+      <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" [attr.aria-valuetext]="'€' + budget()">
+    </artui-slider>
+  `,
+})
+export class Budget {
+  protected readonly budget = signal(500);
+
+  protected handleChange(event: Event): void {
+    const { detail } = event as CustomEvent<{ value: number[] }>;
+    this.budget.set(detail.value[0]);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
 
 ### Vertical orientation
 
-```tsx
-import { Slider } from '@/components/slider';
+<Example title="Vertical orientation" demo={<SliderVerticalDemo />}>
 
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-slider orientation="vertical">
+  <input type="range" name="volume" min="0" max="100" step="1" value="50" aria-label="Volume">
+</artui-slider>
+```
+</Only>
+<Only framework="react">
+```tsx
 <Slider
   min={0}
   max={100}
@@ -100,168 +337,202 @@ import { Slider } from '@/components/slider';
   aria-label="Volume"
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Slider
+    :min="0"
+    :max="100"
+    :step="1"
+    :default-value="50"
+    orientation="vertical"
+    aria-label="Volume"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Only framework="html svelte angular">
+<Do title="Give each input a name to submit it with a form">
+```html
+<form action="/search">
+  <artui-slider aria-label="Price range">
+    <input type="range" name="min-price" min="0" max="1000" step="10" value="100" aria-label="Minimum price">
+    <input type="range" name="max-price" min="0" max="1000" step="10" value="750" aria-label="Maximum price">
+  </artui-slider>
+  <button type="submit">Search</button>
+</form>
+```
+</Do>
+</Only>
+
+<Dont title="Render a range slider without a group name">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-slider>
+  <input type="range" name="min-price" min="0" max="1000" value="100" aria-label="Minimum price">
+  <input type="range" name="max-price" min="0" max="1000" value="750" aria-label="Maximum price">
+</artui-slider>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Slider
+  min={0}
+  max={1000}
+  thumbs={[
+    { 'aria-label': 'Minimum price' },
+    { 'aria-label': 'Maximum price' },
+  ]}
+/>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Slider
+    :min="0"
+    :max="1000"
+    :thumbs="[{ 'aria-label': 'Minimum price' }, { 'aria-label': 'Maximum price' }]"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+<Only framework="html svelte angular">
+<Dont title="Hard-code aria-valuetext">
+```html
+<artui-slider>
+  <input type="range" name="max-price" min="0" max="1000" value="250" aria-label="Maximum price" aria-valuetext="€250">
+</artui-slider>
+```
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
 
 ## API
 
-### SliderProps
+### Slider element
 
-`SliderProps` is a discriminated union: when `thumbs` is present the component enters range mode and `value` / `defaultValue` / `onValueChange` accept tuples. When `thumbs` is absent it is single-thumb mode and those props accept scalars.
+Attributes and children of `<artui-slider>`, the same in every framework.
+
+<PropsTable
+  rows={[
+    {
+      name: 'aria-label, aria-labelledby',
+      type: 'string',
+      description: 'Group name; required with two inputs, which make the host role="group".',
+    },
+    {
+      name: 'orientation',
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: 'Vertical puts the minimum at the bottom; copied to aria-orientation on each input.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean attribute',
+      description: 'Disables every input; removing it re-enables only the inputs the host disabled.',
+    },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'Makes the slider controlled: "40", or "20 80" for a range.',
+    },
+    {
+      name: 'large-step',
+      type: 'number',
+      description: 'Page Up and Page Down step; without it, or at 0, the browser default.',
+    },
+    {
+      name: 'show-values',
+      type: 'boolean attribute',
+      description: 'Shows aria-hidden bound and value labels, using aria-valuetext when an input has it.',
+    },
+    {
+      name: 'min-label, max-label',
+      type: 'string',
+      description: 'Text for the bound labels instead of the input min and max.',
+    },
+    {
+      name: '<input type="range">',
+      type: 'one or two direct children',
+      description: 'The thumbs; each needs a name, and two need the same min, max and step.',
+    },
+  ]}
+/>
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `input` | each input | None. On a controlled slider, listen to `artui-change` instead. |
+| `change` | each input | None. |
+| `artui-change` | `<artui-slider>`, bubbles | `{ value: number[] }` (`SliderChangeDetail`): every thumb's value in DOM order, when one changed. |
+
+### Slider
+
+`Slider` gives the inputs no `name`, so it does not submit with a form.
 
 <RegistryPropsTable component="Slider" />
 
-### Range thumb swap
+<Only framework="vue">
 
-When a range thumb is dragged or moved by keyboard past the other thumb's current value, the component swaps focus and pointer capture to the other thumb so the gesture continues without interruption. No step is lost and no re-press is required.
+In Vue, a `value` attribute is a type error; bind with `v-model`.
 
-What the swap guarantees:
+</Only>
 
-- Focus follows the moving value: the thumb now in motion receives focus automatically.
-- The full step is always applied: the value does not freeze at the crossing point.
-- Screen readers announce the new thumb on focus change, so AT users hear "Minimum price: €300" rather than silence.
-- `aria-valuemin` and `aria-valuemax` recompute on every render based on current value ordering, so each thumb always reports an accurate range boundary.
-
-## Keyboard
-
-<KeyTable
-  rows={[
-    { keys: ['Arrow Right', 'Arrow Up'], action: 'Increase focused thumb value by step' },
-    { keys: ['Arrow Left', 'Arrow Down'], action: 'Decrease focused thumb value by step' },
-    { keys: ['Page Up'], action: 'Increase focused thumb value by largeStep' },
-    { keys: ['Page Down'], action: 'Decrease focused thumb value by largeStep' },
-    { keys: ['Home'], action: 'Move focused thumb to its effective minimum' },
-    { keys: ['End'], action: 'Move focused thumb to its effective maximum' },
-    { keys: ['Tab'], action: 'Move focus to the next focusable element outside the slider' },
-    { keys: ['Shift+Tab'], action: 'Move focus to the previous focusable element outside the slider' },
-  ]}
-/>
-
-In range mode, when any key would push a thumb past the other thumb's value, focus transfers automatically to the other thumb and the full step is applied. Tab order between the two thumbs always follows DOM order (`thumbs[0]` first, `thumbs[1]` second), regardless of which has the lower value at that moment.
+</PageTab>
+<PageTab label="Accessibility">
 
 ## Accessibility
 
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Arrow Right', 'Arrow Up'], action: 'Increase the focused thumb by step' },
+    { keys: ['Arrow Left', 'Arrow Down'], action: 'Decrease the focused thumb by step' },
+    { keys: ['Page Up'], action: 'Increase the focused thumb by large-step, or the browser default without it' },
+    { keys: ['Page Down'], action: 'Decrease the focused thumb by large-step, or the browser default without it' },
+    { keys: ['Home'], action: 'Move the focused thumb to the minimum, or to the other thumb' },
+    { keys: ['End'], action: 'Move the focused thumb to the maximum, or to the other thumb' },
+    { keys: ['Tab'], action: 'Move focus to the next input, then out of the slider' },
+    { keys: ['Shift+Tab'], action: 'Move focus to the previous input, then out of the slider' },
+  ]}
+/>
+
+### WCAG
+
 <RegistryAccessibility component="Slider" />
 
-## Do
+### Development checks
 
-<Do title="Provide aria-label or aria-labelledby on every Slider">
-```tsx
-<Slider
-  min={0}
-  max={100}
-  defaultValue={40}
-  aria-label="Download speed limit"
-/>
-```
-</Do>
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs an <input type="range"> as a direct child.` | 4.1.2 | No direct range input. |
+| `It holds one <input type="range">, or two for a range, not 3.` | 4.1.2 | Three or more direct range inputs. |
+| `The <artui-slider> that groups the two range inputs has no accessible name. Add aria-label or aria-labelledby.` | 1.3.1 | Two inputs and no group name. |
+| `The <artui-slider> that groups the two range inputs has aria-labelledby="price", but no element has that id. Use the id of the element that holds its name.` | 1.3.1 | The group's `aria-labelledby` points at nothing. An empty or placeholder group name gives `is named "image" by its aria-label, which says nothing.` |
+| `The range input has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | An input has no name. In a range the message starts with `The first range input` or `The second range input`. |
+| `The range input has aria-labelledby="price-label", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | An input's `aria-labelledby` points at nothing. |
+| `The range input is named "image" by its aria-label, which says nothing. Write a name that says what it is for.` | 4.1.2 | An input's label or `aria-label` is empty or a placeholder. |
+| `Both range inputs need the same min, max and step.` | 4.1.2 | The inputs differ in `min`, `max` or `step`. |
+| `step="0" is invalid. Use a number above 0 and at most max - min (100), or "any".` | 2.1.1 | `step` is 0 or below, not a number, or above `max - min`. |
+| `value="10 50 90" needs two numbers separated by a space, one per range input.` | 4.1.2 | The host `value` has the wrong count of numbers. |
+| `The value 150 is outside min 0 and max 100. Use a value in that range.` | 4.1.2 | The host `value` or an input's `value` is outside `min` and `max`. |
+| `The first range input (80) is above the second (20). Put the lower value first.` | 4.1.2 | The first input of a range holds the higher value. |
 
-<Do title="Use formatValue for any value that is not self-describing as a raw number">
-```tsx
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  defaultValue={250}
-  aria-label="Maximum price"
-  formatValue={(v) => `€${v}`}
-/>
-```
-
-Screen readers announce "€250" instead of "250", giving users the unit and context they need.
-</Do>
-
-<Do title="Name each range thumb individually via thumbs descriptors">
-```tsx
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  defaultValue={[100, 750]}
-  aria-label="Price range"
-  thumbs={[
-    { 'aria-label': 'Minimum price' },
-    { 'aria-label': 'Maximum price' },
-  ]}
-/>
-```
-
-Distinct names let screen reader users distinguish which thumb they are operating without guessing from position.
-</Do>
-
-<Do title="Sort the tuple in onValueChange if your downstream code expects a sorted range">
-```tsx
-<Slider
-  min={0}
-  max={100}
-  defaultValue={[20, 80]}
-  aria-label="Temperature range"
-  formatValue={(v) => `${v}°C`}
-  thumbs={[
-    { 'aria-label': 'Minimum temperature' },
-    { 'aria-label': 'Maximum temperature' },
-  ]}
-  onValueChange={([a, b]) => setRange([Math.min(a, b), Math.max(a, b)])}
-/>
-```
-
-After a swap, `thumbs[0]` may hold the higher value. Sorting in `onValueChange` keeps your state predictable without any AT impact.
-</Do>
-
-## Don't
-
-<Dont title="Omit accessible names from range thumbs">
-```tsx
-<Slider
-  min={0}
-  max={100}
-  thumbs={[{}, {}]}
-/>
-```
-
-Empty `SliderThumbDescriptor` objects are a TypeScript compile error. In JavaScript runtimes a dev overlay fires with WCAG 4.1.2 `[Slider:multi-without-thumb-names]`. Without names, both thumbs are announced identically and users cannot tell them apart.
-</Dont>
-
-<Dont title="Render a range slider without a group label">
-```tsx
-<Slider
-  min={0}
-  max={1000}
-  thumbs={[
-    { 'aria-label': 'Minimum price' },
-    { 'aria-label': 'Maximum price' },
-  ]}
-/>
-```
-
-Missing `aria-label` or `aria-labelledby` on the root triggers a dev overlay with WCAG 1.3.1 `[Slider:range-without-group-name]`. The two thumb names alone do not convey what the overall range represents.
-</Dont>
-
-<Dont title="Pass a value outside [min, max]">
-```tsx
-<Slider min={0} max={100} defaultValue={150} aria-label="Speed" />
-```
-
-A dev overlay fires with WCAG 4.1.2 `[Slider:value-out-of-range]` and the value is clamped silently. The slider's reported `aria-valuenow` would be out of sync with what your UI displays.
-</Dont>
-
-<Dont title="Assume thumbs[0] always holds the lower value after a swap">
-```tsx
-// incorrect: assumes slot 0 is always the lower bound
-const [range, setRange] = useState<readonly [number, number]>([20, 80]);
-
-<Slider
-  min={0}
-  max={100}
-  aria-label="Price range"
-  value={range}
-  onValueChange={setRange}
-  thumbs={[
-    { 'aria-label': 'Minimum price' },
-    { 'aria-label': 'Maximum price' },
-  ]}
-/>
-
-const lowerBound = range[0]; // wrong after a cross-over
-```
-
-After a swap, value identity travels with focus while slot identity stays put, so `thumbs[0]` may hold the higher value. Sort in `onValueChange` if you need a guaranteed `[lo, hi]` tuple downstream.
-</Dont>
+</PageTab>
+</PageTabs>

@@ -1,6 +1,9 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
+
+import { FrameworkFallbackNotes } from '@/components/docs/framework-fallback-notes';
+import { FRAMEWORKS, type Framework } from '@/lib/framework';
 
 // --- Syntax highlighter -------------------------------------------------------
 
@@ -199,11 +202,17 @@ function highlightCode(code: string): ReactNode {
 
 // --- Playground shell ---------------------------------------------------------
 
+/** Code per framework. HTML is required: it is shown for a framework without its own entry. */
+export type PlaygroundCode = { html: string } & Partial<Record<Framework, string>>;
+
 interface PlaygroundProps {
   /** Always-visible live component preview */
   preview: ReactNode;
-  /** Generated JSX/TS code string, shown in the Code tab with syntax highlighting */
-  code: string;
+  /**
+   * Generated code for the Code tab. A string is React code; an object gives
+   * code per framework, and the Code tab shows the one the framework menu picks.
+   */
+  code: string | PlaygroundCode;
   /** Control rows rendered in the Controls tab (PlaygroundToggle, PlaygroundTextField, etc.) */
   controls: ReactNode;
   /** Full className for the preview pane; replaces the default when provided */
@@ -214,14 +223,6 @@ interface PlaygroundProps {
 
 export function Playground({ preview, code, controls, previewClass, codeNote }: PlaygroundProps) {
   const [tab, setTab] = useState<'controls' | 'code'>('controls');
-  const [copied, setCopied] = useState(false);
-
-  function handleCopy() {
-    navigator.clipboard.writeText(code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  }
 
   // No overflow-hidden on the shell: preview content (e.g. slider value bubbles)
   // may legitimately extend past the panels. The rounded-card look is preserved
@@ -267,24 +268,67 @@ export function Playground({ preview, code, controls, previewClass, codeNote }: 
             <div className="divide-y divide-fd-border">{controls}</div>
           ) : (
             <div className="px-4 py-3">
-              <div className="relative">
-                <pre className="rounded-md bg-fd-muted p-4 pr-20 text-xs font-mono overflow-x-auto whitespace-pre">
-                  {highlightCode(code)}
-                </pre>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  aria-label="Copy code"
-                  className="absolute right-2 top-2 rounded px-2 py-1 text-xs font-medium transition-colors bg-fd-muted-foreground/10 text-fd-muted-foreground hover:bg-fd-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
-                >
-                  {copied ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
+              <PlaygroundCodeVariants code={code} />
               {codeNote}
             </div>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+// Every variant is rendered; CSS shows the one for the selected framework, the
+// same way as <FrameworkExamples> in the MDX pages.
+function PlaygroundCodeVariants({ code }: { code: string | PlaygroundCode }) {
+  if (typeof code === 'string') {
+    return (
+      <>
+        <FrameworkFallbackNotes covered={new Set(['react'])} fallback="react" />
+        <div data-framework-variant={FRAMEWORKS.join(' ')}>
+          <CodeBlock code={code} />
+        </div>
+      </>
+    );
+  }
+
+  const covered = new Set(FRAMEWORKS.filter((framework) => code[framework] !== undefined));
+  return (
+    <div className="framework-examples" data-has={[...covered].join(' ')}>
+      <FrameworkFallbackNotes covered={covered} fallback="html" />
+      {[...covered].map((framework) => (
+        <div key={framework} data-framework-variant={framework}>
+          <CodeBlock code={code[framework] ?? ''} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Each variant has its own copy button, so the button always copies the code on screen.
+function CodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  function handleCopy() {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  }
+
+  return (
+    <div className="relative">
+      <pre className="rounded-md bg-fd-muted p-4 pr-20 text-xs font-mono overflow-x-auto whitespace-pre">
+        {highlightCode(code)}
+      </pre>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label="Copy code"
+        className="absolute right-2 top-2 rounded px-2 py-1 text-xs font-medium transition-colors bg-fd-muted-foreground/10 text-fd-muted-foreground hover:bg-fd-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
+      >
+        {copied ? 'Copied!' : 'Copy'}
+      </button>
     </div>
   );
 }
@@ -351,6 +395,56 @@ export function PlaygroundToggle<T extends string>({
         ))}
       </div>
     </PlaygroundField>
+  );
+}
+
+/**
+ * A native select for a list too long for PlaygroundToggle. Its label is a real
+ * <label>, because the row label of PlaygroundField is not tied to a control.
+ */
+export function PlaygroundSelect<T extends string>({
+  label,
+  options,
+  optionLabels,
+  value,
+  onChange,
+  hint,
+}: {
+  label: string;
+  options: readonly T[];
+  /** Text shown for an option; the option's value otherwise. */
+  optionLabels?: Partial<Record<T, string>>;
+  value: T;
+  onChange: (v: T) => void;
+  hint?: ReactNode;
+}) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+
+  return (
+    <div className="px-4 py-3">
+      <label htmlFor={id} className="mb-2 block font-mono text-xs text-fd-muted-foreground">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        aria-describedby={hint ? hintId : undefined}
+        className="rounded-md border border-fd-border bg-fd-card px-3 py-1.5 text-xs text-fd-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
+      >
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {optionLabels?.[opt] ?? opt}
+          </option>
+        ))}
+      </select>
+      {hint && (
+        <p id={hintId} className="mt-1.5 text-xs text-fd-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 

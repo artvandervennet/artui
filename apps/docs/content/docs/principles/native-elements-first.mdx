@@ -1,54 +1,51 @@
 ---
 title: Native elements first
-description: Artui builds on native HTML elements wherever the platform provides one, delegating keyboard behaviour, focus management, and semantics to the browser rather than reimplementing them.
+description: Artui builds on native HTML elements and leaves keyboard, focus and semantics to the browser.
 ---
 
 The rule is simple. If the HTML spec or a browser UA stylesheet already implements the keyboard contract, use that element. Reach for ARIA only when the platform genuinely lacks a primitive.
 
-## Why it matters
+Each Artui element wraps the native markup and adds what the platform lacks.
 
-Every ARIA widget you build from `<div>` makes you reimplement something the browser already does:
+## Why
 
-- Focus management. `<dialog>` confines focus to its content automatically through the top layer. A `<div role="dialog">` needs a manual focus trap.
-- Keyboard behaviour. `<details>` and `<summary>` respond to `Enter` and `Space` natively. `<div role="button" tabIndex={0}>` does not.
-- Semantics. `<dialog>` sets `role="dialog"` and `aria-modal` implicitly in the accessibility tree when it is opened with `showModal()`. You do not write those attributes; the browser inserts them.
-- State. `<details open>` reflects the expanded state in the DOM, and screen readers read it without any JavaScript.
+- A `<dialog>` opened with `showModal()` makes the rest of the page inert. A `<div role="dialog">` needs a manual focus trap.
+- A `<button>` responds to `Enter` and `Space`. A `<div role="button">` does not.
+- `<dialog>`, `<input type="range">` and `<select>` expose their role, state and value without ARIA.
 
-More code means more surface area to get wrong. Each reimplemented behaviour is another thing you have to test, maintain, and keep correct across every browser and AT combination.
+More code means more surface area to get wrong.
 
-## What Artui uses
+## Example
 
-**Accordion** is built on `<details>` and `<summary>`. The browser handles `Enter` and `Space` toggling, the `open` attribute, and the disclosure triangle. Artui adds only what the native element lacks: coordinated single-expand through the `name` attribute, the APG-specified Arrow/Home/End navigation across headers, and a polite live-region announcement when a panel expands.
+The dialog is a native `<dialog>`, opened by an invoker command. The browser provides the top layer, the inert page and `Escape`. Artui adds no `aria-modal`.
 
-```tsx
-// From accordion.tsx: each item is a native <details>
-<details name={groupName} className="artui-accordion-item">
-  <summary aria-controls={panelId} aria-expanded={isOpen}>
-    {summaryChildren}
-  </summary>
-  {/* Panel renders outside <summary> as a sibling */}
-</details>
+```html
+<button type="button" commandfor="delete-account" command="show-modal">Delete account</button>
+
+<artui-dialog>
+  <dialog id="delete-account">
+    <h2>Delete account</h2>
+    <p data-artui-description>Your data will be permanently removed after 30 days.</p>
+    <button type="button" commandfor="delete-account" command="close" aria-label="Close">×</button>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="delete">Delete account</button>
+    </form>
+  </dialog>
+</artui-dialog>
 ```
 
-**Dialog** is built on the native `<dialog>` element, opened with `showModal()`. The browser enforces the top-layer modal context, traps focus inside the dialog, and exposes `Escape` through the native `cancel` event. Artui intercepts `cancel` to control the close sequence, manages focus restoration, and locks body scroll, none of which the native element provides on its own.
+## What each component builds on
 
-```tsx
-// From dialog.tsx: native <dialog> opened via showModal()
-<dialog
-  ref={dialogRef}
-  aria-modal="true"
-  aria-labelledby={labelledBy}
->
-  {children}
-</dialog>
-```
+| Component | Native base |
+| --- | --- |
+| Accordion | A `<button>` inside a real heading, not `<details>`: JAWS and TalkBack drop a heading inside `<summary>` |
+| Dialog | `<dialog>` with `showModal()` |
+| Dropdown menu | `popover` and `focusgroup="menu nomemory"` |
+| Select | `<select>`, or `<select multiple>` as the form control |
+| Slider | One `<input type="range">`, or two for a range |
+| Datepicker | `<input type="date">` |
+| Image | `<img>` |
+| Toast | A manual `popover` with a live region. There is no native toast. |
 
-Note that `aria-modal="true"` is set explicitly in addition to using `showModal()`, because some screen reader and browser combinations do not infer `aria-modal` from the top-layer state alone.
-
-**Datepicker** uses `<input type="date">`. The browser renders a native date picker with full keyboard support and locale-aware formatting at no cost.
-
-## When ARIA is the right answer
-
-Not every interactive pattern has a native element. Combobox, listbox, tree, slider, and menu have no HTML equivalent. `<select>` is not a composable listbox, and `<input type="range">` does not expose the `role="slider"` and `aria-value*` attributes that assistive technologies read. For these, Artui implements the [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) pattern directly, with ARIA roles, states, and keyboard behaviour as specified.
-
-The principle is not "never use ARIA." It is "don't use ARIA to replace something the browser already provides."
+Where no element has the keyboard contract, Artui follows the [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) pattern: `role="menu"` in the dropdown menu where the browser lacks focusgroup, and `role="listbox"` in the multiple select.

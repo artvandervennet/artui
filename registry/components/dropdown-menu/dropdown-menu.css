@@ -1,13 +1,17 @@
+/* Selectors follow the markup, not class names or roles, so a plain-HTML
+   menu is styled too, whether or not the browser has focusgroup. `:where()`
+   keeps them at zero specificity: any class a consumer adds wins. The menus
+   are popovers in the top layer, so they need no z-index. */
+
 :root {
   --artui-dropdown-item-padding: 8px 12px;
   --artui-dropdown-content-padding: 4px;
   /* Horizontal breathing room between a parent menu and its submenu so the
      borders and box-shadows don't visually collide at the seam. */
   --artui-dropdown-sub-offset: 4px;
-  --artui-dropdown-z-index: 9000;
 }
 
-.artui-dropdown-trigger {
+:where(artui-menu > button[commandfor]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -21,12 +25,13 @@
   cursor: pointer;
   font: inherit;
 
-  &:focus {
+  &:focus-visible {
     outline: var(--artui-focus-ring);
     outline-offset: -2px;
   }
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled),
+  &[aria-expanded='true'] {
     background: var(--artui-hover-bg);
   }
 
@@ -36,79 +41,98 @@
   }
 }
 
-/* Applies to both root menu panel and nested sub-menu panels. */
-.artui-dropdown-content {
-  z-index: var(--artui-dropdown-z-index);
-  min-width: 160px;
+/* The popover of a root menu or a submenu. Never set `display` here: a
+   closed popover must keep the browser's `display: none`. The element writes
+   `top`, `left` and the trigger's width when the menu opens and as the page
+   scrolls, and a `max-height` when the menu fits on neither side of its
+   trigger; the browser's own `overflow: auto` on popovers then scrolls it. */
+:where(artui-menu [popover]) {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: max(160px, var(--artui-dropdown-trigger-width, 0px));
   padding: var(--artui-dropdown-content-padding);
   background: var(--artui-bg);
   color: var(--artui-fg);
   border: 1px solid var(--artui-border);
   border-radius: var(--artui-radius-lg);
   box-shadow: var(--artui-shadow);
-  font-family: inherit;
-  font-size: inherit;
-
-  &:focus {
-    outline: none;
-  }
+  font: inherit;
 }
 
-.artui-dropdown-item {
+:where(artui-menu [focusgroup~='menu'] > button) {
   display: flex;
   align-items: center;
   gap: 8px;
+  inline-size: 100%;
   padding: var(--artui-dropdown-item-padding);
+  background: transparent;
+  color: inherit;
+  border: 0;
   border-radius: var(--artui-radius-sm);
   cursor: pointer;
+  font: inherit;
+  text-align: start;
   user-select: none;
 
-  &:focus {
+  /* An open submenu keeps its trigger highlighted, so users see which menu
+     is open after focus moves into it. */
+  &:focus,
+  &[aria-expanded='true'],
+  &:hover:not([aria-disabled='true']) {
+    background: var(--artui-hover-bg);
+  }
+
+  &:focus-visible {
     outline: var(--artui-focus-ring);
     outline-offset: -2px;
-    background: var(--artui-hover-bg);
   }
 
-  &:hover:not(.artui-dropdown-item--disabled) {
-    background: var(--artui-hover-bg);
-  }
-
-  &.artui-dropdown-item--disabled {
+  &[aria-disabled='true'] {
     opacity: var(--artui-disabled-opacity);
     cursor: not-allowed;
-    pointer-events: none;
   }
 }
 
-.artui-dropdown-subtrigger {
-  justify-content: space-between;
-}
-
-.artui-dropdown-subtrigger-arrow {
+/* Submenu indicator. Drawn in CSS so it never becomes part of the item's
+   text or accessible name; the empty alt text keeps it silent. */
+:where(artui-menu [focusgroup~='menu'] > button[commandfor])::after {
+  content: '›' / '';
+  margin-inline-start: auto;
   font-size: 1.1em;
   line-height: 1;
   opacity: 0.6;
 }
 
-.artui-dropdown-separator {
-  height: 1px;
+:where(artui-menu [focusgroup~='menu'] > hr) {
+  block-size: 1px;
   margin: 4px 0;
   background: var(--artui-border);
+  border: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .artui-dropdown-content {
-    animation: artui-dropdown-in 130ms ease-out;
-  }
-}
-
-@keyframes artui-dropdown-in {
-  from {
+  /* Closing: in effect once :popover-open is gone. `display` and `overlay`
+     keep the menu rendered and in the top layer until the fade ends. */
+  :where(artui-menu [popover]) {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    translate: 0 -4px;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
   }
-  to {
+
+  /* Opening: faster. A closed popover is not rendered, so the start values
+     come from @starting-style. */
+  :where(artui-menu [popover]:popover-open) {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    translate: 0 0;
+    transition-duration: 100ms;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
   }
 }

@@ -11,23 +11,27 @@
  * Authors using these have not actually written alt text; they have written
  * a placeholder. The Image component rejects these at compile time.
  */
-export type PlaceholderAltText =
-  | 'image'
-  | 'Image'
-  | 'IMAGE'
-  | 'img'
-  | 'Img'
-  | 'IMG'
-  | 'photo'
-  | 'Photo'
-  | 'picture'
-  | 'Picture'
-  | 'icon'
-  | 'Icon'
-  | 'logo'
-  | 'Logo'
-  | ''
-  | ' ';
+export const PLACEHOLDER_TEXTS = [
+  'image',
+  'Image',
+  'IMAGE',
+  'img',
+  'Img',
+  'IMG',
+  'photo',
+  'Photo',
+  'picture',
+  'Picture',
+  'icon',
+  'Icon',
+  'logo',
+  'Logo',
+  '',
+  ' ',
+] as const;
+
+/** Derived from `PLACEHOLDER_TEXTS`, so the type and the runtime check agree. */
+export type PlaceholderAltText = (typeof PLACEHOLDER_TEXTS)[number];
 
 /**
  * A non-empty, non-placeholder string. Used wherever an accessible name is
@@ -52,3 +56,10 @@ export type AccessibleNameProps =
   | { children: AccessibleText; 'aria-label'?: never; 'aria-labelledby'?: never }
   | { children?: never; 'aria-label': AccessibleText; 'aria-labelledby'?: never }
   | { children?: never; 'aria-label'?: never; 'aria-labelledby': string };
+
+/** `AccessibleNameProps` with every source optional: how a component reads the union back. */
+export interface AccessibleNameFields {
+  children?: string;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+}

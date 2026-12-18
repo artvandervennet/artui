@@ -3,13 +3,63 @@ import type { MDXComponents } from 'mdx/types';
 
 import { AccordionPlayground } from '@/components/accordion-playground';
 import { DatepickerPlayground } from '@/components/datepicker-playground';
+import {
+  AccordionControlledDemo,
+  AccordionDisabledItemDemo,
+  AccordionMultiExpandDemo,
+  AccordionUsageDemo,
+} from '@/components/demos/accordion-demos';
+import {
+  DatepickerDisableDatesDemo,
+  DatepickerExternalErrorDemo,
+  DatepickerLocaleDemo,
+  DatepickerMinMaxDemo,
+  DatepickerUsageDemo,
+  DatepickerWeekStartDemo,
+} from '@/components/demos/datepicker-demos';
+import {
+  DialogDescriptionDemo,
+  DialogExternalLabelDemo,
+  DialogInitialFocusDemo,
+  DialogNoBackdropDismissDemo,
+  DialogUsageDemo,
+} from '@/components/demos/dialog-demos';
+import {
+  DropdownMenuControlledDemo,
+  DropdownMenuDisabledItemsDemo,
+  DropdownMenuSubmenuDemo,
+  DropdownMenuUsageDemo,
+} from '@/components/demos/dropdown-menu-demos';
+import { ImageDecorativeDemo, ImageUsageDemo } from '@/components/demos/image-demos';
+import {
+  SelectClearAllDemo,
+  SelectGroupsDemo,
+  SelectMultiDemo,
+  SelectRemoveLabelDemo,
+  SelectUsageDemo,
+} from '@/components/demos/select-demos';
+import {
+  SliderControlledDemo,
+  SliderRangeDemo,
+  SliderUsageDemo,
+  SliderVerticalDemo,
+} from '@/components/demos/slider-demos';
+import {
+  ToastAwaitingDismissalDemo,
+  ToastFullOptionsDemo,
+  ToastUsageDemo,
+} from '@/components/demos/toast-demos';
 import { DialogPlayground } from '@/components/dialog-playground';
 import { CardLink } from '@/components/docs/card-link';
 import { Do } from '@/components/docs/do';
 import { Dont } from '@/components/docs/dont';
+import { Example } from '@/components/docs/example';
 import { FeatureGrid } from '@/components/docs/feature-grid';
+import { FrameworkExamples, Only } from '@/components/docs/framework-examples';
 import { KeyTable } from '@/components/docs/key-table';
+import { PageTab, PageTabs } from '@/components/docs/page-tabs';
 import { PropsTable } from '@/components/docs/props-table';
+import { Reference } from '@/components/docs/reference';
 import { RegistryAccessibility } from '@/components/docs/registry-accessibility';
 import { RegistryPropsTable } from '@/components/docs/registry-props-table';
 import { WcagTable } from '@/components/docs/wcag-table';
@@ -22,20 +72,59 @@ import { ToastPlayground } from '@/components/toast-playground';
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
+    AccordionControlledDemo,
+    AccordionDisabledItemDemo,
+    AccordionMultiExpandDemo,
     AccordionPlayground,
+    AccordionUsageDemo,
     CardLink,
+    DatepickerDisableDatesDemo,
+    DatepickerExternalErrorDemo,
+    DatepickerLocaleDemo,
+    DatepickerMinMaxDemo,
     DatepickerPlayground,
+    DatepickerUsageDemo,
+    DatepickerWeekStartDemo,
+    DialogDescriptionDemo,
+    DialogExternalLabelDemo,
+    DialogInitialFocusDemo,
+    DialogNoBackdropDismissDemo,
     DialogPlayground,
+    DialogUsageDemo,
     Do,
     Dont,
+    DropdownMenuControlledDemo,
+    DropdownMenuDisabledItemsDemo,
     DropdownMenuPlayground,
+    DropdownMenuSubmenuDemo,
+    DropdownMenuUsageDemo,
+    Example,
     FeatureGrid,
+    FrameworkExamples,
+    ImageDecorativeDemo,
     ImagePlayground,
+    ImageUsageDemo,
+    SelectClearAllDemo,
+    SelectGroupsDemo,
+    SelectMultiDemo,
     SelectPlayground,
+    SelectRemoveLabelDemo,
+    SelectUsageDemo,
+    SliderControlledDemo,
     SliderPlayground,
+    SliderRangeDemo,
+    SliderUsageDemo,
+    SliderVerticalDemo,
+    ToastAwaitingDismissalDemo,
+    ToastFullOptionsDemo,
     ToastPlayground,
+    ToastUsageDemo,
     KeyTable,
+    Only,
+    PageTab,
+    PageTabs,
     PropsTable,
+    Reference,
     RegistryAccessibility,
     RegistryPropsTable,
     WcagTable,

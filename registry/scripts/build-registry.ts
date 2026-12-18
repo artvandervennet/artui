@@ -12,7 +12,7 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import type { ComponentMeta } from '../lib/meta-types.ts';
+import type { ComponentMeta, Framework } from '../lib/meta-types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REGISTRY_ROOT = resolve(__dirname, '..');
@@ -23,6 +23,8 @@ const OUTPUT = join(REGISTRY_ROOT, 'registry.json');
 interface FileEntry {
   path: string;
   content: string;
+  /** Set on files that belong to one framework's layer. */
+  framework?: Framework;
 }
 
 interface RegistryEntry extends ComponentMeta {
@@ -51,36 +53,44 @@ async function loadComponent(name: string): Promise<RegistryEntry | null> {
   const mod = (await import(pathToFileURL(metaPath).href)) as { meta: ComponentMeta };
   const meta = mod.meta;
 
-  const fileContents: FileEntry[] = [];
+  const fileContents: FileEntry[] = [
+    ...(await readLayer(name, componentDir, meta.files, meta.registryDependencies)),
+  ];
 
-  // Component's own files (live under components/<name>/).
-  for (const file of meta.files) {
-    const abs = join(componentDir, file);
+  for (const [framework, layer] of Object.entries(meta.frameworks ?? {})) {
+    const files = await readLayer(name, componentDir, layer.files, layer.registryDependencies);
+    fileContents.push(...files.map((file) => ({ ...file, framework: framework as Framework })));
+  }
+
+  return { ...meta, fileContents };
+}
+
+/**
+ * Reads a set of component files (relative to the component dir) and registry
+ * dependencies (`lib/*`, `hooks/*`, relative to the registry root).
+ */
+async function readLayer(
+  name: string,
+  componentDir: string,
+  files: string[],
+  registryDependencies: string[] = [],
+): Promise<FileEntry[]> {
+  const sources = [
+    ...files.map((file) => ({ label: file, abs: join(componentDir, file) })),
+    ...registryDependencies.map((dep) => ({ label: dep, abs: join(REGISTRY_ROOT, dep) })),
+  ];
+
+  const entries: FileEntry[] = [];
+  for (const { label, abs } of sources) {
     if (!(await exists(abs))) {
-      throw new Error(`[build-registry] ${name}: meta lists ${file} but file is missing`);
+      throw new Error(`[build-registry] ${name}: meta lists ${label} but ${abs} is missing`);
     }
-    fileContents.push({
+    entries.push({
       path: relative(REGISTRY_ROOT, abs).replace(/\\/g, '/'),
       content: await readFile(abs, 'utf8'),
     });
   }
-
-  // Registry dependencies (lib/*, hooks/*) are paths relative to the registry root.
-  // We bundle them into fileContents so the CLI can write them alongside the component.
-  for (const dep of meta.registryDependencies ?? []) {
-    const abs = join(REGISTRY_ROOT, dep);
-    if (!(await exists(abs))) {
-      throw new Error(
-        `[build-registry] ${name}: registryDependency ${dep} not found at ${abs}`,
-      );
-    }
-    fileContents.push({
-      path: dep.replace(/\\/g, '/'),
-      content: await readFile(abs, 'utf8'),
-    });
-  }
-
-  return { ...meta, fileContents };
+  return entries;
 }
 
 async function readVersion(): Promise<string> {
