@@ -40,7 +40,7 @@ export const FRAMEWORK_SCRIPT = `(() => {
   } catch {}
   root.dataset.framework = frameworks.includes(framework) ? framework : ${JSON.stringify(DEFAULT_FRAMEWORK)};
   const observer = new MutationObserver(() => {
-    for (const select of document.querySelectorAll('select[data-framework-select]')) select.value = root.dataset.framework;
+    for (const select of document.querySelectorAll('.framework-select select')) select.value = root.dataset.framework;
   });
   observer.observe(root, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true });

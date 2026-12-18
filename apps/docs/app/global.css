@@ -243,72 +243,65 @@ artui-toaster {
   color: var(--color-fd-muted-foreground);
 }
 
-/* The framework menu in the docs top bar and the landing header. Native <select>, drawn like
-   the search box next to it, as tall as any other target, with the word "Framework" before it.
-   Without JavaScript it can't do anything, so it is not shown. */
+/* The framework menu in the docs top bar: a slanted divider after the wordmark, then artui's
+   own <Select> without a box, so it reads as "Artui / Vue". The box only shows on hover and
+   focus. The look is set through the select's tokens; the chevron and the focus ring are
+   artui's. Without JavaScript the menu can't do anything, so it is not shown. */
 .framework-select {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--color-fd-muted-foreground);
-}
-
-.framework-select label {
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.framework-select select {
-  appearance: none;
-  min-block-size: 2.75rem;
-  padding-inline: 0.75rem 2rem;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 0.5rem;
-  background: color-mix(in oklab, var(--color-fd-secondary) 50%, transparent);
-  color: var(--color-fd-foreground);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.framework-select select:hover {
-  background: var(--color-fd-accent);
+  margin-inline-start: 0.75rem;
 }
 
 :root:not([data-framework]) .framework-select {
   display: none;
 }
 
-/* the chevron, drawn in the text colour so it follows the scheme and forced colours */
-.framework-select::after {
+.framework-select::before {
   content: "";
-  position: absolute;
-  inset-inline-end: 0.875rem;
-  inline-size: 0.375rem;
-  block-size: 0.375rem;
-  border-inline-end: 1.5px solid currentColor;
-  border-block-end: 1.5px solid currentColor;
-  rotate: 45deg;
-  translate: 0 -25%;
-  pointer-events: none;
+  inline-size: 1px;
+  block-size: 1.25rem;
+  background: var(--color-fd-border);
+  rotate: 20deg;
 }
 
-/* In the docs top bar the menu stands next to the wordmark. */
-#nd-subnav .framework-select {
-  margin-inline-start: 0.75rem;
+.framework-select artui-select {
+  --artui-select-control-min-width: 0;
+  --artui-select-control-min-height: 2.25rem;
+  --artui-select-control-padding: 0 0.625rem;
+  --artui-bg: transparent;
+  --artui-border: transparent;
+  --artui-radius: 0.5rem;
 }
 
-/* Below 22.5rem the word "Framework" would push the menu button out of the bar. It is hidden
-   from sight there and still names the menu. */
-@media (width < 22.5rem) {
-  #nd-subnav .framework-select label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+.framework-select artui-select > select {
+  /* as wide as the chosen name where the browser can, so the chevron stays next to it */
+  field-sizing: content;
+  color: var(--color-fd-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.framework-select artui-select > select:hover,
+.framework-select artui-select > select:focus-visible {
+  border-color: var(--color-fd-border);
+  background-color: var(--color-fd-accent);
+}
+
+/* a finger needs a taller target than a mouse pointer */
+@media (pointer: coarse) {
+  .framework-select artui-select {
+    --artui-select-control-min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .framework-select artui-select > select {
+    transition: none;
   }
 }
 
@@ -570,29 +563,6 @@ html:has(.landing) {
   min-block-size: 2.75rem;
   padding-inline: var(--space-2);
   cursor: pointer;
-}
-
-/* Under 48rem the light/dark switch folds into the menu (its fold attribute), which leaves the
-   bar room for the framework menu next to the Docs button. On a phone that room is too small
-   for the word "Framework": it is hidden from sight there and still names the menu, and the
-   menu's padding shrinks, so the bar fits a 360px screen too. */
-@media (width < 30rem) {
-  .header-framework label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .header-framework select {
-    padding-inline: 0.5rem 1.5rem;
-  }
-
-  .header-framework .framework-select::after {
-    inset-inline-end: 0.625rem;
-  }
 }
 
 /* the footer is a different paint from the section above it, so it needs room at the top */

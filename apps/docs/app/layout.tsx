@@ -1,19 +1,34 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import type { Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { FRAMEWORK_SCRIPT } from '@/lib/framework';
 import { PAGE_TAB_SCRIPT } from '@/lib/page-tabs';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 import './global.css';
 
-export const metadata = {
+const HOME_TITLE = 'Artui: accessibility-first custom elements';
+
+export const metadata: Metadata = {
+  // Makes the canonical links and the social image URLs absolute.
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Artui: accessibility-first custom elements',
+    default: HOME_TITLE,
     template: '%s - Artui',
   },
-  description:
-    'Accessible custom elements for plain HTML, React, Vue, Svelte and Angular, copied into your project by a CLI. Misuse is a compile error in React and Vue and a visible error in development everywhere.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: HOME_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    locale: 'en',
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 // <meta name="color-scheme" content="light dark">: tells the browser before any CSS arrives that

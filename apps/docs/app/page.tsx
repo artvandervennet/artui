@@ -1,10 +1,18 @@
 import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
 import Link from 'next/link';
 
-import { FrameworkSelect } from '@/components/framework-select';
 import { GessoElements } from '@/components/gesso-elements';
+import { GITHUB_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 
-const GITHUB_URL = 'https://github.com/artvandervennet/artui';
+const JSON_LD = toJsonLd({
+  '@type': 'SoftwareSourceCode',
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: SITE_URL,
+  codeRepository: GITHUB_URL,
+  programmingLanguage: 'TypeScript',
+  license: 'https://opensource.org/license/mit',
+});
 
 /* The landing page, built on Gesso's page anatomy: a sticky <art-header>, then a stack of
    painted bands (hero, one section per topic, footer). The classes come from Gesso's
@@ -13,19 +21,17 @@ export default function HomePage() {
   return (
     <div className="landing">
       <GessoElements />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: fixed structured data from lib/site.ts, escaped by toJsonLd */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: art-header is a custom element with no role of its own; it is the page's banner */}
       <art-header role="banner" label="On this page" data-paint="deep">
         <a slot="wordmark" href="#top">
           Artui
         </a>
         <a href="#contract">The contract</a>
-        <a href="#distribution">Distribution</a>
+        <a href="#distribution">Your code</a>
         <a href="#limits">What it is not</a>
-        <span slot="actions" className="header-switch header-framework">
-          <FrameworkSelect />
-        </span>
-        {/* fold: on a small screen the switch goes into the menu, so the framework menu fits the bar. */}
-        <span slot="actions" className="header-switch" fold="">
+        <span slot="actions" className="header-switch">
           <ThemeSwitch />
         </span>
         <art-button slot="actions" size="s">
@@ -47,10 +53,8 @@ export default function HomePage() {
               .
             </p>
             <p className="lead">
-              Accessibility-first components, built as custom elements for plain HTML, React, Vue,
-              Svelte and Angular. In React and Vue, a missing alt text or heading level does not
-              compile. In every framework, the element turns red in development when its markup is
-              wrong. Copied into your repo, not installed from npm.
+              Accessible custom elements for HTML, React, Vue, Svelte and Angular, copied into your
+              repo.
             </p>
             <div className="actions">
               <art-button size="l">
@@ -83,10 +87,6 @@ export default function HomePage() {
               </art-stroke>{' '}
               of the top one million homepages.
             </p>
-            <p>
-              The same six categories show up every year: missing alt text, unlabelled inputs, empty
-              buttons, low contrast. A library can prevent them.
-            </p>
           </div>
         </div>
 
@@ -96,25 +96,19 @@ export default function HomePage() {
               <h2 id="contract-h" className="section-title">
                 The contract
               </h2>
-              <p className="intro">Every Artui component promises one or both of:</p>
             </div>
             <div className="section-body">
               <div className="card-grid">
                 <article className="card">
-                  <h3>Compile-time prevention, in React and Vue</h3>
+                  <h3>A compile error in React and Vue</h3>
                   <p>
-                    In the typed React and Vue layers, a usage that cannot be accessible is a
-                    TypeScript error. <code>&lt;Image /&gt;</code> with no <code>alt</code> does not
-                    compile. An <code>Accordion</code> without a heading level does not compile.
+                    <code>&lt;Image /&gt;</code> without <code>alt</code> does not compile.
                   </p>
                 </article>
                 <article className="card">
-                  <h3>Development checks, in every framework</h3>
+                  <h3>A red overlay in every framework</h3>
                   <p>
-                    Each element checks its own markup in the browser. Misuse shows as a red
-                    development overlay and a <code>console.error</code> that names the WCAG
-                    criterion. In plain HTML, Svelte and Angular this is the only check. In
-                    production nothing is marked or logged. Development is noisy on purpose.
+                    In development, wrong markup turns red and logs the WCAG criterion it breaks.
                   </p>
                 </article>
               </div>
@@ -131,33 +125,20 @@ export default function HomePage() {
           <div className="inner">
             <div className="section-head">
               <h2 id="distribution-h" className="section-title">
-                Why shadcn-style distribution
+                Copied, not installed
               </h2>
-              <p className="intro">
-                Artui has no runtime package. The CLI copies component source into your repo.
-              </p>
             </div>
             <div className="section-body">
               <div className="card-grid">
                 <article className="card">
-                  <h3>Audit every line</h3>
-                  <p>
-                    The dev overlay says exactly what triggered it. You can read, modify, and own
-                    every file.
-                  </p>
+                  <h3>Yours to read and change</h3>
+                  <p>The CLI copies the source into your repo. There is no runtime package.</p>
                 </article>
                 <article className="card">
-                  <h3>No version coupling</h3>
+                  <h3>Update when you want</h3>
                   <p>
-                    When the registry changes, you opt in by running <code>artui add</code> again.
-                    Your existing copy keeps working.
-                  </p>
-                </article>
-                <article className="card">
-                  <h3>No tree-shaking debates</h3>
-                  <p>
-                    You import what is in your repo, full stop. No barrel files, no surprise
-                    transitive bundles.
+                    Run <code>artui add</code> again to take a new version. Until then your copy
+                    stays as it is.
                   </p>
                 </article>
               </div>
@@ -176,22 +157,16 @@ export default function HomePage() {
               <ul className="limits">
                 <li>
                   <strong>Not a design system.</strong>
-                  <p>
-                    Components ship minimal styles you are expected to rebrand. The accessibility
-                    behaviour, not the visual language, is the product.
-                  </p>
+                  <p>The styles are minimal and yours to rebrand.</p>
                 </li>
                 <li>
                   <strong>Not a replacement for testing.</strong>
-                  <p>
-                    The types and the development checks catch the mistakes they can see; manual
-                    screen-reader testing and automated axe runs catch the rest.
-                  </p>
+                  <p>Still test with a screen reader and axe.</p>
                 </li>
                 <li>
-                  <strong>Not a complete component library.</strong>
+                  <strong>Not complete.</strong>
                   <p>
-                    Coverage grows as accessible patterns are validated. Missing a primitive?{' '}
+                    Missing a component?{' '}
                     <a href={`${GITHUB_URL}/issues/new/choose`} target="_blank" rel="noreferrer">
                       Open an issue
                     </a>

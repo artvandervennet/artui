@@ -35,8 +35,8 @@ with a `<button>` inside; before the script loads, its panels stay readable.
 In your existing project:
 
 ```bash
-npx artui@latest init
-npx artui@latest add accordion
+npx @artui/cli@latest init
+npx @artui/cli@latest add accordion
 ```
 
 Or install the CLI globally if you plan to use it across multiple projects:
@@ -77,7 +77,7 @@ Then ask your assistant: _"how do I add an accessible image with Artui?"_
 
 | Package                      | What it is                              |
 | ---------------------------- | --------------------------------------- |
-| [`@artui/cli`](packages/cli) | `artui init`, `artui add`, `artui list` |
+| [`@artui/cli`](packages/cli) | `artui init`, `add`, `update`, `diff`, `list`, `info` |
 
 ## Developing
 

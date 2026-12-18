@@ -17,7 +17,7 @@ Artui has no runtime package. The CLI copies each component's source into your r
 From the root of your app:
 
 ```bash
-npx artui@latest init
+npx @artui/cli@latest init
 ```
 
 Or install the CLI once for all projects:
@@ -27,21 +27,31 @@ npm install -g @artui/cli
 artui init
 ```
 
-`init` writes `components.json`. To pin a registry version, answer its prompt.
+`init` asks your framework (it detects it), where files go, and which components to add. It writes `components.json`. To pin a registry version, set `version` in that file.
 
 ## 2. Add a component
 
 ```bash
 # via npx
-npx artui@latest add accordion
+npx @artui/cli@latest add accordion
 
 # or globally installed CLI
 artui add accordion
 ```
 
+Name several at once (`add accordion dialog`), or leave the name out to pick from a list. `artui list` shows them all. A file you changed is never replaced without asking.
+
+## 3. Keep components up to date
+
+```bash
+artui info     # what is installed, and what differs from the registry
+artui diff     # the changes, line by line
+artui update   # take the new versions; asks before replacing a file you changed
+```
+
 [Framework setup](/docs/how-to/framework-setup#files) lists the files it writes.
 
-## 3. Use it
+## 4. Use it
 
 <Only framework="html svelte angular">
 
@@ -168,35 +178,6 @@ Leave out `heading-level`, and `vue-tsc` refuses to compile. `vite build` does n
 <Only framework="html svelte angular">
 
 In development, misuse turns the element red and logs the WCAG criterion. See [development checks](/docs/how-to/framework-setup#development-checks).
-
-</Only>
-
-## 4. Lint your components
-
-<Only framework="html vue svelte angular">
-
-`artui lint` checks JSX only. Without React it has nothing to check.
-
-</Only>
-
-<Only framework="react">
-
-`artui lint` runs the [eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) recommended rules on your components. Install its peer dependencies, then run it:
-
-```bash
-pnpm add -D eslint eslint-plugin-jsx-a11y
-```
-
-```bash
-# via npx
-npx artui@latest lint
-
-# or globally installed CLI
-artui lint
-```
-
-- `--fix`: fix what it can
-- `--path <dir>`: lint another directory than `paths.components`
 
 </Only>
 

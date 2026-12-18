@@ -2,9 +2,8 @@ import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import type { ReactNode } from 'react';
 
 import { FrameworkSelect } from '@/components/framework-select';
+import { GITHUB_URL } from '@/lib/site';
 import { source } from '@/lib/source';
-
-const GITHUB_URL = 'https://github.com/artvandervennet/artui';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

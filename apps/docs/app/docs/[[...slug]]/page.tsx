@@ -8,6 +8,7 @@ import { notFound, redirect } from 'next/navigation';
 import { PageActions } from '@/components/docs/page-actions';
 import { PageTabTocProvider, type TabTocItem } from '@/components/docs/page-tab-toc-provider';
 import { getHeadingTabs } from '@/lib/page-tabs';
+import { SITE_IMAGE_ALT, SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 import { source } from '@/lib/source';
 import { getMDXComponents } from '@/mdx-components';
 
@@ -50,6 +51,14 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
   const markdown = await readMarkdownSource(slug ?? []);
   const sourceUrl = getSourceUrl(slug ?? []);
   const toc = withTabs(page.data.toc, markdown);
+  const jsonLd = toJsonLd({
+    '@type': 'TechArticle',
+    headline: page.data.title,
+    description: page.data.description,
+    url: `${SITE_URL}${page.url}`,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+  });
 
   return (
     <DocsPage
@@ -63,6 +72,8 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
         <PageActions markdown={markdown} sourceUrl={sourceUrl} />
       </div>
       <DocsDescription>{page.data.description}</DocsDescription>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: structured data built from the page's own front matter, escaped by toJsonLd */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
@@ -91,5 +102,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   return {
     title: page.data.title,
     description: page.data.description,
+    // One address per page: ?tab= and ?framework= show the same document.
+    alternates: { canonical: page.url },
+    openGraph: {
+      type: 'article',
+      siteName: SITE_NAME,
+      title: `${page.data.title} - ${SITE_NAME}`,
+      description: page.data.description,
+      url: page.url,
+      // A page that sets openGraph does not inherit the site's image, so it is named again.
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE_IMAGE_ALT }],
+    },
   };
 }
