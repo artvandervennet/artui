@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { detectFramework } from './framework.js';
+import { detectFramework, isFramework } from './framework.js';
 
 describe('detectFramework', () => {
   it('finds React in dependencies', () => {
@@ -25,5 +25,15 @@ describe('detectFramework', () => {
 
   it('falls back to html for an empty package.json', () => {
     expect(detectFramework({})).toBe('html');
+  });
+});
+
+describe('isFramework', () => {
+  it('accepts a framework the registry has a layer or elements for', () => {
+    expect(isFramework('svelte')).toBe(true);
+  });
+
+  it('rejects any other word', () => {
+    expect(isFramework('solid')).toBe(false);
   });
 });

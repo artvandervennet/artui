@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 import type { Framework } from './framework.js';
 
@@ -33,15 +33,19 @@ export const DEFAULT_CONFIG: ArtuiConfig = {
   style: 'app/globals.css',
 };
 
-export async function readConfig(cwd: string = process.cwd()): Promise<ArtuiConfig> {
-  const path = join(cwd, CONFIG_FILE);
+/** The project's config, or nothing when it has not run `init` yet. A broken file still throws. */
+export async function readConfigIfPresent(cwd: string): Promise<ArtuiConfig | undefined> {
   let raw: string;
   try {
-    raw = await readFile(path, 'utf8');
+    raw = await readFile(join(cwd, CONFIG_FILE), 'utf8');
   } catch {
-    throw new Error(`No ${CONFIG_FILE} found in ${resolve(cwd)}.`);
+    return undefined;
   }
-  return JSON.parse(raw) as ArtuiConfig;
+  try {
+    return JSON.parse(raw) as ArtuiConfig;
+  } catch {
+    throw new Error(`${CONFIG_FILE} is not valid JSON. Fix it, or run "artui init --force".`);
+  }
 }
 
 export async function writeConfig(

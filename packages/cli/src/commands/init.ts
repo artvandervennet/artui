@@ -1,117 +1,41 @@
-import { access, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
 import type { Command } from 'commander';
-import prompts from 'prompts';
 
-import { type ArtuiConfig, CONFIG_FILE, DEFAULT_CONFIG, writeConfig } from '../lib/config.js';
-import { detectFramework, type Framework } from '../lib/framework.js';
+import { CONFIG_FILE, readConfigIfPresent } from '../lib/config.js';
+import { FRAMEWORKS } from '../lib/framework.js';
 import { log } from '../lib/log.js';
+import { type ProjectOptions, resolveCwd } from '../lib/project.js';
+import { isInteractive } from '../lib/prompt.js';
+import { type AddOptions, addComponents } from './add.js';
+import { createConfig, type SetupOptions } from './setup.js';
 
-export interface InitOptions {
-  yes?: boolean;
-  registry?: string;
-}
-
-export async function runInit(cwd: string, options: InitOptions = {}): Promise<ArtuiConfig> {
-  let config: ArtuiConfig;
-  const framework = await readFramework(cwd);
-
-  if (options.yes) {
-    config = {
-      ...DEFAULT_CONFIG,
-      framework,
-      ...(options.registry ? { registry: options.registry } : {}),
-    };
-  } else {
-    const answers = await prompts(
-      [
-        {
-          type: 'text',
-          name: 'registry',
-          message: 'Registry URL or local path',
-          initial: options.registry ?? DEFAULT_CONFIG.registry,
-        },
-        {
-          type: 'text',
-          name: 'version',
-          message: 'Pin to a specific registry version? (leave blank for latest)',
-          initial: '',
-        },
-        {
-          type: 'text',
-          name: 'components',
-          message: 'Where should components be written?',
-          initial: DEFAULT_CONFIG.paths.components,
-        },
-        {
-          type: 'text',
-          name: 'lib',
-          message: 'Where should shared lib helpers go?',
-          initial: DEFAULT_CONFIG.paths.lib,
-        },
-        {
-          type: 'text',
-          name: 'hooks',
-          message: 'Where should hooks go?',
-          initial: DEFAULT_CONFIG.paths.hooks,
-        },
-        {
-          type: 'text',
-          name: 'style',
-          message: 'Path to your global CSS file (for Tailwind imports)',
-          initial: DEFAULT_CONFIG.style,
-        },
-      ],
-      { onCancel: () => process.exit(1) },
-    );
-
-    const pinned = (answers.version as string).trim();
-    config = {
-      $schema: DEFAULT_CONFIG.$schema,
-      registry: answers.registry as string,
-      ...(pinned ? { version: pinned } : {}),
-      framework,
-      paths: {
-        components: answers.components as string,
-        lib: answers.lib as string,
-        hooks: answers.hooks as string,
-      },
-      style: answers.style as string,
-    };
-  }
-
-  const path = await writeConfig(config, cwd);
-  log.success(`Wrote ${path}`);
-  return config;
-}
-
-async function readFramework(cwd: string): Promise<Framework> {
-  try {
-    return detectFramework(JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8')));
-  } catch {
-    // No readable package.json: a plain HTML project.
-    return 'html';
-  }
+export interface InitOptions extends SetupOptions, ProjectOptions, AddOptions {
+  force?: boolean;
 }
 
 export function registerInit(program: Command): void {
   program
-    .command('init')
-    .description('Create components.json and set up paths for artui.')
-    .option('-y, --yes', 'skip interactive prompts and accept defaults')
-    .option('--registry <url>', 'registry URL or local file path')
-    .action(async (options: InitOptions) => {
-      const cwd = process.cwd();
+    .command('init [components...]')
+    .description('Set up artui here: asks your framework, the paths, and which components to add.')
+    .option('-y, --yes', 'ask nothing: detect the framework, use the default paths')
+    .option('--framework <name>', `skip detection: ${FRAMEWORKS.join(', ')}`)
+    .option('-a, --all', 'add every component')
+    .option('-f, --force', `replace an existing ${CONFIG_FILE}`)
+    .option('--registry <source>', 'registry URL or local path')
+    .option('-c, --cwd <dir>', 'the project directory', process.cwd())
+    .action((names: string[], options: InitOptions) => runInit(names, options));
+}
 
-      const configExists = await access(join(cwd, CONFIG_FILE)).then(
-        () => true,
-        () => false,
-      );
-      if (configExists) {
-        throw new Error(`${CONFIG_FILE} already exists. Delete it first if you want to re-init.`);
-      }
+export async function runInit(names: readonly string[], options: InitOptions): Promise<void> {
+  const cwd = resolveCwd(options);
+  if (!options.force && (await readConfigIfPresent(cwd))) {
+    throw new Error(`${CONFIG_FILE} already exists. Run "artui init --force" to replace it.`);
+  }
 
-      await runInit(cwd, options);
-    });
+  const config = await createConfig(cwd, options);
+  const shouldAskForComponents = !options.yes && isInteractive();
+  if (names.length === 0 && !options.all && !shouldAskForComponents) {
+    log.info('Next: artui add <component>, or artui list to see them all.');
+    return;
+  }
+  await addComponents(cwd, config, names, { ...options, isOptional: true });
 }

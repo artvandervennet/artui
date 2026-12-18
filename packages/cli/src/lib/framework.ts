@@ -1,7 +1,13 @@
-export type Framework = 'react' | 'vue' | 'svelte' | 'angular' | 'html';
+export const FRAMEWORKS = ['react', 'vue', 'svelte', 'angular', 'html'] as const;
+
+export type Framework = (typeof FRAMEWORKS)[number];
 
 /** Assumed when `components.json` predates the `framework` field. */
 export const DEFAULT_FRAMEWORK: Framework = 'react';
+
+export function isFramework(value: string): value is Framework {
+  return (FRAMEWORKS as readonly string[]).includes(value);
+}
 
 interface PackageJson {
   dependencies?: Record<string, string>;

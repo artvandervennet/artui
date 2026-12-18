@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   assertVersionMatch,
+  collectFiles,
   findComponent,
   type Registry,
   type RegistryComponent,
@@ -98,6 +99,26 @@ describe('findComponent', () => {
   });
 
   it('rejects a name that is not in the registry', () => {
-    expect(() => findComponent(registry, 'tooltip')).toThrow('Component "tooltip" not in registry');
+    expect(() => findComponent(registry, 'tooltip')).toThrow('There is no component "tooltip"');
+  });
+
+  it('suggests the name a typo was meant to be', () => {
+    expect(() => findComponent(registry, 'dropdwn-menu')).toThrow('Did you mean "dropdown-menu"?');
+  });
+});
+
+describe('collectFiles', () => {
+  const shared = { path: 'lib/dom.ts', content: '' };
+  const components = [
+    { name: 'A', fileContents: [{ path: 'components/a/a-element.ts', content: '' }, shared] },
+    { name: 'B', fileContents: [{ path: 'components/b/b-element.ts', content: '' }, shared] },
+  ] as unknown as RegistryComponent[];
+
+  it('lists a file that two components share once', () => {
+    expect(collectFiles(components, 'html').map((file) => file.path)).toEqual([
+      'components/a/a-element.ts',
+      'lib/dom.ts',
+      'components/b/b-element.ts',
+    ]);
   });
 });
