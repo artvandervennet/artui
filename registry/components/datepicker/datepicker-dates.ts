@@ -142,10 +142,14 @@ export function getMonthGrid(month: Date, weekStart: Weekday): CalendarDay[][] {
   );
 }
 
+type WeekInfo = { firstDay?: number };
+
 /** The first day of the week in `locale`, or Monday where the browser can't say. */
 export function getWeekStartDay(locale: string): Weekday {
   try {
-    const info = (new Intl.Locale(locale) as { getWeekInfo?: () => { firstDay?: number } }).getWeekInfo?.();
+    // Older Safari and Node 22 have the `weekInfo` property and not yet the method that replaced it.
+    const intlLocale = new Intl.Locale(locale) as { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo };
+    const info = intlLocale.getWeekInfo?.() ?? intlLocale.weekInfo;
     // Intl numbers the days 1 to 7 from Monday, so Sunday's 7 becomes getDay()'s 0.
     return info?.firstDay === undefined ? 1 : ((info.firstDay % DAYS_PER_WEEK) as Weekday);
   } catch {

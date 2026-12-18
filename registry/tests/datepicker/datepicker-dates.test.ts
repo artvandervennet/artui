@@ -50,13 +50,14 @@ describe('getWeekStartDay', () => {
     expect(getWeekStartDay('nl-BE')).toBe(1);
   });
 
+  it('reads the older weekInfo property where getWeekInfo() is missing', () => {
+    withWeekInfo({ weekInfo: { firstDay: 7 } });
+
+    expect(getWeekStartDay('nl-BE')).toBe(0);
+  });
+
   it('falls back to Monday where the browser has no week info', () => {
-    const prototype = Intl.Locale.prototype as { getWeekInfo?: unknown };
-    const { getWeekInfo } = prototype;
-    delete prototype.getWeekInfo;
-    onTestFinished(() => {
-      prototype.getWeekInfo = getWeekInfo;
-    });
+    withWeekInfo({});
 
     expect(getWeekStartDay('en-US')).toBe(1);
   });
@@ -92,3 +93,23 @@ describe('getMonthGrid', () => {
     expect(lastWeek?.[6] && toIsoDate(lastWeek[6].date)).toBe('2026-04-03');
   });
 });
+
+type WeekInfoSource = { getWeekInfo?: unknown; weekInfo?: unknown };
+
+/** Replaces both week-info APIs on Intl.Locale for one test: runtimes ship one, the other or neither. */
+function withWeekInfo(replacement: WeekInfoSource): void {
+  const prototype = Intl.Locale.prototype as WeekInfoSource;
+  const descriptors = {
+    getWeekInfo: Object.getOwnPropertyDescriptor(prototype, 'getWeekInfo'),
+    weekInfo: Object.getOwnPropertyDescriptor(prototype, 'weekInfo'),
+  };
+  delete prototype.getWeekInfo;
+  delete prototype.weekInfo;
+  Object.assign(prototype, replacement);
+  onTestFinished(() => {
+    delete prototype.getWeekInfo;
+    delete prototype.weekInfo;
+    if (descriptors.getWeekInfo) Object.defineProperty(prototype, 'getWeekInfo', descriptors.getWeekInfo);
+    if (descriptors.weekInfo) Object.defineProperty(prototype, 'weekInfo', descriptors.weekInfo);
+  });
+}
