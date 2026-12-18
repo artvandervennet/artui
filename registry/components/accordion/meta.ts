@@ -13,7 +13,7 @@ export const meta: ComponentMeta = {
       registryDependencies: ["lib/vue/use-required-inject.ts"],
     },
   },
-  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/wcag.ts"],
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/dom-types.ts", "lib/wcag.ts"],
   props: [
     {
       name: "headingLevel",

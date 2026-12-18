@@ -15,12 +15,35 @@ export interface ArtuiConfig {
     components: string;
     lib: string;
     hooks: string;
+    /** Where the design tokens go. A config without it puts them in `lib`. */
+    styles?: string;
   };
   /** Decides which framework layer `add` copies next to the elements. */
   framework?: Framework;
-  /** Path to the project's global CSS file, relative to cwd. */
+  /** SHA-256 of the tokens file the CLI last wrote, so `update` can tell an edited file from an old one. */
+  tokensHash?: string;
+  /** @deprecated Never read. Older versions wrote it; a config that has it still works. */
   style?: string;
 }
+
+// Typed against ArtuiConfig, so a new field fails the type check until it is
+// listed here, and then the schema test until schema.json describes it.
+export const CONFIG_FIELDS = Object.keys({
+  $schema: true,
+  registry: true,
+  version: true,
+  paths: true,
+  framework: true,
+  tokensHash: true,
+  style: true,
+} satisfies Record<keyof ArtuiConfig, true>);
+
+export const PATH_FIELDS = Object.keys({
+  components: true,
+  lib: true,
+  hooks: true,
+  styles: true,
+} satisfies Record<keyof ArtuiConfig['paths'], true>);
 
 export const DEFAULT_CONFIG: ArtuiConfig = {
   $schema: 'https://artui.vandervennet.art/schema.json',
@@ -30,7 +53,6 @@ export const DEFAULT_CONFIG: ArtuiConfig = {
     lib: 'lib/artui',
     hooks: 'hooks/artui',
   },
-  style: 'app/globals.css',
 };
 
 /** The project's config, or nothing when it has not run `init` yet. A broken file still throws. */

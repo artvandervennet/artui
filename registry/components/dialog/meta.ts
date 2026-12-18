@@ -10,7 +10,7 @@ export const meta: ComponentMeta = {
     react: { files: ["react/dialog.tsx"], registryDependencies: ["lib/class-name.ts", "lib/use-element-event.ts"] },
     vue: { files: ["vue/dialog-trigger.vue", "vue/dialog.vue"] },
   },
-  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/light-dismiss.ts", "lib/wcag.ts"],
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/dom-types.ts", "lib/light-dismiss.ts", "lib/wcag.ts"],
   props: [
     {
       name: "title",

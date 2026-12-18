@@ -7,6 +7,7 @@ import { WCAG_INFO_AND_RELATIONSHIPS, WCAG_KEYBOARD, WCAG_NAME_ROLE_VALUE } from
 import './dropdown-menu.css';
 
 import type { Problem } from '../../lib/dev-report';
+import type { PopoverWithSource } from '../../lib/dom-types';
 
 /** `detail` of the `artui-open-change` event the host fires when the user opens or closes the menu. */
 export interface MenuOpenChangeDetail {
@@ -321,7 +322,7 @@ export class ArtuiMenuElement extends ArtuiElement {
   // here too: a key pressed in between must see the menu as it is.
   #show(menu: HTMLElement, trigger: HTMLElement | null): void {
     if (this.#openMenus.has(menu)) return;
-    menu.showPopover({ source: trigger ?? undefined });
+    (menu as PopoverWithSource).showPopover({ source: trigger ?? undefined });
     this.#openMenus.add(menu);
   }
 

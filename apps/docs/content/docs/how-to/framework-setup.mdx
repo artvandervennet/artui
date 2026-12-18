@@ -7,7 +7,7 @@ Run [Getting started](/docs/getting-started) first.
 
 ## Config
 
-`init` records the first of `react`, `vue`, `svelte` or `@angular/core` it finds in your `package.json`, or `html` when it finds none. With `--yes` in a project without a framework:
+`init` records the first of `react`, `vue` (or `nuxt`), `svelte` or `@angular/core` it finds in your `package.json`, or `html` when it finds none. With `--yes` in a project without a framework or a `src/` folder:
 
 ```json
 {
@@ -16,14 +16,14 @@ Run [Getting started](/docs/getting-started) first.
   "paths": {
     "components": "components/ui",
     "lib": "lib/artui",
-    "hooks": "hooks/artui"
+    "hooks": "hooks/artui",
+    "styles": "lib/artui"
   },
-  "style": "app/globals.css",
   "framework": "html"
 }
 ```
 
-A file without `framework` counts as `react`. Edit the field to change it.
+A file without `framework` counts as `react`. Edit the field to change it. `add` also records `tokensHash`, so `update` can tell whether you edited the tokens file.
 
 ## Files
 
@@ -33,8 +33,9 @@ With the default paths, `add accordion` writes:
 - `components/ui/react/accordion.tsx`, in React projects
 - `components/ui/vue/accordion.vue`, one file per part and `lib/artui/vue/use-required-inject.ts`, in Vue projects
 - shared files such as `artui-element.ts`, `dev-report.ts` and `dev-report.css` in `lib/artui/`
+- the design tokens, `artui-tokens.css`, in `paths.styles` (`lib/artui/` when the config has none)
 
-Paths are relative to where you run the CLI, not to `src/`.
+Paths are relative to where you run the CLI. `init` starts them in `src/` when the project has one, and in `app/` in a Nuxt 4 project.
 
 <Only framework="react">
 
@@ -44,7 +45,7 @@ The docs import from `@/components/ui/react/<name>`. Adjust that path to your `p
 
 <Only framework="vue">
 
-The docs import from `@/components/ui/vue/<file>.vue`. In a create-vue project `@` maps to `src/`, so `src/App.vue` imports `../components/ui/vue/accordion.vue`.
+The docs import from `@/components/ui/vue/<file>.vue`. In create-vue and Nuxt 4 projects `@` maps to the folder `init` writes to, so the path works as written.
 
 </Only>
 
@@ -54,7 +55,7 @@ The docs import from `@/components/ui/vue/<file>.vue`. In a create-vue project `
 
 ## Tokens
 
-Copy [`registry/styles/artui-tokens.css`](https://github.com/artvandervennet/artui/blob/main/registry/styles/artui-tokens.css) into your project, for example to `src/artui-tokens.css`. The CLI does not copy it yet.
+`add` writes `artui-tokens.css` with the first component. Import it once, as shown below; without it the components have no colours.
 
 ## Load the elements
 
@@ -66,9 +67,9 @@ Your build must compile TypeScript and bundle CSS imports. Importing an element 
 Import the tokens and each element once from your entry file. Vite needs no configuration for this.
 
 ```ts title="src/main.ts"
-import './artui-tokens.css';
-import '../components/ui/accordion-element';
-import '../components/ui/dialog-element';
+import './lib/artui/artui-tokens.css';
+import './components/ui/accordion-element';
+import './components/ui/dialog-element';
 ```
 
 ```html title="index.html"
@@ -87,7 +88,7 @@ import { Accordion } from '@/components/ui/react/accordion';
 Import the tokens once from your global stylesheet:
 
 ```css title="app/globals.css"
-@import './artui-tokens.css';
+@import '../lib/artui/artui-tokens.css';
 ```
 
 Next.js, Vite and Remix need a little more: see [React frameworks](#react-frameworks).
@@ -100,11 +101,13 @@ Import the components from `components/ui/vue/`. Import the tokens once in `src/
 ```ts title="src/main.ts"
 import { createApp } from 'vue';
 
-import './artui-tokens.css';
+import './lib/artui/artui-tokens.css';
 import App from './App.vue';
 
 createApp(App).mount('#app');
 ```
+
+In Nuxt, list it in `nuxt.config.ts` instead: `css: ['~/lib/artui/artui-tokens.css']`.
 
 `vite build` does not type-check. Run `vue-tsc --noEmit` in your build or CI, or misuse builds without an error.
 
@@ -135,8 +138,8 @@ Import the tokens and each element once in `src/main.ts`. Svelte needs no settin
 ```ts title="src/main.ts"
 import { mount } from 'svelte';
 
-import './artui-tokens.css';
-import '../components/ui/accordion-element';
+import './lib/artui/artui-tokens.css';
+import './components/ui/accordion-element';
 import App from './App.svelte';
 
 mount(App, { target: document.getElementById('app')! });
@@ -150,7 +153,7 @@ Import each element once in `src/main.ts`:
 ```ts title="src/main.ts"
 import { bootstrapApplication } from '@angular/platform-browser';
 
-import '../components/ui/accordion-element';
+import './components/ui/accordion-element';
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
 
@@ -174,9 +177,9 @@ Angular ignores CSS imported from TypeScript. List the tokens and each CSS file 
 
 ```json title="angular.json"
 "styles": [
-  "src/artui-tokens.css",
-  "components/ui/accordion.css",
-  "lib/artui/dev-report.css",
+  "src/lib/artui/artui-tokens.css",
+  "src/components/ui/accordion.css",
+  "src/lib/artui/dev-report.css",
   "src/styles.css"
 ]
 ```
@@ -273,7 +276,7 @@ Import the tokens from your entry CSS, and that CSS from `src/main.tsx`:
 
 ```css
 /* src/index.css */
-@import './artui-tokens.css';
+@import './lib/artui/artui-tokens.css';
 ```
 
 ```tsx
@@ -297,7 +300,7 @@ Load the tokens through the `links` export in `app/root.tsx`:
 ```tsx
 // app/root.tsx
 import type { LinksFunction } from '@remix-run/node';
-import artuiTokens from './artui-tokens.css?url';
+import artuiTokens from '../lib/artui/artui-tokens.css?url';
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: artuiTokens },
@@ -310,8 +313,8 @@ On hydration errors, move the component into its own file and load it with `Reac
 
 <Do title="Import artui-tokens.css once, before your own rules">
 ```css
-/* globals.css */
-@import './artui-tokens.css';
+/* app/globals.css */
+@import '../lib/artui/artui-tokens.css';
 
 :root {
   --artui-accent: oklch(0.65 0.20 300);
