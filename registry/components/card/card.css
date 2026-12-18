@@ -1,0 +1,131 @@
+:root {
+  --artui-card-bg: var(--artui-bg);
+  --artui-card-fg: var(--artui-fg);
+  --artui-card-border-color: var(--artui-border);
+  --artui-card-radius: var(--artui-radius-lg);
+  --artui-card-padding: 16px;
+  --artui-card-hover-bg: var(--artui-hover-bg);
+  --artui-card-focus-ring: var(--artui-focus-ring);
+  --artui-card-transition-duration: 150ms;
+}
+
+/* Every rule sits in :where(), so a skin overrides it with any selector. None
+   waits for the element's script: the link's overlay is plain CSS. */
+:where(artui-card) {
+  display: block;
+  /* The card is the box the link's overlay stretches over. */
+  position: relative;
+  /* Keeps the z-index below inside the card, so a lifted control never rises
+     above a sticky header or a popover elsewhere on the page. */
+  isolation: isolate;
+  padding: var(--artui-card-padding);
+  background: var(--artui-card-bg);
+  color: var(--artui-card-fg);
+  border: 1px solid var(--artui-card-border-color);
+  border-radius: var(--artui-card-radius);
+  /* Not a token. Tells the element's development checks that this stylesheet
+     is in effect: without it there is no overlay, and so no layout to check. */
+  --artui-card-overlay: on;
+}
+
+/* The primary link: the one marked data-card-link, else the link in a
+   heading. Its ::after covers the card, so a press anywhere on the card is a
+   press on the real link, with its context menu, modifier keys and URL
+   preview. Above positioned content too, which would otherwise take presses
+   on the parts of the card it covers. */
+:where(artui-card:has([data-card-link])) :where(a[href][data-card-link])::after,
+:where(artui-card:not(:has([data-card-link]))) :where(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Every other control in the card rises above the overlay and keeps its own
+   presses: the author writes nothing for it. data-card-lift does the same for
+   anything else, such as a custom element with controls in its shadow root.
+   Not dialog or [popover]: they sit in the top layer, and a position here
+   would undo the browser's. */
+:where(artui-card:has([data-card-link]))
+  :where(
+    a[href],
+    area[href],
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    iframe,
+    embed,
+    object,
+    audio[controls],
+    video[controls],
+    [tabindex],
+    [contenteditable]:not([contenteditable='false']),
+    [data-card-lift]
+  ):where(:not([data-card-link])),
+:where(artui-card:not(:has([data-card-link])))
+  :where(
+    a[href],
+    area[href],
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    iframe,
+    embed,
+    object,
+    audio[controls],
+    video[controls],
+    [tabindex],
+    [contenteditable]:not([contenteditable='false']),
+    [data-card-lift]
+  ):where(:not(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href])) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  :where(
+    artui-card:has(a[href][data-card-link]:hover),
+    artui-card:not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:hover)
+  ) {
+    background: var(--artui-card-hover-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-card) {
+    transition: background-color var(--artui-card-transition-duration) ease-out;
+  }
+}
+
+/* Focus on the primary link rings the whole card, which is what a press
+   follows; the link's own ring would only frame its text. */
+:where(
+  artui-card:has(a[href][data-card-link]:focus-visible),
+  artui-card:not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:focus-visible)
+) {
+  outline: var(--artui-card-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Behind :has() like the ring above: a browser without :has() keeps the link's
+   own ring. */
+:where(artui-card:has([data-card-link])) :where(a[href][data-card-link]):focus-visible,
+:where(artui-card:not(:has([data-card-link]))) :where(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]):focus-visible {
+  outline: none;
+}
+
+/* Forced colours drop the hover background: draw hover as a border. */
+@media (forced-colors: active) and (hover: hover) {
+  :where(
+    artui-card:has(a[href][data-card-link]:hover),
+    artui-card:not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:hover)
+  ) {
+    border-color: Highlight;
+  }
+}

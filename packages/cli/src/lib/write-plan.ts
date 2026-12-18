@@ -9,6 +9,6 @@ export function classifyWrite(existing: string | undefined, incoming: string): W
 }
 
 // Git on Windows may check files out with CRLF; that is not an edit.
-function normalizeLineEndings(content: string): string {
+export function normalizeLineEndings(content: string): string {
   return content.replaceAll('\r\n', '\n');
 }

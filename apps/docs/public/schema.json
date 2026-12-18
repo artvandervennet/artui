@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artui.vandervennet.art/schema.json",
+  "title": "Artui components.json",
+  "description": "Configuration the artui CLI reads to install components into this project.",
+  "type": "object",
+  "required": ["registry", "paths"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URL of this schema."
+    },
+    "registry": {
+      "type": "string",
+      "description": "URL or local path of the registry.json file."
+    },
+    "version": {
+      "type": "string",
+      "description": "Pins a registry release, such as \"1.0.0\". Leave it out to always get the latest."
+    },
+    "paths": {
+      "type": "object",
+      "description": "Where the CLI writes files, relative to the project root.",
+      "required": ["components", "lib", "hooks"],
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "type": "string",
+          "description": "Element files, CSS and the framework layer folders."
+        },
+        "lib": {
+          "type": "string",
+          "description": "Shared helpers the components import."
+        },
+        "hooks": {
+          "type": "string",
+          "description": "Shared hooks."
+        },
+        "styles": {
+          "type": "string",
+          "description": "The design tokens file, artui-tokens.css. Defaults to the lib path."
+        }
+      }
+    },
+    "framework": {
+      "enum": ["react", "vue", "svelte", "angular", "html"],
+      "description": "Which framework layer the CLI copies next to the elements. Defaults to react."
+    },
+    "tokensHash": {
+      "type": "string",
+      "description": "Written by the CLI: the SHA-256 of the tokens file it last wrote, so update can tell an edited file from an older one."
+    },
+    "style": {
+      "type": "string",
+      "deprecated": true,
+      "description": "Not used. Older versions of the CLI wrote it."
+    }
+  }
+}

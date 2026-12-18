@@ -3,14 +3,14 @@ title: Theme
 description: Restyle Artui by redefining the custom properties in artui-tokens.css.
 ---
 
-Every design token is a custom property in `artui-tokens.css`.
+Every design token is a custom property in `artui-tokens.css`, which `add` writes to `paths.styles` (default `lib/artui/`). Override tokens in your own stylesheet rather than editing that file, so `artui update` can replace it.
 
 ## Override a token
 
 Redefine the token after the import:
 
 ```css
-@import 'artui-tokens.css';
+@import '../lib/artui/artui-tokens.css';
 
 :root {
   --artui-accent:    oklch(0.72 0.18 65);
@@ -27,7 +27,7 @@ Overrides reach into shadow roots, so the toaster, slider, datepicker and multip
 
 - `class="dark"` on `<html>` or a wrapper forces dark mode.
 - Otherwise the OS setting decides, unless the root has `class="light"`.
-- Overrides in `:root` apply to both modes. Put mode-specific values in your own `.dark` or `:root:not(.light)` block.
+- Overrides in `:root` apply to both modes. Put mode-specific values in your own `.dark` or `[data-scheme='dark']` block. [Scheme](/docs/components/scheme) writes `data-scheme`.
 
 ## Tokens
 

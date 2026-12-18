@@ -39,7 +39,8 @@ interface ShadowParts {
  *
  * The inputs are ordinary page markup, so the slider works and submits with
  * its form before any script runs, and keyboard and pointer handling stay
- * the browser's. The element keeps two thumbs from crossing, exposes the
+ * the browser's. A thumb pushed past the other hands the move over to it, so
+ * the first input always holds the lower value. The element exposes the
  * fill as `--artui-slider-start` / `--artui-slider-end` (0–1) on the host,
  * draws the track and the optional value labels in its shadow root and, in
  * development, reports markup that leaves a thumb or the group unnamed.
@@ -50,13 +51,15 @@ interface ShadowParts {
  * and snap back to it after each change until it is updated.
  *
  * Events: the inputs' own `input` and `change`, plus a bubbling
- * `artui-change` with `detail.value` (all thumbs, after clamping). Listen to
+ * `artui-change` with `detail.value` (all thumbs, lowest first). Listen to
  * `artui-change` on a controlled slider: by the time the inputs' own events
  * reach other listeners, the inputs are back at the host value.
  */
 export class ArtuiSliderElement extends ArtuiElement {
   #parts: ShadowParts | null = null;
   #values: number[] = [];
+  #draggedInput: HTMLInputElement | null = null;
+  #handover: { from: HTMLInputElement; meetingPoint: number } | null = null;
   #inputsDisabledByHost = new WeakSet<HTMLInputElement>();
 
   protected sync(): void {
@@ -89,6 +92,8 @@ export class ArtuiSliderElement extends ArtuiElement {
     this.addEventListener('input', (event) => this.#handleInput(event), { capture: true, signal });
     this.addEventListener('keydown', (event) => this.#handleKeydown(event), { signal });
     this.addEventListener('pointerdown', (event) => this.#handlePointerDown(event), { signal });
+    window.addEventListener('pointerup', () => this.#endDrag(), { signal });
+    window.addEventListener('pointercancel', () => this.#endDrag(), { signal });
   }
 
   #handleInput(event: Event): void {
@@ -96,7 +101,7 @@ export class ArtuiSliderElement extends ArtuiElement {
     const input = event.target;
     if (!isOneOf(input, inputs) || inputs.length > 2) return;
 
-    clampToNeighbour(input, inputs);
+    this.#handOver(input, inputs);
     const values = inputs.map(readValue);
     if (!isSameList(values, this.#values)) {
       this.#values = values;
@@ -105,6 +110,45 @@ export class ArtuiSliderElement extends ArtuiElement {
     // `artui-change` listeners have seen the user's value; a controlled
     // slider now goes back to its host value until they update it.
     this.update();
+  }
+
+  // A thumb pushed past the other stops where they meet and the other one
+  // carries the move on, so the first input stays the lower value. The browser
+  // keeps a drag on the input it started on; `#handover` remembers that this
+  // input now drives the other one until the drag comes back or ends.
+  #handOver(input: HTMLInputElement, inputs: HTMLInputElement[]): void {
+    const other = inputs.find((candidate) => candidate !== input);
+    if (!other) return;
+    const sign = input === inputs[0] ? 1 : -1;
+    const meetingPoint = this.#handover?.from === input ? this.#handover.meetingPoint : readValue(other);
+    const value = readValue(input);
+    if ((value - meetingPoint) * sign <= 0) {
+      if (this.#handover?.from === input) {
+        other.value = String(meetingPoint);
+        this.#handover = null;
+        input.focus();
+        other.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      }
+      return;
+    }
+
+    input.value = String(meetingPoint);
+    if (other.disabled) return;
+
+    other.value = String(value);
+    if (this.#draggedInput === input) this.#handover = { from: input, meetingPoint };
+    other.focus();
+    other.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }
+
+  #endDrag(): void {
+    const handover = this.#handover;
+    this.#draggedInput = null;
+    this.#handover = null;
+    if (!handover) return;
+
+    const other = this.#getInputs().find((candidate) => candidate !== handover.from);
+    other?.focus();
   }
 
   #handleKeydown(event: KeyboardEvent): void {
@@ -116,7 +160,7 @@ export class ArtuiSliderElement extends ArtuiElement {
 
     event.preventDefault();
     const direction = event.key === 'PageUp' ? 1 : -1;
-    moveTo(input, inputs, readValue(input) + direction * largeStep);
+    moveTo(input, readValue(input) + direction * largeStep);
   }
 
   // A range's inputs only take pointer events on their thumbs, so a press on
@@ -128,7 +172,11 @@ export class ArtuiSliderElement extends ArtuiElement {
     const parts = this.#parts;
     if (event.button !== 0 || !parts || !first || !second || inputs.length > 2) return;
     if (first.disabled || second.disabled || !event.composedPath().includes(parts.track)) return;
-    if (event.composedPath()[0] instanceof HTMLInputElement) return;
+    const pressed = event.composedPath()[0] ?? null;
+    if (isOneOf(pressed, inputs)) {
+      this.#draggedInput = pressed;
+      return;
+    }
 
     const ratio = this.#getPointerRatio(event, parts.rail);
     if (ratio === null) return;
@@ -138,7 +186,7 @@ export class ArtuiSliderElement extends ArtuiElement {
 
     event.preventDefault();
     target.focus();
-    moveTo(target, inputs, value);
+    moveTo(target, value);
   }
 
   #getInputs(): HTMLInputElement[] {
@@ -342,19 +390,11 @@ function createLabel(name: string): HTMLElement {
   return createElement('span', { part: name, 'aria-hidden': 'true' });
 }
 
-function moveTo(input: HTMLInputElement, inputs: HTMLInputElement[], value: number): void {
+function moveTo(input: HTMLInputElement, value: number): void {
   const previous = input.value;
   // The input itself clamps to min and max and snaps to its step.
   input.value = String(value);
-  clampToNeighbour(input, inputs);
   if (input.value !== previous) dispatchInputAndChange(input);
-}
-
-function clampToNeighbour(input: HTMLInputElement, inputs: HTMLInputElement[]): void {
-  const [first, second] = inputs;
-  if (!first || !second) return;
-  if (input === first && readValue(first) > readValue(second)) first.value = second.value;
-  if (input === second && readValue(second) < readValue(first)) second.value = first.value;
 }
 
 function getNearestInput(first: HTMLInputElement, second: HTMLInputElement, value: number): HTMLInputElement {

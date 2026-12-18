@@ -29,6 +29,18 @@ describe('accessible-name', () => {
       expect(getNameProblem(button, { subject: 'The button', source: 'text' })).toBeNull();
     });
 
+    it('accepts a link named by the alt text of its image', () => {
+      const link = render('<a href="/"><img src="logo.png" alt="Home"></a>', 'a');
+
+      expect(getNameProblem(link, { subject: 'The link', source: 'text' })).toBeNull();
+    });
+
+    it('reports a link whose only content is an image with empty alt text', () => {
+      const link = render('<a href="/"><img src="logo.png" alt=""></a>', 'a');
+
+      expect(getNameProblem(link, { subject: 'The link', source: 'text' })).not.toBeNull();
+    });
+
     it('asks a text element for text or an aria attribute', () => {
       const button = render('<button></button>', 'button');
 

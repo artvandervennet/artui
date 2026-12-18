@@ -26,7 +26,9 @@
   --artui-disabled-opacity: 0.45;
 }
 
-.dark {
+/* `data-scheme` is what <artui-scheme> writes on <html>. */
+.dark,
+[data-scheme='dark'] {
   --artui-bg:        hsl(0 0% 9%);
   --artui-fg:        hsl(0 0% 98%);
   --artui-border:    hsl(0 0% 20%);
@@ -37,7 +39,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.light) {
+  :root:not(.light, [data-scheme='light']) {
     --artui-bg:        hsl(0 0% 9%);
     --artui-fg:        hsl(0 0% 98%);
     --artui-border:    hsl(0 0% 20%);

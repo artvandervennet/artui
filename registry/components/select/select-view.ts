@@ -161,7 +161,7 @@ export class MultiSelectView {
   #renderChip(option: HTMLOptionElement, removeLabel: string, isDisabled: boolean): HTMLElement {
     let chip = this.#chips.get(option);
     if (!chip) {
-      chip = query(cloneTemplate(CHIP_MARKUP), '.artui-select-tag');
+      chip = query<HTMLElement>(cloneTemplate(CHIP_MARKUP), '.artui-select-tag');
       this.#chips.set(option, chip);
       this.#optionByNode.set(query(chip, '.artui-select-tag-remove'), option);
     }
@@ -183,7 +183,7 @@ export class MultiSelectView {
   #renderGroup(optgroup: HTMLOptGroupElement): HTMLElement {
     let group = this.#groups.get(optgroup);
     if (!group) {
-      group = query(cloneTemplate(GROUP_MARKUP), '[role="group"]');
+      group = query<HTMLElement>(cloneTemplate(GROUP_MARKUP), '[role="group"]');
       this.#groups.set(optgroup, group);
     }
     const header = query(group, '.artui-select-group-label');
@@ -197,7 +197,7 @@ export class MultiSelectView {
   #renderRow(option: HTMLOptionElement): HTMLElement {
     let row = this.#rows.get(option);
     if (!row) {
-      row = query(cloneTemplate(ROW_MARKUP), '[role="option"]');
+      row = query<HTMLElement>(cloneTemplate(ROW_MARKUP), '[role="option"]');
       this.#rows.set(option, row);
       this.#optionByNode.set(row, option);
     }

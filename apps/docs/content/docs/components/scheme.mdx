@@ -1,0 +1,543 @@
+---
+title: Scheme
+description: A light, dark and follow-the-system switch, as one button or three radios, that keeps every switch, tab and the color-scheme meta in step.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<SchemePlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add scheme
+```
+
+The switch writes the scheme to `data-scheme` on `<html>`: `auto` follows the visitor's system, `light` and `dark` pin one. Your stylesheet decides what each value looks like; see [Style the page](#style-the-page).
+
+<Only framework="html">
+
+Import `scheme-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup), and write the button and its scheme names yourself.
+
+</Only>
+
+<Only framework="react">
+
+`Scheme` renders the button; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Scheme` from `scheme.vue`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `scheme-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the button and its scheme names yourself.
+
+</Only>
+
+<Example title="Usage" demo={<SchemeUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte">
+```html title="header.html"
+<artui-scheme remember>
+  <button type="button">
+    <span class="artui-scheme-indicator" aria-hidden="true"></span>
+    <span data-artui-when="auto">System</span>
+    <span data-artui-when="light">Light</span>
+    <span data-artui-when="dark">Dark</span>
+  </button>
+</artui-scheme>
+```
+</Only>
+<Only framework="react">
+```tsx title="site-header.tsx"
+import { Scheme } from '@/components/ui/react/scheme';
+
+export function SiteHeader() {
+  return (
+    <header>
+      <a href="/">Home</a>
+      <Scheme remember />
+    </header>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="SiteHeader.vue"
+<script setup lang="ts">
+import Scheme from '@/components/ui/vue/scheme.vue';
+</script>
+
+<template>
+  <header>
+    <a href="/">Home</a>
+    <Scheme remember />
+  </header>
+</template>
+```
+</Only>
+<Only framework="angular">
+```ts title="site-header.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-site-header',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-scheme remember>
+      <button type="button">
+        <span class="artui-scheme-indicator" aria-hidden="true"></span>
+        <span data-artui-when="auto">System</span>
+        <span data-artui-when="light">Light</span>
+        <span data-artui-when="dark">Dark</span>
+      </button>
+    </artui-scheme>
+  `,
+})
+export class SiteHeader {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+Each press moves System → Light → Dark → System. The button's name says where it is and where it goes next: "Colour scheme: Dark. Switch to System." Inside the button, an element with `data-artui-when="dark"` shows only while the scheme is dark, so the markup holds every state and the server HTML never has to change.
+
+## Apply the scheme before the first paint
+
+The switch runs after the page has loaded. Without help, a visitor who chose dark sees the page flash light first. `scheme-script.ts` exports a small script for `<head>` that applies the remembered scheme while the page is parsed. Put it after `<meta name="color-scheme">` and before your stylesheets, as an ordinary inline script: not `type="module"`, not `defer`.
+
+`SCHEME_SCRIPT` uses the defaults. If you change `attribute` or `storage-key` on the switch, build the script with the same values: `getSchemeScript({ attribute: 'data-mode', storageKey: 'site-scheme' })`.
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<html lang="en" data-scheme="auto">
+  <head>
+    <meta name="color-scheme" content="light dark">
+    <!-- The text of SCHEME_SCRIPT, pasted or written in by your build. -->
+    <script>(() => { try { const s = localStorage.getItem("artui-scheme"); if (s !== 'auto' && s !== 'light' && s !== 'dark') return; document.documentElement.setAttribute("data-scheme", s); const m = document.querySelector('meta[name="color-scheme"]'); if (m) m.setAttribute('content', s === 'auto' ? 'light dark' : s); } catch {} })();</script>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+```
+</Only>
+<Only framework="react">
+```tsx title="app/layout.tsx"
+import { SCHEME_SCRIPT } from '@/components/ui/scheme-script';
+
+import type { ReactNode } from 'react';
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    // suppressHydrationWarning: the script changes data-scheme before React hydrates.
+    <html lang="en" data-scheme="auto" suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: SCHEME_SCRIPT }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```ts title="nuxt.config.ts"
+import { SCHEME_SCRIPT } from './components/ui/scheme-script';
+
+export default defineNuxtConfig({
+  app: {
+    head: {
+      htmlAttrs: { 'data-scheme': 'auto' },
+      meta: [{ name: 'color-scheme', content: 'light dark', tagPriority: -14 }],
+      script: [{ innerHTML: SCHEME_SCRIPT }],
+    },
+  },
+});
+```
+</Only>
+</FrameworkExamples>
+
+The script only reads storage, so it needs a switch with `remember` to have saved something. A value that is not a scheme, or storage the browser blocks, leaves the page as the server sent it.
+
+## Style the page
+
+The switch does not paint the page: your CSS reads the attribute. Keep `color-scheme: light dark` as the default, so a page without script follows the system, and let `light-dark()` pick the colours:
+
+```css title="styles.css"
+:root {
+  color-scheme: light dark;
+  --page-bg: light-dark(#ffffff, #18181b);
+  --page-fg: light-dark(#18181b, #f4f4f5);
+}
+:root[data-scheme='light'] { color-scheme: light; }
+:root[data-scheme='dark'] { color-scheme: dark; }
+
+body {
+  background: var(--page-bg);
+  color: var(--page-fg);
+}
+```
+
+A page whose `<html>` has no `data-scheme`, or a value other than the three, counts as `auto`. Render `data-scheme="auto"` on the server if your CSS reads a missing attribute differently.
+
+## Examples
+
+### Choice
+
+Three radios suit a settings page, where there is room to show every option. Native radios give the keyboard: Tab into the group, arrow keys to choose.
+
+<Example title="Choice" demo={<SchemeChoiceDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-scheme remember>
+  <fieldset>
+    <legend>Colour scheme</legend>
+    <label><input type="radio" name="scheme" value="auto"> System</label>
+    <label><input type="radio" name="scheme" value="light"> Light</label>
+    <label><input type="radio" name="scheme" value="dark"> Dark</label>
+  </fieldset>
+</artui-scheme>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Scheme.Choice legend="Colour scheme" remember />
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import SchemeChoice from '@/components/ui/vue/scheme-choice.vue';
+</script>
+
+<template>
+  <SchemeChoice legend="Colour scheme" remember />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+No radio is checked in the server HTML: the server cannot know what the visitor chose, so the element checks the right one when it runs.
+
+### Your own wording
+
+`button-label` is the whole sentence the button is named with: `{scheme}` is the current scheme, `{next}` the one a press moves to. The scheme names are set apart, and the visible names must match them.
+
+<Example title="Your own wording" demo={<SchemeWordingDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-scheme
+  button-label="Kleurschema: {scheme}. Kies {next}."
+  auto-label="Systeem"
+  light-label="Licht"
+  dark-label="Donker"
+>
+  <button type="button">
+    <span class="artui-scheme-indicator" aria-hidden="true"></span>
+    <span data-artui-when="auto">Systeem</span>
+    <span data-artui-when="light">Licht</span>
+    <span data-artui-when="dark">Donker</span>
+  </button>
+</artui-scheme>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Scheme
+  buttonLabel="Kleurschema: {scheme}. Kies {next}."
+  autoLabel="Systeem"
+  lightLabel="Licht"
+  darkLabel="Donker"
+/>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Scheme
+    button-label="Kleurschema: {scheme}. Kies {next}."
+    auto-label="Systeem"
+    light-label="Licht"
+    dark-label="Donker"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### React to a change
+
+Every switch on the page fires `artui-scheme-change` when the scheme changes, whichever switch or tab changed it.
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<script type="module">
+  document.querySelector('artui-scheme').addEventListener('artui-scheme-change', (event) => {
+    chart.setScheme(event.detail.scheme);
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Scheme onSchemeChange={(scheme) => chart.setScheme(scheme)} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Scheme @scheme-change="(scheme) => chart.setScheme(scheme)" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<artui-scheme onartui-scheme-change={(event) => chart.setScheme(event.detail.scheme)}>
+  …
+</artui-scheme>
+```
+</Only>
+<Only framework="angular">
+```html
+<artui-scheme (artui-scheme-change)="chart.setScheme($any($event).detail.scheme)">
+  …
+</artui-scheme>
+```
+</Only>
+</FrameworkExamples>
+
+## Do and don't
+
+<Do title="Show the scheme names, or mark decoration hidden">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-scheme>
+  <button type="button">
+    <svg aria-hidden="true" viewBox="0 0 16 16">…</svg>
+    <span data-artui-when="auto">System</span>
+    <span data-artui-when="light">Light</span>
+    <span data-artui-when="dark">Dark</span>
+  </button>
+</artui-scheme>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Scheme />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Scheme />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Write a label the name does not contain">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-scheme>
+  <button type="button">Theme</button>
+</artui-scheme>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Scheme buttonLabel="Switch theme" />  {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <!-- type error -->
+  <Scheme button-label="Switch theme" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+<Only framework="html svelte angular">
+<Dont title="Leave out the legend or the system option">
+```html
+<artui-scheme>
+  <fieldset>
+    <label><input type="radio" name="scheme" value="light"> Light</label>
+    <label><input type="radio" name="scheme" value="dark"> Dark</label>
+  </fieldset>
+</artui-scheme>
+```
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Scheme
+
+Vue: kebab-case props, `@scheme-change` for `onSchemeChange`, `class` for `className`.
+
+<RegistryPropsTable component="Scheme" />
+
+### Scheme.Choice
+
+Vue: `SchemeChoice` from `scheme-choice.vue`. It takes the props above except `buttonLabel`, plus:
+
+<RegistryPropsTable component="Scheme" sub="Scheme.Choice" />
+
+### Scheme element
+
+Attributes of `<artui-scheme>` and the markup it looks for inside.
+
+<PropsTable
+  rows={[
+    {
+      name: 'remember',
+      type: 'boolean attribute',
+      description: 'Save the choice in localStorage, apply a saved one on load and follow other tabs.',
+    },
+    {
+      name: 'storage-key',
+      type: 'string',
+      default: '"artui-scheme"',
+      description: 'localStorage key.',
+    },
+    {
+      name: 'attribute',
+      type: 'string',
+      default: '"data-scheme"',
+      description: 'Attribute on <html> that holds the scheme.',
+    },
+    {
+      name: 'button-label',
+      type: 'string',
+      default: '"Colour scheme: {scheme}. Switch to {next}."',
+      description: "The button's name. {scheme} is required.",
+    },
+    {
+      name: 'auto-label, light-label, dark-label',
+      type: 'string',
+      default: '"System", "Light", "Dark"',
+      description: 'Scheme names in the button name.',
+    },
+    {
+      name: 'data-scheme',
+      type: '"auto" | "light" | "dark"',
+      description: 'Set by the element on the host: the current scheme, for styling.',
+    },
+    {
+      name: '<button type="button">',
+      type: 'element',
+      description: 'The cycle shape. The element sets its aria-label.',
+    },
+    {
+      name: 'data-artui-when',
+      type: '"auto" | "light" | "dark"',
+      description: 'On an element inside the button: shown only while that scheme is on.',
+    },
+    {
+      name: '<fieldset>',
+      type: 'element',
+      description: 'The choice shape: a <legend> and three radios with one name and the values auto, light and dark.',
+    },
+  ]}
+/>
+
+The element also has a `scheme` property: read it for the current scheme, set it to switch (and save, with `remember`).
+
+### Head script
+
+`scheme-script.ts` imports nothing, so a server config can import it.
+
+| Export | Type | Description |
+| --- | --- | --- |
+| `SCHEME_SCRIPT` | `string` | The script with the default attribute and storage key. |
+| `getSchemeScript(options)` | `({ attribute?, storageKey? }) => string` | The script for another attribute or key. |
+| `SCHEMES` | `readonly ['auto', 'light', 'dark']` | The three schemes, in the button's order. |
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-scheme-change` | Every `<artui-scheme>` on the page, when the scheme it shows changes: from itself, another switch, another tab or script. Not for the scheme found on load. Bubbles, so a listener on `document` hears it once per switch. | `{ scheme: 'auto' \| 'light' \| 'dark' }` |
+
+### Styling
+
+| Selector | What it is |
+| --- | --- |
+| `artui-scheme[data-scheme="dark"]` | The host, by current scheme. |
+| `artui-scheme > button` | The cycle button. |
+| `.artui-scheme-indicator` | The circle: hollow for light, full for dark, half for the system. |
+| `.artui-scheme-name` | A scheme name in the button (React and Vue). |
+| `artui-scheme > fieldset`, `legend`, `label`, `input[type="radio"]` | The choice. |
+
+Tokens: `--artui-scheme-gap`, `--artui-scheme-padding-inline`, `--artui-scheme-indicator-size`, `--artui-scheme-target-size`.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'On the button: move to the next scheme' },
+    { keys: ['Space'], action: 'On the button: move to the next scheme' },
+    { keys: ['Tab'], action: 'Move into the radio group, onto the checked radio' },
+    { keys: ['↓'], action: 'In the radio group: choose the next scheme' },
+    { keys: ['↑'], action: 'In the radio group: choose the previous scheme' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Scheme" />
+
+### Without JavaScript
+
+The switch cannot work without script, so it does not pretend to. Until the element runs, `<artui-scheme>` keeps its space but shows nothing (`visibility: hidden`), so nothing moves when it appears. Where scripting is off it takes no space at all (`@media (scripting: none)`). The page itself still follows the visitor's system, as long as your CSS keeps `color-scheme: light dark` as the default.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <button type="button"> or a <fieldset> with a <legend> and three radios (auto, light, dark) inside <artui-scheme>.` | 4.1.2 | Neither shape inside. |
+| `The button has aria-labelledby, which hides the name the element keeps up to date. Remove it, and set the wording with button-label.` | 4.1.2 | `aria-labelledby` on the button. |
+| `The button is empty, so nobody sees what it does. Put an icon, the scheme names (data-artui-when) or both inside it.` | 3.3.2 | No text and no element inside the button. |
+| `button-label has no {scheme}, so screen readers never hear which scheme is on. Add {scheme} where the scheme's name goes.` | 4.1.2 | `button-label` without `{scheme}`. |
+| `The button shows "Theme", but its name is "Colour scheme: System. Switch to Light.". Speech users say what they see: …` | 2.5.3 | Visible button text the name does not contain. |
+| `A radio has value="sepia". Use one radio each for auto, light and dark.` | 4.1.2 | A radio with another value. |
+| `There is no radio for auto. Use one radio each for auto, light and dark, so the system scheme can always be chosen again.` | 4.1.2 | A scheme without a radio. |
+| `The radios have no group name, so screen readers say "Dark" without saying what it is for. Add a <legend> …` | 1.3.1 | No legend, an empty one, and no `aria-label` or `aria-labelledby` on the fieldset. |
+| `Give the three radios the same name attribute. …` | 2.1.1 | Radios without one shared `name`. |
+| `The radio for "dark" has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | A radio without a label. |
+
+</PageTab>
+</PageTabs>

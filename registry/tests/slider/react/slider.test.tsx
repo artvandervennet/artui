@@ -488,7 +488,7 @@ describe("Slider", () => {
   // Thumbs never cross: a thumb stops at the other one
   // -------------------------------------------------------------------------
 
-  describe("thumb clamp", () => {
+  describe("thumbs meeting", () => {
     it("stops the lower thumb at the upper thumb", () => {
       render(
         <Slider min={0} max={100} defaultValue={[20, 50]} aria-label="Range" thumbs={RANGE_THUMBS} />,
@@ -553,7 +553,7 @@ describe("Slider", () => {
       expect(getThumb("Max")).toHaveValue("80");
     });
 
-    it("calls onValueChange with the clamped tuple", () => {
+    it("calls onValueChange with both thumbs in order after a hand-over", () => {
       const handler = vi.fn();
       render(
         <Slider
@@ -566,7 +566,7 @@ describe("Slider", () => {
         />,
       );
       moveThumb(getThumb("Min"), "60");
-      expect(handler).toHaveBeenCalledWith([50, 50]);
+      expect(handler).toHaveBeenLastCalledWith([50, 60]);
     });
   });
 

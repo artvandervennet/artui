@@ -1,0 +1,111 @@
+:root {
+  --artui-scheme-gap: 0.5em;
+  --artui-scheme-padding-inline: 0.75em;
+  --artui-scheme-indicator-size: 1em;
+  --artui-scheme-target-size: 44px;
+}
+
+artui-scheme {
+  display: inline-block;
+}
+
+/* Until the script runs the control cannot work and its name is not set:
+   keep its space, so nothing moves when it appears, but show nothing. */
+artui-scheme:not(:defined) {
+  visibility: hidden;
+}
+
+/* Without script it never will. */
+@media (scripting: none) {
+  artui-scheme {
+    display: none;
+  }
+}
+
+/* Only the parts for the current scheme show: the markup holds all three,
+   so nothing is rewritten after the server renders it. */
+artui-scheme:not([data-scheme='auto']) [data-artui-when='auto'],
+artui-scheme:not([data-scheme='light']) [data-artui-when='light'],
+artui-scheme:not([data-scheme='dark']) [data-artui-when='dark'] {
+  display: none;
+}
+
+artui-scheme > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--artui-scheme-gap);
+  min-inline-size: var(--artui-scheme-target-size);
+  min-block-size: var(--artui-scheme-target-size);
+  padding-block: 0;
+  padding-inline: var(--artui-scheme-padding-inline);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover {
+    background: var(--artui-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A circle: hollow for light, full for dark, half for the system. A border,
+   not a shadow, so it stays drawn in forced colours. */
+:where(artui-scheme) .artui-scheme-indicator {
+  flex: none;
+  inline-size: var(--artui-scheme-indicator-size);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(to right, currentColor var(--artui-scheme-fill, 0%), transparent var(--artui-scheme-fill, 0%));
+}
+
+artui-scheme[data-scheme='auto'] .artui-scheme-indicator {
+  --artui-scheme-fill: 50%;
+}
+
+artui-scheme[data-scheme='dark'] .artui-scheme-indicator {
+  --artui-scheme-fill: 100%;
+}
+
+artui-scheme > fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--artui-scheme-gap);
+  margin: 0;
+  padding: 0 var(--artui-scheme-padding-inline);
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius);
+}
+
+artui-scheme > fieldset > legend {
+  padding-inline: 0.25em;
+}
+
+artui-scheme > fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  min-block-size: var(--artui-scheme-target-size);
+  cursor: pointer;
+}
+
+artui-scheme > fieldset input[type='radio'] {
+  accent-color: var(--artui-accent);
+  margin: 0;
+
+  /* :focus, not :focus-visible: Safari stops matching :focus-visible once
+     the arrow keys move to the next radio, and would show no ring at all. */
+  &:focus {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}

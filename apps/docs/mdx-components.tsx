@@ -2,6 +2,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 
 import { AccordionPlayground } from '@/components/accordion-playground';
+import { CardPlayground } from '@/components/card-playground';
 import { DatepickerPlayground } from '@/components/datepicker-playground';
 import {
   AccordionControlledDemo,
@@ -9,6 +10,11 @@ import {
   AccordionMultiExpandDemo,
   AccordionUsageDemo,
 } from '@/components/demos/accordion-demos';
+import {
+  CardLinkOutsideHeadingDemo,
+  CardUsageDemo,
+  CardWithControlsDemo,
+} from '@/components/demos/card-demos';
 import {
   DatepickerDisableDatesDemo,
   DatepickerExternalErrorDemo,
@@ -31,6 +37,18 @@ import {
   DropdownMenuUsageDemo,
 } from '@/components/demos/dropdown-menu-demos';
 import { ImageDecorativeDemo, ImageUsageDemo } from '@/components/demos/image-demos';
+import { NavFoldedDemo, NavSpyDemo, NavUsageDemo } from '@/components/demos/nav-demos';
+import {
+  PasswordDisabledDemo,
+  PasswordNewPasswordDemo,
+  PasswordTranslatedDemo,
+  PasswordUsageDemo,
+} from '@/components/demos/password-demos';
+import {
+  SchemeChoiceDemo,
+  SchemeUsageDemo,
+  SchemeWordingDemo,
+} from '@/components/demos/scheme-demos';
 import {
   SelectClearAllDemo,
   SelectGroupsDemo,
@@ -38,6 +56,7 @@ import {
   SelectRemoveLabelDemo,
   SelectUsageDemo,
 } from '@/components/demos/select-demos';
+import { ShareCopyOnlyDemo, ShareIconDemo, ShareUsageDemo } from '@/components/demos/share-demos';
 import {
   SliderControlledDemo,
   SliderRangeDemo,
@@ -65,7 +84,11 @@ import { RegistryPropsTable } from '@/components/docs/registry-props-table';
 import { WcagTable } from '@/components/docs/wcag-table';
 import { DropdownMenuPlayground } from '@/components/dropdown-menu-playground';
 import { ImagePlayground } from '@/components/image-playground';
+import { NavPlayground } from '@/components/nav-playground';
+import { PasswordPlayground } from '@/components/password-playground';
+import { SchemePlayground } from '@/components/scheme-playground';
 import { SelectPlayground } from '@/components/select-playground';
+import { SharePlayground } from '@/components/share-playground';
 import { SliderPlayground } from '@/components/slider-playground';
 import { ToastPlayground } from '@/components/toast-playground';
 
@@ -77,6 +100,27 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     AccordionMultiExpandDemo,
     AccordionPlayground,
     AccordionUsageDemo,
+    PasswordDisabledDemo,
+    PasswordNewPasswordDemo,
+    PasswordPlayground,
+    PasswordTranslatedDemo,
+    PasswordUsageDemo,
+    CardLinkOutsideHeadingDemo,
+    CardPlayground,
+    CardUsageDemo,
+    CardWithControlsDemo,
+    SchemeChoiceDemo,
+    SchemePlayground,
+    SchemeUsageDemo,
+    SchemeWordingDemo,
+    ShareCopyOnlyDemo,
+    ShareIconDemo,
+    SharePlayground,
+    ShareUsageDemo,
+    NavFoldedDemo,
+    NavPlayground,
+    NavSpyDemo,
+    NavUsageDemo,
     CardLink,
     DatepickerDisableDatesDemo,
     DatepickerExternalErrorDemo,

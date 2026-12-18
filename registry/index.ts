@@ -26,6 +26,25 @@ export type { SliderProps, SliderThumbDescriptor } from './components/slider/rea
 
 export { Select } from './components/select/react/select';
 
+export { Card } from './components/card/react/card';
+export type { CardLinkProps, CardProps } from './components/card/react/card';
+
+export { Nav } from './components/nav/react/nav';
+export type { NavItemProps, NavLabel, NavLinksProps, NavProps, NavToggleProps } from './components/nav/react/nav';
+export type { NavCurrentChangeDetail, NavOpenChangeDetail } from './components/nav/nav-element';
+
+export { Password } from './components/password/react/password';
+export type { PasswordAutoComplete, PasswordProps } from './components/password/react/password';
+
+export { Scheme } from './components/scheme/react/scheme';
+export type { SchemeButtonLabel, SchemeChoiceProps, SchemeProps } from './components/scheme/react/scheme';
+export { SCHEME_SCRIPT, SCHEMES, getSchemeScript } from './components/scheme/scheme-script';
+export type { SchemeScriptOptions, SchemeValue } from './components/scheme/scheme-script';
+
+export { Share } from './components/share/react/share';
+export type { ShareProps, ShareWordingIcons, ShareWordings } from './components/share/react/share';
+export type { ArtuiShareElement, ShareDetail, ShareState, ShareVia } from './components/share/share-element';
+
 export { ToastProvider, useToast } from './components/toast/react/toast';
 export { toast } from './components/toast/toast-element';
 export type {

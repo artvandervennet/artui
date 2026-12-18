@@ -17,6 +17,7 @@ export interface Problem {
 const ERROR_ATTRIBUTE = 'data-artui-error';
 
 const reportedMessages = new WeakMap<Element, string>();
+const warnedMessages = new WeakMap<Element, string>();
 
 /**
  * Marks `element` as misused (or clears the mark when `problem` is null).
@@ -33,8 +34,23 @@ export function reportProblem(element: Element, problem: Problem | null): void {
   if (reportedMessages.get(element) === problem.message) return;
 
   reportedMessages.set(element, problem.message);
-  const wcagSuffix = problem.wcag ? ` [WCAG ${problem.wcag}]` : '';
-  console.error(`[artui] <${element.localName}>${wcagSuffix}: ${problem.message}`);
+  console.error(formatProblem(element, problem));
+}
+
+/**
+ * Logs something that works but should be better (or forgets it when `problem`
+ * is null), without marking the element: the overlay is for misuse only.
+ * Does nothing in production.
+ */
+export function reportWarning(element: Element, problem: Problem | null): void {
+  if (!isDev() || problem === null) {
+    warnedMessages.delete(element);
+    return;
+  }
+  if (warnedMessages.get(element) === problem.message) return;
+
+  warnedMessages.set(element, problem.message);
+  console.warn(formatProblem(element, problem));
 }
 
 /**
@@ -47,6 +63,11 @@ export function isDev(): boolean {
     (globalThis as { ARTUI_DEV?: unknown }).ARTUI_DEV === true ||
     (typeof document !== 'undefined' && document.querySelector('meta[name="artui-dev"]') !== null)
   );
+}
+
+function formatProblem(element: Element, problem: Problem): string {
+  const wcagSuffix = problem.wcag ? ` [WCAG ${problem.wcag}]` : '';
+  return `[artui] <${element.localName}>${wcagSuffix}: ${problem.message}`;
 }
 
 // Module-scoped, so the file type-checks in projects without Node's types

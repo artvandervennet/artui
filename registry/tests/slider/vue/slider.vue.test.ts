@@ -557,7 +557,7 @@ describe('Slider (Vue)', () => {
     });
   });
 
-  describe('thumb clamp', () => {
+  describe('thumbs meeting', () => {
     it('stops the lower thumb at the upper thumb', async () => {
       await mountVue(() =>
         h(Slider, { min: 0, max: 100, defaultValue: [20, 50], 'aria-label': 'Range', thumbs: RANGE_THUMBS }),
@@ -636,7 +636,7 @@ describe('Slider (Vue)', () => {
       expect(getThumb('Max')).toHaveValue('80');
     });
 
-    it('emits update:modelValue with the clamped pair', async () => {
+    it('emits update:modelValue with both thumbs in order after a hand-over', async () => {
       const handler = vi.fn();
       await mountVue(() =>
         h(Slider, {
@@ -651,7 +651,7 @@ describe('Slider (Vue)', () => {
 
       moveThumb(getThumb('Min'), '60');
 
-      expect(handler).toHaveBeenCalledWith([50, 50]);
+      expect(handler).toHaveBeenLastCalledWith([50, 60]);
     });
   });
 

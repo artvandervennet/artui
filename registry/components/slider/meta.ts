@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Slider",
   description:
-    "The <artui-slider> custom element wraps one native <input type=\"range\">, or two for a range. The inputs work and submit with their form before any script runs. The element stops two thumbs from crossing, draws the track fill and optional value labels, and in development reports unnamed thumbs, an unnamed range group and invalid steps or values. In React and Vue a thumb without a name is a compile error.",
+    "The <artui-slider> custom element wraps one native <input type=\"range\">, or two for a range. The inputs work and submit with their form before any script runs. When one thumb is pushed past the other, the other takes over the move and the focus, so the first input always holds the lower value. The element draws the track fill and optional value labels, and in development reports unnamed thumbs, an unnamed range group and invalid steps or values. In React and Vue a thumb without a name is a compile error.",
   status: "stable",
   files: ["slider-element.ts", "slider.css"],
   frameworks: {
@@ -306,7 +306,7 @@ const budget = ref(500);
   <input type="range" min="0" max="200" value="80" aria-label="Maximum price">
 </artui-slider>`,
       reason:
-        "Two inputs on different scales. The fill and the clamping assume one scale, so the element reports it in development (WCAG 4.1.2). Give both inputs the same min, max and step.",
+        "Two inputs on different scales. The fill and the hand-over between thumbs assume one scale, so the element reports it in development (WCAG 4.1.2). Give both inputs the same min, max and step.",
     },
   ],
 };

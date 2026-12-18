@@ -2,11 +2,16 @@
   "title": "Components",
   "pages": [
     "accordion",
-    "image",
+    "card",
     "datepicker",
     "dialog",
     "dropdown-menu",
+    "image",
+    "nav",
+    "password",
+    "scheme",
     "select",
+    "share",
     "slider",
     "toast"
   ]

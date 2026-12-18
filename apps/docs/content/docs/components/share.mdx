@@ -1,0 +1,399 @@
+---
+title: Share
+description: A button that opens the share sheet, or copies the link where there is none, and says what it did.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<SharePlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add share
+```
+
+Where the browser has a share sheet (phones, Safari, Chrome and Edge), a press opens it with the link. Where it has none, or with `copy-only`, the press copies the link, the button says "Copied" for three seconds and screen readers hear "Link copied". Where the clipboard refuses, a field appears under the button with the link selected, and focus moves to it.
+
+<Only framework="html">
+
+Import `share-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the `<button>` inside `<artui-share>`.
+
+</Only>
+
+<Only framework="react">
+
+Pass the button's name as text, `wordings`, or `aria-label` with an `icon`. In the Next.js App Router, render `Share` from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Share` from `share.vue`. Pass the button's name as slot text, `wordings`, or `aria-label` with an `icon` slot.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `share-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the `<button>` inside `<artui-share>`.
+
+</Only>
+
+<Example title="Usage" demo={<ShareUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<artui-share url="/lists/kerst" text="Here is my wishlist.">
+  <button type="button">
+    <span>
+      <span data-artui-wording="share">Share</span>
+      <span data-artui-wording="copy">Copy link</span>
+      <span data-artui-wording="copied">Copied</span>
+    </span>
+  </button>
+</artui-share>
+
+<script type="module">
+  document.querySelector('artui-share').addEventListener('artui-share', (event) => {
+    console.log(event.detail.via); // "sheet", "clipboard" or "manual"
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="share-list.tsx"
+import { Share } from '@/components/ui/react/share';
+
+export function ShareList() {
+  return (
+    <Share
+      url="/lists/kerst"
+      text="Here is my wishlist."
+      wordings={{ share: 'Share', copy: 'Copy link', copied: 'Copied' }}
+      onShare={({ via }) => console.log(via)}
+    />
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="ShareList.vue"
+<script setup lang="ts">
+import Share from '@/components/ui/vue/share.vue';
+</script>
+
+<template>
+  <Share
+    url="/lists/kerst"
+    text="Here is my wishlist."
+    :wordings="{ share: 'Share', copy: 'Copy link', copied: 'Copied' }"
+    @share="({ via }) => console.log(via)"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+The words lie on top of each other, so the button keeps the width of the longest and nothing beside it moves. Only the one for the current state shows; `copy` also shows in the `manual` state and wherever a wording is missing. An icon can go inside a wording too, such as a check mark in "Copied": `wordingIcons` in React, the `share-icon`, `copy-icon` and `copied-icon` slots in Vue.
+
+## Examples
+
+### Copy only
+
+For a link people paste somewhere else, such as a feed address, skip the share sheet.
+
+<Example title="Copy only" demo={<ShareCopyOnlyDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-share url="/feeds/kerst.xml" copy-only>
+  <button type="button">
+    <span>
+      <span data-artui-wording="copy">Copy feed link</span>
+      <span data-artui-wording="copied">Copied</span>
+    </span>
+  </button>
+</artui-share>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Share url="/feeds/kerst.xml" copyOnly wordings={{ copy: 'Copy feed link', copied: 'Copied' }} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Share url="/feeds/kerst.xml" copy-only :wordings="{ copy: 'Copy feed link', copied: 'Copied' }" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Icon button
+
+An icon-only button needs `aria-label`. Its words never change, but the status message still says "Link copied".
+
+<Example title="Icon button" demo={<ShareIconDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-share>
+  <button type="button" aria-label="Share this page">
+    <svg aria-hidden="true" viewBox="0 0 24 24">…</svg>
+  </button>
+</artui-share>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Share aria-label="Share this page" icon={<ShareIcon />} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Share aria-label="Share this page">
+    <template #icon><ShareIcon /></template>
+  </Share>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Share a link you just made
+
+`share()` opens the sheet and resolves `false` where there is none or the browser refused, which it does outside a press. `copy()` resolves `false` when it could only show the field. Neither falls back to the other.
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```js
+// after the link exists; where this resolves false, the button is still there to press
+await document.querySelector('artui-share').share();
+```
+</Only>
+<Only framework="react">
+```tsx
+const shareRef = useRef<ArtuiShareElement>(null);
+
+<Share ref={shareRef} url={link}>Share the list</Share>;
+// after the link exists:
+await shareRef.current?.share();
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+const share = useTemplateRef('share');
+// after the link exists:
+await share.value?.share();
+</script>
+
+<template>
+  <Share ref="share" :url="link">Share the list</Share>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+## Do and don't
+
+<Do title="Say what the button does in each state">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button">
+  <span>
+    <span data-artui-wording="share">Share</span>
+    <span data-artui-wording="copy">Copy link</span>
+    <span data-artui-wording="copied">Copied</span>
+  </span>
+</button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Share wordings={{ share: 'Share', copy: 'Copy link', copied: 'Copied' }} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Share :wordings="{ share: 'Share', copy: 'Copy link', copied: 'Copied' }" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Leave out the copy wording">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button">
+  <span data-artui-wording="share">Share</span>
+  <span data-artui-wording="copied">Copied</span>
+</button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Share wordings={{ share: 'Share', copied: 'Copied' }} /> {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <!-- type error -->
+  <Share :wordings="{ share: 'Share', copied: 'Copied' }" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+<Dont title="Give an icon button no name">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-share>
+  <button type="button"><svg aria-hidden="true">…</svg></button>
+</artui-share>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Share icon={<ShareIcon />} /> {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Share><template #icon><ShareIcon /></template></Share>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Share
+
+`onClick` gets the native click and runs before the element acts, so `preventDefault()` in it stops the press; `aria-disabled="true"` on the button does too.
+
+Vue: kebab-case props, `@share` for `onShare`, the `share-icon`, `copy-icon` and `copied-icon` slots for `wordingIcons`, the default slot for `children`, the `icon` slot for `icon`, `class` for `className`; the component exposes `share()` and `copy()`. Other attributes go to the `<button>`.
+
+<RegistryPropsTable component="Share" />
+
+### Share element
+
+Attributes of `<artui-share>` and what it looks for inside.
+
+<PropsTable
+  rows={[
+    {
+      name: '<button>',
+      type: 'element',
+      required: true,
+      description: 'The first button inside, at any depth, is the share button. aria-disabled="true" stops it.',
+    },
+    {
+      name: 'url',
+      type: 'string',
+      description: 'http(s) address or path to share. Empty or absent: the canonical URL, else this page.',
+    },
+    { name: 'text', type: 'string', description: 'Words that go with the link; the link follows on a line of its own.' },
+    { name: 'share-title', type: 'string', description: 'Subject for the apps that have one, such as mail.' },
+    { name: 'copy-only', type: 'boolean attribute', description: 'Always copy; copy-only="false" turns it off.' },
+    { name: 'copied-label', type: 'string', description: 'Status message after copying. Default "Link copied".' },
+    { name: 'manual-label', type: 'string', description: 'Label of the field to copy by hand. Default "Copy this link".' },
+    {
+      name: 'data-artui-wording',
+      type: '"share" | "copy" | "copied"',
+      description: 'On elements in the button: its words for that state. Needs a "copy" one.',
+    },
+    {
+      name: 'data-state',
+      type: '"share" | "copy" | "copied" | "manual"',
+      description: 'Set by the element on the host. Style on it.',
+    },
+  ]}
+/>
+
+### Methods
+
+| Method | Returns | Does |
+| --- | --- | --- |
+| `share()` | `Promise<boolean>` | Opens the share sheet. `false` where there is none, with `copy-only`, or when the browser refused; closing the sheet counts as done. Never copies. |
+| `copy()` | `Promise<boolean>` | Copies the link. `false` when it could only show the field to copy by hand. |
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-share` | `<artui-share>`, after the link went out. Bubbles. | `{ via: 'sheet' \| 'clipboard' \| 'manual', url: string }` |
+
+Closing the share sheet without picking an app fires nothing.
+
+### Styling
+
+| Hook | What |
+| --- | --- |
+| `artui-share[data-state="…"]` | The state, for the button's look per state. |
+| `[data-artui-wording]` | The wordings; `share.css` shows one and hides the rest with `visibility`. |
+| `artui-share::part(manual)` | The block with the field to copy by hand. |
+| `artui-share::part(label)` | The field's label. |
+| `artui-share::part(address)` | The read-only field. |
+| `--artui-share-gap`, `--artui-share-button-padding`, `--artui-share-field-padding` | Spacing. |
+
+Until the element is defined, `<artui-share>` is hidden with `visibility`: before that its button would do nothing. Without script it stays hidden, so offer the link some other way where that matters.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'On the button: share or copy the link' },
+    { keys: ['Space'], action: 'On the button: share or copy the link' },
+    { keys: ['Tab'], action: 'Move to the field to copy by hand, when it shows' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Share" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put the <button> that shares inside <artui-share>, such as <button type="button">Share</button>.` | 4.1.2 | No `<button>` inside. |
+| `The share button has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | A button without a usable name. |
+| `The share button has both text and aria-label. Keep one: aria-label replaces the visible text for screen readers.` | 2.5.3 | Visible text and `aria-label` together. |
+| `The button has wordings but no data-artui-wording="copy", which shows when nothing else fits. …` | 4.1.2 | Wordings without a `copy` one. |
+| `data-artui-wording="done" is not a state. Use "share", "copy" or "copied".` | 4.1.2 | A wording for an unknown state. |
+| `The "copied" wording has no text, so the button has no name while it shows. Write the words for it.` | 4.1.2 | An empty wording. |
+| `url="javascript:…" is not a web address. Use an http(s) address or a path such as "/lists/kerst", or leave url out to share this page.` | | A `url` that does not parse or is not http(s). The button then shares nothing. |
+
+</PageTab>
+</PageTabs>

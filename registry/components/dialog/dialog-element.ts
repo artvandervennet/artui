@@ -7,6 +7,7 @@ import { WCAG_INFO_AND_RELATIONSHIPS, WCAG_KEYBOARD, WCAG_NAME_ROLE_VALUE } from
 import './dialog.css';
 
 import type { Problem } from '../../lib/dev-report';
+import type { CommandEvent } from '../../lib/dom-types';
 
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
 const DESCRIPTION = '[data-artui-description]';
