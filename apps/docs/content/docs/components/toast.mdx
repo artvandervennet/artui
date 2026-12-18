@@ -1,11 +1,10 @@
 ---
 title: Toast
-description: Accessible toast notifications using WAI-ARIA live regions and the native Popover API. info / success / warning / error severity, pause-on-hover, no focus theft, compile-time enforcement of accessible titles.
+description: Toast notifications from one toast API, shown by the page's single <artui-toaster> and announced to screen readers.
 ---
 
-```bash
-npx artui@latest add toast
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,26 +12,137 @@ npx artui@latest add toast
 
 ## Usage
 
-### Shortcut helpers
+```bash
+npx artui@latest add toast
+```
 
-```tsx
-import { useToast } from '@/components/toast';
+<Only framework="html">
+
+Put one `<artui-toaster>` in the page and call `toast` from a module [your bundler builds](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="react">
+
+Wrap the app in one `ToastProvider`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Render one `Toaster` next to your root view and call `toast` from any script or handler.
+
+</Only>
+
+<Only framework="svelte">
+
+Put one `<artui-toaster>` in your root layout and call `toast` where you need it.
+
+</Only>
+
+<Only framework="angular">
+
+Put one `<artui-toaster>` in your root component's template and call `toast` where you need it.
+
+</Only>
+
+<Example title="Usage" demo={<ToastUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<body>
+  <button type="button" id="save">Save</button>
+
+  <artui-toaster position="bottom-right"></artui-toaster>
+
+  <script type="module">
+    import { toast } from '@/components/ui/toast-element';
+
+    document.getElementById('save').addEventListener('click', () => {
+      toast.success('Changes saved.');
+    });
+  </script>
+</body>
+```
+</Only>
+<Only framework="react">
+```tsx title="app.tsx"
+import { ToastProvider } from '@/components/ui/react/toast';
+import { toast } from '@/components/ui/toast-element';
 
 function SaveButton() {
-  const toast = useToast();
   return (
-    <button onClick={() => toast.success('Changes saved.')}>
+    <button type="button" onClick={() => toast.success('Changes saved.')}>
       Save
     </button>
   );
 }
+
+export function App() {
+  return (
+    <ToastProvider position="bottom-right">
+      <SaveButton />
+    </ToastProvider>
+  );
+}
 ```
+</Only>
+<Only framework="vue">
+```vue title="App.vue"
+<script setup lang="ts">
+import Toaster from '@/components/ui/vue/toaster.vue';
+import { toast } from '@/components/ui/toast-element';
+</script>
 
-### Full options via show()
+<template>
+  <button type="button" @click="toast.success('Changes saved.')">Save</button>
+  <Toaster position="bottom-right" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="App.svelte"
+<script lang="ts">
+  import { toast } from '@/components/ui/toast-element';
+</script>
 
-```tsx
-const toast = useToast();
+<button type="button" onclick={() => toast.success('Changes saved.')}>Save</button>
+<artui-toaster position="bottom-right"></artui-toaster>
+```
+</Only>
+<Only framework="angular">
+```ts title="app.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
+import { toast } from '@/components/ui/toast-element';
+
+@Component({
+  selector: 'app-root',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="save()">Save</button>
+    <artui-toaster position="bottom-right"></artui-toaster>
+  `,
+})
+export class App {
+  protected save(): void {
+    toast.success('Changes saved.');
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Full options with show()
+
+<Example title="Full options with show()" demo={<ToastFullOptionsDemo />}>
+
+```ts
 toast.show({
   title: 'Profile updated.',
   description: 'Your display name is now visible to collaborators.',
@@ -41,25 +151,13 @@ toast.show({
 });
 ```
 
-### Persistent error with an action
-
-Error toasts with a short duration and no action fire a dev warning. Pass `duration: null` and provide an `action` so the user can respond.
-
-```tsx
-toast.error('Upload failed. The file may be corrupted.', {
-  duration: null,
-  action: {
-    label: 'Retry',
-    onAction: retryUpload,
-  },
-});
-```
+</Example>
 
 ### Awaiting dismissal
 
-`ToastHandle.done` resolves when the toast is dismissed, expired, collapsed, or the provider unmounts.
+<Example title="Awaiting dismissal" demo={<ToastAwaitingDismissalDemo />}>
 
-```tsx
+```ts
 const handle = toast.warning('Saving draft…', { duration: null });
 await saveDraft();
 handle.dismiss();
@@ -67,17 +165,81 @@ await handle.done;
 showNextStep();
 ```
 
+</Example>
+
+## Do and don't
+
+<Do title="Keep error toasts until they are dismissed">
+```ts
+toast.error('Payment declined. Please check your card details.', {
+  duration: null,
+  action: { label: 'Update card', onAction: openBillingSettings },
+});
+```
+</Do>
+
+<Dont title="Pass an empty or placeholder title">
+```ts
+toast.show({ title: '' }); // type error
+toast.show({ title: ' ' }); // type error
+toast.show({ title: 'image' }); // type error
+```
+</Dont>
+
+<Dont title="Use error toasts with short auto-dismiss and no action">
+```ts
+toast.error('Sync failed.', { duration: 3000 });
+```
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
 ## API
 
-### ToastProvider
+### Toaster
 
-Mount exactly one `ToastProvider` at the root of your application. Mounting more than one duplicates the live-region DOM nodes; a dev overlay fires if duplicates are detected.
+Attributes of `<artui-toaster>`. `ToastProvider` (React) and `Toaster` (Vue) take them as `position`, `maxVisible` and `defaultDuration` props, with `null` for `"none"`; `ToastProvider` also takes `children`.
 
-<RegistryPropsTable component="Toast" />
+<PropsTable
+  rows={[
+    {
+      name: 'position',
+      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+      default: 'top, inline end',
+      description: 'Where the stack sits.',
+    },
+    {
+      name: 'max-visible',
+      type: 'whole number, 1 or more',
+      default: 'no limit',
+      description: 'Most toasts shown at once; a new one over the limit dismisses the oldest.',
+    },
+    {
+      name: 'default-duration',
+      type: 'milliseconds | "none"',
+      default: '10000',
+      description: 'Auto-dismiss time for toasts without a duration; "none" keeps them until dismissed.',
+    },
+  ]}
+/>
+
+Style toasts through the `--artui-*` custom properties; page CSS cannot reach them.
+
+### Toast
+
+<PropsTable
+  rows={[
+    { name: 'show', type: '(opts: ToastOptions) => ToastHandle', description: 'Show a toast with full options.' },
+    { name: 'success', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "success"; opts takes the other options.' },
+    { name: 'error', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "error"; opts takes the other options.' },
+    { name: 'warning', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "warning"; opts takes the other options.' },
+    { name: 'info', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "info"; opts takes the other options.' },
+    { name: 'useToast()', type: '() => ToastApi', description: 'React hook, not a method; returns this object and throws outside a ToastProvider.' },
+  ]}
+/>
 
 ### ToastOptions
-
-Passed to `toast.show()`. The shortcut helpers (`toast.success()`, `toast.error()`, …) accept the same fields minus `title` and `type`.
 
 <RegistryPropsTable component="Toast" sub="ToastOptions" />
 
@@ -87,128 +249,52 @@ Passed to `toast.show()`. The shortcut helpers (`toast.success()`, `toast.error(
 
 ### ToastHandle
 
-Returned by `toast.show()` and all shortcut helpers.
-
 <PropsTable
   rows={[
-    { name: 'id', type: 'string', description: 'Unique identifier for this toast.' },
-    { name: 'dismiss', type: '() => void', description: 'Programmatically dismiss the toast.' },
-    { name: 'done', type: 'Promise<void>', description: 'Resolves when the toast leaves the DOM for any reason.' },
+    { name: 'id', type: 'string', description: 'Identifier of this toast.' },
+    { name: 'dismiss', type: '() => void', description: 'Dismisses the toast.' },
+    { name: 'done', type: 'Promise<void>', description: 'Resolves when the toast has been removed, for any reason.' },
   ]}
 />
 
-### useToast()
+</PageTab>
+<PageTab label="Accessibility">
 
-Returns a `ToastApi`. Must be called inside a `ToastProvider`.
+## Accessibility
 
-<PropsTable
-  rows={[
-    { name: 'show', type: '(opts: ToastOptions) => ToastHandle', description: 'Show a toast with full options.' },
-    { name: 'success', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'Shortcut for type: "success".' },
-    { name: 'error', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'Shortcut for type: "error".' },
-    { name: 'warning', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'Shortcut for type: "warning".' },
-    { name: 'info', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'Shortcut for type: "info".' },
-  ]}
-/>
-
-## Keyboard
+### Keyboard
 
 <KeyTable
   rows={[
-    { keys: ['Alt', 'T'], action: 'Move focus into the newest visible toast (action → close → toast)' },
-    { keys: ['Escape'], action: 'Dismiss the focused toast and return focus to the element that was active when it was shown' },
-    { keys: ['Tab'], action: 'Move focus between the action and close buttons within a toast' },
-    { keys: ['F6'], action: 'Cycle through page landmarks (browser native; reaches the toast region as a landmark)' },
+    { keys: ['Alt', 'T'], action: 'Focus the newest toast\'s action or close button, warnings and errors first' },
+    { keys: ['Option', 'T'], action: 'Same as Alt+T, on macOS' },
+    { keys: ['Escape'], action: 'Dismiss the focused toast' },
+    { keys: ['Tab'], action: 'Move focus between the action and close buttons' },
     { keys: ['Enter'], action: 'Activate the focused action or close button' },
     { keys: ['Space'], action: 'Activate the focused action or close button' },
   ]}
 />
 
-Focus is never moved to a toast on render. The timer pauses while a toast has keyboard focus and resumes when focus leaves.
-
-## Accessibility
+### WCAG
 
 <RegistryAccessibility component="Toast" />
 
-## Do
+### Development checks
 
-<Do title="Mount exactly one ToastProvider at your app root">
-```tsx
-// app/layout.tsx
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        <ToastProvider>{children}</ToastProvider>
-      </body>
-    </html>
-  );
-}
-```
-</Do>
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Toast title "" is empty or a placeholder. Pass the message itself, such as "Profile saved."` | 4.1.3 | The title is missing, empty, whitespace or a placeholder. |
+| `type "danger" is not a toast type. Use info, success, warning or error.` | None | Unknown `type`; the toast shows as info. |
+| `Action label "" is empty or a placeholder. Name what the button does, such as "Undo".` | 4.1.2 | The action label is missing, empty, whitespace or a placeholder. |
+| `The "Undo" action has no onAction function. Pass the function the button should run.` | None | `onAction` is not a function; the button still dismisses. |
+| `A toast with an action needs 10000 ms or more; 2000 ms was raised to 10000. Pass 10000 or more, or null to keep it until it is dismissed.` | 2.2.1 | A toast with an action asks for under 10000 ms. A short `default-duration` is raised silently. |
+| `An error toast without an action disappears after 3000 ms. Use duration: null, or 10000 ms or more, so everyone has time to read it.` | 2.2.1 | An error toast without an action gets under 10000 ms. The duration stays. |
+| `Only the first <artui-toaster> on a page shows toasts. Remove this one.` | None | A second toaster is on the page. |
+| `It must be in the page itself, not in a shadow root, or toast.show() cannot find it.` | None | The toaster is inside a shadow root. |
+| `It takes no content: toasts come from toast.show(). Remove what is inside it.` | None | The toaster has child elements or text. |
+| `position="middle" is not supported. Use top-left, top-center, top-right, bottom-left, bottom-center or bottom-right.` | None | `position` has another value. |
+| `max-visible="0" is not a whole number above 0. Use a count such as "3", or remove it to show every toast.` | None | `max-visible` is not a whole number of 1 or more. |
+| `default-duration="soon" is not a duration. Use milliseconds such as "10000", or "none" to keep toasts until they are dismissed.` | None | `default-duration` is not 0 or more, and not `none`. |
 
-<Do title="Use duration: null for errors and any toast with an action">
-```tsx
-toast.error('Payment declined. Please check your card details.', {
-  duration: null,
-  action: { label: 'Update card', onAction: openBillingSettings },
-});
-```
-</Do>
-
-<Do title="Use shortcut helpers for common severity levels">
-```tsx
-toast.success('Invitation sent.');
-toast.warning('Draft autosaved. Manual save recommended before closing.');
-```
-</Do>
-
-<Do title="Await handle.done when you need to chain work after dismissal">
-```tsx
-const handle = toast.info('Processing…', { duration: null });
-await processData();
-handle.dismiss();
-```
-</Do>
-
-## Don't
-
-<Dont title="Mount multiple ToastProvider instances">
-```tsx
-<ToastProvider>
-  <Header />
-  <ToastProvider>   {/* dev overlay fires */}
-    <MainContent />
-  </ToastProvider>
-</ToastProvider>
-```
-
-A dev overlay fires and screen readers announce every notification twice.
-</Dont>
-
-<Dont title="Pass an empty or placeholder title">
-```tsx
-toast.show({ title: '' });          // compile error
-toast.show({ title: 'title' });     // compile error
-toast.show({ title: 'TODO' });      // compile error
-```
-
-`AccessibleText` rejects these at compile time.
-</Dont>
-
-<Dont title="Use error toasts with short auto-dismiss and no action">
-```tsx
-toast.error('Sync failed.', { duration: 3000 });
-// Dev warning: error with duration 3000ms and no action.
-```
-
-Pass `duration: null` or add an `action` so users can recover.
-</Dont>
-
-<Dont title="Call useToast() outside ToastProvider">
-```tsx
-function Widget() {
-  const toast = useToast();  // throws if no provider in the tree
-}
-```
-</Dont>
+</PageTab>
+</PageTabs>

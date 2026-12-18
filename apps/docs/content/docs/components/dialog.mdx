@@ -1,11 +1,10 @@
 ---
 title: Dialog
-description: Accessible modal dialog using native <dialog> with showModal(). Browser-managed focus trap, top layer, and Escape handling.
+description: A native modal <dialog> that buttons open without script; the element names it and moves focus in and out.
 ---
 
-```bash
-npx artui@latest add dialog
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,73 +12,374 @@ npx artui@latest add dialog
 
 ## Usage
 
-### Basic
-
-```tsx
-import { useState } from 'react';
-import { Dialog } from '@/components/dialog';
-
-const [open, setOpen] = useState(false);
-
-<button onClick={() => setOpen(true)}>Open dialog</button>
-
-<Dialog open={open} onClose={() => setOpen(false)} title="Confirm deletion">
-  <p>This action cannot be undone.</p>
-  <button onClick={() => setOpen(false)}>Cancel</button>
-  <button onClick={handleConfirm}>Delete</button>
-</Dialog>
+```bash
+npx artui@latest add dialog
 ```
 
-The `title` prop renders a visible `<h2>` and wires `aria-labelledby`. Every Dialog needs exactly one of `title` or `aria-labelledby`.
+<Only framework="html">
+
+Import `dialog-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup); the first heading in the `<dialog>` names it.
+
+</Only>
+
+<Only framework="react">
+
+Set `open` to false in `onClose`; in the Next.js App Router, render `Dialog` from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Dialog` from `dialog.vue` and `DialogTrigger` from `dialog-trigger.vue`, and set `open` to false in `@close`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `dialog-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and set `open` back to false on `close`.
+
+</Only>
+
+<Example title="Usage" demo={<DialogUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<button type="button" commandfor="confirm-delete" command="show-modal">Delete item</button>
+
+<artui-dialog>
+  <dialog id="confirm-delete">
+    <h2>Confirm deletion</h2>
+    <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
+    <p>This action cannot be undone.</p>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="delete">Delete</button>
+    </form>
+  </dialog>
+</artui-dialog>
+
+<script type="module">
+  const dialog = document.getElementById('confirm-delete');
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'delete') deleteItem();
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="delete-item.tsx"
+import { useState } from 'react';
+
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function DeleteItem({ onDelete }: { onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+
+  function handleDelete() {
+    onDelete();
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <DialogTrigger controls="confirm-delete" open={open} onClick={() => setOpen(true)}>
+        Delete item
+      </DialogTrigger>
+      <Dialog id="confirm-delete" open={open} onClose={() => setOpen(false)} title="Confirm deletion">
+        <p>This action cannot be undone.</p>
+        <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" onClick={handleDelete}>Delete</button>
+      </Dialog>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="DeleteItem.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const emit = defineEmits<{ delete: [] }>();
+const open = ref(false);
+
+function handleDelete() {
+  emit('delete');
+  open.value = false;
+}
+</script>
+
+<template>
+  <DialogTrigger controls="confirm-delete" :open="open" @click="open = true">Delete item</DialogTrigger>
+  <Dialog id="confirm-delete" :open="open" title="Confirm deletion" @close="open = false">
+    <p>This action cannot be undone.</p>
+    <button type="button" @click="open = false">Cancel</button>
+    <button type="button" @click="handleDelete">Delete</button>
+  </Dialog>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="DeleteItem.svelte"
+<script lang="ts">
+  let { onDelete }: { onDelete: () => void } = $props();
+  let open = $state(false);
+
+  function handleDelete() {
+    onDelete();
+    open = false;
+  }
+</script>
+
+<button type="button" commandfor="confirm-delete" command="show-modal" onclick={() => (open = true)}>Delete item</button>
+
+<artui-dialog open={open ? '' : undefined}>
+  <dialog id="confirm-delete" onclose={() => (open = false)}>
+    <h2>Confirm deletion</h2>
+    <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
+    <p>This action cannot be undone.</p>
+    <button type="button" onclick={() => (open = false)}>Cancel</button>
+    <button type="button" onclick={handleDelete}>Delete</button>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="angular">
+```ts title="delete-item.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, output, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-delete-item',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" commandfor="confirm-delete" command="show-modal" (click)="open.set(true)">Delete item</button>
+
+    <artui-dialog [attr.open]="open() ? '' : null">
+      <dialog id="confirm-delete" (close)="open.set(false)">
+        <h2>Confirm deletion</h2>
+        <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
+        <p>This action cannot be undone.</p>
+        <button type="button" (click)="open.set(false)">Cancel</button>
+        <button type="button" (click)="handleDelete()">Delete</button>
+      </dialog>
+    </artui-dialog>
+  `,
+})
+export class DeleteItem {
+  readonly delete = output<void>();
+  protected readonly open = signal(false);
+
+  protected handleDelete(): void {
+    this.delete.emit();
+    this.open.set(false);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### With description
 
+<Example title="With description" demo={<DialogDescriptionDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" commandfor="delete-account" command="show-modal">Delete account</button>
+
+<artui-dialog>
+  <dialog id="delete-account">
+    <h2>Delete account</h2>
+    <p data-artui-description>Your data will be permanently removed after 30 days.</p>
+    <button type="button" commandfor="delete-account" command="close" aria-label="Close">×</button>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="delete">Delete account</button>
+    </form>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Dialog
+  id="delete-account"
   open={open}
   onClose={() => setOpen(false)}
   title="Delete account"
   description="Your data will be permanently removed after 30 days."
 >
-  <button onClick={() => setOpen(false)}>Cancel</button>
-  <button onClick={handleDelete}>Delete</button>
+  <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+  <button type="button" onClick={handleDelete}>Delete account</button>
 </Dialog>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Dialog
+    id="delete-account"
+    :open="open"
+    title="Delete account"
+    description="Your data will be permanently removed after 30 days."
+    @close="open = false"
+  >
+    <button type="button" @click="open = false">Cancel</button>
+    <button type="button" @click="handleDelete">Delete account</button>
+  </Dialog>
+</template>
+```
+</Only>
+</FrameworkExamples>
 
-The `description` renders a `<p>` and wires `aria-describedby`.
+</Example>
 
 ### Initial focus
 
+By default, focus lands on the first focusable element after the close button.
+
+<Example title="Initial focus" demo={<DialogInitialFocusDemo />}>
+
+<FrameworkExamples>
+<Only framework="html angular">
+```html
+<button type="button" commandfor="unsaved-changes" command="show-modal">Close editor</button>
+
+<artui-dialog>
+  <dialog id="unsaved-changes">
+    <h2>Unsaved changes</h2>
+    <button type="button" commandfor="unsaved-changes" command="close" aria-label="Close">×</button>
+    <form method="dialog">
+      <button value="discard">Discard changes</button>
+      <button value="keep" autofocus>Keep editing</button>
+    </form>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
 ```tsx
-const cancelRef = useRef<HTMLButtonElement>(null);
+const keepEditingRef = useRef<HTMLButtonElement>(null);
 
 <Dialog
   open={open}
   onClose={() => setOpen(false)}
   title="Unsaved changes"
-  initialFocusRef={cancelRef}
+  initialFocusRef={keepEditingRef}
 >
-  <button ref={cancelRef} onClick={() => setOpen(false)}>Discard changes</button>
-  <button onClick={handleSave}>Save</button>
+  <button type="button" onClick={handleDiscard}>Discard changes</button>
+  <button type="button" ref={keepEditingRef} onClick={() => setOpen(false)}>Keep editing</button>
 </Dialog>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Dialog :open="open" title="Unsaved changes" @close="open = false">
+    <button type="button" @click="handleDiscard">Discard changes</button>
+    <button type="button" autofocus @click="open = false">Keep editing</button>
+  </Dialog>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<button type="button" commandfor="unsaved-changes" command="show-modal">Close editor</button>
 
-By default focus lands on the first focusable element. Pass `initialFocusRef` to point at the safer action.
+<artui-dialog>
+  <dialog id="unsaved-changes">
+    <h2>Unsaved changes</h2>
+    <button type="button" commandfor="unsaved-changes" command="close" aria-label="Close">×</button>
+    <form method="dialog">
+      <button value="discard">Discard changes</button>
+      <!-- svelte-ignore a11y_autofocus -->
+      <button value="keep" autofocus>Keep editing</button>
+    </form>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
 
 ### External label
 
+<Example title="External label" demo={<DialogExternalLabelDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<h2 id="dialog-heading">Account settings</h2>
+<button type="button" commandfor="account-settings" command="show-modal">Edit settings</button>
+
+<artui-dialog>
+  <dialog id="account-settings" aria-labelledby="dialog-heading">
+    <button type="button" commandfor="account-settings" command="close" aria-label="Close">×</button>
+    <p>Manage your account details.</p>
+    <a href="/account">Open account page</a>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <h2 id="dialog-heading">Account settings</h2>
 
 <Dialog open={open} onClose={() => setOpen(false)} aria-labelledby="dialog-heading">
   <p>Manage your account details.</p>
+  <a href="/account">Open account page</a>
 </Dialog>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <h2 id="dialog-heading">Account settings</h2>
 
-A dev overlay fires if the referenced id does not exist in the DOM.
+  <Dialog :open="open" aria-labelledby="dialog-heading" @close="open = false">
+    <p>Manage your account details.</p>
+    <a href="/account">Open account page</a>
+  </Dialog>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
 
 ### No backdrop dismiss
 
+Escape and the close button still close the dialog.
+
+<Example title="No backdrop dismiss" demo={<DialogNoBackdropDismissDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" commandfor="required-confirmation" command="show-modal">Continue</button>
+
+<artui-dialog close-on-backdrop="false">
+  <dialog id="required-confirmation">
+    <h2>Required confirmation</h2>
+    <button type="button" commandfor="required-confirmation" command="close" aria-label="Close">×</button>
+    <p>Please confirm before continuing.</p>
+    <form method="dialog">
+      <button>OK</button>
+    </form>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Dialog
   open={open}
@@ -88,91 +388,238 @@ A dev overlay fires if the referenced id does not exist in the DOM.
   closeOnBackdropClick={false}
 >
   <p>Please confirm before continuing.</p>
-  <button onClick={() => setOpen(false)}>OK</button>
+  <button type="button" onClick={() => setOpen(false)}>OK</button>
 </Dialog>
 ```
-
-Escape always works regardless of this prop.
-
-## API
-
-<RegistryPropsTable component="Dialog" />
-
-## Keyboard
-
-<KeyTable
-  rows={[
-    { keys: ['Tab'], action: 'Move focus to next focusable element inside the dialog' },
-    { keys: ['Shift', 'Tab'], action: 'Move focus to previous focusable element' },
-    { keys: ['Escape'], action: 'Close the dialog and restore focus' },
-  ]}
-/>
-
-The browser constrains focus to the dialog. After close, focus returns to the element that was active before the dialog opened (or `returnFocusRef`).
-
-## Accessibility
-
-<RegistryAccessibility component="Dialog" />
-
-## Do
-
-<Do title="Provide a title or aria-labelledby">
-```tsx
-<Dialog open={open} onClose={() => setOpen(false)} title="Confirm deletion">
-  <p>This action cannot be undone.</p>
-  <button onClick={() => setOpen(false)}>Cancel</button>
-</Dialog>
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Dialog :open="open" title="Required confirmation" :close-on-backdrop-click="false" @close="open = false">
+    <p>Please confirm before continuing.</p>
+    <button type="button" @click="open = false">OK</button>
+  </Dialog>
+</template>
 ```
-</Do>
+</Only>
+</FrameworkExamples>
 
-<Do title="Include at least one interactive element in children">
-```tsx
-<Dialog open={open} onClose={() => setOpen(false)} title="Notice">
-  <p>Your session will expire in 5 minutes.</p>
-  <button onClick={() => setOpen(false)}>Dismiss</button>
-</Dialog>
+</Example>
+
+## Do and don't
+
+<Do title="Land focus on the safe action">
+<FrameworkExamples>
+<Only framework="html angular">
+```html
+<form method="dialog">
+  <button value="delete">Delete</button>
+  <button value="cancel" autofocus>Cancel</button>
+</form>
 ```
-</Do>
-
-<Do title="Use initialFocusRef to land focus on the safe action">
+</Only>
+<Only framework="react">
 ```tsx
 const cancelRef = useRef<HTMLButtonElement>(null);
 
 <Dialog open={open} onClose={() => setOpen(false)} title="Delete account" initialFocusRef={cancelRef}>
-  <button ref={cancelRef} onClick={() => setOpen(false)}>Cancel</button>
-  <button onClick={handleDelete}>Delete</button>
+  <button type="button" onClick={handleDelete}>Delete</button>
+  <button type="button" ref={cancelRef} onClick={() => setOpen(false)}>Cancel</button>
 </Dialog>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Dialog :open="open" title="Delete account" @close="open = false">
+    <button type="button" @click="handleDelete">Delete</button>
+    <button type="button" autofocus @click="open = false">Cancel</button>
+  </Dialog>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<form method="dialog">
+  <button value="delete">Delete</button>
+  <!-- svelte-ignore a11y_autofocus -->
+  <button value="cancel" autofocus>Cancel</button>
+</form>
+```
+</Only>
+</FrameworkExamples>
 </Do>
 
-## Don't
-
 <Dont title="Omit both title and aria-labelledby">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-dialog>
+  <dialog id="settings">
+    <button type="button" commandfor="settings" command="close" aria-label="Close">×</button>
+    <label>Display name <input name="display-name"></label>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
 ```tsx
-<Dialog open={open} onClose={() => setOpen(false)}>  {/* compile error */}
+<Dialog open={open} onClose={() => setOpen(false)}>  {/* type error */}
   <p>Content</p>
 </Dialog>
 ```
-
-Omitting both label sources is a TypeScript compile error.
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <!-- type error -->
+  <Dialog :open="open" @close="open = false">
+    <p>Content</p>
+  </Dialog>
+</template>
+```
+</Only>
+</FrameworkExamples>
 </Dont>
 
-<Dont title="Render a dialog with no interactive body content">
+<Only framework="react vue">
+<Dont title="Leave open true after the dialog closes">
+<Only framework="react">
 ```tsx
-<Dialog open={open} onClose={() => setOpen(false)} title="Notice">
-  <p>Your session will expire in 5 minutes.</p>
-  {/* No button: dev overlay fires (WCAG 2.1.1) */}
+<Dialog open={open} onClose={() => {}} title="Settings">
+  <label>Display name <input name="display-name" /></label>
 </Dialog>
 ```
-</Dont>
-
-<Dont title="Let destructive actions receive initial focus">
-```tsx
-<Dialog open={open} onClose={() => setOpen(false)} title="Delete account">
-  <button onClick={() => setOpen(false)}>Cancel</button>
-  <button onClick={handleDelete}>Delete</button>  {/* first focusable, but wrong */}
-</Dialog>
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Dialog :open="open" title="Settings" @close="() => {}">
+    <label>Display name <input name="display-name"></label>
+  </Dialog>
+</template>
 ```
-
-Without `initialFocusRef`, focus lands on the first focusable in DOM order. Reorder or pass `initialFocusRef`.
+</Only>
 </Dont>
+</Only>
+
+<Only framework="html svelte angular">
+<Dont title="Point a trigger at the dialog without commandfor">
+```html
+<button type="button" onclick="document.getElementById('settings').showModal()">
+  Settings
+</button>
+```
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Dialog
+
+Vue: kebab-case props, `@close` for `onClose`, slots for `children`, `class` for `className`.
+
+<RegistryPropsTable component="Dialog" />
+
+### DialogTrigger
+
+Renders a `<button>` and sets `type`, `commandfor`, `command`, `aria-haspopup`, `aria-expanded` and `aria-controls` itself; do not pass them.
+
+<RegistryPropsTable component="Dialog" sub="DialogTrigger" />
+
+### Dialog element
+
+Attributes of `<artui-dialog>` and the parts it looks for in the one `<dialog>` it holds as its direct child.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean attribute',
+      description: 'Presence opens it, even open="false"; remove it on close, or code cannot reopen it.',
+    },
+    {
+      name: 'close-on-backdrop',
+      type: '"false"',
+      description: '"false" keeps the dialog open on a backdrop press.',
+    },
+    {
+      name: '<dialog id>',
+      type: 'element',
+      required: true,
+      description: 'Triggers and the close button point at its id.',
+    },
+    {
+      name: 'heading',
+      type: '<h1> to <h6>, or role="heading"',
+      description: 'The first one names the dialog; required without aria-labelledby.',
+    },
+    {
+      name: 'data-artui-description',
+      type: 'boolean attribute',
+      description: 'Marks the description, for aria-describedby.',
+    },
+    {
+      name: 'close button',
+      type: '<button commandfor command="close">',
+      required: true,
+      description: 'Points at the dialog id; a <form method="dialog"> button also counts.',
+    },
+    {
+      name: 'trigger',
+      type: '<button commandfor command="show-modal">',
+      description: 'Gets aria-haspopup and aria-expanded; focus returns to it.',
+    },
+  ]}
+/>
+
+### Events
+
+`<artui-dialog>` fires no events of its own; listen on the `<dialog>`.
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `close` | The `<dialog>`, after it closes for any reason. Native; does not bubble. | None. `returnValue` names the `<form method="dialog">` button that closed it. |
+| `toggle` | The `<dialog>`, when it opens and when it closes. Native; does not bubble. | None. Read `open` on the `<dialog>`. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'On a trigger: open the dialog' },
+    { keys: ['Space'], action: 'On a trigger: open the dialog' },
+    { keys: ['Tab'], action: 'Move to the next focusable element in the dialog' },
+    { keys: ['Shift', 'Tab'], action: 'Move to the previous focusable element in the dialog' },
+    { keys: ['Escape'], action: 'Close the dialog' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Dialog" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <dialog> directly inside <artui-dialog>.` | 4.1.2 | No `<dialog>` child. |
+| `The dialog has no title. Add a heading inside the <dialog>, or point aria-labelledby at its title.` | 4.1.2 | No heading and no `aria-labelledby`. |
+| `The dialog has aria-labelledby="dialog-heading", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | The `aria-labelledby` id does not exist. |
+| `The dialog is named "Icon" by its aria-labelledby target, which says nothing. Write a name that says what it is for.` | 4.1.2 | Empty or placeholder title. |
+| `The description says nothing. Write it, or remove data-artui-description.` | 1.3.1 | Empty or placeholder description. |
+| `The dialog has no close button. Add <button type="button" commandfor="delete-account" command="close" aria-label="Close"> inside it, with commandfor set to the dialog's id.` | 2.1.1 | No close button for this dialog. |
+| `A button that opens the dialog has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | A trigger without a usable name. |
+| `The dialog has no content. Add what it is about after the close button.` | 1.3.1 | Open, and nothing besides the title, description and close button. |
+| `Only the close button can take focus. Add the control the dialog is for, such as a button.` | 2.1.1 | Open, and no focusable element besides the close button. |
+| `commandfor="confirm-delete" points at no element. Pass the same id to the Dialog's id prop.` | 4.1.2 | `DialogTrigger` (React, Vue): `controls` matches no element. |
+
+</PageTab>
+</PageTabs>

@@ -3,7 +3,12 @@
 import { ToastProvider, useToast } from '@artui/registry';
 import { useState } from 'react';
 
-import { Playground, PlaygroundSlider, PlaygroundToggle } from '@/components/playground';
+import {
+  Playground,
+  type PlaygroundCode,
+  PlaygroundSlider,
+  PlaygroundToggle,
+} from '@/components/playground';
 
 type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 type DurationMode = 'auto' | 'persistent';
@@ -29,66 +34,6 @@ const VARIANT_DESCRIPTIONS: Record<ToastVariant, string> = {
   error: 'The file exceeded the 25 MB size limit.',
 };
 
-// maxVisible defaults to Infinity in ToastProvider, so any finite value is a customization.
-const DEFAULT_MAX_VISIBLE = Number.POSITIVE_INFINITY;
-
-function buildToastCall(
-  variant: ToastVariant,
-  durationMode: DurationMode,
-  actionMode: ActionMode,
-  descriptionMode: DescriptionMode,
-): string {
-  const title = VARIANT_TITLES[variant];
-  const hasDescription = descriptionMode === 'on';
-  const hasPersistent = durationMode === 'persistent';
-  const hasAction = actionMode === 'undo';
-
-  // Shortcut form (toast.info / toast.success) reads best for the simplest case.
-  const canUseShortcut = variant === 'info' || variant === 'success';
-  const hasNoOptions = !hasDescription && !hasPersistent && !hasAction;
-
-  if (canUseShortcut && hasNoOptions) {
-    return `toast.${variant}("${title}");`;
-  }
-
-  const optionLines: string[] = [];
-  if (hasDescription) optionLines.push(`  description: "${VARIANT_DESCRIPTIONS[variant]}",`);
-  if (hasPersistent) optionLines.push('  duration: null,');
-  if (hasAction) optionLines.push('  action: { label: "Undo", onAction: handleUndo },');
-
-  if (canUseShortcut) {
-    return [`toast.${variant}("${title}", {`, ...optionLines, '});'].join('\n');
-  }
-
-  return [
-    'toast.show({',
-    `  title: "${title}",`,
-    `  type: "${variant}",`,
-    ...optionLines,
-    '});',
-  ].join('\n');
-}
-
-function buildSnippet(
-  variant: ToastVariant,
-  durationMode: DurationMode,
-  actionMode: ActionMode,
-  descriptionMode: DescriptionMode,
-  maxVisible: number,
-): string {
-  const toastCall = buildToastCall(variant, durationMode, actionMode, descriptionMode);
-
-  if (maxVisible === DEFAULT_MAX_VISIBLE) {
-    return toastCall;
-  }
-
-  return [
-    `<ToastProvider maxVisible={${maxVisible}}>`,
-    ...toastCall.split('\n').map((line) => `  ${line}`),
-    '</ToastProvider>',
-  ].join('\n');
-}
-
 function PlaygroundInner({
   maxVisible,
   onMaxVisibleChange,
@@ -112,7 +57,14 @@ function PlaygroundInner({
     toast.show({ title, description, type: variant, duration, action });
   };
 
-  const code = buildSnippet(variant, durationMode, actionMode, descriptionMode, maxVisible);
+  const setup: ToastSetup = { variant, durationMode, actionMode, descriptionMode, maxVisible };
+  const code: PlaygroundCode = {
+    html: getHtmlCode(setup),
+    react: getReactCode(setup),
+    vue: getVueCode(setup),
+    svelte: getSvelteCode(setup),
+    angular: getAngularCode(setup),
+  };
 
   return (
     <Playground
@@ -128,7 +80,7 @@ function PlaygroundInner({
           </button>
           <p className="max-w-sm text-center text-xs text-fd-muted-foreground">
             Toasts render as neutral cards with a colored left accent border per type, and
-            auto-dismiss after 5s. Press <kbd className="font-mono">Alt+T</kbd> to move focus into
+            auto-dismiss after 10s. Press <kbd className="font-mono">Alt+T</kbd> to move focus into
             the newest toast, then <kbd className="font-mono">Esc</kbd> to dismiss it.
           </p>
         </>
@@ -183,4 +135,140 @@ export function ToastPlayground() {
       <PlaygroundInner maxVisible={maxVisible} onMaxVisibleChange={setMaxVisible} />
     </ToastProvider>
   );
+}
+
+/** What the generated code needs to know; the same for every framework. */
+interface ToastSetup {
+  variant: ToastVariant;
+  durationMode: DurationMode;
+  actionMode: ActionMode;
+  descriptionMode: DescriptionMode;
+  maxVisible: number;
+}
+
+/** The `toast` call, the same in every framework. */
+function getToastCall(setup: ToastSetup): string[] {
+  const title = VARIANT_TITLES[setup.variant];
+  const options: string[] = [];
+  if (setup.descriptionMode === 'on') {
+    options.push(`  description: '${VARIANT_DESCRIPTIONS[setup.variant]}',`);
+  }
+  if (setup.durationMode === 'persistent') options.push('  duration: null,');
+  if (setup.actionMode === 'undo')
+    options.push("  action: { label: 'Undo', onAction: handleUndo },");
+  if (options.length === 0) return [`toast.${setup.variant}('${title}');`];
+  return [`toast.${setup.variant}('${title}', {`, ...options, '});'];
+}
+
+function hasAction(setup: ToastSetup): boolean {
+  return setup.actionMode === 'undo';
+}
+
+function indent(lines: string[], depth: number): string[] {
+  return lines.map((line) => `${' '.repeat(depth)}${line}`);
+}
+
+const TOAST_IMPORT = "import { toast } from '@/components/ui/toast-element';";
+
+function getHtmlCode(setup: ToastSetup): string {
+  return [
+    `<artui-toaster max-visible="${setup.maxVisible}"></artui-toaster>`,
+    '',
+    '<button type="button" id="show-toast">Show toast</button>',
+    '',
+    '<script type="module">',
+    `  ${TOAST_IMPORT}`,
+    '',
+    ...(hasAction(setup)
+      ? ['  function handleUndo() {', '    // Put the change back.', '  }', '']
+      : []),
+    "  document.getElementById('show-toast').addEventListener('click', () => {",
+    ...indent(getToastCall(setup), 4),
+    '  });',
+    '</script>',
+  ].join('\n');
+}
+
+function getReactCode(setup: ToastSetup): string {
+  return [
+    "import { ToastProvider } from '@/components/ui/react/toast';",
+    TOAST_IMPORT,
+    '',
+    ...(hasAction(setup) ? ['function handleUndo() {', '  // Put the change back.', '}', ''] : []),
+    'function showToast() {',
+    ...indent(getToastCall(setup), 2),
+    '}',
+    '',
+    'export function App() {',
+    '  return (',
+    `    <ToastProvider maxVisible={${setup.maxVisible}}>`,
+    '      <button type="button" onClick={showToast}>',
+    '        Show toast',
+    '      </button>',
+    '    </ToastProvider>',
+    '  );',
+    '}',
+  ].join('\n');
+}
+
+function getVueCode(setup: ToastSetup): string {
+  return [
+    '<script setup lang="ts">',
+    "import Toaster from '@/components/ui/vue/toaster.vue';",
+    TOAST_IMPORT,
+    '',
+    ...(hasAction(setup) ? ['function handleUndo() {', '  // Put the change back.', '}', ''] : []),
+    'function showToast() {',
+    ...indent(getToastCall(setup), 2),
+    '}',
+    '</script>',
+    '',
+    '<template>',
+    '  <button type="button" @click="showToast">Show toast</button>',
+    `  <Toaster :max-visible="${setup.maxVisible}" />`,
+    '</template>',
+  ].join('\n');
+}
+
+function getSvelteCode(setup: ToastSetup): string {
+  return [
+    '<script lang="ts">',
+    `  ${TOAST_IMPORT}`,
+    '',
+    ...(hasAction(setup)
+      ? ['  function handleUndo() {', '    // Put the change back.', '  }', '']
+      : []),
+    '  function showToast() {',
+    ...indent(getToastCall(setup), 4),
+    '  }',
+    '</script>',
+    '',
+    '<button type="button" onclick={showToast}>Show toast</button>',
+    `<artui-toaster max-visible="${setup.maxVisible}"></artui-toaster>`,
+  ].join('\n');
+}
+
+function getAngularCode(setup: ToastSetup): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    TOAST_IMPORT,
+    '',
+    ...(hasAction(setup)
+      ? ['function handleUndo(): void {', '  // Put the change back.', '}', '']
+      : []),
+    '@Component({',
+    "  selector: 'app-root',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    '    <button type="button" (click)="showToast()">Show toast</button>',
+    `    <artui-toaster max-visible="${setup.maxVisible}"></artui-toaster>`,
+    '  `,',
+    '})',
+    'export class App {',
+    '  protected showToast(): void {',
+    ...indent(getToastCall(setup), 4),
+    '  }',
+    '}',
+  ].join('\n');
 }

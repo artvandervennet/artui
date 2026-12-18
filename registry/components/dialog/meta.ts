@@ -3,132 +3,169 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Dialog",
   description:
-    "Accessible modal dialog using native <dialog> with showModal(). Browser-managed focus trap, top layer, and Escape handling. Follows WAI-ARIA APG Dialog Modal pattern. Includes DialogTrigger subcomponent that automatically wires aria-haspopup, aria-expanded, and aria-controls to expose open/closed state to assistive technology.",
+    "The <artui-dialog> custom element enhances a native <dialog> that buttons open with commandfor and command=\"show-modal\", so triggers and the close button work before any script runs. The browser handles the focus trap, top layer and Escape. The element names the dialog after its heading and description, closes it on a backdrop press, moves focus to the content on open and back to the trigger on close, and keeps aria-expanded on the triggers in step. In React and Vue a missing title is a compile error; in development the element reports a missing title, close button or content in every framework.",
   status: "stable",
-  files: ["dialog.tsx", "dialog.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["dialog-element.ts", "dialog.css"],
+  frameworks: {
+    react: { files: ["react/dialog.tsx"], registryDependencies: ["lib/class-name.ts", "lib/use-element-event.ts"] },
+    vue: { files: ["vue/dialog-trigger.vue", "vue/dialog.vue"] },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/light-dismiss.ts", "lib/wcag.ts"],
   props: [
     {
       name: "title",
       type: "AccessibleText",
       required: false,
       description:
-        "Visible dialog heading rendered as an <h2>. Exactly one of title or aria-labelledby is required: passing neither or both is a compile error.",
+        "Visible heading; exactly one of title or aria-labelledby.",
     },
     {
       name: "aria-labelledby",
       type: "string",
       required: false,
       description:
-        "ID of an existing element that labels this dialog. Mutually exclusive with title.",
+        "Id of the element that names the dialog.",
     },
     {
       name: "open",
       type: "boolean",
       required: true,
-      description: "Controls whether the dialog is shown.",
+      description:
+        "Whether the dialog is open; a change calls showModal() or close().",
     },
     {
       name: "onClose",
       type: "() => void",
       required: true,
       description:
-        "Called when the user closes the dialog (close button, Escape, or backdrop click). The consumer is responsible for setting open to false.",
+        "Runs after any close; set open to false here.",
     },
     {
       name: "children",
       type: "ReactNode",
       required: true,
-      description: "Dialog body content. Rendering no content triggers a dev overlay.",
+      description:
+        "Body; needs a control besides the close button.",
     },
     {
       name: "description",
       type: "AccessibleText",
       required: false,
       description:
-        "Optional supplementary description rendered as a <p> and wired to the dialog via aria-describedby.",
+        "Text that the dialog's aria-describedby points at.",
     },
     {
       name: "initialFocusRef",
       type: "RefObject<HTMLElement | null>",
       required: false,
       description:
-        "Ref to the element that should receive focus when the dialog opens. Falls back to the first focusable descendant.",
+        "Element to focus on open, through autofocus; React only (Vue: write autofocus).",
     },
     {
       name: "returnFocusRef",
       type: "RefObject<HTMLElement | null>",
       required: false,
       description:
-        "Ref to the element that should receive focus when the dialog closes. Falls back to the element that was focused before the dialog opened.",
+        "Element to focus after close (Vue: the element itself, such as a trigger's $el).",
     },
     {
       name: "closeOnBackdropClick",
       type: "boolean",
       required: false,
       defaultValue: "true",
-      description: "Whether clicking the backdrop calls onClose.",
+      description:
+        "Whether a backdrop press closes it; Escape always does.",
     },
     {
       name: "className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the <dialog> element.",
+      description: "Class on the <dialog>.",
     },
     {
       name: "id",
       type: "string",
       required: false,
       description:
-        "Applied to the <dialog> element. Pass the same value to DialogTrigger's controls prop so aria-controls resolves correctly.",
+        "Id of the <dialog>; pass it to DialogTrigger's controls.",
+    },
+    {
+      name: "DialogTrigger.controls",
+      type: "string",
+      required: true,
+      description:
+        "Id of the Dialog it opens; written as commandfor and aria-controls.",
+    },
+    {
+      name: "DialogTrigger.open",
+      type: "boolean",
+      required: true,
+      description: "The dialog's open state, written as aria-expanded.",
+    },
+    {
+      name: "DialogTrigger.children",
+      type: "AccessibleText",
+      required: false,
+      description:
+        "Button text; exactly one of children, aria-label or aria-labelledby.",
+    },
+    {
+      name: "DialogTrigger.aria-label",
+      type: "AccessibleText",
+      required: false,
+      description: "Name without visible text; excludes children and aria-labelledby.",
+    },
+    {
+      name: "DialogTrigger.aria-labelledby",
+      type: "string",
+      required: false,
+      description: "Id of the element that names it; excludes children and aria-label.",
     },
   ],
   accessibility: [
     {
       wcag: "1.3.1",
       description:
-        "The title prop renders a semantic <h2> inside the dialog. A dev overlay fires when children is empty so the developer sees the issue immediately.",
+        "The title is a real heading and the description an element marked data-artui-description; the element points aria-labelledby and aria-describedby at them.",
     },
     {
       wcag: "2.1.1",
       description:
-        "The header close button is always rendered, so the dialog never has zero focus stops. A dev overlay fires when the dialog body has no focusable elements, prompting the developer to add interactive content.",
+        "Every dialog needs a close button, and Dialog always renders one. The element reports a dialog without one.",
     },
     {
       wcag: "2.1.2",
       description:
-        "Focus is trapped inside the dialog by the browser's native showModal() implementation. Escape always exits.",
+        "showModal() keeps focus inside and makes the rest of the page inert. Escape always closes it.",
     },
     {
       wcag: "2.4.3",
       description:
-        "Focus moves to initialFocusRef (or the first focusable descendant) on open, and returns to the previously focused element (or returnFocusRef) on close.",
+        "On open, focus goes to autofocus, else the first control after the close button. On close it returns to the element focused before, also where Safari never focused the trigger.",
     },
     {
       wcag: "2.4.7",
       description:
-        "The close button uses outline (not box-shadow) for its focus ring, preserving visibility in Windows High Contrast Mode.",
+        "The close button shows an outline on keyboard focus, so it stays visible in forced colours.",
     },
     {
       wcag: "4.1.2",
       description:
-        'The <dialog> element has role="dialog" natively, aria-modal="true", and aria-labelledby pointing at either the auto-generated title <h2> or a caller-supplied element. A dev overlay fires when aria-labelledby does not resolve to a DOM element.',
+        "The native <dialog> has the dialog role; artui adds no aria-modal. React and Vue require exactly one of title or aria-labelledby.",
     },
     {
       wcag: "4.1.2",
       description:
-        'DialogTrigger hard-wires aria-haspopup="dialog", aria-expanded (driven by the required open prop), and aria-controls (pointing at the Dialog\'s id). A dev console.error fires when controls does not resolve to a DOM element.',
+        "Triggers get aria-haspopup=\"dialog\" and an aria-expanded that follows the open state; DialogTrigger also sets aria-controls.",
     },
   ],
   examples: [
     {
       name: "With DialogTrigger",
       description:
-        "Use DialogTrigger to automatically expose aria-haspopup, aria-expanded, and aria-controls. Pass the ref as returnFocusRef so focus returns to the trigger after close.",
+        "DialogTrigger renders a <button commandfor command=\"show-modal\">, so the browser opens the dialog on click, even before hydration. It sets aria-haspopup, aria-expanded and aria-controls, and focus returns to it on close. Call event.preventDefault() in onClick to stop it opening.",
       code: `const [open, setOpen] = useState(false);
-const triggerRef = useRef<HTMLButtonElement>(null);
 <DialogTrigger
-  ref={triggerRef}
   controls="confirm-dialog"
   open={open}
   onClick={() => setOpen(true)}
@@ -140,7 +177,6 @@ const triggerRef = useRef<HTMLButtonElement>(null);
   open={open}
   onClose={() => setOpen(false)}
   title="Confirm deletion"
-  returnFocusRef={triggerRef}
 >
   <p>This action cannot be undone.</p>
   <button onClick={() => setOpen(false)}>Cancel</button>
@@ -149,7 +185,8 @@ const triggerRef = useRef<HTMLButtonElement>(null);
     },
     {
       name: "Basic with title",
-      description: "Standard controlled dialog with a visible heading.",
+      description:
+        "Controlled dialog with a visible heading, opened by setting open. A plain button like this one works only after hydration and gets no aria-expanded; DialogTrigger has neither limit.",
       code: `const [open, setOpen] = useState(false);
 <button onClick={() => setOpen(true)}>Open dialog</button>
 <Dialog open={open} onClose={() => setOpen(false)} title="Confirm deletion">
@@ -206,6 +243,52 @@ const triggerRef = useRef<HTMLButtonElement>(null);
   <button onClick={() => setOpen(false)}>OK</button>
 </Dialog>`,
     },
+    {
+      name: "Vue",
+      description:
+        "Import Dialog from dialog.vue and DialogTrigger from dialog-trigger.vue, the Vue layer files the CLI writes; dialog.vue imports the element. Bind open with :open and set it back to false in @close. vue-tsc rejects a Dialog without title or aria-labelledby, with both, or without @close. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const emit = defineEmits<{ delete: [] }>();
+const open = ref(false);
+
+function handleDelete() {
+  emit('delete');
+  open.value = false;
+}
+</script>
+
+<template>
+  <DialogTrigger controls="confirm-delete" :open="open" @click="open = true">Delete item</DialogTrigger>
+  <Dialog id="confirm-delete" :open="open" title="Confirm deletion" @close="open = false">
+    <p>This action cannot be undone.</p>
+    <button type="button" @click="open = false">Cancel</button>
+    <button type="button" @click="handleDelete">Delete</button>
+  </Dialog>
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Write the <dialog> and its triggers yourself and import dialog-element.ts once in your bundle. The same markup works in Svelte and Angular templates. Triggers are <button commandfor=\"<dialog id>\" command=\"show-modal\"> anywhere on the page. Host attributes: open (opens and closes the dialog when it changes) and close-on-backdrop=\"false\" (only Escape and buttons close it). Mark the description with data-artui-description. Events are the native close and toggle of the <dialog>; read returnValue on close.",
+      code: `<button type="button" commandfor="delete-account" command="show-modal">Delete account</button>
+
+<artui-dialog>
+  <dialog id="delete-account">
+    <h2>Delete account</h2>
+    <p data-artui-description>Your data will be permanently removed after 30 days.</p>
+    <button type="button" commandfor="delete-account" command="close" aria-label="Close">×</button>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="delete">Delete account</button>
+    </form>
+  </dialog>
+</artui-dialog>`,
+    },
   ],
   related: ["Datepicker"],
   donts: [
@@ -214,7 +297,7 @@ const triggerRef = useRef<HTMLButtonElement>(null);
   <p>Content</p>
 </Dialog>`,
       reason:
-        "Missing label source. Compile error: every Dialog must have title or aria-labelledby so screen reader users know what the dialog is about.",
+        "Missing label source. A compile error in React and Vue: every Dialog must have title or aria-labelledby so screen reader users know what the dialog is about. In HTML, Svelte and Angular the element reports a dialog without a title in development.",
     },
     {
       code: `<Dialog
@@ -226,12 +309,29 @@ const triggerRef = useRef<HTMLButtonElement>(null);
   <p>Content</p>
 </Dialog>`,
       reason:
-        "Two label sources at once. Compile error: pass exactly one of title or aria-labelledby.",
+        "Two label sources at once. A compile error in React and Vue: pass exactly one of title or aria-labelledby.",
     },
     {
-      code: `<Dialog open={open} onClose={() => setOpen(false)} title="Empty">{false}</Dialog>`,
+      code: `<Dialog open={open} onClose={() => setOpen(false)} title="Session ending">{false}</Dialog>`,
       reason:
-        "Empty children. A dev overlay fires with WCAG 1.3.1. Dialogs must contain content so screen reader users understand their purpose.",
+        "An open dialog without content. In development the element reports it (WCAG 1.3.1). A dialog whose only focusable element is the close button is reported too (WCAG 2.1.1).",
+    },
+    {
+      code: `<artui-dialog>
+  <dialog id="settings">
+    <h2>Settings</h2>
+    <label>Display name <input name="display-name"></label>
+  </dialog>
+</artui-dialog>`,
+      reason:
+        "No close button. Keyboard and screen reader users then depend on Escape alone. Add <button type=\"button\" commandfor=\"settings\" command=\"close\" aria-label=\"Close\">. In development the element reports it.",
+    },
+    {
+      code: `<button type="button" commandfor="settings" command="show-modal">
+  <svg aria-hidden="true" viewBox="0 0 20 20">…</svg>
+</button>`,
+      reason:
+        "A trigger without a name. Give it text, aria-label or aria-labelledby. In development the element reports it.",
     },
   ],
 };

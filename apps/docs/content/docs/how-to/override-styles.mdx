@@ -1,69 +1,58 @@
 ---
 title: Override component styles
-description: Safely restyle copied Artui components by editing the CSS files the CLI installed into your repo, without breaking keyboard or screen-reader behaviour.
+description: Restyle copied components through tokens, selectors and shadow parts without breaking focus or ARIA state.
 ---
 
-Because Artui distributes source (shadcn-style), the component `.tsx` and `.css` files the CLI copied into your project are yours to edit directly. There is no runtime package to patch and no theming API to work around.
+The copied CSS is yours to edit. It selects the element markup, not class names, and declares its tokens in `:root`.
 
-## How styles are structured
+## Styling hooks
 
-Each component ships as a pair of files:
+| Component | Page CSS selects | Shadow parts | Component tokens |
+| --- | --- | --- | --- |
+| Accordion | `artui-accordion`, the item headings `> h3` (any level), the trigger `> h3 > button` (the chevron is `button::before`), the panel `> h3 + div` | none | `--artui-accordion-trigger-padding`, `--artui-accordion-panel-padding`, `--artui-accordion-chevron-size` |
+| Dialog | `artui-dialog > dialog`, its `::backdrop`, the heading, `[data-artui-description]` and the close button inside it | none | `--artui-dialog-width`, `--artui-dialog-max-width`, `--artui-dialog-backdrop-bg`, `--artui-dialog-backdrop-filter` |
+| Dropdown menu | `artui-menu > button[commandfor]`, `artui-menu [popover]`, and the `button` and `hr` children of its `[focusgroup~='menu']` `<div>` | none | `--artui-dropdown-item-padding`, `--artui-dropdown-content-padding`, `--artui-dropdown-sub-offset` |
+| Select | `artui-select`, the single `artui-select > select`, and `.artui-select-label` on the `<label>` the React and Vue layers render | `control`, `listbox`, `option`, `tag` (multiple mode) | `--artui-select-control-padding`, `--artui-select-control-min-height`, `--artui-select-control-min-width`, `--artui-select-content-padding`, `--artui-select-content-max-height`, `--artui-select-option-padding`, `--artui-select-tag-padding`, `--artui-select-tag-gap`, `--artui-select-check-width` |
+| Slider | `artui-slider`, `artui-slider > input[type="range"]` and its thumb pseudo-elements, `artui-slider[orientation="vertical"]` | `track`, `rail`, `fill`, `min-label`, `max-label`, `value`, `value-start`, `value-end` | `--artui-slider-track-size`, `--artui-slider-thumb-size`, `--artui-slider-thumb-hit-size`, `--artui-slider-length`, `--artui-slider-vertical-length` |
+| Datepicker | `artui-datepicker`, `> label`, `> input[type="date"]`, `> [data-artui-error-message]` | `trigger`, `dialog`, `header`, `heading`, `nav-button`, `close-button`, `grid`, `weekday`, `day`, `today`, `selected`, `outside`, `disabled`, `visually-hidden` | `--artui-dp-cell-size`, `--artui-dp-transition-duration`, `--artui-dp-transition-easing`, `--artui-dp-today-shadow` |
+| Toast | `artui-toaster` only | none | none; it reads the shared tokens such as `--artui-bg`, `--artui-border` and `--artui-color-error` |
+| Image | nothing; `<artui-image>` ships no CSS | none | none |
 
-```
-components/
-  accordion/
-    accordion.tsx
-    accordion.css     ← yours to edit
-```
+The React and Vue `Dialog` and `DropdownMenu` also write `artui-dialog-*` and `artui-dropdown-*` classes. No Artui stylesheet selects them, and hand-written markup lacks them.
 
-The CSS file uses BEM-style class names (`artui-accordion`, `artui-accordion-summary`, and so on) scoped to the component. Component-specific layout tokens like `--artui-accordion-summary-padding` are declared in `:root` at the top of the file, above the class rules.
-
-## Changing a component-specific token
-
-The fastest override path is to redefine the component's own token in your global stylesheet. The Accordion, for example, ships with:
-
-```css
-:root {
-  --artui-accordion-summary-padding: 12px 16px;
-  --artui-accordion-panel-padding: 12px 16px 16px;
-}
-```
-
-To tighten the padding project-wide without touching the copied file:
+## Change a token
 
 ```css
 /* your globals.css, after importing artui-tokens.css */
 :root {
-  --artui-accordion-summary-padding: 8px 12px;
+  --artui-accordion-trigger-padding: 8px 12px;
   --artui-accordion-panel-padding: 8px 12px 12px;
 }
 ```
 
-## Editing the copied CSS directly
-
-For changes that go beyond a token (rounding, spacing rhythm, animation curves), edit `accordion.css` in your `components/` folder directly:
+## Edit the copied CSS
 
 ```css
-/* components/accordion/accordion.css */
+/* components/ui/accordion.css */
 
-.artui-accordion {
+artui-accordion {
   border-radius: 12px;   /* was var(--artui-radius) */
 }
 
-.artui-accordion-summary {
+artui-accordion > h3 > button {
   gap: 12px;             /* was 8px */
 }
 ```
 
-These edits stay in your repo. When you later re-run `artui add accordion` to pull upstream improvements, the CLI shows you the diff so you can reconcile only what changed upstream.
+`artui add` overwrites this file without asking. Commit your edits first.
 
-## Scoping overrides without editing the copied file
+## Scope an override
 
-If you prefer not to touch the copied CSS at all, scope a selector in your own stylesheet:
+A class in your selector usually wins without `!important`:
 
 ```css
 /* your-feature.module.css */
-.compactList .artui-accordion-summary {
+.compactList artui-accordion > h3 > button {
   min-block-size: 36px;
   padding: 6px 12px;
 }
@@ -77,81 +66,46 @@ import styles from './your-feature.module.css';
 </div>
 ```
 
-CSS Modules keep the class from leaking, and you own zero copied code.
+## Style shadow parts
 
-## Do
-
-<Do title="Edit component-specific tokens before touching class rules">
 ```css
-/* globals.css */
-:root {
-  --artui-accordion-summary-padding: 8px 12px;
+artui-slider::part(fill) {
+  background: var(--artui-accent);
+}
+
+artui-datepicker::part(selected) {
+  border-radius: 50%;
 }
 ```
 
-A token change is easier to reconcile on future upgrades than a modified class rule.
-</Do>
+The toaster exposes no parts. Restyle it through the shared tokens, or edit `toast-styles.ts`.
 
-<Do title="Preserve every focus-visible rule when restyling">
-```css
-/* accordion.css */
-.artui-accordion-summary:focus-visible {
-  outline: var(--artui-focus-ring);   /* keep this */
-  outline-offset: -2px;
-}
+## Upgrading
+
+Most class names of earlier releases, such as `.artui-accordion-summary` or `.artui-dp-day`, no longer exist. `--artui-accordion-summary-padding` is now `--artui-accordion-trigger-padding`.
+
+## Do and don't
+
+<Do title="Leave the attribute writes in the element file intact">
+```ts
+/* accordion-element.ts, inside setItemOpen() */
+setAttribute(item.trigger, 'aria-expanded', String(shouldOpen));
 ```
-
-You can change `outline-offset` or replace the outline value, but there must be a visible indicator. Removing it fails WCAG 2.4.7.
 </Do>
-
-<Do title="Keep aria-* wiring intact when editing the TSX">
-```tsx
-/* accordion.tsx */
-<summary
-  className="artui-accordion-summary"
-  aria-expanded={open}      /* keep */
-  aria-controls={panelId}   /* keep */
->
-```
-
-`aria-expanded` and `aria-controls` are how screen readers announce state and navigate to the controlled region. Removing them silently breaks assistive technology, with no visible test failure to warn you.
-</Do>
-
-## Don't
 
 <Dont title="Remove the focus indicator while restyling">
 ```css
 /* never */
-.artui-accordion-summary:focus-visible {
+artui-accordion > h3 > button:focus-visible {
   outline: none;
 }
 ```
-
-This fails WCAG 2.4.7 (Focus Visible). Replace the outline style if you need to, but do not remove it.
 </Dont>
 
-<Dont title="Strip aria-* attributes from the copied TSX">
-```tsx
-/* never */
-<summary className="artui-accordion-summary">
-  {/* aria-expanded and aria-controls removed */}
-  {children}
-</summary>
+<Dont title="Cancel every key on an element's markup">
+```ts
+trigger.addEventListener('keydown', (event) => {
+  event.preventDefault();
+});
 ```
-
-Screen readers use `aria-expanded` to announce collapsed and expanded state. Removing it causes NVDA and VoiceOver to read the element as a static heading with no interactive affordance.
-</Dont>
-
-<Dont title="Override keyboard event handlers to remove navigation">
-```tsx
-/* never */
-<summary
-  onKeyDown={(e) => {
-    // intercepting all keys to suppress Artui behaviour
-    e.preventDefault();
-  }}
->
-```
-
-If you need to add a keyboard shortcut, call `e.stopPropagation()` only on the specific key you handle, and let the component's own handlers run. A blanket `preventDefault()` breaks Enter, Space, the arrow keys, and Home/End for keyboard-only users.
 </Dont>

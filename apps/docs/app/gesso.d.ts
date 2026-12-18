@@ -6,6 +6,12 @@ type GessoElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> 
 };
 
 declare module 'react' {
+  // <art-header> reads fold on a child in its actions slot: on a small screen it moves that
+  // child into the menu.
+  interface HTMLAttributes<T> {
+    fold?: '';
+  }
+
   namespace JSX {
     interface IntrinsicElements {
       'art-header': GessoElement;

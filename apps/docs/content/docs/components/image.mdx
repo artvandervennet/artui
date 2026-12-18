@@ -1,11 +1,10 @@
 ---
 title: Image
-description: An accessible <img> wrapper that enforces meaningful alt text at compile time and at runtime in development.
+description: An <img> that needs meaningful alt text or an explicit decorative flag.
 ---
 
-```bash
-npx artui@latest add image
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,84 +12,282 @@ npx artui@latest add image
 
 ## Usage
 
-### Meaningful image
-
-```tsx
-import { Image } from '@artui/registry';
-
-<Image
-  src="/team-photo.jpg"
-  alt="The engineering team gathered around a whiteboard during a sprint planning session"
-  width={800}
-  height={450}
-/>
+```bash
+npx artui@latest add image
 ```
 
-Write alt text for what the image communicates in context, not what it depicts.
+<Only framework="html svelte angular">
+
+Import `image-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<img>` in `<artui-image>`.
+
+</Only>
+
+<Only framework="react vue">
+
+Pass `Image` the attributes of an `<img>`, with `alt` or `decorative`.
+
+</Only>
+
+<Example title="Usage" demo={<ImageUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-image>
+  <img
+    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
+    alt="A snow-dusted mountain peak rising out of low clouds"
+    width="320"
+    height="180"
+    loading="lazy"
+  >
+</artui-image>
+```
+</Only>
+<Only framework="react">
+```tsx title="peak-photo.tsx"
+import { Image } from '@/components/ui/react/image';
+
+export function PeakPhoto() {
+  return (
+    <Image
+      src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
+      alt="A snow-dusted mountain peak rising out of low clouds"
+      width={320}
+      height={180}
+    />
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PeakPhoto.vue"
+<script setup lang="ts">
+import Image from '@/components/ui/vue/image.vue';
+</script>
+
+<template>
+  <Image
+    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
+    alt="A snow-dusted mountain peak rising out of low clouds"
+    width="320"
+    height="180"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PeakPhoto.svelte"
+<artui-image>
+  <img
+    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
+    alt="A snow-dusted mountain peak rising out of low clouds"
+    width="320"
+    height="180"
+    loading="lazy"
+  />
+</artui-image>
+```
+</Only>
+<Only framework="angular">
+```ts title="peak-photo.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-peak-photo',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-image>
+      <img
+        src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
+        alt="A snow-dusted mountain peak rising out of low clouds"
+        width="320"
+        height="180"
+        loading="lazy"
+      />
+    </artui-image>
+  `,
+})
+export class PeakPhoto {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### Decorative image
 
-```tsx
-<Image src="/divider-wave.svg" decorative />
+<Example title="Decorative image" demo={<ImageDecorativeDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-image decorative>
+  <img
+    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
+    alt=""
+    width="320"
+    height="80"
+    loading="lazy"
+  >
+</artui-image>
 ```
-
-When an image is purely visual, pass `decorative`. The component renders `alt=""` and `role="presentation"` so screen readers skip the element.
-
-### Above-the-fold image
-
+</Only>
+<Only framework="react">
 ```tsx
 <Image
-  src="/hero.jpg"
-  alt="A developer reviewing a pull request on a large monitor"
-  width={1440}
-  height={600}
-  loading="eager"
+  src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
+  decorative
+  width={320}
+  height={80}
 />
 ```
+</Only>
+<Only framework="vue">
+```vue
+<Image
+  src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
+  decorative
+  width="320"
+  height="80"
+/>
+```
+</Only>
+</FrameworkExamples>
 
-`loading` defaults to `"lazy"`. Override with `"eager"` for images visible on first paint.
+</Example>
 
-## API
-
-<RegistryPropsTable component="Image" />
-
-## Accessibility
-
-<RegistryAccessibility component="Image" />
-
-## Do
+## Do and don't
 
 <Do title="Describe what the image communicates in context">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-image>
+  <img src="/ceo-headshot.jpg" alt="Maria Chen, Chief Executive Officer, smiling in a grey blazer" loading="lazy">
+</artui-image>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Image
   src="/ceo-headshot.jpg"
   alt="Maria Chen, Chief Executive Officer, smiling in a grey blazer"
 />
 ```
-</Do>
-
-<Do title="Mark decorative images with decorative">
-```tsx
-<Image src="/background-pattern.svg" decorative />
+</Only>
+<Only framework="vue">
+```vue
+<Image
+  src="/ceo-headshot.jpg"
+  alt="Maria Chen, Chief Executive Officer, smiling in a grey blazer"
+/>
 ```
-
-The `decorative` prop makes intent explicit and renders the correct attributes (`alt=""`, `role="presentation"`) without relying on the caller to remember both.
+</Only>
+</FrameworkExamples>
 </Do>
-
-## Don't
 
 <Dont title="Use placeholder strings">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-image>
+  <img src="/ceo-headshot.jpg" alt="photo" loading="lazy">
+</artui-image>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Image src="/ceo-headshot.jpg" alt="photo" /> {/* type error */}
 ```
-
-Placeholder strings like `"photo"` or `"image"` are rejected at compile time. They tell screen reader users nothing the browser has not already communicated.
-</Dont>
-
-<Dont title="Pass an empty alt without decorative">
-```tsx
-<Image src="/background-pattern.svg" alt="" /> {/* runtime overlay in dev */}
+</Only>
+<Only framework="vue">
+```vue
+<!-- type error -->
+<Image src="/ceo-headshot.jpg" alt="photo" />
 ```
-
-An empty alt without `decorative` is ambiguous. The component flags it in development so the distinction is always deliberate.
+</Only>
+</FrameworkExamples>
 </Dont>
+
+<Dont title="Leave alt empty without decorative">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-image>
+  <img src="/background-pattern.svg" alt="" loading="lazy">
+</artui-image>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Image src="/background-pattern.svg" alt="" /> {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<!-- type error -->
+<Image src="/background-pattern.svg" alt="" />
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+<Dont title="Combine alt text with decorative">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-image decorative>
+  <img src="/ceo-headshot.jpg" alt="Maria Chen, Chief Executive Officer">
+</artui-image>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Image src="/ceo-headshot.jpg" alt="Maria Chen, Chief Executive Officer" decorative /> {/* type error */}
+```
+</Only>
+<Only framework="vue">
+```vue
+<!-- type error -->
+<Image src="/ceo-headshot.jpg" alt="Maria Chen, Chief Executive Officer" decorative />
+```
+</Only>
+</FrameworkExamples>
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Image
+
+<RegistryPropsTable component="Image" />
+
+In HTML, Svelte and Angular, `decorative` goes on `<artui-image>` and every other attribute on its one `<img>`. The element fires no events.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### WCAG
+
+<RegistryAccessibility component="Image" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs an <img> inside it.` | 1.1.1 | `<artui-image>` is empty. |
+| `It wraps one image. Give each <img> its own <artui-image>.` | 1.1.1 | It holds two or more `<img>` elements. |
+| `Alt text is missing. Describe the image, or add the decorative attribute.` | 1.1.1 | No `alt` and no `decorative`. |
+| `Alt text is empty or contains only whitespace.` | 1.1.1 | `alt=""` or `alt=" "` without `decorative`. |
+| `'photo' is not meaningful alt text. Describe what the image shows.` | 1.1.1 | `img`, `image`, `photo`, `picture` or `icon`, in any letter case. |
+| `alt and decorative are mutually exclusive. Remove one of them.` | 1.1.1 | `decorative` with alt text; the alt text stays. |
+
+</PageTab>
+</PageTabs>

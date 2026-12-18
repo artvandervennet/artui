@@ -1,0 +1,198 @@
+/**
+ * Styles for the toaster's shadow root. A page stylesheet cannot reach into
+ * a shadow root, so the element adopts this sheet itself; the `--artui-*`
+ * tokens still apply because custom properties inherit across the boundary.
+ */
+
+import { VISUALLY_HIDDEN } from '../../lib/visually-hidden';
+
+export const TOAST_STYLES = `
+.artui-visually-hidden {
+  ${VISUALLY_HIDDEN}
+}
+
+/* The user-agent popover style centres a bordered Canvas box; the toaster is a bare stack in a corner. */
+.artui-toast-container {
+  --_shift: -0.25rem;
+  position: fixed;
+  inset: auto;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+  margin: 0;
+  border: 0;
+  /* Room for the toast shadows and focus rings inside the scroll box. */
+  padding: 0.5rem;
+  max-block-size: calc(100dvh - 0.5rem);
+  overflow-y: auto;
+  background: transparent;
+  color: inherit;
+  pointer-events: none;
+}
+
+:host([position="top-left"]) .artui-toast-container {
+  inset: 0.25rem auto auto 0.25rem;
+}
+
+:host([position="top-center"]) .artui-toast-container {
+  inset: 0.25rem 0 auto;
+  margin-inline: auto;
+}
+
+:host([position="top-right"]) .artui-toast-container {
+  inset: 0.25rem 0.25rem auto auto;
+}
+
+:host([position="bottom-left"]) .artui-toast-container {
+  inset: auto auto 0.25rem 0.25rem;
+}
+
+:host([position="bottom-center"]) .artui-toast-container {
+  inset: auto 0 0.25rem;
+  margin-inline: auto;
+}
+
+:host([position="bottom-right"]) .artui-toast-container {
+  inset: auto 0.25rem 0.25rem auto;
+}
+
+:host([position^="bottom"]) .artui-toast-container {
+  --_shift: 0.25rem;
+}
+
+/* The newest toast sits nearest the edge the stack grows from. */
+.artui-toast-region {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.375rem;
+  min-inline-size: min(18rem, 100vw - 1.5rem);
+  max-inline-size: min(22rem, 100vw - 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:host([position^="bottom"]) .artui-toast-region {
+  flex-direction: column;
+}
+
+/* Neutral card with a 3px start border coloured by the toast type. */
+.artui-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+  border: 1px solid var(--artui-border);
+  border-inline-start: 3px solid var(--_accent, var(--artui-border));
+  border-radius: var(--artui-radius);
+  box-shadow: var(--artui-shadow);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  pointer-events: auto;
+  transition: opacity 180ms ease, translate 180ms ease;
+}
+
+@starting-style {
+  .artui-toast {
+    opacity: 0;
+    translate: 0 var(--_shift);
+  }
+}
+
+.artui-toast[data-artui-toast-state="leaving"] {
+  opacity: 0;
+  translate: 0 var(--_shift);
+  pointer-events: none;
+}
+
+.artui-toast--info    { --_accent: var(--artui-color-info); }
+.artui-toast--success { --_accent: var(--artui-color-success); }
+.artui-toast--warning { --_accent: var(--artui-color-warning); }
+.artui-toast--error   { --_accent: var(--artui-color-error); }
+
+.artui-toast__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--_accent, currentColor);
+}
+
+.artui-toast__body {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.artui-toast__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.artui-toast__description {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.artui-toast__action,
+.artui-toast__close {
+  all: unset;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+/* Outline, not box-shadow, so the ring survives Windows High Contrast Mode. */
+.artui-toast__action:focus-visible,
+.artui-toast__close:focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Padded hit areas meet WCAG 2.5.8 AA (24x24) without bloating the visible chrome. */
+.artui-toast__action {
+  padding: 0.3125rem 0.5rem;
+  background: var(--artui-hover-bg);
+  opacity: 0.8;
+}
+
+.artui-toast__action:hover {
+  opacity: 1;
+}
+
+.artui-toast__close {
+  padding: 0.375rem;
+  opacity: 0.5;
+}
+
+.artui-toast__close:hover {
+  background: var(--artui-hover-bg);
+  opacity: 1;
+}
+
+/* Development only: the host carries data-artui-error while a misused toast is on screen. */
+:host([data-artui-error]) .artui-toast[data-artui-misused] {
+  outline: 3px solid var(--artui-color-error);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artui-toast {
+    transition: none;
+  }
+
+  .artui-toast[data-artui-toast-state="leaving"] {
+    display: none;
+  }
+}
+`;

@@ -3,50 +3,66 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "DropdownMenu",
   description:
-    "Accessible dropdown menu following the WAI-ARIA APG Menu Button pattern. Supports single-level submenus, typeahead, full keyboard navigation, and compile-time enforcement of accessible names on triggers and items.",
+    "The <artui-menu> custom element turns a <button commandfor command=\"toggle-popover\"> and the popover it opens into a menu button. The invoker buttons open and close the popovers without script. The element adds ARIA state, focus on keyboard opens, typeahead, submenu preview and keys, closing on activation and focus return. Where the browser has no focusgroup, it also sets the menu roles and handles the arrow keys, Home and End. In React a trigger without an accessible name and an item without onSelect are type errors, and in Vue an item without @select is one; in development the element reports missing names, missing items and broken wiring in every framework.",
   status: "stable",
-  files: ["dropdown-menu.tsx", "dropdown-menu.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["dropdown-menu-element.ts", "dropdown-menu.css"],
+  frameworks: {
+    react: { files: ["react/dropdown-menu.tsx"], registryDependencies: ["lib/class-name.ts", "lib/use-element-event.ts", "lib/use-required-context.ts"] },
+    vue: {
+      files: [
+        "vue/dropdown-menu-content.vue",
+        "vue/dropdown-menu-item.vue",
+        "vue/dropdown-menu-separator.vue",
+        "vue/dropdown-menu-sub-content.vue",
+        "vue/dropdown-menu-sub-trigger.vue",
+        "vue/dropdown-menu-sub.vue",
+        "vue/dropdown-menu-trigger.vue",
+        "vue/dropdown-menu.vue",
+      ],
+      registryDependencies: ["lib/vue/use-required-inject.ts"],
+    },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/roving-focus.ts", "lib/wcag.ts"],
   props: [
     {
       name: "open",
       type: "boolean",
       required: false,
       description:
-        "When provided, puts the root into controlled mode. Must be paired with onOpenChange.",
+        "Opens or closes the menu when the value changes (Vue: v-model:open).",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
       required: false,
       description:
-        "Called when the menu open state changes. Required when open is provided.",
+        "Called when the user opens or closes the root menu; not called for open prop changes.",
     },
     {
       name: "children",
       type: "ReactNode",
       required: true,
       description:
-        "Must contain exactly one Trigger and one Content. Other sub-components go inside Content.",
+        "One Trigger and one Content.",
     },
     {
       name: "Trigger.children",
       type: "AccessibleText",
       required: false,
       description:
-        "Visible label text. Exactly one of children, aria-label, or aria-labelledby is required: compile error otherwise.",
+        "Visible text; exactly one of text, aria-label or aria-labelledby is required (Vue: the slot).",
     },
     {
       name: "Trigger.aria-label",
       type: "AccessibleText",
       required: false,
-      description: "Invisible label for icon-only triggers. Mutually exclusive with children and aria-labelledby.",
+      description: "Name without visible text; draw the icon with CSS through className.",
     },
     {
       name: "Trigger.aria-labelledby",
       type: "string",
       required: false,
-      description: "ID of an external label element. Mutually exclusive with children and aria-label.",
+      description: "Id of the element that names the trigger.",
     },
     {
       name: "Trigger.disabled",
@@ -58,111 +74,122 @@ export const meta: ComponentMeta = {
       name: "Trigger.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the trigger button.",
+      description: "Class on the trigger button.",
     },
     {
       name: "Content.children",
       type: "ReactNode",
       required: true,
-      description: "Menu items, separators, and Sub groups. Empty content triggers a dev overlay.",
+      description: "Items, separators and Sub groups.",
     },
     {
       name: "Content.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the menu panel.",
+      description: "Class on the menu popover.",
     },
     {
       name: "Item.onSelect",
       type: "() => void",
       required: true,
-      description: "Called when the item is activated by click, Enter, or Space.",
+      description: "Runs on click, Enter and Space; required (Vue: @select).",
     },
     {
       name: "Item.disabled",
       type: "boolean",
       required: false,
-      description: "Marks the item as aria-disabled and prevents selection.",
+      description: "Sets aria-disabled=\"true\"; the item stays in the menu and onSelect does not run.",
     },
     {
       name: "Item.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the item element.",
+      description: "Class on the item button.",
     },
     {
       name: "Separator.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the separator element.",
+      description: "Class on the separator.",
     },
     {
       name: "SubTrigger.children",
       type: "AccessibleText",
       required: false,
-      description: "Visible label for the sub-trigger. One of children, aria-label, or aria-labelledby is required.",
+      description: "Visible text; exactly one of text, aria-label or aria-labelledby is required (Vue: the slot).",
     },
     {
       name: "SubTrigger.aria-label",
       type: "AccessibleText",
       required: false,
-      description: "Invisible label for the sub-trigger.",
+      description: "Name without visible text.",
     },
     {
       name: "SubTrigger.aria-labelledby",
       type: "string",
       required: false,
-      description: "External label element ID for the sub-trigger.",
+      description: "Id of the element that names the submenu trigger.",
     },
     {
       name: "SubTrigger.disabled",
       type: "boolean",
       required: false,
-      description: "Disables the sub-trigger.",
+      description: "Sets aria-disabled=\"true\"; the submenu does not open.",
+    },
+    {
+      name: "SubTrigger.className",
+      type: "string",
+      required: false,
+      description: "Class on the submenu trigger button.",
     },
     {
       name: "SubContent.children",
       type: "ReactNode",
       required: true,
-      description: "Items inside the sub-menu.",
+      description: "Items inside the submenu.",
     },
     {
       name: "SubContent.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the sub-menu panel.",
+      description: "Class on the submenu popover.",
     },
   ],
   accessibility: [
     {
       wcag: "1.3.1",
       description:
-        "The menu panel has role=menu; each item has role=menuitem; the separator has role=separator. A dev overlay fires when Content renders with no children.",
+        "Items are <button> elements in a <div focusgroup=\"menu nomemory\">. Separators are hidden from screen readers.",
     },
     {
       wcag: "2.1.1",
       description:
-        "Full APG keyboard contract: Arrow Down/Up to navigate items, Home/End for first/last, Enter/Space to select, Escape to close, typeahead to jump by first character. ArrowRight opens a sub-menu; ArrowLeft or Escape closes it.",
+        "Arrow keys, Home, End and typeahead move between items. Enter and Space activate; Escape closes one level.",
     },
     {
       wcag: "2.4.3",
       description:
-        "Focus moves to the first menu item on open. On close via Escape, focus returns to the trigger. Sub-menus return focus to the sub-trigger on close.",
+        "A keyboard open focuses the first item; a click leaves focus on the trigger. Escape and activating an item return focus to the trigger.",
     },
     {
       wcag: "2.4.7",
       description:
-        "Focus indicators use outline (not box-shadow) to remain visible in Windows High Contrast Mode.",
+        "The trigger and items show a :focus-visible outline that stays visible in forced-colors mode.",
+    },
+    {
+      wcag: "2.5.3",
+      description:
+        "In development the element reports a trigger with both visible text and aria-label.",
     },
     {
       wcag: "2.5.5",
       description:
-        "The trigger button has a minimum 44×44 px touch target.",
+        "The root trigger is at least 44 by 44 px.",
     },
     {
       wcag: "4.1.2",
       description:
-        "Trigger carries aria-haspopup=menu, aria-expanded, and aria-controls. The menu carries aria-labelledby pointing at the trigger. Sub-triggers carry the same trio for their sub-menus. Accessible names on Trigger and SubTrigger are enforced at compile time via AccessibleNameProps.",
+        "Triggers get aria-haspopup, aria-controls and aria-expanded. Each menu is named after its trigger.",
     },
   ],
   examples: [
@@ -181,7 +208,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "With submenu",
-      description: "Single-level nested sub-menu.",
+      description: "A submenu opens beside its trigger and flips to the left when the right side has no room.",
       code: `<DropdownMenu>
   <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
   <DropdownMenu.Content>
@@ -198,7 +225,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "Controlled",
-      description: "Menu controlled by external state.",
+      description: "Menu opened and closed from external state. onOpenChange reports the changes the user makes.",
       code: `const [open, setOpen] = useState(false);
 
 <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -210,11 +237,10 @@ export const meta: ComponentMeta = {
     },
     {
       name: "Icon-only trigger",
-      description: "Trigger with no visible text: aria-label provides the accessible name.",
+      description:
+        "Trigger with no visible text: aria-label provides the accessible name. With aria-label the Trigger takes no children, so the icon comes from CSS on the class.",
       code: `<DropdownMenu>
-  <DropdownMenu.Trigger aria-label="User menu">
-    <UserIcon aria-hidden="true" />
-  </DropdownMenu.Trigger>
+  <DropdownMenu.Trigger aria-label="User menu" className="user-menu-trigger" />
   <DropdownMenu.Content>
     <DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
   </DropdownMenu.Content>
@@ -231,28 +257,95 @@ export const meta: ComponentMeta = {
   </DropdownMenu.Content>
 </DropdownMenu>`,
     },
+    {
+      name: "Vue",
+      description:
+        "Import the parts from the Vue layer files the CLI writes (dropdown-menu.vue, dropdown-menu-trigger.vue, dropdown-menu-content.vue, dropdown-menu-item.vue, dropdown-menu-separator.vue, and dropdown-menu-sub.vue, dropdown-menu-sub-trigger.vue and dropdown-menu-sub-content.vue for submenus). v-model:open holds the open state; leave it out and the element owns it. @select is required on every DropdownMenuItem. The slot of a trigger is its name. vue-tsc rejects an item without @select and a trigger with both aria-label and aria-labelledby; a trigger with no name, or with text and aria-label, compiles and is reported in development. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import { ref } from 'vue';
+
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuSeparator from '@/components/ui/vue/dropdown-menu-separator.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+
+const open = ref(false);
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href);
+}
+
+function printPage() {
+  window.print();
+}
+</script>
+
+<template>
+  <DropdownMenu v-model:open="open">
+    <DropdownMenuTrigger>Share</DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="copyLink">Copy link</DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem @select="printPage">Print</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Write the trigger and the popover yourself and import dropdown-menu-element.ts once in your bundle. The same markup works in Svelte and Angular templates; for svelte-check, declare focusgroup?: string on HTMLAttributes in a module that augments svelte/elements. The invoker button opens and closes the popover without script. Host attribute: open (\"true\" or \"false\") opens and closes the menu from outside. Event: artui-open-change on the host, detail { open: boolean }, when the user opens or closes the menu. Handle an item with its native click event; mark an unavailable item with aria-disabled=\"true\". A submenu is a <button commandfor command=\"toggle-popover\"> in the menu, followed directly by its own popover. Write no menu roles: focusgroup infers them, and the element sets them where the browser has no focusgroup.",
+      code: `<artui-menu>
+  <button type="button" commandfor="account" command="toggle-popover">Account</button>
+  <div id="account" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button">Profile</button>
+      <button type="button">Settings</button>
+      <hr aria-hidden="true">
+      <button type="button" aria-disabled="true">Billing</button>
+      <button type="button" commandfor="theme" command="toggle-popover">Theme</button>
+      <div id="theme" popover>
+        <div focusgroup="menu nomemory">
+          <button type="button">Light</button>
+          <button type="button">Dark</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</artui-menu>`,
+    },
   ],
   related: ["Dialog"],
   donts: [
     {
       code: `<DropdownMenu.Trigger />`,
       reason:
-        "No accessible name. Compile error: every Trigger must have children, aria-label, or aria-labelledby so screen reader users know what the menu is for.",
+        "No accessible name. A type error in React: every Trigger must have children, aria-label, or aria-labelledby so screen reader users know what the menu is for. In Vue an empty DropdownMenuTrigger compiles; in development the element reports \"The trigger has no accessible name\" (WCAG 4.1.2).",
     },
     {
       code: `<DropdownMenu.Trigger>{""}</DropdownMenu.Trigger>`,
       reason:
-        "Empty string is not an accessible name. Compile error: the AccessibleText type rejects placeholder values.",
+        "An empty string is not an accessible name. This compiles, because children is typed as string, but in development the element reports \"The trigger has no accessible name\" (WCAG 4.1.2).",
     },
     {
       code: `<DropdownMenu.Item>Profile</DropdownMenu.Item>`,
       reason:
-        "Missing onSelect. Compile error: every Item must declare what happens when it is selected.",
+        "Missing onSelect. A type error: every Item must declare what happens when it is selected. In Vue, vue-tsc reports a DropdownMenuItem without @select. With the element alone, in HTML, Svelte or Angular, an item without a click handler cannot be detected, so only the React and Vue layers enforce this rule.",
     },
     {
       code: `<DropdownMenu.Content>{false}</DropdownMenu.Content>`,
       reason:
-        "Empty content. A dev overlay fires with WCAG 1.3.1. A menu with no items gives keyboard and screen reader users nothing to interact with.",
+        "Empty content. In development the element reports \"A menu has no items\" (WCAG 1.3.1). A menu with no items gives keyboard and screen reader users nothing to interact with.",
+    },
+    {
+      code: `<div id="account" popover>
+  <div focusgroup="menu nomemory">
+    <div>Profile</div>
+  </div>
+</div>`,
+      reason:
+        "Menu items must be <button> elements, so Enter and Space activate them without script. The element reports any element in the menu other than a <button>, an <hr> or a submenu popover in development (WCAG 2.1.1).",
     },
   ],
 };

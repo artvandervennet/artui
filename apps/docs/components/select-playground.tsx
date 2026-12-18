@@ -3,7 +3,7 @@
 import { Select } from '@artui/registry';
 import { useState } from 'react';
 
-import { Playground, PlaygroundToggle } from '@/components/playground';
+import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
 
 type SelectMode = 'single' | 'multi';
 type GroupMode = 'flat' | 'grouped';
@@ -49,7 +49,7 @@ export function SelectPlayground() {
   const hasClearAll = clearAll === 'on';
   const isDisabled = disabled === 'on';
 
-  function buildCode(): string {
+  function buildReactCode(): string {
     const lines: string[] = [];
 
     if (isMulti) {
@@ -65,7 +65,7 @@ export function SelectPlayground() {
       lines.push(`  <Select.Control ${controlAttrs.join(' ')} />`);
 
       lines.push('  <Select.Content>');
-      pushOptions(lines, '    ');
+      pushLayerOptions(lines, '    ', 'Select.Group', 'Select.Option');
       lines.push('  </Select.Content>');
       lines.push('</Select>');
       return lines.join('\n');
@@ -81,24 +81,87 @@ export function SelectPlayground() {
     lines.push('<Select');
     for (const attr of attrs) lines.push(`  ${attr}`);
     lines.push('>');
-    pushOptions(lines, '  ');
+    pushLayerOptions(lines, '  ', 'Select.Group', 'Select.Option');
     lines.push('</Select>');
     return lines.join('\n');
   }
 
-  function pushOptions(lines: string[], indent: string) {
+  function buildVueCode(): string {
+    const parts = isMulti
+      ? ['Select', 'SelectContent', 'SelectControl', 'SelectOption']
+      : ['Select', 'SelectOption'];
+    if (isGrouped) parts.push('SelectGroup');
+    parts.sort();
+    const lines = [
+      '<script setup lang="ts">',
+      "import { ref } from 'vue';",
+      '',
+      ...parts.map((part) => `import ${part} from '@/components/ui/vue/${toFileName(part)}.vue';`),
+      '',
+      isMulti ? "const frameworks = ref<string[]>(['react']);" : "const framework = ref('react');",
+      '</script>',
+      '',
+      '<template>',
+    ];
+
+    if (isMulti) {
+      lines.push(`  <Select v-model="frameworks" multiple${isDisabled ? ' disabled' : ''}>`);
+      const controlAttrs = ['aria-label="Frameworks"', 'placeholder="Select frameworks"'];
+      if (hasClearAll) controlAttrs.push('show-clear-all', 'clear-all-label="Clear all"');
+      lines.push(`    <SelectControl ${controlAttrs.join(' ')} />`);
+      lines.push('    <SelectContent>');
+      pushLayerOptions(lines, '      ', 'SelectGroup', 'SelectOption');
+      lines.push('    </SelectContent>');
+    } else {
+      lines.push(
+        `  <Select v-model="framework" aria-label="Framework"${isDisabled ? ' disabled' : ''}>`,
+      );
+      pushLayerOptions(lines, '    ', 'SelectGroup', 'SelectOption');
+    }
+    lines.push('  </Select>', '</template>');
+    return lines.join('\n');
+  }
+
+  /** The element markup, the same in plain HTML and in Svelte and Angular templates. */
+  function buildMarkup(): string {
+    const hostAttrs = isMulti ? ' placeholder="Select frameworks"' : '';
+    const clearAllAttrs =
+      isMulti && hasClearAll ? ' show-clear-all clear-all-label="Clear all"' : '';
+    const selectAttrs = isMulti ? ' multiple aria-label="Frameworks"' : ' aria-label="Framework"';
+    const lines = [
+      `<artui-select${hostAttrs}${clearAllAttrs}>`,
+      `  <select${selectAttrs}${isDisabled ? ' disabled' : ''}>`,
+    ];
+    const pushOption = (option: { value: string; label: string }, indent: string) => {
+      const selected = option.value === 'react' ? ' selected' : '';
+      lines.push(`${indent}<option value="${option.value}"${selected}>${option.label}</option>`);
+    };
     if (isGrouped) {
       for (const [group, opts] of Object.entries(GROUPED_OPTIONS)) {
-        lines.push(`${indent}<Select.Group label="${group}">`);
+        lines.push(`    <optgroup label="${group}">`);
+        for (const opt of opts) pushOption(opt, '      ');
+        lines.push('    </optgroup>');
+      }
+    } else {
+      for (const opt of FLAT_OPTIONS) pushOption(opt, '    ');
+    }
+    lines.push('  </select>', '</artui-select>');
+    return lines.join('\n');
+  }
+
+  function pushLayerOptions(lines: string[], indent: string, group: string, option: string) {
+    if (isGrouped) {
+      for (const [label, opts] of Object.entries(GROUPED_OPTIONS)) {
+        lines.push(`${indent}<${group} label="${label}">`);
         for (const opt of opts) {
-          lines.push(`${indent}  <Select.Option value="${opt.value}">${opt.label}</Select.Option>`);
+          lines.push(`${indent}  <${option} value="${opt.value}">${opt.label}</${option}>`);
         }
-        lines.push(`${indent}</Select.Group>`);
+        lines.push(`${indent}</${group}>`);
       }
       return;
     }
     for (const opt of FLAT_OPTIONS) {
-      lines.push(`${indent}<Select.Option value="${opt.value}">${opt.label}</Select.Option>`);
+      lines.push(`${indent}<${option} value="${opt.value}">${opt.label}</${option}>`);
     }
   }
 
@@ -120,6 +183,15 @@ export function SelectPlayground() {
       </Select.Option>
     ));
   }
+
+  const markup = buildMarkup();
+  const code: PlaygroundCode = {
+    html: markup,
+    react: buildReactCode(),
+    vue: buildVueCode(),
+    svelte: markup,
+    angular: getAngularCode(markup),
+  };
 
   return (
     <Playground
@@ -155,7 +227,7 @@ export function SelectPlayground() {
           )}
         </>
       }
-      code={buildCode()}
+      code={code}
       controls={
         <>
           <PlaygroundToggle
@@ -187,4 +259,31 @@ export function SelectPlayground() {
       }
     />
   );
+}
+
+function toFileName(part: string): string {
+  return part.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-framework-select',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    indent(markup, 2),
+    '  `,',
+    '})',
+    'export class FrameworkSelect {}',
+  ].join('\n');
+}
+
+function indent(code: string, depth: number): string {
+  const prefix = '  '.repeat(depth);
+  return code
+    .split('\n')
+    .map((line) => prefix + line)
+    .join('\n');
 }

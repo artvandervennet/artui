@@ -26,7 +26,7 @@
 
 ### Component
 
-- [ ] Source at `registry/components/<name>/<name>.tsx`
+- [ ] Element at `registry/components/<name>/<name>-element.ts`, React layer in `react/`, Vue layer in `vue/`
 - [ ] `meta.ts` complete (name, description, files, registryDependencies)
 - [ ] `pnpm --filter @artui/registry build` run — `registry.json` regenerated
 - [ ] At least one Vitest test covering keyboard reachability, focus management, and ARIA exposure

@@ -3,7 +3,7 @@
 import { Dialog, DialogTrigger } from '@artui/registry';
 import { useRef, useState } from 'react';
 
-import { Playground, PlaygroundToggle } from '@/components/playground';
+import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
 
 type LabelMode = 'title' | 'aria-labelledby';
 type DescriptionOption = 'none' | 'short' | 'long';
@@ -23,6 +23,15 @@ const DESCRIPTION_TEXT: Record<DescriptionOption, string | undefined> = {
 
 const LABEL_HEADING_ID = 'dialog-playground-heading';
 const DIALOG_ID = 'dialog-playground';
+const TITLE = 'Delete account';
+
+type CodeOptions = {
+  labelMode: LabelMode;
+  description: string | undefined;
+  focusesCancel: boolean;
+  returnsToTrigger: boolean;
+  closeOnBackdrop: boolean;
+};
 
 export function DialogPlayground() {
   const [open, setOpen] = useState(false);
@@ -38,56 +47,21 @@ export function DialogPlayground() {
   const returnFocusRef = returnFocus === 'trigger' ? triggerRef : undefined;
   const descriptionValue = DESCRIPTION_TEXT[description];
 
-  const usesCancelRef = initialFocus === 'cancel-button';
-  const usesTriggerRef = returnFocus === 'trigger';
-
-  const codeLines: string[] = [];
-  codeLines.push('const triggerRef = useRef<HTMLButtonElement>(null);');
-  if (usesCancelRef) {
-    codeLines.push('const cancelRef = useRef<HTMLButtonElement>(null);');
-  }
-  codeLines.push('');
-  if (labelMode === 'aria-labelledby') {
-    codeLines.push(`<h2 id="${LABEL_HEADING_ID}">Delete account</h2>`);
-    codeLines.push('');
-  }
-  // DialogTrigger wires aria-haspopup, aria-expanded, and aria-controls so the
-  // open/closed state is exposed to assistive technology.
-  codeLines.push('<DialogTrigger');
-  codeLines.push('  ref={triggerRef}');
-  codeLines.push(`  controls="${DIALOG_ID}"`);
-  codeLines.push('  open={open}');
-  codeLines.push('  onClick={() => setOpen(true)}');
-  codeLines.push('>');
-  codeLines.push('  Open dialog');
-  codeLines.push('</DialogTrigger>');
-  codeLines.push('');
-  codeLines.push('<Dialog');
-  codeLines.push(`  id="${DIALOG_ID}"`);
-  codeLines.push('  open={open}');
-  codeLines.push('  onClose={() => setOpen(false)}');
-  if (labelMode === 'title') {
-    codeLines.push('  title="Delete account"');
-  } else {
-    codeLines.push(`  aria-labelledby="${LABEL_HEADING_ID}"`);
-  }
-  if (descriptionValue) {
-    codeLines.push(`  description="${descriptionValue}"`);
-  }
-  if (usesCancelRef) {
-    codeLines.push('  initialFocusRef={cancelRef}');
-  }
-  if (usesTriggerRef) {
-    codeLines.push('  returnFocusRef={triggerRef}');
-  }
-  if (!closeOnBackdrop) {
-    codeLines.push('  closeOnBackdropClick={false}');
-  }
-  codeLines.push('>');
-  codeLines.push('  <button ref={cancelRef} onClick={() => setOpen(false)}>Cancel</button>');
-  codeLines.push('  <button onClick={handleDelete}>Delete</button>');
-  codeLines.push('</Dialog>');
-  const code = codeLines.join('\n');
+  const options: CodeOptions = {
+    labelMode,
+    description: descriptionValue,
+    focusesCancel: initialFocus === 'cancel-button',
+    returnsToTrigger: returnFocus === 'trigger',
+    closeOnBackdrop,
+  };
+  const markup = getMarkup(options);
+  const code: PlaygroundCode = {
+    html: markup,
+    react: getReactCode(options),
+    vue: getVueCode(options),
+    svelte: getSvelteCode(markup),
+    angular: getAngularCode(markup),
+  };
 
   const dialogProps =
     labelMode === 'title'
@@ -171,19 +145,19 @@ export function DialogPlayground() {
             onChange={setDescription}
           />
           <PlaygroundToggle
-            label="initialFocusRef"
+            label="initial focus"
             options={INITIAL_FOCUS}
             value={initialFocus}
             onChange={setInitialFocus}
           />
           <PlaygroundToggle
-            label="returnFocusRef"
+            label="return focus"
             options={RETURN_FOCUS}
             value={returnFocus}
             onChange={setReturnFocus}
           />
           <PlaygroundToggle
-            label="closeOnBackdropClick"
+            label="close on backdrop click"
             options={['true', 'false'] as const}
             value={closeOnBackdrop ? 'true' : 'false'}
             onChange={(v) => setCloseOnBackdrop(v === 'true')}
@@ -192,4 +166,155 @@ export function DialogPlayground() {
       }
     />
   );
+}
+
+function getReactCode(options: CodeOptions): string {
+  const { labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } = options;
+  const lines = [
+    "import { useRef, useState } from 'react';",
+    '',
+    "import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';",
+    '',
+    'export function DeleteAccount() {',
+    '  const [open, setOpen] = useState(false);',
+  ];
+  if (returnsToTrigger) lines.push('  const triggerRef = useRef<HTMLButtonElement>(null);');
+  if (focusesCancel) lines.push('  const cancelRef = useRef<HTMLButtonElement>(null);');
+  lines.push('', '  return (', '    <>');
+  if (labelMode === 'aria-labelledby')
+    lines.push(`      <h2 id="${LABEL_HEADING_ID}">${TITLE}</h2>`);
+  lines.push(
+    '      <DialogTrigger',
+    ...(returnsToTrigger ? ['        ref={triggerRef}'] : []),
+    `        controls="${DIALOG_ID}"`,
+    '        open={open}',
+    '        onClick={() => setOpen(true)}',
+    '      >',
+    '        Open dialog',
+    '      </DialogTrigger>',
+    '      <Dialog',
+    `        id="${DIALOG_ID}"`,
+    '        open={open}',
+    '        onClose={() => setOpen(false)}',
+    labelMode === 'title'
+      ? `        title="${TITLE}"`
+      : `        aria-labelledby="${LABEL_HEADING_ID}"`,
+  );
+  if (description) lines.push(`        description="${description}"`);
+  if (focusesCancel) lines.push('        initialFocusRef={cancelRef}');
+  if (returnsToTrigger) lines.push('        returnFocusRef={triggerRef}');
+  if (!closeOnBackdrop) lines.push('        closeOnBackdropClick={false}');
+  lines.push(
+    '      >',
+    `        <button type="button"${focusesCancel ? ' ref={cancelRef}' : ''} onClick={() => setOpen(false)}>`,
+    '          Cancel',
+    '        </button>',
+    '        <button type="button" onClick={() => setOpen(false)}>',
+    '          Delete',
+    '        </button>',
+    '      </Dialog>',
+    '    </>',
+    '  );',
+    '}',
+  );
+  return lines.join('\n');
+}
+
+function getVueCode(options: CodeOptions): string {
+  const { labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } = options;
+  const lines = [
+    '<script setup lang="ts">',
+    `import { ref${returnsToTrigger ? ', useTemplateRef' : ''} } from 'vue';`,
+    '',
+    "import Dialog from '@/components/ui/vue/dialog.vue';",
+    "import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';",
+    '',
+    'const open = ref(false);',
+  ];
+  if (returnsToTrigger) lines.push("const trigger = useTemplateRef('trigger');");
+  lines.push('</script>', '', '<template>');
+  if (labelMode === 'aria-labelledby') lines.push(`  <h2 id="${LABEL_HEADING_ID}">${TITLE}</h2>`);
+  lines.push(
+    '  <DialogTrigger',
+    ...(returnsToTrigger ? ['    ref="trigger"'] : []),
+    `    controls="${DIALOG_ID}"`,
+    '    :open="open"',
+    '    @click="open = true"',
+    '  >',
+    '    Open dialog',
+    '  </DialogTrigger>',
+    '  <Dialog',
+    `    id="${DIALOG_ID}"`,
+    '    :open="open"',
+    labelMode === 'title' ? `    title="${TITLE}"` : `    aria-labelledby="${LABEL_HEADING_ID}"`,
+  );
+  if (description) lines.push(`    description="${description}"`);
+  // The DialogTrigger component's root element is its <button>.
+  if (returnsToTrigger) lines.push('    :return-focus-ref="trigger?.$el"');
+  if (!closeOnBackdrop) lines.push('    :close-on-backdrop-click="false"');
+  lines.push(
+    '    @close="open = false"',
+    '  >',
+    `    <button type="button"${focusesCancel ? ' autofocus' : ''} @click="open = false">Cancel</button>`,
+    '    <button type="button" @click="open = false">Delete</button>',
+    '  </Dialog>',
+    '</template>',
+  );
+  return lines.join('\n');
+}
+
+/** The element markup, the same in plain HTML and in Angular templates. */
+function getMarkup(options: CodeOptions): string {
+  const { labelMode, description, focusesCancel, closeOnBackdrop } = options;
+  const lines: string[] = [];
+  if (labelMode === 'aria-labelledby') lines.push(`<h2 id="${LABEL_HEADING_ID}">${TITLE}</h2>`);
+  lines.push(
+    `<button type="button" commandfor="${DIALOG_ID}" command="show-modal">Open dialog</button>`,
+    '',
+    `<artui-dialog${closeOnBackdrop ? '' : ' close-on-backdrop="false"'}>`,
+    `  <dialog id="${DIALOG_ID}"${labelMode === 'aria-labelledby' ? ` aria-labelledby="${LABEL_HEADING_ID}"` : ''}>`,
+  );
+  if (labelMode === 'title') lines.push(`    <h2>${TITLE}</h2>`);
+  if (description) lines.push(`    <p data-artui-description>${description}</p>`);
+  lines.push(
+    `    <button type="button" commandfor="${DIALOG_ID}" command="close" aria-label="Close">×</button>`,
+    '    <form method="dialog">',
+    `      <button value="cancel"${focusesCancel ? ' autofocus' : ''}>Cancel</button>`,
+    '      <button value="delete">Delete</button>',
+    '    </form>',
+    '  </dialog>',
+    '</artui-dialog>',
+  );
+  return lines.join('\n');
+}
+
+// Svelte warns about autofocus anywhere; in a modal dialog it picks the first focus.
+function getSvelteCode(markup: string): string {
+  return markup.replace(
+    /^(\s*)(<button value="cancel" autofocus>)/m,
+    '$1<!-- svelte-ignore a11y_autofocus -->\n$1$2',
+  );
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-delete-account',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    indent(markup, 2),
+    '  `,',
+    '})',
+    'export class DeleteAccount {}',
+  ].join('\n');
+}
+
+function indent(code: string, depth: number): string {
+  const prefix = '  '.repeat(depth);
+  return code
+    .split('\n')
+    .map((line) => (line ? prefix + line : line))
+    .join('\n');
 }

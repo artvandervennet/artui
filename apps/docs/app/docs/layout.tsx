@@ -1,6 +1,7 @@
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
+import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import type { ReactNode } from 'react';
 
+import { FrameworkSelect } from '@/components/framework-select';
 import { source } from '@/lib/source';
 
 const GITHUB_URL = 'https://github.com/artvandervennet/artui';
@@ -9,7 +10,16 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <DocsLayout
       tree={source.pageTree}
-      nav={{ title: <span className="wordmark">Artui</span>, url: '/' }}
+      // Notebook layout with mode 'top': a bar across the top at every width, so the framework
+      // menu in nav.children stays in view even with the sidebar collapsed.
+      nav={{
+        title: <span className="wordmark">Artui</span>,
+        url: '/',
+        mode: 'top',
+        // The key: the bar puts nav.children in a list, and without one React logs a missing-key
+        // error in development for an element that comes from a server component.
+        children: <FrameworkSelect key="framework" />,
+      }}
       links={[
         {
           type: 'icon',

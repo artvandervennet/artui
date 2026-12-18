@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
+import type { Framework } from './framework.js';
+
 export const CONFIG_FILE = 'components.json';
 
 export interface ArtuiConfig {
@@ -14,6 +16,8 @@ export interface ArtuiConfig {
     lib: string;
     hooks: string;
   };
+  /** Decides which framework layer `add` copies next to the elements. */
+  framework?: Framework;
   /** Path to the project's global CSS file, relative to cwd. */
   style?: string;
 }

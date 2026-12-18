@@ -1,10 +1,16 @@
 :root {
-  --artui-accordion-summary-padding: 12px 16px;
+  --artui-accordion-trigger-padding: 12px 16px;
   --artui-accordion-panel-padding: 12px 16px 16px;
   --artui-accordion-chevron-size: 1em;
 }
 
-.artui-accordion {
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too. They hold only element names and attributes, so any class of yours
+ * still wins. An item is a heading holding the trigger button, followed by
+ * its panel. */
+
+artui-accordion {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--artui-bg);
@@ -14,30 +20,63 @@
   overflow: hidden;
 }
 
-.artui-accordion-item {
-  border-bottom: var(--artui-border) 1px solid;
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+artui-accordion[hidden] {
+  display: none;
+}
 
-  &:last-child {
-    border-bottom: none;
+/* Every level looks the same here: the level is for the page outline. */
+artui-accordion > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+
+  /* Item dividers sit on the headings, not the panels: a closed panel keeps
+   * its box under hidden="until-found", so a border on it would show.
+   * :where() keeps a class of yours stronger than this rule. */
+  &:where(:not(:first-child)) {
+    border-block-start: 1px solid var(--artui-border);
   }
 }
 
-/* Disable the UA disclosure marker: we render our own chevron. */
-.artui-accordion-summary {
-  list-style: none;
+/* The trigger fills the heading row. */
+artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  /* 44px minimum touch target (WCAG 2.5.5 / 2.5.8). */
+  inline-size: 100%;
+  /* 44px minimum touch target (WCAG 2.5.8). */
   min-block-size: 44px;
-  padding: var(--artui-accordion-summary-padding);
+  margin: 0;
+  padding: var(--artui-accordion-trigger-padding);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
-  user-select: none;
-  width: 100%;
 
-  &::-webkit-details-marker {
-    display: none;
+  /* Before the label, not at the far edge, so it stays in view under
+   * magnification and lines up for vertical scanning. A mask makes it
+   * follow the text color. */
+  &::before {
+    content: "";
+    inline-size: var(--artui-accordion-chevron-size);
+    block-size: var(--artui-accordion-chevron-size);
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+    /* Closed: point toward the inline end. */
+    rotate: -90deg;
+  }
+
+  &:dir(rtl)::before {
+    rotate: 90deg;
+  }
+
+  /* Rotate rather than swap icons, so the change can animate. */
+  &[aria-expanded="true"]::before {
+    rotate: 0deg;
   }
 
   &:focus-visible {
@@ -45,7 +84,8 @@
     outline-offset: -2px;
   }
 
-  &:hover:not([aria-disabled="true"]) {
+  /* :where() keeps the guard from raising specificity. */
+  &:where(:not([aria-disabled="true"])):hover {
     background: var(--artui-hover-bg);
   }
 
@@ -55,74 +95,24 @@
   }
 }
 
-.artui-accordion-header {
-  margin: 0;
-  font: inherit;
-  font-weight: 600;
-  flex: 1;
-}
-
-.artui-accordion-trigger {
-  flex: 1;
-}
-
-.artui-accordion-chevron {
-  display: inline-block;
-  width: var(--artui-accordion-chevron-size);
-  height: var(--artui-accordion-chevron-size);
-  flex-shrink: 0;
-  /* CSS mask + currentColor so the glyph tracks the summary's text color
-   * (CanvasText by default: guaranteed contrast against CanvasBg). Plain
-   * background-image with stroke='currentColor' does NOT work: the SVG is
-   * parsed in its own document context and falls back to black, which is
-   * invisible on a dark canvas. */
-  background-color: currentColor;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  mask-position: center;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  -webkit-mask-position: center;
-  /* Windows High Contrast Mode: forced-colors strips background-color, so
-   * pin to ButtonText which the OS maps to a high-contrast foreground. */
-  forced-color-adjust: auto;
-}
-
-@media (forced-colors: active) {
-  .artui-accordion-chevron {
-    background-color: ButtonText;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .artui-accordion-chevron {
-    transition: transform 200ms ease;
+  artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button::before {
+    transition: rotate 200ms ease;
   }
 }
 
-details[open] > .artui-accordion-summary > .artui-accordion-chevron {
-  transform: rotate(180deg);
+/* Forced colors replace background-color, which would hide the masked marker. */
+@media (forced-colors: active) {
+  artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
-.artui-accordion-panel {
+/* The panel is the element right after a heading. Padding only while it is
+ * open: under hidden="until-found" a closed panel keeps its box, and padding
+ * would show as an empty strip. :where() keeps a class of yours stronger than
+ * this rule. No display rule here, which would break hidden="until-found". */
+artui-accordion > :is(h1, h2, h3, h4, h5, h6) + :where(:not(h1, h2, h3, h4, h5, h6, [hidden])) {
   padding: var(--artui-accordion-panel-padding);
-}
-
-/* ---- Live region (visually hidden) ----
- * Mounted at the root and updated on user-initiated expand so screen readers
- * announce the disclosed text without focus ever leaving the summary.
- */
-
-.artui-accordion-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }

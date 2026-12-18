@@ -1,11 +1,10 @@
 ---
 title: Select
-description: An accessible select with two modes. Pick one option from a styled native select, or several from a chip-based listbox. Both sit on real HTML elements, so forms and screen readers work without extra wiring.
+description: A native select; with multiple it becomes a chip field and listbox that still submits with its form.
 ---
 
-```bash
-npx artui@latest add select
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,62 +12,302 @@ npx artui@latest add select
 
 ## Usage
 
-The `multiple` prop picks the mode. Leave it off for a native `<select>`, or add it for the multi-select listbox. Either way, `Option` and `Group` describe the choices.
-
-### Single
-
-```tsx
-import { Select } from '@/components/select';
-
-<Select aria-label="Country" onValueChange={setCountry}>
-  <Select.Option value="be">Belgium</Select.Option>
-  <Select.Option value="nl">Netherlands</Select.Option>
-  <Select.Option value="fr">France</Select.Option>
-</Select>
+```bash
+npx artui@latest add select
 ```
 
-This renders a real `<select>`, so the browser owns keyboard handling, focus, and form submission. Drop `Option` and `Group` straight into the root.
+<Only framework="html svelte angular">
 
-### Single with groups
+Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one named `<select>` in `<artui-select>`.
 
-```tsx
-import { Select } from '@/components/select';
+</Only>
 
-<Select aria-label="Country" name="country" onValueChange={setCountry}>
-  <Select.Group label="Benelux">
-    <Select.Option value="be">Belgium</Select.Option>
-    <Select.Option value="nl">Netherlands</Select.Option>
-  </Select.Group>
-  <Select.Option value="fr">France</Select.Option>
-</Select>
+<Only framework="react">
+
+In the Next.js App Router, render `Select` from a [client component](/docs/how-to/framework-setup); a single select needs `aria-label` or `aria-labelledby`.
+
+</Only>
+
+<Only framework="vue">
+
+Import the parts you use; a single `Select` needs `aria-label` or `aria-labelledby`.
+
+</Only>
+
+<Example title="Usage" demo={<SelectUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-select>
+  <select id="country" aria-label="Country">
+    <option value="be" selected>Belgium</option>
+    <option value="nl">Netherlands</option>
+    <option value="fr">France</option>
+  </select>
+</artui-select>
+<p>Selected: <output id="country-value">be</output></p>
+
+<script type="module">
+  const select = document.getElementById('country');
+  select.addEventListener('change', () => {
+    document.getElementById('country-value').textContent = select.value;
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx title="country-select.tsx"
+import { useState } from 'react';
 
-`Group` maps to `<optgroup>`. The `name` prop goes to the native select for form submission.
+import { Select } from '@/components/ui/react/select';
+
+export function CountrySelect() {
+  const [country, setCountry] = useState('be');
+
+  return (
+    <>
+      <Select aria-label="Country" value={country} onValueChange={setCountry}>
+        <Select.Option value="be">Belgium</Select.Option>
+        <Select.Option value="nl">Netherlands</Select.Option>
+        <Select.Option value="fr">France</Select.Option>
+      </Select>
+      <p>Selected: {country}</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="CountrySelect.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Select from '@/components/ui/vue/select.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+
+const country = ref('be');
+</script>
+
+<template>
+  <Select v-model="country" aria-label="Country">
+    <SelectOption value="be">Belgium</SelectOption>
+    <SelectOption value="nl">Netherlands</SelectOption>
+    <SelectOption value="fr">France</SelectOption>
+  </Select>
+  <p>Selected: {{ country }}</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="CountrySelect.svelte"
+<script lang="ts">
+  let country = $state('be');
+</script>
+
+<artui-select>
+  <select aria-label="Country" bind:value={country}>
+    <option value="be">Belgium</option>
+    <option value="nl">Netherlands</option>
+    <option value="fr">France</option>
+  </select>
+</artui-select>
+<p>Selected: {country}</p>
+```
+</Only>
+<Only framework="angular">
+```ts title="country-select.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-country-select',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-select>
+      <select aria-label="Country" [value]="country()" (change)="handleChange($event)">
+        <option value="be">Belgium</option>
+        <option value="nl">Netherlands</option>
+        <option value="fr">France</option>
+      </select>
+    </artui-select>
+    <p>Selected: {{ country() }}</p>
+  `,
+})
+export class CountrySelect {
+  protected readonly country = signal('be');
+
+  protected handleChange(event: Event): void {
+    this.country.set((event.target as HTMLSelectElement).value);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### Multi
 
-```tsx
-import { Select } from '@/components/select';
+The selected values come in option order, not in the order the user picked them.
 
-<Select multiple defaultValue={['be']} onValueChange={setCountries}>
-  <Select.Control aria-label="Countries" />
-  <Select.Content>
-    <Select.Option value="be">Belgium</Select.Option>
-    <Select.Option value="nl">Netherlands</Select.Option>
-    <Select.Option value="fr" disabled>France</Select.Option>
-  </Select.Content>
-</Select>
+<Example title="Multi" demo={<SelectMultiDemo />}>
+
+<Reference summary="Show the full example">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-select>
+  <select id="countries" multiple name="countries" aria-label="Countries">
+    <option value="be" selected>Belgium</option>
+    <option value="nl">Netherlands</option>
+    <option value="fr" disabled>France</option>
+  </select>
+</artui-select>
+<p>Selected: <output id="countries-value">be</output></p>
+
+<script type="module">
+  const select = document.getElementById('countries');
+  select.addEventListener('change', () => {
+    const values = Array.from(select.selectedOptions, (option) => option.value);
+    document.getElementById('countries-value').textContent = values.join(', ');
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx title="country-picker.tsx"
+import { useState } from 'react';
 
-`Control` is the field: chips on the left, a trigger and caret pinned to the right. `Content` is the listbox that opens below it. A hidden `<select multiple>` mirrors the value for form submission.
+import { Select } from '@/components/ui/react/select';
 
-### Multi with groups
+export function CountryPicker() {
+  const [countries, setCountries] = useState<readonly string[]>(['be']);
 
+  return (
+    <>
+      <Select multiple name="countries" value={countries} onValueChange={setCountries}>
+        <Select.Control aria-label="Countries" />
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+          <Select.Option value="nl">Netherlands</Select.Option>
+          <Select.Option value="fr" disabled>France</Select.Option>
+        </Select.Content>
+      </Select>
+      <p>Selected: {countries.join(', ')}</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="CountryPicker.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Select from '@/components/ui/vue/select.vue';
+import SelectContent from '@/components/ui/vue/select-content.vue';
+import SelectControl from '@/components/ui/vue/select-control.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+
+const countries = ref<string[]>(['be']);
+</script>
+
+<template>
+  <Select v-model="countries" multiple name="countries">
+    <SelectControl aria-label="Countries" />
+    <SelectContent>
+      <SelectOption value="be">Belgium</SelectOption>
+      <SelectOption value="nl">Netherlands</SelectOption>
+      <SelectOption value="fr" disabled>France</SelectOption>
+    </SelectContent>
+  </Select>
+  <p>Selected: {{ countries.join(', ') }}</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="CountryPicker.svelte"
+<script lang="ts">
+  let countries = $state(['be']);
+
+  function handleChange(event: Event) {
+    const select = event.currentTarget as HTMLSelectElement;
+    countries = Array.from(select.selectedOptions, (option) => option.value);
+  }
+</script>
+
+<artui-select>
+  <select multiple name="countries" aria-label="Countries" onchange={handleChange}>
+    <option value="be" selected>Belgium</option>
+    <option value="nl">Netherlands</option>
+    <option value="fr" disabled>France</option>
+  </select>
+</artui-select>
+<p>Selected: {countries.join(', ')}</p>
+```
+</Only>
+<Only framework="angular">
+```ts title="country-picker.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-country-picker',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-select>
+      <select multiple name="countries" aria-label="Countries" (change)="handleChange($event)">
+        <option value="be" selected>Belgium</option>
+        <option value="nl">Netherlands</option>
+        <option value="fr" disabled>France</option>
+      </select>
+    </artui-select>
+    <p>Selected: {{ countries().join(', ') }}</p>
+  `,
+})
+export class CountryPicker {
+  protected readonly countries = signal(['be']);
+
+  protected handleChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    this.countries.set(Array.from(select.selectedOptions, (option) => option.value));
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Reference>
+
+</Example>
+
+### Groups
+
+<Example title="Groups" demo={<SelectGroupsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="countries">Countries</label>
+<artui-select>
+  <select id="countries" multiple name="countries">
+    <optgroup label="Benelux">
+      <option value="be" selected>Belgium</option>
+      <option value="nl">Netherlands</option>
+    </optgroup>
+    <optgroup label="Other">
+      <option value="fr">France</option>
+    </optgroup>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="react">
 ```tsx
-import { Select } from '@/components/select';
-
-<Select multiple defaultValue={['be']} onValueChange={setCountries}>
-  <Select.Control aria-label="Countries" />
+<Select multiple defaultValue={['be']} name="countries">
+  <Select.Control>Countries</Select.Control>
   <Select.Content>
     <Select.Group label="Benelux">
       <Select.Option value="be">Belgium</Select.Option>
@@ -80,15 +319,45 @@ import { Select } from '@/components/select';
   </Select.Content>
 </Select>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<Select :default-value="['be']" multiple name="countries">
+  <SelectControl>Countries</SelectControl>
+  <SelectContent>
+    <SelectGroup label="Benelux">
+      <SelectOption value="be">Belgium</SelectOption>
+      <SelectOption value="nl">Netherlands</SelectOption>
+    </SelectGroup>
+    <SelectGroup label="Other">
+      <SelectOption value="fr">France</SelectOption>
+    </SelectGroup>
+  </SelectContent>
+</Select>
+```
+</Only>
+</FrameworkExamples>
 
-Screen readers announce the group name before its first option.
+</Example>
 
 ### Clear-all
 
-```tsx
-import { Select } from '@/components/select';
+<Example title="Clear-all" demo={<SelectClearAllDemo />}>
 
-<Select multiple defaultValue={['be', 'nl']} onValueChange={setCountries}>
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-select show-clear-all clear-all-label="Clear all countries">
+  <select multiple name="countries" aria-label="Countries">
+    <option value="be" selected>Belgium</option>
+    <option value="nl" selected>Netherlands</option>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Select multiple defaultValue={['be', 'nl']} name="countries">
   <Select.Control aria-label="Countries" showClearAll clearAllLabel="Clear all countries" />
   <Select.Content>
     <Select.Option value="be">Belgium</Select.Option>
@@ -96,154 +365,109 @@ import { Select } from '@/components/select';
   </Select.Content>
 </Select>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<Select :default-value="['be', 'nl']" multiple name="countries">
+  <SelectControl aria-label="Countries" show-clear-all clear-all-label="Clear all countries" />
+  <SelectContent>
+    <SelectOption value="be">Belgium</SelectOption>
+    <SelectOption value="nl">Netherlands</SelectOption>
+  </SelectContent>
+</Select>
+```
+</Only>
+</FrameworkExamples>
 
-The clear-all button shows only when something is selected. Pressing it empties the selection, announces "All selections cleared", and returns focus to the trigger.
+</Example>
 
 ### Custom remove label
 
-```tsx
-import { Select } from '@/components/select';
+The element puts each option's label where `{label}` is.
 
-<Select multiple defaultValue={['be']} onValueChange={setCountries}>
+<Example title="Custom remove label" demo={<SelectRemoveLabelDemo />}>
+
+<FrameworkExamples>
+<Only framework="html angular">
+```html
+<artui-select remove-label="Supprimer {label}">
+  <select multiple name="pays" aria-label="Pays">
+    <option value="be" selected>Belgique</option>
+    <option value="fr">France</option>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<artui-select remove-label={'Supprimer {label}'}>
+  <select multiple name="pays" aria-label="Pays">
+    <option value="be" selected>Belgique</option>
+    <option value="fr">France</option>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Select multiple defaultValue={['be']} name="pays">
   <Select.Control aria-label="Pays" removeLabel={(label) => `Supprimer ${label}`} />
   <Select.Content>
     <Select.Option value="be">Belgique</Select.Option>
+    <Select.Option value="fr">France</Select.Option>
   </Select.Content>
 </Select>
 ```
-
-Each chip's remove button reads `Remove {label}` by default. Override `removeLabel` to translate it.
-
-## API
-
-### Select: single mode
-
-Renders a styled native `<select>`. You must pass `aria-label` or `aria-labelledby`; leaving both off is a compile error.
-
-<RegistryPropsTable component="Select" />
-
-### Select.Control
-
-Multi mode only. The field holding chips, the trigger, an optional clear-all button, and the caret. Needs an accessible name via `aria-label`, `aria-labelledby`, or `children`; omitting all three is a compile error.
-
-<RegistryPropsTable component="Select" sub="Control" />
-
-### Select.Content
-
-Multi mode only. The listbox panel.
-
-<RegistryPropsTable component="Select" sub="Content" />
-
-### Select.Option
-
-Works in both modes. In single mode it sits in the root; in multi mode it sits inside `Select.Content`.
-
-<RegistryPropsTable component="Select" sub="Option" />
-
-### Select.Group
-
-Works in both modes, placed alongside `Option`.
-
-<RegistryPropsTable component="Select" sub="Group" />
-
-## Keyboard
-
-Single mode hands everything to the native `<select>`, so the keys below cover multi mode only.
-
-### Control
-
-<KeyTable
-  rows={[
-    { keys: ['Enter', 'Space'], action: 'Open the listbox and focus the first option' },
-    { keys: ['Arrow Down', 'Arrow Up'], action: 'Open the listbox and focus the first option' },
-    { keys: ['Backspace'], action: 'Remove the last chip; focus returns to the trigger when none are left' },
-    { keys: ['Tab'], action: 'Move through chips, then the clear-all button, then the trigger' },
-  ]}
-/>
-
-### Listbox
-
-<KeyTable
-  rows={[
-    { keys: ['Arrow Down'], action: 'Focus next option (stops at the last)' },
-    { keys: ['Arrow Up'], action: 'Focus previous option (stops at the first)' },
-    { keys: ['Home'], action: 'Focus first option' },
-    { keys: ['End'], action: 'Focus last option' },
-    { keys: ['Space', 'Enter'], action: 'Toggle the focused option without closing' },
-    { keys: ['Escape'], action: 'Close and return focus to the trigger' },
-    { keys: ['Tab'], action: 'Close and move focus to the next element' },
-    { keys: ['A-Z'], action: 'Typeahead: jump to the first option starting with that letter' },
-  ]}
-/>
-
-Arrows stop at the ends rather than wrapping, per the APG Listbox pattern. A polite live region announces every change, like "Belgium added, 2 selected" or "All selections cleared".
-
-## Accessibility
-
-<RegistryAccessibility component="Select" />
-
-## Do
-
-<Do title="Give every single-mode Select an accessible name">
-```tsx
-<Select aria-label="Country" onValueChange={setCountry}>
-  <Select.Option value="be">Belgium</Select.Option>
+</Only>
+<Only framework="vue">
+```vue
+<Select :default-value="['be']" multiple name="pays">
+  <SelectControl aria-label="Pays" :remove-label="(label) => `Supprimer ${label}`" />
+  <SelectContent>
+    <SelectOption value="be">Belgique</SelectOption>
+    <SelectOption value="fr">France</SelectOption>
+  </SelectContent>
 </Select>
 ```
+</Only>
+</FrameworkExamples>
 
-Omitting both `aria-label` and `aria-labelledby` is a compile error.
-</Do>
+</Example>
 
-<Do title="Name the Control in multi mode">
+## Do and don't
+
+<Do title="Name the multi select">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="countries">Countries</label>
+<artui-select>
+  <select id="countries" multiple name="countries">
+    <option value="be">Belgium</option>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <Select.Control aria-label="Countries" />
 <Select.Control aria-labelledby="countries-label" />
 <Select.Control>Countries</Select.Control>
 ```
-
-Pick one of the three. The type requires it.
+</Only>
+<Only framework="vue">
+```vue
+<SelectControl aria-label="Countries" />
+<SelectControl aria-labelledby="countries-label" />
+<SelectControl>Countries</SelectControl>
+```
+</Only>
+</FrameworkExamples>
 </Do>
 
-<Do title="Group long option lists">
-```tsx
-<Select.Content>
-  <Select.Group label="Benelux">
-    <Select.Option value="be">Belgium</Select.Option>
-    <Select.Option value="nl">Netherlands</Select.Option>
-  </Select.Group>
-</Select.Content>
-```
-
-Groups become `role="group"` in the panel and `<optgroup>` in the native select, so both the screen reader and the form get the structure.
-</Do>
-
-<Do title="Use name to submit values">
-```tsx
-<Select multiple name="countries" onValueChange={setCountries}>
-  <Select.Control aria-label="Countries" />
-  <Select.Content>
-    <Select.Option value="be">Belgium</Select.Option>
-  </Select.Content>
-</Select>
-```
-
-Multi-mode values submit as repeated fields, the same as a native `<select multiple>`.
-</Do>
-
-## Don't
-
-<Dont title="Skip the accessible name in single mode">
-```tsx
-{/* compile error: aria-label or aria-labelledby required */}
-<Select onValueChange={setCountry}>
-  <Select.Option value="be">Belgium</Select.Option>
-</Select>
-```
-</Dont>
-
+<Only framework="react">
 <Dont title="Use Control or Content in single mode">
 ```tsx
-{/* wrong: these belong to multi mode */}
 <Select aria-label="Country" onValueChange={setCountry}>
   <Select.Control aria-label="Country" />
   <Select.Content>
@@ -251,33 +475,170 @@ Multi-mode values submit as repeated fields, the same as a native `<select multi
   </Select.Content>
 </Select>
 ```
-
-In single mode, put `Option` and `Group` directly in the root.
 </Dont>
+</Only>
 
-<Dont title="Render empty Content">
-```tsx
-<Select.Content>{false}</Select.Content>
+<Only framework="vue">
+<Dont title="Use SelectControl or SelectContent in single mode">
+```vue
+<Select aria-label="Country" @update:model-value="setCountry">
+  <SelectControl aria-label="Country" />
+  <SelectContent>
+    <SelectOption value="be">Belgium</SelectOption>
+  </SelectContent>
+</Select>
 ```
-
-A dev overlay fires (WCAG 1.3.1). An empty listbox leaves keyboard and screen reader users nothing to act on.
 </Dont>
+</Only>
 
-<Dont title="Repeat a value across options">
-```tsx
-<Select.Option value="react">React (stable)</Select.Option>
-<Select.Option value="react">React (canary)</Select.Option>
-```
+</PageTab>
+<PageTab label="API">
 
-A dev guard fires (WCAG 4.1.2). Duplicate values make the selection ambiguous for the UI and assistive tech alike.
-</Dont>
+## API
 
-<Dont title="Use an empty Group label">
-```tsx
-<Select.Group label="">
-  <Select.Option value="be">Belgium</Select.Option>
-</Select.Group>
-```
+### Select
 
-A dev overlay fires (WCAG 1.3.1). Without a label, screen readers can't identify the group.
-</Dont>
+<RegistryPropsTable component="Select" />
+
+`Control` and `Content` are for multi mode only and throw outside `<Select multiple>`.
+
+### Control
+
+<RegistryPropsTable component="Select" sub="Control" />
+
+### Content
+
+<RegistryPropsTable component="Select" sub="Content" />
+
+### Option
+
+<RegistryPropsTable component="Select" sub="Option" />
+
+### Group
+
+<RegistryPropsTable component="Select" sub="Group" />
+
+### Select element
+
+Attributes of `<artui-select>` and the markup inside it, which you write yourself in HTML, Svelte and Angular.
+
+<PropsTable
+  rows={[
+    {
+      name: 'open',
+      type: 'boolean attribute',
+      description: 'Multi mode only; opens the listbox, and follows the user\'s opens and closes.',
+    },
+    {
+      name: 'placeholder',
+      type: 'string',
+      default: '"Select options"',
+      description: 'Multi mode only; text in the field while nothing is selected.',
+    },
+    {
+      name: 'show-clear-all',
+      type: 'boolean attribute',
+      description: 'Multi mode only; shows a clear-all button while an option is selected.',
+    },
+    {
+      name: 'clear-all-label',
+      type: 'string',
+      default: '"Clear all selections"',
+      description: 'Multi mode only; accessible name of the clear-all button.',
+    },
+    {
+      name: 'remove-label',
+      type: 'string',
+      default: '"Remove {label}"',
+      description: 'Multi mode only; name of each chip remove button, with {label} for the option label.',
+    },
+    {
+      name: '<select>',
+      type: 'child element',
+      required: true,
+      description: 'Exactly one, as a direct child, named by aria-label, aria-labelledby or <label for>.',
+    },
+    {
+      name: '<option>, <optgroup>',
+      type: 'child elements',
+      required: true,
+      description: 'Every option needs text and a unique value; every <optgroup> a label.',
+    },
+  ]}
+/>
+
+Style the multi-mode field with `::part(control)`, `::part(listbox)`, `::part(option)`, `::part(tag)` and the `--artui-select-*` custom properties.
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `change` | `<select>` | Native; in multi mode the element fires it after every change. |
+| `input` | `<select>` | Native; in multi mode the element fires it before `change`. |
+| `artui-open-change` | `<artui-select>` | `{ open: boolean }`; multi mode, the user opened or closed the listbox. |
+
+After setting `option.selected` from script, dispatch `change` on the `<select>` so the element redraws.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+#### Multi-mode field
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'Open the listbox and focus the first enabled option; when it is open, move focus into it' },
+    { keys: ['Space'], action: 'Same as Enter' },
+    { keys: ['Arrow Down'], action: 'Open the listbox and focus the first enabled option' },
+    { keys: ['Arrow Up'], action: 'Open the listbox and focus the first enabled option' },
+    { keys: ['Backspace'], action: 'On the trigger: deselect the last selected option' },
+    { keys: ['Tab'], action: 'Move through the clear-all button (when shown), the trigger, then each chip\'s remove button' },
+  ]}
+/>
+
+#### Multi-mode listbox
+
+<KeyTable
+  rows={[
+    { keys: ['Arrow Down'], action: 'Focus the next option (stops at the last)' },
+    { keys: ['Arrow Up'], action: 'Focus the previous option (stops at the first)' },
+    { keys: ['Home'], action: 'Focus the first option' },
+    { keys: ['End'], action: 'Focus the last option' },
+    { keys: ['Space'], action: 'Toggle the focused option without closing' },
+    { keys: ['Enter'], action: 'Toggle the focused option without closing' },
+    { keys: ['Escape'], action: 'Close and return focus to the trigger' },
+    { keys: ['Tab'], action: 'Close and move focus to the next element' },
+    { keys: ['A-Z'], action: 'Focus the next option that starts with the typed character' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Select" />
+
+### Development checks
+
+<Reference summary="Development checks: 12 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs a <select> inside it.` | 4.1.2 | No `<select>` as a direct child. |
+| `It wraps one <select>. Give each <select> its own <artui-select>.` | 4.1.2 | Two or more `<select>` children. |
+| `The <select> has both aria-label and aria-labelledby. Keep one of them.` | 4.1.2 | Both attributes are set. |
+| `The <select> has both a <label> and aria-label. Keep one: aria-label replaces the visible label for screen readers.` | 2.5.3 | A `<label>` points at the select and it has `aria-label`, or an `aria-labelledby` that does not point at that label. The message then names `aria-labelledby`. |
+| `The <select> has aria-labelledby="missing", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | No element has that id. |
+| `The <select> has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | No name source at all. |
+| `The <select> is named "image" by its <label>, which says nothing. Write a name that says what it is for.` | 4.1.2 | The label is empty or a placeholder. An empty or placeholder `aria-label` reads `by its aria-label`. |
+| `The <select> has no options. Add at least one <option>.` | 1.3.1 | The select is empty. |
+| `Every <optgroup> needs a label attribute that names the group.` | 1.3.1 | An `<optgroup>` without a label, or with a blank one. |
+| `The option with value="empty" has no text. Give it a label people can read.` | 1.3.1 | An option whose label is blank. |
+| `More than one option has value="x". Give each option a unique value.` | 4.1.2 | Two options share a value. |
+| `remove-label="Remove" has no {label}, so every remove button gets the same name. Add {label} where the option label goes.` | 4.1.2 | Multiple only: the template lacks `{label}`. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>

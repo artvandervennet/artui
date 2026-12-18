@@ -1,11 +1,10 @@
 ---
 title: DropdownMenu
-description: Accessible dropdown menu following the WAI-ARIA APG Menu Button pattern. Supports single-level submenus, typeahead, full keyboard navigation, and compile-time enforcement of accessible names.
+description: A button that opens a menu, with arrow keys, typeahead, submenus and focus return.
 ---
 
-```bash
-npx artui@latest add dropdown-menu
-```
+<PageTabs>
+<PageTab label="Usage">
 
 ## Playground
 
@@ -13,29 +12,217 @@ npx artui@latest add dropdown-menu
 
 ## Usage
 
-### Basic
-
-```tsx
-import { DropdownMenu } from '@/components/dropdown-menu';
-
-<DropdownMenu>
-  <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={() => navigate('/profile')}>Profile</DropdownMenu.Item>
-    <DropdownMenu.Item onSelect={() => navigate('/settings')}>Settings</DropdownMenu.Item>
-    <DropdownMenu.Separator />
-    <DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu>
+```bash
+npx artui@latest add dropdown-menu
 ```
+
+<Only framework="html angular">
+
+Import `dropdown-menu-element.ts` once in your [entry file](/docs/how-to/framework-setup) and give every item a `click` listener.
+
+</Only>
+
+<Only framework="svelte">
+
+Import `dropdown-menu-element.ts` once in your [entry file](/docs/how-to/framework-setup) and declare `focusgroup` for `svelte-check`:
+
+```ts title="src/svelte-elements.d.ts"
+declare module 'svelte/elements' {
+  export interface HTMLAttributes<T extends EventTarget> {
+    focusgroup?: string;
+  }
+}
+
+export {};
+```
+
+</Only>
+
+<Only framework="react">
+
+In the Next.js App Router, render `DropdownMenu` from a [client component](/docs/how-to/framework-setup); every `Item` needs an `onSelect`.
+
+</Only>
+
+<Only framework="vue">
+
+Import the parts you use; every `DropdownMenuItem` needs `@select`.
+
+</Only>
+
+<Example title="Usage" demo={<DropdownMenuUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-menu>
+  <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+  <div id="share-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button" id="copy-link">Copy link</button>
+      <hr aria-hidden="true">
+      <button type="button" id="print-page">Print</button>
+    </div>
+  </div>
+</artui-menu>
+
+<script type="module">
+  document.getElementById('copy-link').addEventListener('click', () => {
+    navigator.clipboard.writeText(location.href);
+  });
+  document.getElementById('print-page').addEventListener('click', () => {
+    window.print();
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="share-menu.tsx"
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href);
+}
+
+function printPage() {
+  window.print();
+}
+
+export function ShareMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenu.Trigger>Share</DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={copyLink}>Copy link</DropdownMenu.Item>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onSelect={printPage}>Print</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="ShareMenu.vue"
+<script setup lang="ts">
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuSeparator from '@/components/ui/vue/dropdown-menu-separator.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href);
+}
+
+function printPage() {
+  window.print();
+}
+</script>
+
+<template>
+  <DropdownMenu>
+    <DropdownMenuTrigger>Share</DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="copyLink">Copy link</DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem @select="printPage">Print</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="ShareMenu.svelte"
+<script lang="ts">
+  function copyLink() {
+    navigator.clipboard.writeText(location.href);
+  }
+
+  function printPage() {
+    window.print();
+  }
+</script>
+
+<artui-menu>
+  <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+  <div id="share-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button" onclick={copyLink}>Copy link</button>
+      <hr aria-hidden="true" />
+      <button type="button" onclick={printPage}>Print</button>
+    </div>
+  </div>
+</artui-menu>
+```
+</Only>
+<Only framework="angular">
+```ts title="share-menu.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-share-menu',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-menu>
+      <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+      <div id="share-menu" popover>
+        <div focusgroup="menu nomemory">
+          <button type="button" (click)="copyLink()">Copy link</button>
+          <hr aria-hidden="true" />
+          <button type="button" (click)="printPage()">Print</button>
+        </div>
+      </div>
+    </artui-menu>
+  `,
+})
+export class ShareMenu {
+  protected copyLink(): void {
+    navigator.clipboard.writeText(location.href);
+  }
+
+  protected printPage(): void {
+    window.print();
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
 
 ### With submenu
 
+<Example title="With submenu" demo={<DropdownMenuSubmenuDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-menu>
+  <button type="button" commandfor="account-menu" command="toggle-popover">Account</button>
+  <div id="account-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button">Profile</button>
+      <button type="button" commandfor="theme-menu" command="toggle-popover">Preferences</button>
+      <div id="theme-menu" popover>
+        <div focusgroup="menu nomemory">
+          <button type="button">Light theme</button>
+          <button type="button">Dark theme</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</artui-menu>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <DropdownMenu>
   <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
   <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={() => navigate('/profile')}>Profile</DropdownMenu.Item>
+    <DropdownMenu.Item onSelect={openProfile}>Profile</DropdownMenu.Item>
     <DropdownMenu.Sub>
       <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>
       <DropdownMenu.SubContent>
@@ -46,37 +233,191 @@ import { DropdownMenu } from '@/components/dropdown-menu';
   </DropdownMenu.Content>
 </DropdownMenu>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<DropdownMenu>
+  <DropdownMenuTrigger>Account</DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem @select="openProfile">Profile</DropdownMenuItem>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>Preferences</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuItem @select="setTheme('light')">Light theme</DropdownMenuItem>
+        <DropdownMenuItem @select="setTheme('dark')">Dark theme</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+</Only>
+</FrameworkExamples>
 
-Arrow Right or click opens the submenu. Arrow Left or Escape closes it and returns focus to the SubTrigger.
+</Example>
 
 ### Controlled
 
-```tsx
-const [open, setOpen] = useState(false);
+The user can still open and close the menu, so write the state back from the change event.
 
-<DropdownMenu open={open} onOpenChange={setOpen}>
-  <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={() => navigate('/profile')}>Profile</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu>
+<Example title="Controlled" demo={<DropdownMenuControlledDemo />}>
+
+<Reference summary="Show the full example">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-menu id="share" open="false">
+  <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+  <div id="share-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button" id="copy-link">Copy link</button>
+    </div>
+  </div>
+</artui-menu>
+
+<script type="module">
+  const share = document.getElementById('share');
+  share.addEventListener('artui-open-change', (event) => {
+    share.setAttribute('open', String(event.detail.open));
+  });
+  document.getElementById('copy-link').addEventListener('click', () => {
+    navigator.clipboard.writeText(location.href);
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx title="share-menu.tsx"
+import { useState } from 'react';
 
-### Icon-only trigger
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
 
-```tsx
-<DropdownMenu>
-  <DropdownMenu.Trigger aria-label="User menu">
-    <UserIcon aria-hidden="true" />
-  </DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu>
+function copyLink() {
+  navigator.clipboard.writeText(location.href);
+}
+
+export function ShareMenu() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Trigger>Share</DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={copyLink}>Copy link</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
 ```
+</Only>
+<Only framework="vue">
+```vue title="ShareMenu.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+
+const open = ref(false);
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href);
+}
+</script>
+
+<template>
+  <DropdownMenu v-model:open="open">
+    <DropdownMenuTrigger>Share</DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="copyLink">Copy link</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="ShareMenu.svelte"
+<script lang="ts">
+  let open = $state(false);
+
+  function handleOpenChange(event: CustomEvent<{ open: boolean }>) {
+    open = event.detail.open;
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(location.href);
+  }
+</script>
+
+<artui-menu open={open} onartui-open-change={handleOpenChange}>
+  <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+  <div id="share-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button" onclick={copyLink}>Copy link</button>
+    </div>
+  </div>
+</artui-menu>
+```
+</Only>
+<Only framework="angular">
+```ts title="share-menu.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-share-menu',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-menu [attr.open]="open()" (artui-open-change)="handleOpenChange($event)">
+      <button type="button" commandfor="share-menu" command="toggle-popover">Share</button>
+      <div id="share-menu" popover>
+        <div focusgroup="menu nomemory">
+          <button type="button" (click)="copyLink()">Copy link</button>
+        </div>
+      </div>
+    </artui-menu>
+  `,
+})
+export class ShareMenu {
+  protected readonly open = signal(false);
+
+  protected handleOpenChange(event: Event): void {
+    const { detail } = event as CustomEvent<{ open: boolean }>;
+    this.open.set(detail.open);
+  }
+
+  protected copyLink(): void {
+    navigator.clipboard.writeText(location.href);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Reference>
+
+</Example>
 
 ### Disabled items
 
+<Example title="Disabled items" demo={<DropdownMenuDisabledItemsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-menu>
+  <button type="button" commandfor="actions-menu" command="toggle-popover">Actions</button>
+  <div id="actions-menu" popover>
+    <div focusgroup="menu nomemory">
+      <button type="button">Publish</button>
+      <button type="button" aria-disabled="true">Archive (unavailable)</button>
+    </div>
+  </div>
+</artui-menu>
+```
+</Only>
+<Only framework="react">
 ```tsx
 <DropdownMenu>
   <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
@@ -86,121 +427,213 @@ const [open, setOpen] = useState(false);
   </DropdownMenu.Content>
 </DropdownMenu>
 ```
+</Only>
+<Only framework="vue">
+```vue
+<DropdownMenu>
+  <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem @select="publish">Publish</DropdownMenuItem>
+    <DropdownMenuItem disabled @select="archive">Archive (unavailable)</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+</Only>
+</FrameworkExamples>
 
-Disabled items get `aria-disabled="true"` and keyboard navigation skips them.
+</Example>
+
+## Do and don't
+
+<Do title="Give every trigger one accessible name">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" commandfor="account-menu" command="toggle-popover">Account</button>
+<button type="button" commandfor="user-menu" command="toggle-popover" aria-label="User menu" class="user-menu-trigger"></button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
+<DropdownMenu.Trigger aria-label="User menu" className="user-menu-trigger" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<DropdownMenuTrigger>Account</DropdownMenuTrigger>
+<DropdownMenuTrigger aria-label="User menu" class="user-menu-trigger" />
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+</PageTab>
+<PageTab label="API">
 
 ## API
 
-### DropdownMenu (root)
+### DropdownMenu
 
 <RegistryPropsTable component="DropdownMenu" />
 
-### DropdownMenu.Trigger
-
-Requires exactly one of `children`, `aria-label`, or `aria-labelledby`.
+### Trigger
 
 <RegistryPropsTable component="DropdownMenu" sub="Trigger" />
 
-### DropdownMenu.Content
+### Content
 
 <RegistryPropsTable component="DropdownMenu" sub="Content" />
 
-### DropdownMenu.Item
+### Item
 
 <RegistryPropsTable component="DropdownMenu" sub="Item" />
 
-### DropdownMenu.Separator
+### Separator
 
 <RegistryPropsTable component="DropdownMenu" sub="Separator" />
 
-### DropdownMenu.SubTrigger
+### SubTrigger
 
-Same accessible-name contract as `Trigger`.
+Goes in a `DropdownMenu.Sub` with its `SubContent`.
 
 <RegistryPropsTable component="DropdownMenu" sub="SubTrigger" />
 
-### DropdownMenu.SubContent
+### SubContent
 
 <RegistryPropsTable component="DropdownMenu" sub="SubContent" />
 
-## Keyboard
+### DropdownMenu element
 
-### Root menu
+Attributes of `<artui-menu>` and the markup inside it, which you write yourself in HTML, Svelte and Angular.
 
-<KeyTable
+<PropsTable
   rows={[
-    { keys: ['Enter'], action: 'Open menu and focus first item' },
-    { keys: ['Space'], action: 'Open menu and focus first item' },
-    { keys: ['Arrow Down'], action: 'Focus next item' },
-    { keys: ['Arrow Up'], action: 'Focus previous item' },
-    { keys: ['Home'], action: 'Focus first item' },
-    { keys: ['End'], action: 'Focus last item' },
-    { keys: ['Escape'], action: 'Close menu, return focus to trigger' },
-    { keys: ['Tab'], action: 'Close menu, move focus naturally' },
-    { keys: ['A-Z'], action: 'Typeahead: jump to first item starting with that character' },
+    {
+      name: 'open',
+      type: '"true" | "false"',
+      description: 'On the host; opens or closes the root menu when the value changes.',
+    },
+    {
+      name: 'commandfor',
+      type: 'string',
+      required: true,
+      description: 'On each trigger: the id of the popover it opens, inside the same <artui-menu>.',
+    },
+    {
+      name: 'command',
+      type: '"toggle-popover"',
+      required: true,
+      description: 'On every trigger, next to commandfor.',
+    },
+    {
+      name: 'popover',
+      type: 'boolean attribute',
+      required: true,
+      description: 'On each menu, with an id, right after the button that opens it.',
+    },
+    {
+      name: 'focusgroup',
+      type: '"menu nomemory"',
+      required: true,
+      description: 'On a <div> directly inside each popover; its direct <button> children are the items.',
+    },
+    {
+      name: 'aria-disabled',
+      type: '"true"',
+      description: 'On an item or submenu trigger; the element stops its click, as with disabled.',
+    },
+    {
+      name: 'aria-label / aria-labelledby',
+      type: 'string',
+      description: 'A trigger\'s name instead of its text; on a focusgroup <div>, the menu\'s name.',
+    },
   ]}
 />
 
-### Submenu
+Do not write `role="menu"` or `role="menuitem"`: they stop focusgroup from inferring the roles.
 
-<KeyTable
-  rows={[
-    { keys: ['Arrow Right'], action: 'Open submenu from SubTrigger' },
-    { keys: ['Arrow Left'], action: 'Close submenu, return focus to SubTrigger' },
-    { keys: ['Escape'], action: 'Close submenu, return focus to SubTrigger' },
-  ]}
-/>
+### Events
 
-The trigger position is computed once when the menu opens. Any scroll or resize event closes the menu.
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-open-change` | `<artui-menu>` | `{ open: boolean }`; the user opened or closed the root menu. |
+| `click` | each item `<button>` | Native; run the item's action here. |
+| `toggle` | each menu popover | Native, does not bubble; `newState` is `"open"` or `"closed"`. |
+
+</PageTab>
+<PageTab label="Accessibility">
 
 ## Accessibility
 
+### Keyboard
+
+#### On the trigger
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'Open the menu and focus the first enabled item' },
+    { keys: ['Space'], action: 'Open the menu and focus the first enabled item' },
+    { keys: ['Arrow Down'], action: 'Open the menu if it is closed and focus the first enabled item' },
+    { keys: ['Arrow Up'], action: 'Open the menu if it is closed and focus the first enabled item' },
+    { keys: ['Escape'], action: 'Close the menu' },
+  ]}
+/>
+
+#### Inside a menu
+
+<KeyTable
+  rows={[
+    { keys: ['Arrow Down'], action: 'Focus the next item; wraps from last to first' },
+    { keys: ['Arrow Up'], action: 'Focus the previous item; wraps from first to last' },
+    { keys: ['Home'], action: 'Focus the first item' },
+    { keys: ['End'], action: 'Focus the last item' },
+    { keys: ['A-Z'], action: 'Focus the next item that starts with the typed character' },
+    { keys: ['Enter'], action: 'Activate the item, close every menu and return focus to the trigger' },
+    { keys: ['Space'], action: 'Activate the item, close every menu and return focus to the trigger' },
+    { keys: ['Escape'], action: 'Close this menu and return focus to its trigger' },
+    { keys: ['Tab'], action: 'Close every menu and move focus on from the trigger' },
+  ]}
+/>
+
+#### On a submenu trigger
+
+<KeyTable
+  rows={[
+    { keys: ['Arrow Right'], action: 'Open the submenu if needed and focus its first item' },
+    { keys: ['Enter'], action: 'Close the shown submenu, or open a closed one and focus its first item' },
+    { keys: ['Space'], action: 'Same as Enter' },
+    { keys: ['Arrow Left'], action: 'In the submenu: close it and return focus to its trigger' },
+    { keys: ['Escape'], action: 'In the submenu: close it and return focus to its trigger' },
+  ]}
+/>
+
+### WCAG
+
 <RegistryAccessibility component="DropdownMenu" />
 
-## Do
+### Development checks
 
-<Do title="Always provide an accessible name on the trigger">
-```tsx
-<DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
-<DropdownMenu.Trigger aria-label="User menu">{undefined}</DropdownMenu.Trigger>
-```
-</Do>
+<Reference summary="Development checks: 14 messages">
 
-<Do title="Always provide onSelect on every Item">
-```tsx
-<DropdownMenu.Item onSelect={() => navigate('/profile')}>Profile</DropdownMenu.Item>
-```
-</Do>
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs a trigger: a <button commandfor="menu-id" command="toggle-popover"> before the menu it opens.` | 4.1.2 | No `button[commandfor]` outside the menus; `popovertarget` does not count. |
+| `It has more than one trigger. Give each menu its own <artui-menu>.` | None | Two or more triggers outside the menus. |
+| `commandfor="acount" does not point at a popover inside this <artui-menu>. Give the menu id="acount" and the popover attribute.` | 4.1.2 | The id is missing, outside the host, or not a popover. |
+| `The trigger with commandfor="account" needs command="toggle-popover", so it opens and closes the menu.` | 4.1.2 | A trigger has another `command`, or none. |
+| `Move the popover id="theme" to right after the button that opens it.` | None | Something sits between a trigger and its popover. |
+| `The trigger has both aria-label and aria-labelledby. Keep one of them.` | 4.1.2 | Both attributes on a trigger. |
+| `The trigger has both text and aria-label. Keep one: aria-label replaces the visible text for screen readers.` | 2.5.3 | Text plus `aria-label`, or plus an `aria-labelledby` pointing elsewhere. |
+| `The trigger has aria-labelledby="menu-label", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | No element has that id. |
+| `The trigger has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | No text and no label. |
+| `The trigger is named "image" by its text, which says nothing. Write a name that says what it is for.` | 4.1.2 | Placeholder text or `aria-label`. |
+| `A popover has no trigger, so it can never open. Put a <button commandfor="its-id" command="toggle-popover"> right before it.` | 2.1.1 | No trigger opens a popover. |
+| `A menu needs a <div focusgroup="menu nomemory"> directly inside its popover, around the items.` | 1.3.1 | A menu popover without a `[focusgroup~="menu"]` child. |
+| `A menu has no items. Put <button> elements directly inside its <div focusgroup="menu nomemory">.` | 1.3.1 | No `<button>` directly inside the focusgroup. |
+| `Menu items must be <button> elements, so Enter and Space activate them. Replace the <div>.` | 2.1.1 | A focusgroup child that is not a `<button>`, an `<hr>` or a submenu popover. |
 
-<Do title="Use disabled items to signal unavailable actions">
-```tsx
-<DropdownMenu.Item onSelect={archive} disabled>Archive (unavailable)</DropdownMenu.Item>
-```
-</Do>
+</Reference>
 
-## Don't
-
-<Dont title="Render a trigger with no accessible name">
-```tsx
-<DropdownMenu.Trigger />  {/* compile error */}
-<DropdownMenu.Trigger>{""}</DropdownMenu.Trigger>  {/* compile error */}
-```
-
-Both are TypeScript compile errors.
-</Dont>
-
-<Dont title="Omit onSelect">
-```tsx
-<DropdownMenu.Item>Profile</DropdownMenu.Item>  {/* compile error */}
-```
-
-`onSelect` is required. An item without an action has no purpose in a menu.
-</Dont>
-
-<Dont title="Render an empty Content">
-```tsx
-<DropdownMenu.Content>{false}</DropdownMenu.Content>
-```
-
-This fires a dev overlay with WCAG 1.3.1.
-</Dont>
+</PageTab>
+</PageTabs>

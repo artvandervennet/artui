@@ -1,6 +1,7 @@
 import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
 import Link from 'next/link';
 
+import { FrameworkSelect } from '@/components/framework-select';
 import { GessoElements } from '@/components/gesso-elements';
 
 const GITHUB_URL = 'https://github.com/artvandervennet/artui';
@@ -20,7 +21,11 @@ export default function HomePage() {
         <a href="#contract">The contract</a>
         <a href="#distribution">Distribution</a>
         <a href="#limits">What it is not</a>
-        <span slot="actions" className="header-switch">
+        <span slot="actions" className="header-switch header-framework">
+          <FrameworkSelect />
+        </span>
+        {/* fold: on a small screen the switch goes into the menu, so the framework menu fits the bar. */}
+        <span slot="actions" className="header-switch" fold="">
           <ThemeSwitch />
         </span>
         <art-button slot="actions" size="s">
@@ -42,8 +47,10 @@ export default function HomePage() {
               .
             </p>
             <p className="lead">
-              Accessibility-first React components that refuse to render inaccessibly. Copied into
-              your repo, not installed from npm.
+              Accessibility-first components, built as custom elements for plain HTML, React, Vue,
+              Svelte and Angular. In React and Vue, a missing alt text or heading level does not
+              compile. In every framework, the element turns red in development when its markup is
+              wrong. Copied into your repo, not installed from npm.
             </p>
             <div className="actions">
               <art-button size="l">
@@ -94,19 +101,20 @@ export default function HomePage() {
             <div className="section-body">
               <div className="card-grid">
                 <article className="card">
-                  <h3>Compile-time prevention</h3>
+                  <h3>Compile-time prevention, in React and Vue</h3>
                   <p>
-                    If a usage cannot be accessible, it must be a TypeScript error.{' '}
-                    <code>&lt;Image /&gt;</code> with no <code>alt</code> does not compile. An{' '}
-                    <code>Accordion.Trigger</code> with an empty label does not compile.
+                    In the typed React and Vue layers, a usage that cannot be accessible is a
+                    TypeScript error. <code>&lt;Image /&gt;</code> with no <code>alt</code> does not
+                    compile. An <code>Accordion</code> without a heading level does not compile.
                   </p>
                 </article>
                 <article className="card">
-                  <h3>Runtime fallback</h3>
+                  <h3>Development checks, in every framework</h3>
                   <p>
-                    Whatever the type system cannot express surfaces as a red development overlay
-                    and a <code>console.error</code>. Both layers are no-ops in production. Shipping
-                    is silent. Development is noisy on purpose.
+                    Each element checks its own markup in the browser. Misuse shows as a red
+                    development overlay and a <code>console.error</code> that names the WCAG
+                    criterion. In plain HTML, Svelte and Angular this is the only check. In
+                    production nothing is marked or logged. Development is noisy on purpose.
                   </p>
                 </article>
               </div>
@@ -176,8 +184,8 @@ export default function HomePage() {
                 <li>
                   <strong>Not a replacement for testing.</strong>
                   <p>
-                    Type-level enforcement catches the static mistakes; manual screen-reader testing
-                    and automated axe runs catch the rest.
+                    The types and the development checks catch the mistakes they can see; manual
+                    screen-reader testing and automated axe runs catch the rest.
                   </p>
                 </li>
                 <li>
@@ -199,7 +207,7 @@ export default function HomePage() {
       <footer className="band page-footer" data-paint="deep">
         <div className="inner">
           <div>
-            <p>Built for accessibility-first React.</p>
+            <p>Accessible custom elements for HTML, React, Vue, Svelte and Angular.</p>
             <nav aria-label="Footer">
               <ul>
                 <li>

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Accessibility-first React component library",
+  "description": "Accessibility-first components built as custom elements, for plain HTML, React, Vue, Svelte and Angular",
   "license": "MIT",
   "packageManager": "pnpm@10.19.0",
   "engines": {
@@ -26,7 +26,7 @@
     "pre-commit": "node_modules/.bin/lint-staged && node_modules/.bin/biome check --staged --write --no-errors-on-unmatched"
   },
   "lint-staged": {
-    "registry/**/*.{ts,tsx,mjs}": "sh -c 'pnpm --filter @artui/registry run lint' --"
+    "registry/**/*.{ts,tsx,mjs,vue}": "sh -c 'pnpm --filter @artui/registry run lint' --"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

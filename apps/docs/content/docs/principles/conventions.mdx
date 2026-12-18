@@ -1,28 +1,31 @@
 ---
 title: Conventions
-description: The structural, export, and theming conventions every Artui component follows, so the pattern is predictable once you have seen it in one component.
+description: The file, element and export conventions every Artui component follows.
 ---
 
-## Compound component structure
+## Files
 
-Every multi-part component is a single self-contained file. `accordion.tsx` contains the root, `Item`, `Header`, `Trigger`, and `Panel`. Nothing is split across files, and nothing is imported from another component.
+- `<name>-element.ts` and `<name>.css`: the custom element, in every project
+- `react/<name>.tsx`: the React layer
+- `vue/`: the Vue layer, one `.vue` file per part
+- `lib/`: shared code. No component imports another.
 
-The public API is a namespace export through `Object.assign`:
+## Elements
+
+- Tag names start with `artui-`, such as `<artui-accordion>`.
+- Attributes go in, events come out. No attribute takes an object or an array: the slider takes `value="20 80"`.
+- Where a native element fires the event, such as `toggle`, `close`, `input` or `change`, Artui uses it. Custom events start with `artui-`, such as `artui-change`, and bubble across shadow roots.
+- Your markup stays in the page. Nodes the element adds, such as the slider track, go in its shadow root.
+- Importing an element file twice registers the tag once.
+- On the server, importing an element file defines nothing and throws nothing.
+
+## Framework layers
+
+<Only framework="react">
+One named import. Reach the parts with dot notation. A part outside its parent throws, such as `[artui] <Accordion.Header> must be rendered inside <Accordion>.`
 
 ```tsx
-// From accordion.tsx
-export const Accordion = Object.assign(AccordionRoot, {
-  Item: AccordionItem,
-  Header: AccordionHeader,
-  Trigger: AccordionTrigger,
-  Panel: AccordionPanel,
-});
-```
-
-This gives consumers a single named import with dot-notation access to every sub-component:
-
-```tsx
-import { Accordion } from '@/components/accordion';
+import { Accordion } from '@/components/ui/react/accordion';
 
 <Accordion headingLevel={3}>
   <Accordion.Item value="shipping">
@@ -35,76 +38,43 @@ import { Accordion } from '@/components/accordion';
   </Accordion.Item>
 </Accordion>
 ```
+</Only>
 
-## Root context
+<Only framework="vue">
+One default import per part. A part outside its parent throws, such as `[artui] <AccordionHeader> must be rendered inside <Accordion>.`
 
-Each compound component's root creates a React context that carries shared state downward. Child components read from it through a hook that throws a descriptive error if it is called outside the correct parent:
+```vue title="Faq.vue"
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
 
-```tsx
-// Pattern used in accordion.tsx and dialog.tsx
-function useRoot(componentName: string): RootCtx {
-  const ctx = useContext(RootContext);
-  if (!ctx) {
-    throw new Error(
-      `[artui] <Accordion.${componentName}> must be rendered inside <Accordion>.`,
-    );
-  }
-  return ctx;
-}
+<template>
+  <Accordion :heading-level="3">
+    <AccordionItem value="shipping">
+      <AccordionHeader>
+        <AccordionTrigger>Shipping and delivery</AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel>
+        <p>Orders ship within 2 business days.</p>
+      </AccordionPanel>
+    </AccordionItem>
+  </Accordion>
+</template>
 ```
+</Only>
 
-The error message names both the child and the required parent, so the console output is actionable without reading source.
+<Only framework="html svelte angular">
+Write the element markup directly. Each component page shows it.
+</Only>
 
-## Child registration
+## Exports
 
-When a child component needs to signal its presence to the root (so the root can detect an empty accordion, or count items to decide whether panels get `role="region"`), it registers itself in a `useEffect` that calls a stable `registerItem` callback from the root context. The callback returns a cleanup function that deregisters on unmount.
-
-```tsx
-// Pattern used in accordion.tsx
-useEffect(() => {
-  return registerItem(value);
-}, [registerItem, value]);
-```
-
-This keeps registration in step with the commit phase and avoids imperative ref forwarding.
+Every `.ts` and `.tsx` file uses named exports. Vue single-file components are the exception: Vue gives each a default export.
 
 ## Theming
 
-Registry components do not use Tailwind. They ship plain CSS that reads from a set of CSS custom properties defined in `registry/styles/artui-tokens.css`:
-
-```css
-:root {
-  --artui-bg:       hsl(0 0% 100%);
-  --artui-fg:       hsl(0 0% 3.9%);
-  --artui-border:   hsl(0 0% 87%);
-  --artui-accent:   oklch(0.58 0.13 200);
-  --artui-radius:   6px;
-  /* ... */
-}
-
-.dark {
-  --artui-bg:     hsl(0 0% 9%);
-  --artui-accent: oklch(0.78 0.12 200);
-  /* ... */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --artui-bg:     hsl(0 0% 9%);
-    --artui-accent: oklch(0.78 0.12 200);
-    /* ... */
-  }
-}
-```
-
-Dark mode runs through both a `.dark` class, for explicit theme switching, and `prefers-color-scheme: dark`, for users who have not set a preference. Overriding a token is a one-line CSS change at the `:root` level, with no component file to touch.
-
-Motion and colour scheme are respected by the component CSS as well: transitions sit inside `@media (prefers-reduced-motion: no-preference)` blocks, and semantic colour tokens shift automatically in dark mode.
-
-## Named exports only
-
-Every component and type is a named export. The registry has no default exports. This follows `code-quality.md` and avoids the ambiguity that shows up when consumers rename a default import.
-
-## Dev guards
-
-Runtime violation detection sits behind `process.env.NODE_ENV !== 'production'` guards, both at the module level and inside `withErrorOverlay()`. Bundlers (Vite, webpack, Next.js) replace `process.env.NODE_ENV` statically at build time, so dead-code elimination removes every dev-only branch from production bundles on its own.
+Components use plain CSS that reads `--artui-*` custom properties, with no Tailwind. See [Theme](/docs/how-to/theme).

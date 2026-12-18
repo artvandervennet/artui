@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "components/**/*.vue",
+    "tests/**/*.test-types.vue",
+    "tests/**/*.strict-types.vue",
+    "css.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ],
+  "vueCompilerOptions": {
+    "strictTemplates": true
+  }
+}

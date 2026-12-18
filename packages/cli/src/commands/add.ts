@@ -5,12 +5,14 @@ import type { Command } from 'commander';
 
 import { type ArtuiConfig, readConfig } from '../lib/config.js';
 import { rewriteImports, route } from '../lib/file-router.js';
+import { DEFAULT_FRAMEWORK } from '../lib/framework.js';
 import { log } from '../lib/log.js';
 import {
   assertVersionMatch,
   findComponent,
   loadRegistry,
   resolveRegistryUrl,
+  selectFiles,
 } from '../lib/registry.js';
 import { runInit } from './init.js';
 
@@ -52,7 +54,7 @@ export function registerAdd(program: Command): void {
 
       log.info(`Adding ${component.name}`);
 
-      for (const file of component.fileContents) {
+      for (const file of selectFiles(component, config.framework ?? DEFAULT_FRAMEWORK)) {
         const { outPath, destRelative } = route(file.path, cwd, config);
         const content = rewriteImports(file.content, file.path, config);
 

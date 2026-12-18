@@ -1,10 +1,11 @@
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Command } from 'commander';
 import prompts from 'prompts';
 
 import { type ArtuiConfig, CONFIG_FILE, DEFAULT_CONFIG, writeConfig } from '../lib/config.js';
+import { detectFramework, type Framework } from '../lib/framework.js';
 import { log } from '../lib/log.js';
 
 export interface InitOptions {
@@ -14,10 +15,12 @@ export interface InitOptions {
 
 export async function runInit(cwd: string, options: InitOptions = {}): Promise<ArtuiConfig> {
   let config: ArtuiConfig;
+  const framework = await readFramework(cwd);
 
   if (options.yes) {
     config = {
       ...DEFAULT_CONFIG,
+      framework,
       ...(options.registry ? { registry: options.registry } : {}),
     };
   } else {
@@ -68,6 +71,7 @@ export async function runInit(cwd: string, options: InitOptions = {}): Promise<A
       $schema: DEFAULT_CONFIG.$schema,
       registry: answers.registry as string,
       ...(pinned ? { version: pinned } : {}),
+      framework,
       paths: {
         components: answers.components as string,
         lib: answers.lib as string,
@@ -80,6 +84,15 @@ export async function runInit(cwd: string, options: InitOptions = {}): Promise<A
   const path = await writeConfig(config, cwd);
   log.success(`Wrote ${path}`);
   return config;
+}
+
+async function readFramework(cwd: string): Promise<Framework> {
+  try {
+    return detectFramework(JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8')));
+  } catch {
+    // No readable package.json: a plain HTML project.
+    return 'html';
+  }
 }
 
 export function registerInit(program: Command): void {

@@ -1,9 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 
+import type { Framework } from './framework.js';
+
 export interface RegistryFile {
   path: string;
   content: string;
+  /** Present on files that are only for projects using this framework. */
+  framework?: Framework;
 }
 
 export interface RegistryComponent {
@@ -70,11 +74,24 @@ export function assertVersionMatch(registry: Registry, pinned: string | undefine
 }
 
 export function findComponent(registry: Registry, name: string): RegistryComponent {
-  const lower = name.toLowerCase();
-  const match = registry.components.find((c) => c.name.toLowerCase() === lower);
+  const key = toLookupKey(name);
+  const match = registry.components.find((c) => toLookupKey(c.name) === key);
   if (!match) {
     const available = registry.components.map((c) => c.name).join(', ');
     throw new Error(`Component "${name}" not in registry. Available: ${available}`);
   }
   return match;
+}
+
+// The registry names components in PascalCase (`DropdownMenu`); the docs and
+// the file names use kebab-case (`dropdown-menu`). Both must find it.
+function toLookupKey(name: string): string {
+  return name.toLowerCase().replaceAll('-', '');
+}
+
+/** The files a project on `framework` receives: shared ones plus its own layer. */
+export function selectFiles(component: RegistryComponent, framework: Framework): RegistryFile[] {
+  return component.fileContents.filter(
+    (file) => file.framework === undefined || file.framework === framework,
+  );
 }

@@ -13,9 +13,10 @@ interface Routed {
  * Maps a registry-source path to a destination path inside the consumer
  * project, based on the consumer's `components.json` paths config.
  *
- *   components/image/image.tsx → <paths.components>/image.tsx
- *   lib/a11y-types.ts          → <paths.lib>/a11y-types.ts
- *   hooks/use-x.ts             → <paths.hooks>/use-x.ts
+ *   components/image/image-element.ts → <paths.components>/image-element.ts
+ *   components/image/react/image.tsx  → <paths.components>/react/image.tsx
+ *   lib/a11y-types.ts                 → <paths.lib>/a11y-types.ts
+ *   hooks/use-x.ts                    → <paths.hooks>/use-x.ts
  */
 export function route(registryPath: string, cwd: string, config: ArtuiConfig): Routed {
   const normalized = registryPath.replace(/\\/g, '/');
@@ -41,10 +42,11 @@ export function route(registryPath: string, cwd: string, config: ArtuiConfig): R
 
 /**
  * Rewrites relative imports inside a copied file. The registry source uses
- * `../../lib/X` and `../../hooks/X` (relative to a component file two levels
- * deep). After routing, the destination structure differs — the consumer's
- * lib/ and components/ paths are independent. Recompute the relative import
- * so the file actually resolves in the new location.
+ * `../../lib/X` and `../../hooks/X` in an element file, and one `../` more in
+ * a file of its `react/` or `vue/` folder. After routing, the destination
+ * structure differs — the consumer's lib/ and components/ paths are
+ * independent. Recompute the relative import so the file actually resolves
+ * in the new location.
  */
 export function rewriteImports(
   content: string,

@@ -3,17 +3,24 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Accordion",
   description:
-    "Accessible accordion built on native <details> / <summary>. Supports single-expand and multi-expand modes, controlled and uncontrolled state, keyboard navigation (ArrowDown/Up/Home/End), focus management into panels on expand, and compile-time enforcement of accessible trigger names.",
+    "The <artui-accordion> custom element turns headings and panels into an accordion. Each item is a real heading with a button inside it, followed by its panel, so screen reader users can move between items by heading. The button runs the --toggle command on its panel. The element hides closed panels with hidden=\"until-found\", so find-in-page still finds their text, and keeps aria-expanded on each button in step. It adds single- and multi-expand modes and disabled items. The arrow keys stay with the browser, which scrolls the page with them. In React and Vue a missing heading level is a compile error, and React also rejects a trigger without a name; in development the element reports broken markup in every framework.",
   status: "stable",
-  files: ["accordion.tsx", "accordion.css"],
-  registryDependencies: ["lib/a11y-types.ts", "lib/dev-overlay.tsx"],
+  files: ["accordion-element.ts", "accordion.css"],
+  frameworks: {
+    react: { files: ["react/accordion.tsx"], registryDependencies: ["lib/use-element-event.ts", "lib/use-required-context.ts"] },
+    vue: {
+      files: ["vue/accordion-header.vue", "vue/accordion-item.vue", "vue/accordion-panel.vue", "vue/accordion-trigger.vue", "vue/accordion.vue"],
+      registryDependencies: ["lib/vue/use-required-inject.ts"],
+    },
+  },
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/wcag.ts"],
   props: [
     {
       name: "headingLevel",
       type: "2 | 3 | 4 | 5 | 6",
       required: true,
       description:
-        "Heading level rendered by every Accordion.Header. Required: no default, so authors must pick a level that fits the document outline.",
+        "Heading tag each Accordion.Header renders.",
     },
     {
       name: "type",
@@ -21,82 +28,106 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: '"single"',
       description:
-        'Controls whether at most one item can be open ("single") or multiple items can be open simultaneously ("multiple").',
+        "At most one open item (\"single\") or any number (\"multiple\").",
     },
     {
       name: "value",
       type: "string | string[]",
       required: false,
       description:
-        "Controlled open value. String for single mode, string[] for multiple. Pair with onValueChange.",
+        "Open values: a string, or a string[] in multiple mode.",
     },
     {
       name: "defaultValue",
       type: "string | string[]",
       required: false,
-      description: "Uncontrolled initial open value.",
+      description: "Items open at first render, also in the server HTML.",
     },
     {
       name: "onValueChange",
       type: "((value: string) => void) | ((value: string[]) => void)",
       required: false,
       description:
-        "Called when the open state changes from a user interaction. Required when value is provided.",
+        "Runs when the user toggles an item; not on close in single mode.",
     },
     {
       name: "children",
       type: "ReactNode",
       required: true,
       description:
-        "One or more Accordion.Item elements. A dev overlay fires when no Items are rendered.",
+        "One or more Accordion.Item elements.",
     },
     {
       name: "className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the accordion root.",
+      description: "Class on the <artui-accordion> element.",
     },
     {
       name: "Item.value",
       type: "string",
       required: true,
       description:
-        "Stable identifier for this item. Must be unique within the accordion; a dev overlay fires on duplicate values.",
+        "Unique identifier without spaces, written to data-value on the panel.",
     },
     {
       name: "Item.disabled",
       type: "boolean",
       required: false,
       description:
-        "Marks the item non-interactive. The summary receives aria-disabled=true and is excluded from Arrow-key navigation.",
+        "The item cannot be opened or closed; its button stays focusable.",
     },
     {
       name: "Item.children",
       type: "ReactNode",
       required: true,
       description:
-        "Must contain exactly one Accordion.Header (with Accordion.Trigger inside) and one Accordion.Panel.",
+        "One Accordion.Header and one Accordion.Panel; renders no element itself.",
+    },
+    {
+      name: "Item.className",
+      type: "string",
+      required: false,
+      description: "Class on both the item's heading and its panel.",
+    },
+    {
+      name: "Header.children",
+      type: "ReactNode",
+      required: true,
+      description: "One Accordion.Trigger; renders the heading that headingLevel sets.",
+    },
+    {
+      name: "Header.className",
+      type: "string",
+      required: false,
+      description: "Class on the heading.",
     },
     {
       name: "Trigger.children",
       type: "AccessibleText",
       required: false,
       description:
-        "Visible label text for the trigger. Exactly one of children, aria-label, or aria-labelledby is required: compile error otherwise.",
+        "Title text; exactly one of children, aria-label or aria-labelledby.",
     },
     {
       name: "Trigger.aria-label",
       type: "AccessibleText",
       required: false,
       description:
-        "Invisible label for icon-only triggers. Mutually exclusive with children and aria-labelledby.",
+        "Name without visible text; excludes children and aria-labelledby.",
     },
     {
       name: "Trigger.aria-labelledby",
       type: "string",
       required: false,
       description:
-        "ID of an external label element. Mutually exclusive with children and aria-label.",
+        "Id of the element that names it; excludes children and aria-label.",
+    },
+    {
+      name: "Trigger.className",
+      type: "string",
+      required: false,
+      description: "Class on the button.",
     },
     {
       name: "Panel.children",
@@ -108,49 +139,44 @@ export const meta: ComponentMeta = {
       name: "Panel.className",
       type: "string",
       required: false,
-      description: "Additional CSS class applied to the panel element.",
+      description: "Class on the panel <div>.",
     },
   ],
   accessibility: [
     {
       wcag: "1.3.1",
       description:
-        "Built on native <details> / <summary>: the trigger-to-panel relationship is implicit in the DOM and communicated to assistive technology without aria-controls. aria-controls is also set explicitly as a defensive measure for older AT.",
-    },
-    {
-      wcag: "1.3.3",
-      description:
-        "The expand/collapse indicator is a custom chevron rendered with aria-hidden=true. The UA disclosure marker is suppressed via CSS so it does not create a duplicate or confusing indicator.",
+        "Each title is a real heading with the button inside, and the panel follows it. Not <details>: JAWS and TalkBack drop a heading inside <summary>.",
     },
     {
       wcag: "2.1.1",
       description:
-        "Enter and Space toggle the disclosure natively. ArrowDown/Up/Home/End navigate between summaries without toggling (APG accordion keyboard contract). Disabled items are excluded from Arrow-key navigation.",
+        "Triggers are native buttons: Enter and Space toggle, Tab moves on. Arrow keys stay with the browser, which scrolls long panels.",
     },
     {
       wcag: "2.4.3",
       description:
-        "On a user-initiated expand (click or Enter/Space), focus moves into the panel so screen reader users hear the newly revealed content immediately. Programmatic opens (controlled value changes) do not move focus.",
+        "Opening an item leaves focus on its button; the panel comes next in reading order.",
     },
     {
       wcag: "2.4.7",
       description:
-        "Focus indicators use outline (not box-shadow) to remain visible in Windows High Contrast Mode.",
+        "A focused button shows an outline, so it stays visible in forced colours.",
     },
     {
       wcag: "2.5.5",
       description:
-        "The summary element has a minimum 44px block-size and is full-width, providing a 44×44 CSS px touch target.",
+        "Each button is at least 44px tall and spans the full width of the accordion.",
     },
     {
       wcag: "2.4.10",
       description:
-        "Each item's trigger is wrapped in a real heading (h2–h6). headingLevel is required on the root with no default to force authors to choose a level that fits the page outline.",
+        "React and Vue require a heading level from 2 to 6. The element reports mixed levels and buttons outside a heading.",
     },
     {
       wcag: "4.1.2",
       description:
-        "The summary carries aria-expanded (mirrors the open attribute for older AT) and aria-controls. Accessible names on Accordion.Trigger are enforced at compile time via AccessibleNameProps. Dev overlays fire for missing triggers, missing panels, duplicate values, and empty accordions.",
+        "Buttons carry aria-expanded, or aria-disabled=\"true\" and stay focusable. React rejects a trigger with no name or two; the element reports empty and placeholder names.",
     },
   ],
   examples: [
@@ -171,7 +197,7 @@ export const meta: ComponentMeta = {
       <Accordion.Trigger>How do I use this?</Accordion.Trigger>
     </Accordion.Header>
     <Accordion.Panel>
-      <p>Click any section header to expand it.</p>
+      <p>Click any item title to open it.</p>
     </Accordion.Panel>
   </Accordion.Item>
 </Accordion>`,
@@ -210,7 +236,7 @@ export const meta: ComponentMeta = {
     },
     {
       name: "With disabled item",
-      description: "A disabled item is excluded from keyboard navigation.",
+      description: "A disabled item cannot be opened. It stays in the Tab order, and screen readers announce it as unavailable.",
       code: `<Accordion headingLevel={3}>
   <Accordion.Item value="a">
     <Accordion.Header>
@@ -226,28 +252,102 @@ export const meta: ComponentMeta = {
   </Accordion.Item>
 </Accordion>`,
     },
+    {
+      name: "Vue",
+      description:
+        "Import the five parts from the Vue layer files the CLI writes, one file per part; accordion.vue imports the element. Bind the open items with v-model: a string, or a string[] with type=\"multiple\". vue-tsc rejects a missing or out-of-range heading-level and a list in single mode. No isCustomElement setting is needed.",
+      code: `<script setup lang="ts">
+import { ref } from 'vue';
+
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+
+const open = ref('shipping');
+</script>
+
+<template>
+  <Accordion v-model="open" :heading-level="3">
+    <AccordionItem value="shipping">
+      <AccordionHeader>
+        <AccordionTrigger>Shipping and delivery</AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel>
+        <p>Orders ship within 2 business days.</p>
+      </AccordionPanel>
+    </AccordionItem>
+    <AccordionItem value="returns">
+      <AccordionHeader>
+        <AccordionTrigger>Returns and refunds</AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel>
+        <p>Return any item within 30 days of delivery for a full refund.</p>
+      </AccordionPanel>
+    </AccordionItem>
+  </Accordion>
+</template>`,
+    },
+    {
+      name: "Plain HTML",
+      description:
+        "Write the headings and panels yourself and import accordion-element.ts once in your bundle. The same markup works in Svelte and Angular templates. Host attributes: type (single or multiple, default single) and value (space-separated data-values to open). Each item is a heading holding a <button type=\"button\" commandfor=\"panel-id\" command=\"--toggle\">, followed by the panel, which needs an id and a data-value (unique, no spaces). aria-expanded=\"true\" on a button opens its item from the start; aria-disabled=\"true\" disables it. Every other item closes when the script runs. The host fires artui-change with detail.value (the open data-values) when the user opens or closes an item.",
+      code: `<artui-accordion>
+  <h3>
+    <button type="button" commandfor="shipping-panel" command="--toggle" aria-expanded="true">Shipping and delivery</button>
+  </h3>
+  <div id="shipping-panel" data-value="shipping">
+    <p>Orders ship within 2 business days.</p>
+  </div>
+  <h3>
+    <button type="button" commandfor="returns-panel" command="--toggle">Returns and refunds</button>
+  </h3>
+  <div id="returns-panel" data-value="returns" hidden="until-found">
+    <p>Return any item within 30 days of delivery for a full refund.</p>
+  </div>
+</artui-accordion>`,
+    },
   ],
   related: ["Dialog", "DropdownMenu"],
   donts: [
     {
       code: `<Accordion.Trigger>{""}</Accordion.Trigger>`,
       reason:
-        "Empty string is not an accessible name. Compile error: AccessibleText rejects placeholder values.",
+        "An empty button has no accessible name. This compiles; in development the element reports it.",
     },
     {
       code: `<Accordion.Trigger>image</Accordion.Trigger>`,
       reason:
-        "Placeholder strings like 'image' are not accessible names. Compile error.",
+        "Placeholder text such as 'image' does not say what the item holds. This compiles; in development the element reports it.",
     },
     {
       code: `<Accordion.Item value="a"><Accordion.Panel>Panel only</Accordion.Panel></Accordion.Item>`,
       reason:
-        "Item without a Trigger. A dev overlay fires with the key Accordion:item-without-trigger.",
+        "Without Accordion.Header the panel has no heading before it. In development the element reports it.",
     },
     {
-      code: `<Accordion>{/* no items */}</Accordion>`,
+      code: `<artui-accordion>
+  <details data-value="shipping">
+    <summary><h3>Shipping and delivery</h3></summary>
+    <div><p>Orders ship within 2 business days.</p></div>
+  </details>
+</artui-accordion>`,
       reason:
-        "Accordion with no Items. A dev overlay fires with the key Accordion:empty.",
+        "JAWS and TalkBack expose a <summary> as a button and drop the heading inside it, so their users cannot move between items by heading. Write a heading with a button inside, followed by the panel. In development the element reports <details> items.",
+    },
+    {
+      code: `<artui-accordion>
+  <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
+  <div id="shipping-panel" data-value="shipping"><p>Orders ship within 2 business days.</p></div>
+</artui-accordion>`,
+      reason:
+        "Without a heading the item is missing from the page outline. Put the button inside an <h3>, or the level that fits the page. In development the element reports it.",
+    },
+    {
+      code: `<artui-accordion></artui-accordion>`,
+      reason:
+        "An accordion without items. In development the element reports it.",
     },
   ],
 };

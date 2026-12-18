@@ -45,8 +45,11 @@ pnpm --filter @artui/docs dev
 
 ## Adding a component
 
-1. Create `registry/components/<your-component>/` with the source `.tsx`
-   and a `meta.ts` matching the `ComponentMeta` shape.
+1. Create `registry/components/<your-component>/` with the element
+   (`<your-component>-element.ts`) and its CSS at the root, the React layer
+   in `react/`, the Vue layer in `vue/`, and a `meta.ts` matching the
+   `ComponentMeta` shape. Tests go in `registry/tests/<your-component>/`,
+   with the same `react/` and `vue/` subfolders.
 2. If you need new shared helpers (focus logic, ARIA wiring, keyboard
    handlers), add them under `registry/lib/` and list them as
    `registryDependencies` in your meta.

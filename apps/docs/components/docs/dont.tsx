@@ -3,7 +3,24 @@ import type { ReactNode } from 'react';
 export function Dont({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="not-prose my-5">
-      <p className="m-0 mb-2 text-sm font-medium text-fd-foreground">{title}</p>
+      <p className="m-0 mb-2 flex items-baseline gap-2 text-sm font-medium text-fd-foreground">
+        {/* A word and a mark, not colour alone: Do and Don't blocks sit in one list. */}
+        <span className="inline-flex shrink-0 items-center gap-1 text-fd-error">
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="m4 4 8 8M12 4l-8 8" strokeLinecap="round" />
+          </svg>
+          Don’t
+        </span>
+        {title}
+      </p>
       <div className="[&_pre]:my-0">{children}</div>
     </section>
   );

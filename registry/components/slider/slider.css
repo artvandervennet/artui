@@ -6,234 +6,313 @@
   --artui-slider-vertical-length: 200px;
 }
 
-.artui-slider {
-  display: inline-flex;
+/* One row of min label, track and max label. The second selector outranks
+ * the dev overlay's `display: inline-block`, so a reported slider keeps its
+ * layout under the overlay. */
+artui-slider,
+artui-slider[data-artui-error] {
+  display: inline-grid;
+  grid-template-areas: "min track max";
   align-items: center;
   position: relative;
+  /* The inputs are stacked with z-index; keep that inside the slider. */
+  isolation: isolate;
   touch-action: none;
   user-select: none;
   color: inherit;
-
-  &[data-orientation="horizontal"] {
-    width: var(--artui-slider-length);
-    height: var(--artui-slider-thumb-hit-size);
-  }
-
-  &[data-orientation="vertical"] {
-    flex-direction: column;
-    width: var(--artui-slider-thumb-hit-size);
-    height: var(--artui-slider-vertical-length);
-  }
-
-  &[data-disabled="true"] {
-    opacity: var(--artui-disabled-opacity);
-    cursor: not-allowed;
-  }
 }
 
-.artui-slider-track {
-  position: relative;
-  flex: 1;
-  align-self: stretch;
-  display: flex;
+artui-slider[hidden] {
+  display: none;
+}
+
+/* A vertical writing mode turns the native range input, and the grid above,
+ * on their side; `rtl` puts the minimum at the bottom. */
+artui-slider[orientation="vertical"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+artui-slider::part(track) {
+  grid-area: track;
+  display: grid;
+  grid-template-areas: "track";
   align-items: center;
-  cursor: pointer;
-
-  [data-orientation="horizontal"] & {
-    height: var(--artui-slider-track-size);
-    border-radius: calc(var(--artui-slider-track-size) / 2);
-    background: color-mix(in srgb, currentColor 18%, transparent);
-  }
-
-  [data-orientation="vertical"] & {
-    width: var(--artui-slider-track-size);
-    border-radius: calc(var(--artui-slider-track-size) / 2);
-    background: color-mix(in srgb, currentColor 18%, transparent);
-    flex-direction: column;
-  }
-
-  [data-disabled="true"] & {
-    cursor: not-allowed;
-  }
-}
-
-.artui-slider-fill {
-  position: absolute;
-  background: currentColor;
-  border-radius: inherit;
-  pointer-events: none;
-
-  [data-orientation="horizontal"] & {
-    top: 0;
-    height: 100%;
-  }
-
-  [data-orientation="vertical"] & {
-    left: 0;
-    width: 100%;
-  }
-}
-
-.artui-slider-thumb {
-  position: absolute;
-  /* Visual disc sized by --artui-slider-thumb-size; hit area expanded to 44px
-   * via padding so WCAG 2.5.5 (44×44 minimum) is met without a visible 44px disc. */
-  width: var(--artui-slider-thumb-size);
-  height: var(--artui-slider-thumb-size);
-  margin: 0;
-  padding: 0;
-  background: var(--artui-bg);
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  box-shadow: none;
-  cursor: grab;
-  /* Translate the center of the thumb to its percentage position. */
-  transform: translate(-50%, -50%);
-  top: 50%;
-  z-index: 1;
-
-  [data-orientation="vertical"] & {
-    transform: translate(-50%, 50%);
-    left: 50%;
-    top: unset;
-  }
-
-  &:focus-visible {
-    outline: var(--artui-focus-ring);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  /* Expanded hit area (WCAG 2.5.8: 24px minimum, recommended 44px). */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: calc((var(--artui-slider-thumb-hit-size) - var(--artui-slider-thumb-size)) / -2);
-  }
-}
-
-/* When two thumbs overlap, the second one should appear on top on hover/focus. */
-.artui-slider-thumb:hover,
-.artui-slider-thumb:focus-visible {
-  z-index: 2;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .artui-slider-fill {
-    transition:
-      left 60ms linear,
-      width 60ms linear,
-      bottom 60ms linear,
-      height 60ms linear;
-  }
-
-  .artui-slider-thumb {
-    transition: left 60ms linear, bottom 60ms linear;
-  }
+  position: relative;
 }
 
 /* ---------------------------------------------------------------------------
- * showValues: bound labels and thumb value bubble
- * Activated via data-show-values="true" on the root; no change when absent.
- * All visible text is aria-hidden so screen readers use aria-valuenow/text.
- * --------------------------------------------------------------------------- */
+ * The native inputs. The thumb box is the 44px touch target; the visible disc
+ * is the content box inside a transparent border.
+ * ------------------------------------------------------------------------- */
 
-/* With showValues on, the inline min/max bound labels are flex siblings of the
- * track. If the root keeps its fixed main-axis size, those labels steal space
- * from the flex:1 track and shrink it. Instead, let the container size to
- * content and pin the track to the configured length, so the track renders
- * identically whether showValues is on or off and the labels grow the
- * container outward. */
-.artui-slider[data-show-values="true"][data-orientation="horizontal"] {
-  width: auto;
-
-  & .artui-slider-track {
-    flex: none;
-    width: var(--artui-slider-length);
-  }
-}
-
-.artui-slider[data-show-values="true"][data-orientation="vertical"] {
-  height: auto;
-
-  & .artui-slider-track {
-    flex: none;
-    height: var(--artui-slider-vertical-length);
-  }
-}
-
-/* Shared label base */
-.artui-slider-min,
-.artui-slider-max {
-  font-size: 0.75em;
-  line-height: 1;
-  color: color-mix(in srgb, currentColor 55%, transparent);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-
-  [data-orientation="horizontal"] & {
-    align-self: center;
-  }
-
-  [data-orientation="vertical"] & {
-    /* Center the label horizontally relative to the track width */
-    text-align: center;
-    width: var(--artui-slider-thumb-hit-size);
-  }
-}
-
-/* Thumb value bubble: absolutely positioned, tracks the thumb's percent */
-.artui-slider-value {
-  position: absolute;
-  font-size: 0.75em;
-  line-height: 1;
-  /* Accent color matches the fill and thumb border */
-  color: var(--artui-accent, currentColor);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
+artui-slider > input[type="range"] {
+  grid-area: track;
+  position: relative;
   z-index: 2;
+  box-sizing: border-box;
+  inline-size: calc(var(--artui-slider-length) + var(--artui-slider-thumb-hit-size));
+  block-size: var(--artui-slider-thumb-hit-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
 
-  [data-orientation="horizontal"] & {
-    /* left is set by inline style; center over thumb, place above track.
-     * Offset clears the thumb disc (measured from the thin track edge, so add
-     * half the thumb size plus a gap) instead of nearly overlapping it. */
-    transform: translateX(-50%);
-    bottom: calc(100% + var(--artui-slider-thumb-size) / 2 + 0.4em);
-    top: unset;
-  }
+artui-slider[orientation="vertical"] > input[type="range"] {
+  inline-size: calc(var(--artui-slider-vertical-length) + var(--artui-slider-thumb-hit-size));
+}
 
-  [data-orientation="vertical"] & {
-    /* bottom is set by inline style; center beside thumb, place to the right.
-     * Offset clears the thumb disc (see horizontal note). */
-    transform: translateY(50%);
-    left: calc(100% + var(--artui-slider-thumb-size) / 2 + 0.4em);
-    right: unset;
-  }
+/* Two thumbs stacked at the maximum can only be pulled apart from the first
+ * one, so it goes on top once it sits in the upper half of the track. */
+artui-slider > input[type="range"]:first-of-type {
+  z-index: calc(1 + 2 * round(down, var(--artui-slider-start, 0) * 2, 1));
+}
+
+artui-slider > input[type="range"]:focus-visible {
+  z-index: 6;
+  /* The ring is drawn around the focused thumb instead, so it's clear which
+   * of two thumbs has focus. */
+  outline: none;
+}
+
+/* Overlapping range inputs only take the pointer on their thumbs. */
+artui-slider:has(> input[type="range"] ~ input[type="range"]) > input[type="range"] {
+  pointer-events: none;
+}
+
+/* Vendor pseudo-elements stay in separate rules: a browser drops a whole
+ * rule that names one it doesn't know. */
+artui-slider > input[type="range"]::-webkit-slider-runnable-track {
+  block-size: var(--artui-slider-track-size);
+  border-radius: calc(var(--artui-slider-track-size) / 2);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+artui-slider > input[type="range"]::-moz-range-track {
+  block-size: var(--artui-slider-track-size);
+  border-radius: calc(var(--artui-slider-track-size) / 2);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+artui-slider > input[type="range"]::-moz-range-progress {
+  background: none;
+}
+
+/* Once the element runs, the shadow rail and fill draw the track, so two
+ * stacked inputs never paint a track over each other's thumb. Before that,
+ * only the first input draws one. */
+artui-slider:defined > input[type="range"]::-webkit-slider-runnable-track,
+artui-slider > input[type="range"] ~ input[type="range"]::-webkit-slider-runnable-track {
+  background: none;
+}
+
+artui-slider:defined > input[type="range"]::-moz-range-track,
+artui-slider > input[type="range"] ~ input[type="range"]::-moz-range-track {
+  background: none;
+}
+
+artui-slider > input[type="range"]::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: var(--artui-slider-thumb-hit-size);
+  block-size: var(--artui-slider-thumb-hit-size);
+  /* WebKit doesn't centre the thumb on the track; Firefox does. */
+  margin-block-start: calc((var(--artui-slider-track-size) - var(--artui-slider-thumb-hit-size)) / 2);
+  border: calc((var(--artui-slider-thumb-hit-size) - var(--artui-slider-thumb-size)) / 2) solid transparent;
+  border-radius: 50%;
+  background: var(--artui-bg) content-box;
+  box-shadow: inset 0 0 0 2px currentColor;
+  cursor: grab;
+  pointer-events: auto;
+  appearance: none;
+}
+
+artui-slider > input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--artui-slider-thumb-hit-size);
+  block-size: var(--artui-slider-thumb-hit-size);
+  border: calc((var(--artui-slider-thumb-hit-size) - var(--artui-slider-thumb-size)) / 2) solid transparent;
+  border-radius: 50%;
+  background: var(--artui-bg) content-box;
+  box-shadow: inset 0 0 0 2px currentColor;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+/* The ring sits 2px outside the visible disc, inside the touch target. */
+artui-slider > input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: var(--artui-focus-ring);
+  outline-offset: calc((var(--artui-slider-thumb-size) - var(--artui-slider-thumb-hit-size)) / 2 + 2px);
+}
+
+artui-slider > input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: var(--artui-focus-ring);
+  outline-offset: calc((var(--artui-slider-thumb-size) - var(--artui-slider-thumb-hit-size)) / 2 + 2px);
+}
+
+artui-slider > input[type="range"]:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+artui-slider > input[type="range"]:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+
+artui-slider:has(> input[type="range"]:disabled) {
+  opacity: var(--artui-disabled-opacity);
+}
+
+artui-slider > input[type="range"]:disabled,
+artui-slider:has(> input[type="range"]:disabled)::part(track) {
+  cursor: not-allowed;
+}
+
+artui-slider > input[type="range"]:disabled::-webkit-slider-thumb {
+  cursor: not-allowed;
+}
+
+artui-slider > input[type="range"]:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+ * Rail and fill, drawn in the shadow root. A thumb's centre travels from half
+ * a touch target in from each end, so the rail spans exactly that stretch.
+ * ------------------------------------------------------------------------- */
+
+artui-slider::part(rail),
+artui-slider::part(fill) {
+  position: absolute;
+  inset-block: 0;
+  block-size: var(--artui-slider-track-size);
+  margin-block: auto;
+  border-radius: calc(var(--artui-slider-track-size) / 2);
+}
+
+artui-slider::part(rail) {
+  inset-inline: calc(var(--artui-slider-thumb-hit-size) / 2);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  cursor: pointer;
+}
+
+artui-slider::part(fill) {
+  inset-inline-start: calc(
+    var(--artui-slider-thumb-hit-size) / 2 + (100% - var(--artui-slider-thumb-hit-size)) * var(--artui-slider-start, 0)
+  );
+  inline-size: calc(
+    (100% - var(--artui-slider-thumb-hit-size)) * (var(--artui-slider-end, 0) - var(--artui-slider-start, 0))
+  );
+  background: currentColor;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * show-values: bound labels and a value label over each thumb. They are
+ * aria-hidden copies; the inputs already expose their values.
+ * ------------------------------------------------------------------------- */
+
+artui-slider::part(min-label),
+artui-slider::part(max-label),
+artui-slider::part(value) {
+  writing-mode: horizontal-tb;
+  unicode-bidi: plaintext;
+  font-size: 0.75em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+artui-slider::part(min-label),
+artui-slider::part(max-label) {
+  justify-self: center;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+artui-slider::part(min-label) {
+  grid-area: min;
+}
+
+artui-slider::part(max-label) {
+  grid-area: max;
+}
+
+artui-slider::part(value) {
+  position: absolute;
+  z-index: 7;
+  color: var(--artui-accent, currentColor);
+}
+
+artui-slider:not([orientation="vertical"])::part(value) {
+  inset-block-end: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
+  translate: -50% 0;
+}
+
+artui-slider:not([orientation="vertical"]):dir(rtl)::part(value) {
+  translate: 50% 0;
+}
+
+artui-slider:not([orientation="vertical"])::part(value-start) {
+  inset-inline-start: calc(
+    var(--artui-slider-thumb-hit-size) / 2 + (100% - var(--artui-slider-thumb-hit-size)) * var(--artui-slider-start, 0)
+  );
+}
+
+artui-slider:not([orientation="vertical"])::part(value-end) {
+  inset-inline-start: calc(
+    var(--artui-slider-thumb-hit-size) / 2 + (100% - var(--artui-slider-thumb-hit-size)) * var(--artui-slider-end, 0)
+  );
+}
+
+/* The labels are written horizontally inside a vertical slider, so they are
+ * placed with physical offsets. */
+artui-slider[orientation="vertical"]::part(value) {
+  left: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
+  translate: 0 50%;
+}
+
+artui-slider[orientation="vertical"]::part(value-start) {
+  bottom: calc(
+    var(--artui-slider-thumb-hit-size) / 2 + (100% - var(--artui-slider-thumb-hit-size)) * var(--artui-slider-start, 0)
+  );
+}
+
+artui-slider[orientation="vertical"]::part(value-end) {
+  bottom: calc(
+    var(--artui-slider-thumb-hit-size) / 2 + (100% - var(--artui-slider-thumb-hit-size)) * var(--artui-slider-end, 0)
+  );
 }
 
 @media (forced-colors: active) {
-  .artui-slider-track {
+  artui-slider::part(rail) {
+    forced-color-adjust: none;
     background: ButtonFace;
-    border: 1px solid ButtonText;
+    outline: 1px solid ButtonText;
   }
 
-  .artui-slider-fill {
+  artui-slider::part(fill) {
+    forced-color-adjust: none;
     background: Highlight;
   }
 
-  .artui-slider-thumb {
-    background: ButtonFace;
-    border-color: ButtonText;
+  artui-slider > input[type="range"]::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    background-color: ButtonFace;
+    box-shadow: inset 0 0 0 2px ButtonText;
   }
 
-  .artui-slider-min,
-  .artui-slider-max,
-  .artui-slider-value {
+  artui-slider > input[type="range"]::-moz-range-thumb {
+    forced-color-adjust: none;
+    background-color: ButtonFace;
+    box-shadow: inset 0 0 0 2px ButtonText;
+  }
+
+  artui-slider::part(min-label),
+  artui-slider::part(max-label),
+  artui-slider::part(value) {
     color: CanvasText;
   }
 }

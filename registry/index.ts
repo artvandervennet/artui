@@ -5,32 +5,36 @@
  * so the documentation site can render real components in MDX.
  */
 
-export { Image } from './components/image/image';
-export type { ImageProps } from './components/image/image';
+export { Image } from './components/image/react/image';
+export type { ImageProps } from './components/image/react/image';
 
-export { Datepicker } from './components/datepicker/datepicker';
-export type { DatepickerProps } from './components/datepicker/datepicker';
+export { Datepicker } from './components/datepicker/react/datepicker';
+export type { DatepickerProps } from './components/datepicker/react/datepicker';
+export { WEEKDAY_NAMES } from './components/datepicker/datepicker-dates';
+export type { WeekdayName } from './components/datepicker/datepicker-dates';
 
-export { Dialog, DialogTrigger } from './components/dialog/dialog';
-export type { DialogProps, DialogTriggerProps } from './components/dialog/dialog';
+export { Dialog, DialogTrigger } from './components/dialog/react/dialog';
+export type { DialogProps, DialogTriggerProps } from './components/dialog/react/dialog';
 
-export { DropdownMenu } from './components/dropdown-menu/dropdown-menu';
+export { DropdownMenu } from './components/dropdown-menu/react/dropdown-menu';
 
-export { Accordion } from './components/accordion/accordion';
-export type { AccordionProps, AccordionItemProps, AccordionHeaderProps, AccordionTriggerProps, AccordionPanelProps } from './components/accordion/accordion';
+export { Accordion } from './components/accordion/react/accordion';
+export type { AccordionProps, AccordionItemProps, AccordionHeaderProps, AccordionTriggerProps, AccordionPanelProps } from './components/accordion/react/accordion';
 
-export { Slider } from './components/slider/slider';
-export type { SliderProps, SliderThumbDescriptor } from './components/slider/slider';
+export { Slider } from './components/slider/react/slider';
+export type { SliderProps, SliderThumbDescriptor } from './components/slider/react/slider';
 
-export { Select } from './components/select/select';
+export { Select } from './components/select/react/select';
 
-export { ToastProvider, useToast } from './components/toast/toast';
+export { ToastProvider, useToast } from './components/toast/react/toast';
+export { toast } from './components/toast/toast-element';
 export type {
   ToastAction,
   ToastApi,
   ToastHandle,
   ToastOptions,
-  ToastProviderProps,
+  ToastPosition,
   ToastShortcutOptions,
   ToastType,
-} from './components/toast/toast';
+} from './components/toast/toast-element';
+export type { ToastProviderProps } from './components/toast/react/toast';
