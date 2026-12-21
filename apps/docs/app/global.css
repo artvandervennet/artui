@@ -133,6 +133,22 @@ artui-toaster {
   color: color-mix(in oklab, var(--color-fd-foreground) 90%, transparent);
 }
 
+/* A demo form's submit button is the page's own, not a component: give it the
+   plain look the other demo buttons have. */
+.demo-stage :where(form button[type="submit"]:not([class])) {
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-control-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.demo-stage :where(form button[type="submit"]:not([class])):hover {
+  background: var(--artui-hover-bg);
+}
+
 .dark .demo-stage,
 .dark artui-toaster {
   --color-fd-background: hsl(0, 0%, 7.04%);

@@ -2,6 +2,8 @@
   --artui-field-gap: 4px;
   --artui-field-label-weight: 500;
   --artui-field-small-size: 0.875em;
+  --artui-field-control-padding: 8px 12px;
+  --artui-field-control-min-height: 44px;
   --artui-field-error-color: var(--artui-color-error);
   /* Strings, so a page can translate them: artui-field { --artui-field-optional-text: "(optioneel)"; } */
   --artui-field-required-mark: "*";
@@ -39,7 +41,33 @@ artui-field[marker="optional"]:not(:has(:required)) > label::after {
 
 artui-field > [data-artui-hint] {
   margin: 0;
+  color: var(--artui-fg-muted);
   font-size: var(--artui-field-small-size);
+}
+
+/* A plain control the page wrote. Zero specificity, so any rule of the page
+   wins; a component inside the field (password, select, datepicker) styles
+   its own control and is not a direct child. */
+:where(artui-field) > :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--artui-field-control-min-height);
+  padding: var(--artui-field-control-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  font: inherit;
+}
+
+:where(artui-field) > :where(input, select, textarea):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(artui-field) > :where(input, select, textarea):disabled {
+  opacity: var(--artui-disabled-opacity);
+  cursor: not-allowed;
 }
 
 artui-field > [data-artui-error-message] {
