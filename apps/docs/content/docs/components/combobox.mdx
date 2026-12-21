@@ -20,13 +20,13 @@ Use Combobox when people type to find a choice, [Select](/docs/components/select
 
 <Only framework="html">
 
-Import `combobox-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Inside `<artui-combobox>`, write a labelled `<input>` and after it a `<div role="listbox" popover="manual">` with a name and one `role="option"` per suggestion.
+Import `combobox-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup); inside `<artui-combobox>`, write a labelled `<input>`, then a named `<div role="listbox" popover="manual">` of `role="option"` elements.
 
 </Only>
 
 <Only framework="react">
 
-Pass `Combobox` a name (`label`, `aria-label` or `aria-labelledby`) and `Combobox.Option` children. Every prop not listed in the API goes to the `<input>`.
+Pass `Combobox` a name (`label`, `aria-label` or `aria-labelledby`) and `Combobox.Option` children; other props go to the `<input>`.
 
 </Only>
 
@@ -38,11 +38,9 @@ Import `Combobox` from `combobox.vue` and `ComboboxOption` from `combobox-option
 
 <Only framework="svelte angular">
 
-Import `combobox-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Inside `<artui-combobox>`, write a labelled `<input>` and after it a `<div role="listbox" popover="manual">` with a name and one `role="option"` per suggestion.
+Import `combobox-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); inside `<artui-combobox>`, write a labelled `<input>`, then a named `<div role="listbox" popover="manual">` of `role="option"` elements.
 
 </Only>
-
-`filter` makes the element hide the options that do not contain the text. It ignores case and accents, so "liege" finds "Liège". The form submits the accepted option's value under the input's name; the field shows its text.
 
 <Example title="Usage" demo={<ComboboxUsageDemo />}>
 
@@ -206,8 +204,6 @@ export class AddressForm {
 
 ### Groups
 
-A group names its options for screen readers and shows its name above them. Filtering hides a group when none of its options match.
-
 <Example title="Groups" demo={<ComboboxGroupsDemo />}>
 
 <FrameworkExamples>
@@ -273,11 +269,7 @@ A group names its options for screen readers and shows its name above them. Filt
 
 ### Results loaded as you type
 
-Leave `filter` off and search yourself: listen to `onQueryChange` (Vue: `@query-change`, the element: `artui-query-change`), set `loading` while the request runs, and render what comes back. It fires each time the person changes the text, never in the middle of an IME composition, and once more with the option's text when one is accepted. Debounce or cancel requests in your app as you would for any search.
-
-While `loading` is set, the list is `aria-busy` and shows "Loading…" until options arrive. When loading ends, the element announces the number of results, or "No results.", once typing has paused for half a second.
-
-An option can hold a picture and a second line. Its text is its accessible name, so a screen reader hears "Jane Doe jane@example.com"; hide decoration such as initials with `aria-hidden`. Give a rich option a `label` (in HTML `data-label`): that is the text the field shows once the option is accepted.
+Leave `filter` off, handle `onQueryChange` (Vue: `@query-change`, the element: `artui-query-change`) and set `loading` while you fetch.
 
 <Example title="Results loaded as you type" demo={<ComboboxAsyncDemo />}>
 
@@ -362,11 +354,9 @@ const { people, isLoading, search } = usePeopleSearch();
 
 </Example>
 
-To show a saved value before anyone types, render its option along with the value. The field then shows its text, also in the server HTML.
-
 ### Free text
 
-With `freeText` (`free-text` on the element), any text is a value: the suggestions only help. Without it, text that names no option is invalid. The element sets a validation message on the input, so the form does not submit it, and `aria-invalid` once the person leaves the field or presses Enter, not on every key.
+With `freeText` (`free-text` on the element), any text is a valid value.
 
 <Example title="Free text" demo={<ComboboxFreeTextDemo />}>
 
@@ -414,13 +404,13 @@ With `freeText` (`free-text` on the element), any text is a value: the suggestio
 
 <Only framework="html svelte angular">
 
-A `<datalist>` inside the element can stand in for the listbox. Before the script runs, the input shows the browser's own suggestions through its `list` attribute. Once the element upgrades, it removes `list`, draws the options as a listbox, filters them, and puts `list` back if it is removed from the page.
+A `<datalist>` inside the element can stand in for the listbox.
 
 </Only>
 
 <Only framework="react vue">
 
-The element also accepts a `<datalist>` in place of the listbox, for markup written without a framework. The layers always render a listbox, so this applies to HTML, Svelte and Angular.
+Only the element takes a `<datalist>`; the React and Vue layers always render a listbox.
 
 </Only>
 
@@ -441,7 +431,7 @@ The element also accepts a `<datalist>` in place of the listbox, for markup writ
 
 ### In another language
 
-Every string the user meets can be set: the clear button's name, the three announcements, the loading text and the validation message. `resultsMessage` needs `{count}` where the number goes; a message without it is a type error in React and Vue.
+`resultsMessage` (`results-message` on the element) needs `{count}` where the number goes.
 
 <Example title="In another language" demo={<ComboboxTranslatedDemo />}>
 
@@ -508,7 +498,7 @@ Every string the user meets can be set: the clear button's name, the three annou
 
 ### Label outside the component
 
-When a form layout renders the `<label>` itself, give it an id and point `aria-labelledby` at it; it names the input and the listbox. Keep its `for` on the input's id, so a click on it still focuses the field.
+Give the `<label>` an id, point `aria-labelledby` at it, and keep its `for` on the input's id.
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -616,7 +606,7 @@ When a form layout renders the `<label>` itself, give it an id and point `aria-l
 </Only>
 </FrameworkExamples>
 
-The choices stay hidden until someone opens the list. In development the element warns and points to select.
+The choices stay hidden until someone opens the list.
 </Dont>
 
 <Only framework="html svelte angular">
@@ -631,7 +621,7 @@ The choices stay hidden until someone opens the list. In development the element
 </label>
 ```
 
-The label then holds every option too, so the input is named after all of them. In development the element reports it.
+The input is then named after every option too.
 </Dont>
 </Only>
 
@@ -646,29 +636,29 @@ The label then holds every option too, so the input is named after all of them. 
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-query-change` | The host, when the user changes the text (never mid-composition) and when an option is accepted or the field cleared. Bubbles. | `{ query: string }` |
+| `artui-query-change` | The host, when the text changes, an option is accepted or the field cleared. Bubbles. | `{ query: string }` |
 | `artui-value-change` | The host, when the value changes: an option accepted, text committed, the field cleared. Bubbles. | `{ value: string, label: string }` |
 | `artui-open-change` | The host, when the user opens or closes the list. Bubbles. | `{ open: boolean }` |
-| `input`, `change` | The `<input>`, when an option is accepted or the field cleared, as a native suggestion does. | |
+| `input`, `change` | The `<input>`, when an option is accepted or the field cleared. | |
 
 ### Form value
 
-The form gets the accepted option's `data-value` under the input's name; the element rewrites the entry in the `formdata` event, so `new FormData(form)` and a normal submit both see it. `input.value` and `form.elements` still hold the text. With `free-text`, text that names no option is submitted as it is.
+The form gets the accepted option's `data-value` under the input's name; `input.value` still holds the text. With `free-text`, text that names no option is submitted as it is.
 
 ### Without JavaScript
 
-Before the element runs, or without script, the field is a plain text input. The listbox stays hidden because it is a popover, and the form submits the text the person typed, not an option's value: let your server accept either. With a `<datalist>` and a `list` attribute, the browser's own suggestions work until the element upgrades.
+Without script, the field is a plain text input and the form submits the typed text, not an option's value. Let your server accept either.
 
 ### Styling
 
-The input, the listbox and the options are light DOM, so plain selectors reach them. The state is in ARIA attributes and in `data-empty` on the host.
+The input, listbox and options are light DOM; state is in ARIA attributes and `data-empty` on the host.
 
 | Selector or token | What it styles |
 | --- | --- |
-| `artui-combobox > label` | The label inside the host, stacked above the field. The React and Vue layers also give it the class `artui-combobox-label`. |
+| `artui-combobox > label` | The label above the field; the React and Vue layers add class `artui-combobox-label`. |
 | `artui-combobox > input` | The field; `[aria-invalid="true"]` after the person commits text that names no option. |
-| `artui-combobox > button` | The clear button, over the end of the field. Hidden while the field is empty (`[data-empty]` on the host). |
-| `artui-combobox > [role="listbox"]` | The popup, anchored under the field. `[aria-busy="true"]` while loading; `[data-message]` holds the loading or no-results text it shows. |
+| `artui-combobox > button` | The clear button; hidden while the field is empty (`[data-empty]` on the host). |
+| `artui-combobox > [role="listbox"]` | The popup; `[aria-busy="true"]` while loading, `[data-message]` holds the loading or no-results text. |
 | `[role="option"]` | An option; `[aria-selected="true"]` on the active one, `[aria-disabled="true"]`. |
 | `.artui-combobox-group-label` | The visible name of a group. |
 | `::highlight(artui-combobox-match)` | The matched part of each option's text. |
@@ -677,20 +667,12 @@ The input, the listbox and the options are light DOM, so plain selectors reach t
 | `--artui-combobox-active-bg`, `--artui-combobox-match-bg` | Background of the active option and of the matched text. |
 | `--artui-combobox-field-padding`, `--artui-combobox-listbox-gap`, `--artui-combobox-listbox-padding`, `--artui-combobox-option-padding`, `--artui-combobox-option-gap`, `--artui-combobox-label-gap` | Spacing. |
 
-Shared tokens: `--artui-control-border` (the field's edge), `--artui-bg` and `--artui-fg` (the field and the list), `--artui-border` and `--artui-shadow` (the list), `--artui-radius-sm` (the field and the options), `--artui-radius-lg` (the list), `--artui-selected-bg` (the active option), `--artui-accent` (behind the matched text), `--artui-hover-bg`, `--artui-fg-muted` (group names and the loading and no-results text), `--artui-focus-ring`, `--artui-color-error` (the invalid edge), `--artui-disabled-opacity`.
+Shared tokens: `--artui-control-border`, `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-shadow`, `--artui-radius-sm`, `--artui-radius-lg`, `--artui-selected-bg`, `--artui-accent`, `--artui-hover-bg`, `--artui-fg-muted`, `--artui-focus-ring`, `--artui-color-error`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
-
-The element follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) for an editable combobox with list autocomplete. Focus stays in the input the whole time: the arrow keys move `aria-activedescendant` and `aria-selected` through the options, so the caret and the text stay where they are and screen readers read the active option.
-
-- **Tab never accepts.** It closes the list and moves on, leaving the text as typed. An option is accepted only by Enter or a click, so moving through the form cannot change a value by accident. Without free text, text that names no option is then marked invalid.
-- **The clear button is out of the tab order.** The pattern keeps a combobox to one tab stop, and Escape already clears the field from the keyboard. The button is for pointer and touch, with a 44px target.
-- **Strict mode marks the text invalid instead of reverting it.** The person's text stays so they can correct it, the form does not submit it, and `aria-invalid` appears only when they leave the field or press Enter.
-- **Announcements are polite and debounced.** "3 results available." or "No results." is spoken half a second after typing pauses, once per new text. Loading is not announced; the list is `aria-busy` instead.
-- **Input methods are left alone.** While an IME composes text (Japanese, Chinese, Korean and others), keys go to the IME: Enter confirms the composition and does not accept an option, and the list filters on the composed text only.
 
 ### Keyboard
 
@@ -711,11 +693,11 @@ The element follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/
 
 ### Pointer, touch and screen readers
 
-A click or tap on an option accepts it and keeps focus in the field; a press outside closes the list. While the list is open, its options are in the page, so a screen reader's virtual cursor or swipe can reach each one and activate it with a double tap. A disabled option is announced and skipped.
+A click or tap on an option accepts it and keeps focus in the field.
 
 ### Browser support
 
-The popup is a manual popover, so it shows in the top layer above dialogs and overflow. It is anchored under the field with CSS anchor positioning and flips above it when there is no room below. Safari 26.2 and Chrome and Edge 135 support this. Firefox supports it from 147; on Firefox 144 to 146 the element places the list under the field with script and keeps it there on scroll and resize. The match highlight uses the CSS Custom Highlight API, which every supported browser has.
+The popup works in Safari 26.2, Chrome and Edge 135, and Firefox 144.
 
 ### WCAG
 

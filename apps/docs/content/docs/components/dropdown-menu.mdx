@@ -42,13 +42,13 @@ export {};
 
 <Only framework="react">
 
-In the Next.js App Router, render `DropdownMenu` from a [client component](/docs/how-to/framework-setup); every `Item` needs an `onSelect`.
+Render `DropdownMenu` from a [client component](/docs/how-to/framework-setup) in the Next.js App Router and give every `Item` an `onSelect`.
 
 </Only>
 
 <Only framework="vue">
 
-Import the parts you use; every `DropdownMenuItem` needs `@select`.
+Import the parts you use and give every `DropdownMenuItem` a `@select`.
 
 </Only>
 
@@ -259,7 +259,7 @@ export class ShareMenu {
 
 ### Context menu
 
-Wrap what the user right-clicks in a context area, in place of the trigger button: `DropdownMenu.ContextTrigger` in React, `DropdownMenuContextTrigger` in Vue, or a `<div data-artui-context-trigger>` with `aria-label` on the menu's focusgroup. The menu opens at the pointer, or below the focused element from the context-menu key. Shift with a right click keeps the browser's own menu. The area must hold something that takes focus, and every action in the menu must also be reachable without it: touch users rarely find a long press, and a Mac keyboard has no context-menu key.
+Wrap what the user right-clicks in `DropdownMenu.ContextTrigger` (Vue: `DropdownMenuContextTrigger`, the element: `<div data-artui-context-trigger>`).
 
 <Example title="Context menu" demo={<DropdownMenuContextDemo />}>
 
@@ -311,7 +311,7 @@ Wrap what the user right-clicks in a context area, in place of the trigger butto
 
 ### Menubar
 
-For application menus such as File, Edit and View: `DropdownMenu.Bar` (Vue: `DropdownMenuBar`) joins the menus into one row that is a single Tab stop, with Left and Right between them. It needs a name. Use [Nav](/docs/components/nav) for site navigation. [How to choose an opener](/docs/how-to/which-component#menu-button-context-menu-or-menubar). Without a layer, import `menubar-element.ts` as well and use `<artui-menubar>` in place of `<artui-menu>`.
+Wrap the menus in a named `DropdownMenu.Bar` (Vue: `DropdownMenuBar`, the element: `<artui-menubar>`, importing `menubar-element.ts` as well). [How to choose an opener](/docs/how-to/which-component#menu-button-context-menu-or-menubar).
 
 <Example title="Menubar" demo={<DropdownMenuBarDemo />}>
 
@@ -382,7 +382,7 @@ For application menus such as File, Edit and View: `DropdownMenu.Bar` (Vue: `Dro
 
 ### Controlled
 
-The user can still open and close the menu, so write the state back from the change event.
+Write the state back from `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
 <Example title="Controlled" demo={<DropdownMenuControlledDemo />}>
 
@@ -594,11 +594,11 @@ export class ShareMenu {
 </Do>
 
 <Dont title="Make a context menu the only way to an action">
-Touch users rarely find a long press, and a Mac keyboard has no context-menu key. Put every action of a context menu in a visible button or menu too.
+Put every action of a context menu in a visible button or menu too.
 </Dont>
 
 <Dont title="Use a menubar for site navigation">
-A menubar is announced as an application menu and moves with arrow keys. For a row of links, use [Nav](/docs/components/nav); the element reports a menubar of links.
+Use [Nav](/docs/components/nav) for a row of links.
 </Dont>
 
 </PageTab>
@@ -618,7 +618,7 @@ A menubar is announced as an application menu and moves with arrow keys. For a r
 
 ### Styling
 
-The menu has no shadow root: style `artui-menu > button[commandfor]` (in a menubar, `artui-menubar > button[commandfor]`), `artui-menu [popover]` and the `button` and `hr` children of its `[focusgroup~='menu']` `<div>`. Its rules are wrapped in `:where()`, so they have no specificity: any selector of yours wins, unlike the other components. See [Override component styles](/docs/how-to/override-styles#dropdown-menu-specificity).
+Style `artui-menu > button[commandfor]`, `artui-menu [popover]` and the `button` and `hr` children of its `[focusgroup~='menu']` `<div>`. The rules are wrapped in `:where()`, so any selector of yours wins ([Override component styles](/docs/how-to/override-styles#dropdown-menu-specificity)).
 
 | Token | Default | Styles |
 | --- | --- | --- |
@@ -626,9 +626,7 @@ The menu has no shadow root: style `artui-menu > button[commandfor]` (in a menub
 | `--artui-dropdown-content-padding` | `4px` | Padding of a menu |
 | `--artui-dropdown-sub-offset` | `4px` | Gap between a menu and its submenu |
 
-The element reads `--artui-dropdown-content-padding` and `--artui-dropdown-sub-offset` on the menu itself to place a submenu, so they can be set on any ancestor, in any length unit (`0.5rem`, `1em`, `0`).
-
-Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted` (the submenu arrow), `--artui-border` (trigger, menu edge and separators), `--artui-hover-bg`, `--artui-shadow`, `--artui-radius-lg`, `--artui-radius-sm`, `--artui-focus-ring`, `--artui-disabled-opacity`.
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted`, `--artui-border`, `--artui-hover-bg`, `--artui-shadow`, `--artui-radius-lg`, `--artui-radius-sm`, `--artui-focus-ring`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

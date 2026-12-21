@@ -18,8 +18,6 @@ npx @artui/cli@latest add breadcrumb
 
 Use Breadcrumb for the path from the home page to this page, [Nav](/docs/components/nav) for links to the site's pages. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
 
-The trail ends with the page the reader is on. Its link gets `aria-current="page"`; when no link has it, the element puts it on the last one.
-
 <Only framework="html">
 
 Import `breadcrumb-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the `<nav>` and `<ol>` yourself.
@@ -28,13 +26,13 @@ Import `breadcrumb-element.ts` once from a module [your bundler builds](/docs/ho
 
 <Only framework="react">
 
-Name the `Breadcrumb` with `aria-label` or `aria-labelledby` and give each `Breadcrumb.Item` an `href` and its text. In the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+Name the `Breadcrumb` with `aria-label` or `aria-labelledby`, and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Breadcrumb` and `BreadcrumbItem` from their `.vue` files. An item takes its text as `label`.
+Import `Breadcrumb` and `BreadcrumbItem` from their `.vue` files and pass each item's text as `label`.
 
 </Only>
 
@@ -121,7 +119,7 @@ export class PageTrail {}
 
 ### Collapsed on narrow screens
 
-With `collapse`, below 40rem only the link to the parent page shows, after an arrow back. The other steps are hidden from everyone at that width, screen readers too. The demo shows the narrow layout at every width.
+With `collapse`, below 40rem only the link to the parent page shows.
 
 <Example title="Collapsed on narrow screens" demo={<BreadcrumbCollapsedDemo />}>
 
@@ -151,8 +149,6 @@ With `collapse`, below 40rem only the link to the parent page shows, after an ar
 
 ### Your own separator
 
-Set `--artui-breadcrumb-separator` to any character. It stays CSS, so screen readers skip it.
-
 <Example title="Your own separator" demo={<BreadcrumbSeparatorDemo />}>
 
 ```css
@@ -170,7 +166,7 @@ artui-breadcrumb {
 <li><a href="/">Home</a> / </li>
 ```
 
-Screen readers read "slash" between the steps. The CSS draws them; in development the element reports typed ones.
+The CSS draws the separators.
 </Dont>
 
 <Dont title="End the trail at the parent page">
@@ -203,7 +199,7 @@ Screen readers read "slash" between the steps. The CSS draws them; in developmen
 </Only>
 </FrameworkExamples>
 
-The element marks the last item as the page the reader is on, so Docs would be called the current page. End the trail with the page itself.
+End the trail with the page itself.
 </Dont>
 
 </PageTab>
@@ -233,7 +229,7 @@ None.
 
 ## Accessibility
 
-A trail follows the [APG breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/): a named navigation landmark holding an ordered list of links, the current page's link marked `aria-current="page"`. Put it before `<main>`, so a skip link skips it too.
+A trail follows the [APG breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/). Put it before `<main>`, so a skip link skips it too.
 
 ### Keyboard
 
@@ -250,7 +246,7 @@ A trail follows the [APG breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/pat
 
 ### Without JavaScript
 
-The trail and its separators show as they do with script. Only the `aria-current="page"` the element adds is missing: write it on the last link.
+Without the script, write `aria-current="page"` on the last link yourself.
 
 ### Development checks
 

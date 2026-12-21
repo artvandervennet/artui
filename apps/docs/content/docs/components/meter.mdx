@@ -18,29 +18,27 @@ npx @artui/cli@latest add meter
 
 Use Meter for a measurement, [Progress](/docs/components/progress) for a task. [How to choose](/docs/how-to/which-component#progress-or-meter).
 
-`low`, `high` and `optimum` tell the browser which values are worse, and it colours them differently; then a value text must say it too.
-
 <Only framework="html">
 
-Import `meter-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`. A `[data-artui-value]` child says the value in words.
+Import `meter-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`, with a `[data-artui-value]` text when you set `low`, `high` or `optimum`.
 
 </Only>
 
 <Only framework="react">
 
-Pass `Meter` a name (`label`, `aria-label` or `aria-labelledby`) and `value`. With `low`, `high` or `optimum`, `valueText` is required. Every other prop goes to the `<meter>`.
+Pass `Meter` a name (`label`, `aria-label` or `aria-labelledby`), `value`, and `valueText` when you set `low`, `high` or `optimum`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Meter` from `meter.vue` and pass a name and `value`. With `low`, `high` or `optimum`, `value-text` is required.
+Import `Meter` from `meter.vue` and pass a name, `value`, and `value-text` when you set `low`, `high` or `optimum`.
 
 </Only>
 
 <Only framework="svelte angular">
 
-Import `meter-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`.
+Import `meter-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`, with a `[data-artui-value]` text when you set `low`, `high` or `optimum`.
 
 </Only>
 
@@ -137,7 +135,7 @@ export class Storage {
 
 ### Higher is better
 
-`optimum` says which end is good: near `max` here, so a low value is the worse one.
+Set `optimum` near `max` when a low value is the worse one.
 
 <Example title="Higher is better" demo={<MeterStrengthDemo />}>
 
@@ -219,7 +217,7 @@ export class Storage {
 </Only>
 </FrameworkExamples>
 
-An upload finishes; screen readers call this a meter. Use [Progress](/docs/components/progress). The element cannot tell the two apart.
+Use [Progress](/docs/components/progress) for a task.
 </Dont>
 
 </PageTab>
@@ -235,7 +233,7 @@ The element fires no events.
 
 ### Styling
 
-The `<meter>` is the track. Chrome and Safari draw the fill as `::-webkit-meter-optimum-value`, `::-webkit-meter-suboptimum-value` or `::-webkit-meter-even-less-good-value`; Firefox as `::-moz-meter-bar`. Set the tokens rather than styling the fills: each engine needs its own rules.
+The `<meter>` is the track. Set the tokens rather than styling the fills.
 
 | Selector or token | What it styles |
 | --- | --- |
@@ -253,7 +251,7 @@ The `<meter>` is the track. Chrome and Safari draw the fill as `::-webkit-meter-
 
 ## Accessibility
 
-The native `<meter>` follows the [meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/): screen readers say its name and value, as a percentage or as the value text. The colour of a worse range reaches no screen reader and not everyone sees it, so the value text says it.
+The native `<meter>` follows the [meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/).
 
 ### Keyboard
 
@@ -265,7 +263,7 @@ The meter is not focusable and has nothing to operate.
 
 ### Without JavaScript
 
-The `<meter>` with its label is a working meter, coloured by range. The value text is read as plain text after it.
+The `<meter>` with its label is a working meter, coloured by range.
 
 ### Development checks
 

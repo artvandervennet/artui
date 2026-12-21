@@ -16,31 +16,27 @@ description: A native file input with checks on type, size and count, a list of 
 npx @artui/cli@latest add field file-upload
 ```
 
-The file upload chooses files for a form; it does not upload them. The native `<input type="file">` stays the control, so the form submits the files as it always does. If your app uploads them itself, show the upload with [Progress](/docs/components/progress).
-
-A file upload always sits inside a [field](/docs/components/field). The field holds the label, the hint and the error. Say the accepted types and limits in the hint. The file upload checks every choice against them, also dropped files, which browsers do not check, and hands its error to the field. A file that fails is not sent: it is listed with its reason until the person removes it or chooses again.
-
 <Only framework="html">
 
-Import `field-element.ts` and `file-upload-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the input and an empty list inside `<artui-file-upload>`. `accept`, `multiple` and `required` stay on the input; `max-size` and `max-files` go on `<artui-file-upload>`.
+Import `field-element.ts` and `file-upload-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and put the input and an empty list in `<artui-file-upload>` inside an `<artui-field>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass the field's `control` to `FileUpload`. A file input is uncontrolled: read the files in `onFilesChange`, or from the form when it is submitted. Other props, `ref` included, go to the `<input>`.
+Spread the `control` of a [Field](/docs/components/field) on `FileUpload` and read the files in `onFilesChange`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `FileUpload` from `file-upload.vue`, bind the field's `control` on it and the files with `v-model`. Set the model to `[]` to clear it.
+Import `FileUpload` from `file-upload.vue`, bind the `control` of a [Field](/docs/components/field) on it and the files with `v-model`.
 
 </Only>
 
 <Only framework="svelte angular">
 
-Import `field-element.ts` and `file-upload-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on `<artui-file-upload>` to read the files.
+Import `field-element.ts` and `file-upload-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and listen for `artui-change` to read the files.
 
 </Only>
 
@@ -141,8 +137,6 @@ export class DocumentsField {
 
 ### Drop area
 
-With `dropArea` the file upload takes files dropped on it, with a solid edge and other words while files are over it. It is an extra for pointer users: the input still does everything. A drop that just misses the box does not open the file. A drop on a single-file input keeps the first file and lists the rest as refused.
-
 <Example title="Drop area" demo={<FileUploadDropAreaDemo />}>
 
 <FrameworkExamples>
@@ -200,8 +194,6 @@ With `dropArea` the file upload takes files dropped on it, with a solid edge and
 
 ### In a form
 
-A required file upload shows "Select a file." after a submit with nothing chosen, and focuses the input. A refused file stops the submit too, until it is removed. The field shows these errors with or without `validate`. Try a `.txt` file.
-
 <Example title="In a form" demo={<FileUploadFormDemo />}>
 
 <FrameworkExamples>
@@ -249,7 +241,7 @@ A required file upload shows "Select a file." after a submit with nothing chosen
 
 ### Translated
 
-Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{types}` and `{count}` are filled in; sizes and the list of types are written in `locale`, or the page language. The remove label without `{name}` is the button's visible text. The drop texts and the marks before errors are CSS strings: `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text`, `--artui-file-upload-error-label` for a refused file and the field's `--artui-field-error-label`.
+Messages take `{name}`, `{size}`, `{max}`, `{types}` and `{count}`, and the drop texts are CSS strings.
 
 <Example title="Translated" demo={<FileUploadTranslatedDemo />}>
 
@@ -290,6 +282,13 @@ Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{
 </Only>
 <Only framework="react">
 ```tsx
+<style>{`
+  :root:lang(nl) {
+    --artui-file-upload-drop-text: "of sleep bestanden hierheen";
+    --artui-file-upload-dragging-text: "Laat los om toe te voegen";
+    --artui-file-upload-error-label: "Fout:";
+  }
+`}</style>
 <Field label="Bijlagen" hint="PDF, tot 1 MB per bestand." errorLabel="Fout:">
   {(control) => (
     <FileUpload
@@ -341,6 +340,14 @@ Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{
     />
   </Field>
 </template>
+
+<style>
+:root:lang(nl) {
+  --artui-file-upload-drop-text: "of sleep bestanden hierheen";
+  --artui-file-upload-dragging-text: "Laat los om toe te voegen";
+  --artui-file-upload-error-label: "Fout:";
+}
+</style>
 ```
 </Only>
 </FrameworkExamples>
@@ -409,7 +416,7 @@ Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{
 </Only>
 </FrameworkExamples>
 
-Keyboard, screen reader and speech users can only use the input. Dropping is an extra for pointer users, never the only way.
+Keyboard, screen reader and speech users can only use the input.
 </Dont>
 
 <Dont title="Set maxFiles without multiple">
@@ -437,7 +444,7 @@ Keyboard, screen reader and speech users can only use the input. Dropping is an 
 </Only>
 </FrameworkExamples>
 
-An input without `multiple` takes one file. In React and Vue it is a compile error; in development the element reports it.
+An input without `multiple` takes one file.
 </Dont>
 
 </PageTab>
@@ -449,11 +456,11 @@ An input without `multiple` takes one file. In React and Vue it is a compile err
 
 ### Events
 
-`artui-change` fires on `<artui-file-upload>` after each choice, drop or remove that changes the files. `event.detail.files` is a `File[]` of the files the input holds, so the ones the form sends; refused files are not in it. A drop or a remove also fires `input` and `change` on the input, as the picker does. Setting the element's `files` property checks the files and fires nothing.
+`artui-change` fires on `<artui-file-upload>` when the files change, with `event.detail.files` as the files the form sends.
 
 ### Styling
 
-Every part is light DOM, so plain selectors reach it. `<artui-file-upload>` is a grid: the input, then the list below it. With `drop-area` its `::before` draws the box and its `::after` the drop text. The label, hint and error are the field's: style them there.
+Every part is light DOM, so plain selectors reach it. The label, hint and error belong to the field: style them there.
 
 | Selector or token | What it styles |
 | --- | --- |
@@ -466,15 +473,15 @@ Every part is light DOM, so plain selectors reach it. `<artui-file-upload>` is a
 | `--artui-file-upload-gap`, `--artui-file-upload-drop-padding` | Space between the files, and inside the drop box. |
 | `--artui-file-upload-drop-font-size` | The button's text size in the drop box: `1rem`. A length, not an `em`. |
 | `--artui-file-upload-hover-bg`, `--artui-file-upload-dragging-bg` | A button under the pointer, and the box while files are over it. |
-| `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text` | The drop box's words, `"or drop files here"` and `"Drop to add the files"`. Strings, so you can translate them. |
-| `--artui-file-upload-error-label` | What the mark before a refused file's reason is read as, `"Error:"`. A string, so you can translate it. |
+| `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text` | The drop box's words, `"or drop files here"` and `"Drop to add the files"`. |
+| `--artui-file-upload-error-label` | What the mark before a refused file's reason is read as, `"Error:"`. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-The native file input is the control: screen readers call it a button with the field's label as its name, and the browser opens its own picker. The chosen files are a list; each remove button says its file, "Remove report.pdf". After a choice or a remove the change is announced once, half a second later, so it does not talk over the control that has focus: "2 files chosen", "report.pdf removed". A choice with a refused file says both in that one announcement. The text after the choose button ("No file chosen") is the browser's, in the browser's language; the page cannot translate it.
+The text after the choose button ("No file chosen") is the browser's, and the page cannot translate it.
 
 ### Keyboard
 
@@ -486,15 +493,13 @@ The native file input is the control: screen readers call it a button with the f
   ]}
 />
 
-After a remove, focus moves to the next remove button, or to the previous one when the last went, or to the input when the list is empty.
-
 ### WCAG
 
 <RegistryAccessibility component="FileUpload" />
 
 ### Without JavaScript
 
-The field is a labelled file input that submits the chosen files. The list and the drop area stay hidden, and the browser does not check `accept`; check the files on the server, as you must anyway.
+The field is a labelled file input that submits the chosen files, so check them on the server.
 
 ### Development checks
 

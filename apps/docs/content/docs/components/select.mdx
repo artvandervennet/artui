@@ -20,19 +20,19 @@ Use Select for a fixed list, [Combobox](/docs/components/combobox) when people t
 
 <Only framework="html svelte angular">
 
-Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<select>` in `<artui-select>`. Name it with a `<label for>` inside the element, which then sits above the select, or with `aria-label` or `aria-labelledby`.
+Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<select>`, named by a `<label for>`, `aria-label` or `aria-labelledby`, in `<artui-select>`.
 
 </Only>
 
 <Only framework="react">
 
-In the Next.js App Router, render `Select` from a [client component](/docs/how-to/framework-setup). A single select needs exactly one of `label`, `aria-label` or `aria-labelledby`; `label` shows a `<label>` above it.
+Give a single `Select` one of `label`, `aria-label` or `aria-labelledby`, and in the Next.js App Router render it from a [client component](/docs/how-to/framework-setup).
 
 </Only>
 
 <Only framework="vue">
 
-Import the parts you use. A single `Select` needs exactly one of `label`, `aria-label` or `aria-labelledby`; `label` shows a `<label>` above it.
+Import the parts you use and give a single `Select` one of `label`, `aria-label` or `aria-labelledby`.
 
 </Only>
 
@@ -515,9 +515,7 @@ After setting `option.selected` from script, dispatch `change` on the `<select>`
 
 ### Styling
 
-A single select is the native `<select>`: style `artui-select > select` directly. Its edge is `--artui-control-border` and its chevron is drawn in `--artui-select-caret-color`.
-
-The multi-mode field is in a shadow root and is styled with `::part()`.
+Style a single select as `artui-select > select`, and the multi-mode field with `::part()`.
 
 | Part | What it is |
 | --- | --- |
@@ -527,7 +525,7 @@ The multi-mode field is in a shadow root and is styled with `::part()`.
 | `clear-all` | The clear-all button (`show-clear-all`) |
 | `listbox` | The open list |
 | `group-label` | The visible name of an `<optgroup>` |
-| `option` | Every option. An option also carries `selected` and `disabled` when they apply, so `::part(option selected)` matches a selected option. Focus is real focus: use `::part(option):focus-visible` for the active option |
+| `option` | Every option, plus `selected` or `disabled`; style the active one with `:focus-visible` |
 
 While the list is open the host has `data-open`: `artui-select[data-open]`.
 
@@ -545,7 +543,7 @@ While the list is open the host has `data-open`: `artui-select[data-open]`.
 | `--artui-select-label-gap` | `4px` | Space between a `<label>` inside the element and the select |
 | `--artui-select-caret-color` | unset: `--artui-fg-muted` | Colour of the chevron, single and multiple |
 
-Shared tokens: `--artui-control-border` (the field's edge), `--artui-fg-muted` (placeholder, group labels, chevron), `--artui-bg`, `--artui-fg`, `--artui-border` (the list's edge), `--artui-surface-2` (tags), `--artui-hover-bg`, `--artui-selected-bg`, `--artui-shadow`, `--artui-radius-sm` (field, tags, options), `--artui-radius-lg` (the list), `--artui-focus-ring`, `--artui-disabled-opacity`.
+Shared tokens: `--artui-control-border`, `--artui-fg-muted`, `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-surface-2`, `--artui-hover-bg`, `--artui-selected-bg`, `--artui-shadow`, `--artui-radius-sm`, `--artui-radius-lg`, `--artui-focus-ring`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

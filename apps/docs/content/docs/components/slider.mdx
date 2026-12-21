@@ -30,7 +30,7 @@ Import `Slider` from the file the CLI wrote; in the Next.js App Router, render i
 
 <Only framework="vue">
 
-Import `Slider` from `vue/slider.vue`; it loads the element itself, so Vue needs no compiler setting.
+Import `Slider` from `vue/slider.vue`.
 
 </Only>
 
@@ -148,8 +148,6 @@ export class PriceFilter {
 
 ### Range with per-thumb labels
 
-The thumbs stop at each other, so the first value is never above the second.
-
 <Example title="Range with per-thumb labels" demo={<SliderRangeDemo />}>
 
 <FrameworkExamples>
@@ -204,7 +202,7 @@ The thumbs stop at each other, so the first value is never above the second.
 
 <Only framework="angular">
 
-Write `event.detail.value` back with `[attr.value]`, not `[value]`: the element reads the attribute.
+Write `event.detail.value` back with `[attr.value]`, not `[value]`.
 
 </Only>
 
@@ -444,7 +442,7 @@ The inputs are page markup: style `artui-slider > input[type="range"]` and its t
 | `track` | The box that holds the rail, the fill and the inputs |
 | `rail`, `fill` | The whole range, and the chosen stretch of it |
 | `min-label`, `max-label` | The bounds (`show-values`) |
-| `value` | Each value label beside a thumb, also `value-start` or `value-end`. It sits above the thumb; with two thumbs `value-start` sits below (left of a vertical slider), so the labels never overlap |
+| `value` | Each value label beside a thumb, also `value-start` or `value-end` |
 
 | Token | Default | Styles |
 | --- | --- | --- |
@@ -459,7 +457,7 @@ The inputs are page markup: style `artui-slider > input[type="range"]` and its t
 | `--artui-slider-thumb-ring-width` | `2px` | Width of that ring |
 | `--artui-slider-value-color` | unset: `currentColor` | Colour of the value labels |
 
-Shared tokens: `--artui-control-border` (the rail), `--artui-fg-muted` (the bounds), `--artui-bg` (the thumb), `--artui-focus-ring`, `--artui-disabled-opacity`. In forced-colours mode the slider uses system colours, whatever the tokens say.
+Shared tokens: `--artui-control-border`, `--artui-fg-muted`, `--artui-bg`, `--artui-focus-ring`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

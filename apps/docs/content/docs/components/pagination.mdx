@@ -20,13 +20,13 @@ Use Pagination for pages of one list, [Nav](/docs/components/nav) for links to t
 
 <Only framework="html">
 
-Import `pagination-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Write each page as a link named `aria-label="Page 4"`, mark the page shown with `aria-current="page"`, and put Previous before the list and Next after it. They stay empty: the CSS draws a chevron, and `aria-label` names them. On the first page an empty `<span aria-hidden="true">` holds Previous's place, and on the last Next's.
+Import `pagination-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup); write each page as a link named `aria-label="Page 4"`, mark the page shown with `aria-current="page"`, and put an empty Previous link before the list and Next after it.
 
 </Only>
 
 <Only framework="react">
 
-Pass a name, `page`, `pageCount` and either `getHref` for links or `onPageChange` for buttons. The component works out which pages to show.
+Pass a name, `page`, `pageCount` and either `getHref` for links or `onPageChange` for buttons.
 
 </Only>
 
@@ -136,7 +136,7 @@ export class ResultsPages {
 
 ### Buttons that update the list in place
 
-Use buttons only when the pages have no URL of their own. Pass `results` the id of the results' heading: once the results change, the element moves focus there, so the reader starts at the top of the new results, as on a new page. Without `results`, move focus or announce the new results yourself.
+Pass `results` the id of the results' heading, so focus moves there when the page changes.
 
 <Example title="Buttons" demo={<PaginationButtonsDemo />}>
 
@@ -240,7 +240,7 @@ const [page, setPage] = useState(1);
 
 ### Narrow screens
 
-On a narrow container it shows fewer numbers; it never wraps.
+On a narrow container it shows fewer numbers and never wraps.
 
 ## Do and don't
 
@@ -248,28 +248,27 @@ On a narrow container it shows fewer numbers; it never wraps.
 ```html
 <li><a href="?page=4" aria-label="Page 4" aria-current="page">4</a></li>
 ```
-Links work without script, and the reader can bookmark, share and go back to a page.
 </Do>
 
 <Dont title="Disable Previous on the first page">
 ```html
 <a aria-disabled="true" aria-label="Previous page"></a>
 ```
-A link cannot be disabled: it still takes focus. Put an empty `<span aria-hidden="true"></span>` in its place, which keeps the arrow where it was. The element reports it in development.
+Put an empty `<span aria-hidden="true"></span>` in its place.
 </Dont>
 
 <Dont title="Leave the chevron unnamed">
 ```html
 <a href="?page=5" rel="next"></a>
 ```
-Screen readers say "link" and nothing more. Write `aria-label="Next page"`. The element reports it in development.
+Write `aria-label="Next page"`.
 </Dont>
 
 <Dont title="Name a page by its number alone">
 ```html
 <li><a href="?page=4">4</a></li>
 ```
-Screen readers say "link, 4". Write `aria-label="Page 4"` in the server HTML; the element adds it when missing, and reports a name without the number.
+Write `aria-label="Page 4"` in the server HTML.
 </Dont>
 
 </PageTab>
@@ -283,19 +282,19 @@ Screen readers say "link, 4". Write `aria-label="Page 4"` in the server HTML; th
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-page-change` | `<artui-pagination>`, when a page button is pressed. Not for links, the current page or a button marked `aria-disabled`. Bubbles. | `{ page: number }`. Type: `PaginationPageChangeDetail`. |
+| `artui-page-change` | `<artui-pagination>`, when a page button that is not current or disabled is pressed. Bubbles. | `{ page: number }`. Type: `PaginationPageChangeDetail`. |
 
 ### Styling
 
 | Hook | What it is |
 | --- | --- |
 | `artui-pagination > nav > :is(ul, ol) > li > :is(a, button)` | A page. |
-| `artui-pagination > nav > :not(ul, ol)` | Previous (before the list) or Next (after it); its `::before` is the chevron. A `span` holds the place at an end. |
+| `artui-pagination > nav > :not(ul, ol)` | Previous or Next; its `::before` is the chevron. |
 | `[aria-current="page"]` | The current page: border and bold. |
 | `[aria-disabled="true"]` | Previous or Next at the ends, with buttons. |
 | `artui-pagination[data-digits]` | Digits of the last page; every slot is wide enough for them. |
-| `artui-pagination[data-fit]` | `compact` when the full row does not fit: the pages around the current one give way. `minimal`: the current page alone. Absent when everything fits. |
-| `li[data-drop]`, `li[data-gap]` | `data-drop="compact"` items hide in a compact row, `data-drop="minimal"` ones only in a minimal row; a `data-gap` item shows "…" in a compact row. |
+| `artui-pagination[data-fit]` | `compact` when the full row does not fit, `minimal` for the current page alone. |
+| `li[data-drop]`, `li[data-gap]` | Items that hide in a compact or minimal row, and the "…" of a compact row. |
 | `li[data-page]` | The item of a page; the element writes the number. |
 | `li:not(:has(> a, > button))` | A gap. |
 | `--artui-pagination-gap`, `--artui-pagination-target-size`, `--artui-pagination-padding-inline` | Spacing and the 44px target. |
@@ -309,7 +308,7 @@ Screen readers say "link, 4". Write `aria-label="Page 4"` in the server HTML; th
 
 ## Accessibility
 
-There is no APG pattern for pagination. artui follows the [GOV.UK pagination](https://design-system.service.gov.uk/components/pagination/): a named `<nav>` with Previous and Next outside the list, "Page 4" names, `aria-current="page"`, no link at the ends, and the gap read as "…".
+There is no APG pattern for pagination, so artui follows the [GOV.UK pagination](https://design-system.service.gov.uk/components/pagination/).
 
 ### Keyboard
 
@@ -327,7 +326,7 @@ There is no APG pattern for pagination. artui follows the [GOV.UK pagination](ht
 
 ### Without JavaScript
 
-Links work as they are, chevrons included, on one row; numbers that do not fit are cut off between the arrows until the script shows fewer. In hand-written HTML, write `aria-label="Page 4"` yourself. Buttons do nothing until the script runs.
+Links work without the script, but buttons do nothing until it runs.
 
 ### Development checks
 

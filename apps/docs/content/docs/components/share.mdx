@@ -16,8 +16,6 @@ description: A button that opens the share sheet, or copies the link where there
 npx @artui/cli@latest add share
 ```
 
-Where the browser has a share sheet (phones, Safari, Chrome and Edge), a press opens it with the link. Where it has none, or with `copy-only`, the press copies the link, the button says "Copied" for three seconds and screen readers hear "Link copied". Where the clipboard refuses, a field appears under the button with the link selected, and focus moves to it.
-
 <Only framework="html">
 
 Import `share-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the `<button>` inside `<artui-share>`.
@@ -26,13 +24,13 @@ Import `share-element.ts` once from a module [your bundler builds](/docs/how-to/
 
 <Only framework="react">
 
-Pass the button's name as text, `wordings`, or `aria-label` with an `icon`. In the Next.js App Router, render `Share` from a [client component](/docs/how-to/framework-setup).
+Pass `Share` a name (text, `wordings`, or `aria-label` with an `icon`) and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Share` from `share.vue`. Pass the button's name as slot text, `wordings`, or `aria-label` with an `icon` slot.
+Import `Share` from `share.vue` and pass a name as slot text, `wordings`, or `aria-label` with an `icon` slot.
 
 </Only>
 
@@ -100,13 +98,9 @@ import Share from '@/components/ui/vue/share.vue';
 
 </Example>
 
-The words lie on top of each other, so the button keeps the width of the longest and nothing beside it moves. Only the one for the current state shows; `copy` also shows in the `manual` state and wherever a wording is missing. An icon can go inside a wording too, such as a check mark in "Copied": `wordingIcons` in React, the `share-icon`, `copy-icon` and `copied-icon` slots in Vue.
-
 ## Examples
 
 ### Copy only
-
-For a link people paste somewhere else, such as a feed address, skip the share sheet.
 
 <Example title="Copy only" demo={<ShareCopyOnlyDemo />}>
 
@@ -141,7 +135,7 @@ For a link people paste somewhere else, such as a feed address, skip the share s
 
 ### Icon button
 
-An icon-only button needs `aria-label`. Its words never change, but the status message still says "Link copied".
+An icon-only button needs `aria-label`.
 
 <Example title="Icon button" demo={<ShareIconDemo />}>
 
@@ -175,7 +169,7 @@ An icon-only button needs `aria-label`. Its words never change, but the status m
 
 ### Share a link you just made
 
-`share()` opens the sheet and resolves `false` where there is none or the browser refused, which it does outside a press. `copy()` resolves `false` when it could only show the field. Neither falls back to the other.
+`share()` opens the sheet and resolves `false` where there is none or the browser refuses.
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -299,7 +293,7 @@ await share.value?.share();
 
 | Method | Returns | Does |
 | --- | --- | --- |
-| `share()` | `Promise<boolean>` | Opens the share sheet. `false` where there is none, with `copy-only`, or when the browser refused; closing the sheet counts as done. Never copies. |
+| `share()` | `Promise<boolean>` | Opens the share sheet. `false` with no sheet, with `copy-only`, or when the browser refuses. |
 | `copy()` | `Promise<boolean>` | Copies the link. `false` when it could only show the field to copy by hand. |
 
 ### Events
@@ -321,7 +315,7 @@ Closing the share sheet without picking an app fires nothing.
 | `artui-share::part(address)` | The read-only field. |
 | `--artui-share-gap`, `--artui-share-button-padding`, `--artui-share-field-padding` | Spacing. |
 
-Until the element is defined, `<artui-share>` is hidden with `visibility`: before that its button would do nothing. Without script it stays hidden, so offer the link some other way where that matters.
+Until the element is defined, `<artui-share>` is hidden with `visibility`. Without script it stays hidden, so offer the link some other way where that matters.
 
 </PageTab>
 <PageTab label="Accessibility">

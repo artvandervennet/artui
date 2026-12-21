@@ -20,19 +20,19 @@ Use Popover for content next to its button while the page stays usable, [Tooltip
 
 <Only framework="html svelte angular">
 
-Import `popover-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Write a `<button type="button" popovertarget="panel-id">`, and put the panel, an element with `id` and `popover`, inside `<artui-popover>`. The button can sit anywhere on the page; for a panel of text, put `<artui-popover>` right after it.
+Import `popover-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); point a `<button popovertarget>` at the `id` of a `popover` panel inside `<artui-popover>`.
 
 </Only>
 
 <Only framework="react">
 
-Import `Popover` and `PopoverTrigger`; in the Next.js App Router, render them from a [client component](/docs/how-to/framework-setup). Pass the same id to the trigger's `controls` and the popover's `id`.
+Pass the same id to `PopoverTrigger`'s `controls` and `Popover`'s `id`; in the Next.js App Router, render them from a [client component](/docs/how-to/framework-setup).
 
 </Only>
 
 <Only framework="vue">
 
-Import `popover.vue` and `popover-trigger.vue`; they load the element. Pass the same id to the trigger's `controls` and the popover's `id`.
+Import `popover.vue` and `popover-trigger.vue` and pass the same id to the trigger's `controls` and the popover's `id`.
 
 </Only>
 
@@ -113,23 +113,15 @@ export class Delivery {}
 
 </Example>
 
-The browser does most of the work: the button opens and closes the panel, Escape and a click elsewhere close it, and the panel draws on top of the page, all before any script runs. The element places the panel next to the button, keeps `aria-expanded` on the button in step, moves focus into a panel with controls, closes the panel when focus leaves it, and reports misuse in development.
-
-A panel with `popover="hint"` gets a development error that points to Tooltip. For a longer explanation behind an "i" button, use a popover of text: it opens on press, also on touch screens, and focus stays on the button, so a screen reader reads on into it.
-
 ## Examples
 
 ### Plain content
 
-Without `role`, the panel is content that belongs to its button, as a toggletip does. Focus stays on the button when it opens, so a screen reader user hears "expanded" and reads the text next with the reading keys. That works when the panel follows the button in the page: put `<artui-popover>` right after the trigger. In development the element warns when a panel of text sits elsewhere. When the panel holds a link or a control, focus moves to the first one.
-
-The panel is only a container here. Leave out `role`; do not add a live region.
+Leave out `role` and put `<artui-popover>` right after the trigger.
 
 ### Small form in a dialog
 
-`role="dialog"` makes the panel a non-modal dialog. In React and Vue it renders a `<dialog popover>` with a close button; in HTML, write a `<dialog popover>` and the close button yourself. Focus moves to the first field, or to an `autofocus` control. The dialog needs a name: `aria-label` or `aria-labelledby`, a compile error in React and Vue without one.
-
-Controlled: `open` opens and closes it from your state. The user still opens and closes it with the button, Escape and a click elsewhere, because the browser does that before any script runs: keep your state in step in `onOpenChange` (React), with `v-model:open` (Vue) or on `artui-open-change`. A change you make through `open` is not reported back. When a button inside closes the panel, as Save does here, focus returns to the trigger.
+Give a `role="dialog"` panel a name and keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
 <Example title="Small form in a dialog" demo={<PopoverDialogDemo />}>
 <Reference summary="Show the full example">
@@ -235,11 +227,9 @@ export class GiftNote {
 </Reference>
 </Example>
 
-The host's `open` attribute takes `"true"` or `"false"` and acts when it changes; leave it out to let the popover own its state. In plain HTML, `hidePopover()` on the panel closes it as well.
-
 ### Group of controls
 
-`role="group"` with a name gathers a few related controls, such as a stepper. Screen readers announce the group's name when focus enters it, and focus moves to the first control on open.
+Set `role="group"` and give the panel a name.
 
 <Example title="Group of controls" demo={<PopoverGroupDemo />}>
 <Reference summary="Show the full example">
@@ -281,7 +271,7 @@ The host's `open` attribute takes `"true"` or `"false"` and acts when it changes
 
 ### One panel, several buttons
 
-Several buttons may open one panel, such as a card for each name in a list. The panel anchors to the button that was pressed, and focus returns to that button on close. Fill the panel from the button's click handler; it runs before the panel opens.
+Point each button at the same panel and fill the panel from the button's click handler.
 
 <Example title="One panel, several buttons" demo={<PopoverSharedDemo />}>
 <Reference summary="Show the full example">
@@ -354,9 +344,7 @@ const person = ref('Ann');
 
 ## Placement
 
-`placement` puts the panel on a side of the trigger: `bottom-start` (the default), `bottom`, `bottom-end`, `top-start`, `top`, `top-end`, `start` or `end`. Start and end follow the text direction, so `bottom-start` lines the panel up with the trigger's left edge in English and its right edge in Arabic. `offset` sets the gap in CSS pixels. When the panel does not fit, the browser flips it to the other side.
-
-The element places the panel with CSS anchor positioning. Where the browser lacks `position-area`, such as Firefox at the time of writing, the panel opens in the middle of the screen, as the browser draws any popover. Anchor positioning is complete only in recent versions (Chrome and Edge 157, Safari 27); older versions open the panel next to the trigger where they support `position-area`, and in the middle where they do not. Everything else still works: the button opens and closes it, Escape and a click elsewhere close it, and focus moves in and back. The same happens before the script loads.
+`placement` puts the panel on a side of the trigger (`bottom-start` by default) and `offset` sets the gap in CSS pixels.
 
 ## Do and don't
 
@@ -433,7 +421,7 @@ Use [Tooltip](/docs/components/tooltip) for text that shows on hover and focus.
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-open-change` | `<artui-popover>`, when the user opens or closes the panel, also by Escape, a click elsewhere or moving focus away; not for changes to the host's `open`. Bubbles. | `{ open: boolean }`. Type: `PopoverOpenChangeDetail`. |
+| `artui-open-change` | `<artui-popover>`, when the user opens or closes the panel; not when you set `open`. Bubbles. | `{ open: boolean }`. Type: `PopoverOpenChangeDetail`. |
 | `beforetoggle`, `toggle` | The panel, before and after each change. Native; do not bubble. | `newState`, `oldState`. |
 
 ### Styling
@@ -453,8 +441,6 @@ The CSS selects markup at low specificity, so your classes win. The React and Vu
 | `--artui-popover-offset` | `4px` | Gap to the trigger; the `offset` attribute sets it. |
 | `--artui-popover-padding` | `12px` | Padding of the panel. |
 | `--artui-popover-max-width` | `min(360px, calc(100vw - 16px))` | Widest the panel gets. |
-
-The panel fades in and out only when the user has not asked for reduced motion.
 
 </PageTab>
 <PageTab label="Accessibility">
@@ -481,11 +467,11 @@ The panel fades in and out only when the user has not asked for reduced motion.
 | With links or controls | The `autofocus` control, else the first link or control. | Back to the trigger that opened it. |
 | Dialog without controls | The close button, else the panel. | Back to the trigger. |
 
-Focus moving outside the panel and its triggers closes it, so the panel never covers what has focus. A `popover="manual"` panel stays open.
+Focus leaving the panel and its triggers closes it.
 
 ### Screen readers
 
-Triggers carry `aria-expanded`, kept in step with the panel. A trigger of a dialog also carries `aria-haspopup="dialog"`; other triggers have no `aria-haspopup`, which would promise a menu, listbox, tree, grid or dialog. A group and a dialog are named by their `aria-label` or `aria-labelledby`.
+Triggers carry `aria-expanded`, kept in step with the panel.
 
 ### WCAG
 

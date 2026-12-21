@@ -18,23 +18,21 @@ npx @artui/cli@latest add progress
 
 Use Progress for a task, [Meter](/docs/components/meter) for a measurement. [How to choose](/docs/how-to/which-component#progress-or-meter).
 
-Leave `value` out while the size of the task is unknown: the fill then moves.
-
 <Only framework="html">
 
-Import `progress-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<progress>` in `<artui-progress>`. A `[data-artui-value]` child says the value in words.
+Import `progress-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<progress>` in `<artui-progress>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass `Progress` a name (`label`, `aria-label` or `aria-labelledby`), `value` and `max`. Every other prop goes to the `<progress>`.
+Pass `Progress` a name (`label`, `aria-label` or `aria-labelledby`), `value` and `max`, and leave `value` out while the size of the task is unknown.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Progress` from `progress.vue` and pass a name, `value` and `max`.
+Import `Progress` from `progress.vue`, pass a name, `value` and `max`, and leave `value` out while the size of the task is unknown.
 
 </Only>
 
@@ -128,7 +126,7 @@ export class UploadProgress {
 
 ### Loading part of the page
 
-`region` takes the id of what the progress loads. While the bar runs, that region has `aria-busy="true"` and is described by the bar; both go when it completes. Make the region a named landmark, such as `<section aria-label>`: screen readers ignore both attributes on a plain `<div>`. Keep the bar on the page when it completes, or its announcement goes with it.
+Pass `region` the id of what the progress loads, and make that a named landmark such as `<section aria-label>`.
 
 <Example title="Loading part of the page" demo={<ProgressRegionDemo />}>
 
@@ -212,7 +210,7 @@ export class UploadProgress {
 </Only>
 </FrameworkExamples>
 
-Disk space does not finish. Screen readers call this a progress bar; use [Meter](/docs/components/meter). The element cannot tell the two apart.
+Use [Meter](/docs/components/meter) for a measurement.
 </Dont>
 
 </PageTab>
@@ -224,11 +222,11 @@ Disk space does not finish. Screen readers call this a progress bar; use [Meter]
 
 ### Events
 
-The element fires no events. Read the task's state from your own code.
+The element fires no events.
 
 ### Styling
 
-The `<progress>` is the track and its fill is `::-webkit-progress-value` in Chrome and Safari, `::-moz-progress-bar` in Firefox. Set the tokens rather than styling the fills: each engine needs its own rule.
+The `<progress>` is the track and its fill is `::-webkit-progress-value` in Chrome and Safari, `::-moz-progress-bar` in Firefox. Set the tokens rather than styling the fills.
 
 | Selector or token | What it styles |
 | --- | --- |
@@ -247,7 +245,7 @@ The `<progress>` is the track and its fill is `::-webkit-progress-value` in Chro
 
 ## Accessibility
 
-The native `<progress>` is a [progress bar](https://www.w3.org/TR/wai-aria-1.2/#progressbar): screen readers say its name and value, as a percentage or as the value text. Steps are not announced, so a long task does not talk over the page; completion is announced once, as "Uploading files: complete" or your `complete-message`.
+The native `<progress>` is a [progress bar](https://www.w3.org/TR/wai-aria-1.2/#progressbar).
 
 ### Keyboard
 
@@ -259,7 +257,7 @@ The bar is not focusable and has nothing to operate.
 
 ### Without JavaScript
 
-The `<progress>` with its label is a working progress bar. The value text is read as plain text after it, the region is not marked busy and completion is not announced.
+The `<progress>` with its label is a working progress bar.
 
 ### Development checks
 

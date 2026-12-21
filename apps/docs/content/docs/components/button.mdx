@@ -18,8 +18,6 @@ npx @artui/cli@latest add button
 
 Use a toggle button for an action that stays on, such as Mute, [Switch](/docs/components/switch) for a setting that applies at once, a checkbox for a value the form sends on Save. [How to choose](/docs/how-to/which-component#switch-toggle-button-or-checkbox).
 
-The button is the browser's own `<button>`. The element adds `type="button"` when `type` is left out, so a button in a form only submits with `type="submit"`. For a pressed state, make it a [toggle button](#toggle-button); for a link that should look like a button, style the `<a>`.
-
 <Only framework="html svelte angular">
 
 Import `button-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap each `<button>` in `<artui-button>`.
@@ -34,7 +32,7 @@ Name `Button` with its text, or with `aria-label` and an `icon`; every other pro
 
 <Only framework="vue">
 
-Import `Button` from `button.vue` and name it with `label`, or with `aria-label` and the `icon` slot. `@click` and other attributes go to the `<button>`.
+Import `Button` from `button.vue` and name it with `label`, or with `aria-label` and the `icon` slot.
 
 </Only>
 
@@ -105,7 +103,7 @@ export class AddToBasket {
 
 ### Icon button
 
-Without text, `aria-label` names the button. The element hides the icon from screen readers, so an SVG `<title>` does not count as a name.
+Without text, `aria-label` names the button.
 
 <Example title="Icon button" demo={<ButtonIconDemo />}>
 
@@ -142,7 +140,7 @@ Without text, `aria-label` names the button. The element hides the icon from scr
 
 </Example>
 
-To show the name on hover and focus as well, put a [Tooltip](/docs/components/tooltip) with `kind="label"` around the button. In React and Vue, give the tooltip an `id` and point `aria-labelledby` at it: the button then has its name at compile time.
+To show the name on hover, put a [Tooltip](/docs/components/tooltip) with `kind="label"` around the button.
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -177,7 +175,7 @@ To show the name on hover and focus as well, put a [Tooltip](/docs/components/to
 
 ### Pending
 
-While the app works on a press, set `pending`. The button keeps focus and its size, shows a spinner and ignores presses. Set `pendingLabel` only when the wait is worth saying, such as "Saving changes": it is said once when pending begins, and without it nothing is. Say how it ended in your own status message.
+Set `pending` while the app works on a press, and `pendingLabel` only when the wait is worth saying.
 
 <Example title="Pending" demo={<ButtonPendingDemo />}>
 
@@ -220,7 +218,7 @@ While the app works on a press, set `pending`. The button keeps focus and its si
 
 ### Disabled but focusable
 
-`disabled` takes the button out of the tab order, so nobody using a keyboard or screen reader finds it. Where the reason it is disabled matters, add `focusableWhenDisabled`: the button gets `aria-disabled="true"`, stays reachable, ignores presses and can point at the reason with `aria-describedby`.
+Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disabled button in the tab order.
 
 <Example title="Disabled but focusable" demo={<ButtonDisabledDemo />}>
 
@@ -253,9 +251,7 @@ While the app works on a press, set `pending`. The button keeps focus and its si
 
 ### Toggle button
 
-A button with a pressed state, such as Like, Mute or Bold. In React give it `pressed` and `onPressedChange` (or `defaultPressed`), in Vue `v-model:pressed`, in HTML `aria-pressed="false"` on the `<button>`. It keeps one name in both states; `aria-pressed` says the rest.
-
-A `count` after the button describes it and is announced once when the press changed it, never when other people did. While the app saves, `pending` keeps the button and its state on screen, says `aria-busy` and ignores presses. If the save fails, put the state back in the same update that ends `pending`: the element announces the rollback message. This demo fails every other save.
+Pass `pressed` and `onPressedChange` (Vue: `v-model:pressed`, the element: `aria-pressed="false"` on the `<button>`).
 
 <Example title="Toggle button" demo={<ButtonToggleDemo />}>
 
@@ -334,11 +330,9 @@ async function like(pressed: boolean) {
 
 </Example>
 
-To save first and show the new state afterwards, keep the state as it is: in React and Vue, leave `pressed` alone; in HTML, add `controlled` to the host. Then set `pending`, and set `pressed` when the save succeeds.
-
 ### Button group
 
-A named group of toggle buttons. `type="single"` keeps one pressed at most: pressing another releases the first, and pressing the pressed one keeps it. `type="multiple"` lets each go its own way, and the value is the list of pressed ones. Each button keeps its own tab stop.
+`type="single"` keeps one button pressed at most, `type="multiple"` lets each go its own way.
 
 <Example title="Button group" demo={<ButtonGroupDemo />}>
 
@@ -449,7 +443,7 @@ export class Alignment {
 </artui-button>
 ```
 
-A link goes somewhere; a button does something on the page. A link that should look like a button is a matter of styling: give the `<a>` your button class. In development the element reports it.
+Give the `<a>` your button class instead.
 </Dont>
 
 <Dont title="Change a toggle button's words with its state">
@@ -475,7 +469,7 @@ A link goes somewhere; a button does something on the page. A link that should l
 </Only>
 </FrameworkExamples>
 
-Screen readers then say "Liked, toggle button, pressed", and a speech user who said "click Like" finds no Like button. Change the icon, not the words. In development the element reports a name that changed after a press, and a name that ends in a state word such as "on".
+Change the icon, not the words.
 </Dont>
 
 </PageTab>
@@ -487,7 +481,7 @@ Screen readers then say "Liked, toggle button, pressed", and a speech user who s
 
 ### Events
 
-A plain button has none of its own: listen for the button's `click`. While pending or `aria-disabled="true"`, the element stops the click before any handler, and a submit button does not submit.
+A plain button has none of its own: listen for the button's `click`.
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
@@ -510,7 +504,7 @@ There is one look. Set the tokens on a class of yours, such as `.primary { --art
 | `[data-artui-count]`, `.artui-button-count-label` | A toggle button's count, and its words, which are read but not shown. |
 | `artui-button-group` | The group: an inline flex row that wraps, `--artui-button-group-gap` apart. |
 | `--artui-button-bg`, `--artui-button-fg`, `--artui-button-border`, `--artui-button-hover-bg` | Colours. The spinner takes `--artui-button-fg`. |
-| `--artui-button-pressed-bg`, `--artui-button-pressed-border` | The pressed look; the border and an inner ring keep it visible where the background alone is too faint. |
+| `--artui-button-pressed-bg`, `--artui-button-pressed-border` | The pressed look. |
 | `--artui-button-padding`, `--artui-button-gap`, `--artui-button-radius` | Shape and spacing. |
 | `--artui-button-min-size` | Smallest width and height: `44px`. |
 | `--artui-button-icon-size`, `--artui-button-spinner-size`, `--artui-button-spinner-duration` | Icon and spinner size, and how long one turn takes. |
@@ -520,9 +514,7 @@ There is one look. Set the tokens on a class of yours, such as `.primary { --art
 
 ## Accessibility
 
-The button follows the [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/): a native `<button>`, named by its text or, without text, by `aria-label` or `aria-labelledby`. Pending and focusable-when-disabled buttons say `aria-disabled="true"` and keep their place in the tab order. A toggle button says its state with `aria-pressed`; while it saves it says `aria-busy` instead of `aria-disabled`, so the state still reads.
-
-The focused button says its own state, so a press is never announced twice. In a polite status message the element announces a plain button's `pendingLabel` once, a toggle button's count once when the press changed it, and the rollback message when a save failed.
+The button follows the [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/): a native `<button>`, named by its text or by `aria-label` or `aria-labelledby`. A toggle button says its state with `aria-pressed`.
 
 ### Keyboard
 
@@ -540,9 +532,7 @@ The focused button says its own state, so a press is never announced twice. In a
 
 ### Without JavaScript
 
-The button presses, submits and takes focus as any button does. A button with `type` left out submits its form until the script adds `type="button"`, and a pending or `aria-disabled` button still responds to presses: render `disabled` instead where a press before the script runs would do harm.
-
-A toggle button reads as one from its `aria-pressed`, but a press would change nothing, so until the element is defined it is hidden with `visibility`: it keeps its space and stays out of the tab order, and the count stays readable. In React and Vue the layers own the state, so a press before the page hydrates is not saved for later.
+Until the script runs, a button without `type` submits its form and a pending button still takes presses.
 
 ### Development checks
 

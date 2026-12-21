@@ -16,33 +16,27 @@ description: A text input for a number that people type in their own format and 
 npx @artui/cli@latest add field number-field
 ```
 
-Use a number field for an amount someone counts or measures. A card number, phone number or postcode is not an amount: use a text input with `inputmode="numeric"` and `autocomplete` for those.
-
-The field is a text input, not `<input type="number">`. Safari in English reads "1,5" as 15, Chrome and Safari read "1.234,5" as 1.2345, both without a word, Chrome changes a focused number input when the scroll wheel turns over it, and Chrome and Safari submit an empty value for text they cannot read. Here the person types in their own format, the field reads it with `Intl.NumberFormat`, and the form submits a plain number: "1.234,5" in Belgium submits `1234.5`.
-
-A number field always sits inside a [field](/docs/components/field). The field holds the label, the hint and the error; the number field checks the number and hands its error to the field.
-
 <Only framework="html">
 
-Import `field-element.ts` and `number-field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the input and an optional unit inside `<artui-number-field>`, and put `min`, `max` and `step` on it. Write the input's `value` as a plain number; the element writes it in the person's language.
+Import `field-element.ts` and `number-field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap the input in `<artui-number-field>` inside an `<artui-field>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass the field's `control` to `NumberField`, and either `value` with `onValueChange` or `defaultValue`. The value is a `number`, or `null` while the field is empty or holds text that is not a number. Other props, `ref` included, go to the `<input>`.
+Spread the `control` of a [Field](/docs/components/field) on `NumberField` and pass `value` with `onValueChange`, or `defaultValue`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `NumberField` from `number-field.vue`, bind the field's `control` on it and the number with `v-model`. The model is a `number`, or `null` while the field is empty or holds text that is not a number.
+Import `NumberField` from `number-field.vue`, bind the `control` of a [Field](/docs/components/field) on it and the number with `v-model`.
 
 </Only>
 
 <Only framework="svelte angular">
 
-Import `field-element.ts` and `number-field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on `<artui-number-field>` to read the number.
+Import `field-element.ts` and `number-field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and listen for `artui-change` to read the number.
 
 </Only>
 
@@ -152,7 +146,7 @@ export class QuantityField {
 
 ### With a unit
 
-A unit after the number is read with it: a screen reader says "1.234,50 €", and "€" as the description while the field is empty. `step` sets the decimals the field shows: `0.01` writes two.
+`step` sets the decimals the field shows: `0.01` writes two.
 
 <Example title="With a unit" demo={<NumberFieldUnitDemo />}>
 
@@ -190,8 +184,6 @@ A unit after the number is read with it: a screen reader says "1.234,50 €", an
 </Example>
 
 ### Controlled
-
-The app holds the number. While the person types, the field keeps their text: "1," stays "1," and is not cut back to "1". A number the app sets is written in the person's language.
 
 <Example title="Controlled" demo={<NumberFieldControlledDemo />}>
 
@@ -249,7 +241,7 @@ const [weight, setWeight] = useState<number | null>(2.5);
 
 ### In a form
 
-The form submits the plain number, whatever the language it was typed in. The number field checks it after the person leaves it or submits: empty when `required`, text that is not a number, below `min`, above `max`, or between two steps ("Enter 20 or 30."). The field shows the error above the input, with or without `validate`, and takes it away as soon as the number is valid. Try 25, or "abc".
+The form submits the plain number, whatever the language it was typed in.
 
 <Example title="In a form" demo={<NumberFieldFormDemo />}>
 
@@ -309,7 +301,7 @@ The form submits the plain number, whatever the language it was typed in. The nu
 
 ### Translated
 
-`locale` sets the language the number is read and written in; without it the field follows the browser. The step buttons take your words and add the field's name: "Minder Aantal personen". Each message takes `{min}`, `{max}`, `{lower}`, `{upper}` and `{example}`, filled in with the numbers in the field's language. The field sets what the mark before an error is read as: `--artui-field-error-label`.
+`locale` sets the number format, and messages take `{min}`, `{max}`, `{lower}`, `{upper}` and `{example}`.
 
 <Example title="Translated" demo={<NumberFieldTranslatedDemo />}>
 
@@ -446,7 +438,7 @@ The form submits the plain number, whatever the language it was typed in. The nu
 </Only>
 </FrameworkExamples>
 
-Safari in English reads "1,5" in a number input as 15, and a text input ignores `min`, `max` and `step`. Put them on `<artui-number-field>`. In React and Vue `type` is a compile error; in development the element reports both.
+Safari in English reads "1,5" in a number input as 15.
 </Dont>
 
 <Dont title="Use it for a number nobody counts with">
@@ -477,7 +469,7 @@ Safari in English reads "1,5" in a number input as 15, and a text input ignores 
 </Only>
 </FrameworkExamples>
 
-The arrow keys would change the card number by one, and the field would write "4.111.111.111.111.111". Use a text input with `inputmode="numeric"` and `autocomplete="cc-number"`.
+Use a text input with `inputmode="numeric"` and `autocomplete="cc-number"`.
 </Dont>
 
 </PageTab>
@@ -489,11 +481,11 @@ The arrow keys would change the card number by one, and the field would write "4
 
 ### Events
 
-`artui-change` fires on `<artui-number-field>` when the number changes, by typing, a key or a step button. `event.detail.value` is the number, or `null` while the field is empty or holds text that is not a number. Typing "1," after "1" fires nothing, because the number is still 1. The input's own `input` and `change` events fire as usual; after a key or a step button they fire once each.
+`artui-change` fires on `<artui-number-field>` when the number changes, with `event.detail.value` as a number or `null`.
 
 ### Styling
 
-Every part is light DOM, so plain selectors reach it. `<artui-number-field>` is a grid with one row: decrease button, input, unit and increase button. Its `::before` draws the box around that row; the input has no box of its own. The label, hint and error are the field's: style them there.
+Every part is light DOM, so plain selectors reach it. The label, hint and error belong to the field: style them there.
 
 | Selector or token | What it styles |
 | --- | --- |
@@ -510,7 +502,7 @@ Every part is light DOM, so plain selectors reach it. `<artui-number-field>` is 
 
 ## Accessibility
 
-The input is a [spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/): screen readers say its name, its value with the unit, and its range. The field's label names it, and the field's hint and error describe it. It is the only stop in the tab order; the step buttons do what the arrow keys do, so they are for pointer and touch only and say the field's name: "Increase Quantity". A mouse press on a step button leaves focus in the field.
+The step buttons are not in the tab order, because the arrow keys do the same.
 
 ### Keyboard
 
@@ -525,7 +517,7 @@ The input is a [spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/
   ]}
 />
 
-A step from text that is not a number does nothing. The scroll wheel never changes the number.
+The scroll wheel never changes the number.
 
 ### WCAG
 
@@ -533,7 +525,7 @@ A step from text that is not a number does nothing. The scroll wheel never chang
 
 ### Without JavaScript
 
-The field is a labelled text input that submits what the person typed. The step buttons are hidden, because they need the element. Before the element runs the input shows the plain number the server wrote, such as "1234.5".
+The field is a labelled text input that submits what the person typed, without step buttons.
 
 ### Development checks
 

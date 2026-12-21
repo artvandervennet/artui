@@ -18,8 +18,6 @@ npx @artui/cli@latest add option-group
 
 Use Option group for an answer the form sends, a [button group](/docs/components/button#button-group) for a choice that acts on the page at once, [Select](/docs/components/select) for more than seven choices. [How to choose](/docs/how-to/which-component#button-group-option-group-or-tabs).
 
-The group is a `<fieldset>` whose `<legend>` asks the question, with one native radio per answer, or one checkbox per answer with `multiple`. The browser already gives the arrow keys, form submission, `required` on radios and a page that works without script. The element adds the rest: the value and a change event on the host, the hint and descriptions tied to the inputs, visible errors that screen readers read with the group, a minimum and maximum for checkboxes, select-all, and development checks.
-
 <Only framework="html">
 
 Import `option-group-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup), and write the fieldset yourself: radios without `multiple`, checkboxes with it.
@@ -28,7 +26,7 @@ Import `option-group-element.ts` once from a module [your bundler builds](/docs/
 
 <Only framework="react">
 
-`OptionGroup` renders the fieldset, the legend and the inputs. Pass `value` with `onValueChange`, or `defaultValue`: a string, or with `multiple` a `string[]`.
+Pass `value` with `onValueChange`, or `defaultValue`: a string, or with `multiple` a `string[]`.
 
 </Only>
 
@@ -103,7 +101,7 @@ const delivery = ref('standard');
 
 ### Several choices
 
-`multiple` makes the options checkboxes. The value is then a list of the checked values, in document order. `required` asks for at least one box: the browser blocks the submit and says "Select at least 1.", and the group shows the same message.
+With `multiple`, the value is a list and `required` asks for at least one box.
 
 <Example title="Several choices" demo={<OptionGroupMultipleDemo />}>
 
@@ -215,7 +213,7 @@ export class OrderForm {}
 
 ### At most a few
 
-With `multiple`, `max` needs a `hint` that says the limit before the user starts. The boxes stay enabled at the limit, so nothing changes under the user's hands: ticking one too many shows "Select no more than 2.", announces it, and keeps the form from submitting until one is unticked. `min` works the same way; its message shows once the form is sent or focus leaves the group after a change.
+With `multiple`, set `max` or `min` and a `hint` that says the limit.
 
 <Example title="At most a few" demo={<OptionGroupLimitDemo />}>
 
@@ -263,8 +261,6 @@ const [toppings, setToppings] = useState<string[]>(['cheese']);
 </Example>
 
 ### Select all
-
-With `multiple`, the select-all checkbox is checked when every enabled box is, mixed when some are, and unchecked when none are; the mixed state is the native `indeterminate`, so screen readers say it themselves. Ticking it ticks every enabled box and leaves disabled ones alone. It is not submitted, and it stays hidden until the element runs.
 
 <Example title="Select all" demo={<OptionGroupSelectAllDemo />}>
 
@@ -314,8 +310,6 @@ With `multiple`, the select-all checkbox is checked when every enabled box is, m
 </Example>
 
 ### Cards
-
-`variant="cards"` draws each option as a bordered card. The card is the input's `<label>`, so a press anywhere on it checks the input, with no script. A description sits under the title and is read as the input's description, not as part of its name. Cards work the same with `multiple`.
 
 <Example title="Cards" demo={<OptionGroupCardsDemo />}>
 
@@ -367,8 +361,6 @@ With `multiple`, the select-all checkbox is checked when every enabled box is, m
 
 ### In a row
 
-`orientation="horizontal"` puts the options side by side and wraps them on a narrow screen. It only changes the layout: the keys work the same.
-
 <Example title="In a row" demo={<OptionGroupHorizontalDemo />}>
 
 <FrameworkExamples>
@@ -410,7 +402,7 @@ With `multiple`, the select-all checkbox is checked when every enabled box is, m
 
 ### Required
 
-Without `multiple`, `required` goes on the radios. The browser stops the form from submitting while nothing is chosen and moves focus to the first radio. The element then shows the message under the legend, marks the radios `aria-invalid="true"` and adds the message to the fieldset's `aria-describedby`, so the focused radio reads it. Word it after the question: "Choose how we deliver your order." says more than the default "Choose an option.".
+Set `required` (in HTML, on each radio) and word `requiredMessage` (`required-message`) after the question.
 
 <Example title="Required" demo={<OptionGroupRequiredDemo />}>
 
@@ -459,7 +451,7 @@ Without `multiple`, `required` goes on the radios. The browser stops the form fr
 
 ### An error from the server
 
-`error` shows an error the page already knows, such as one from the server, in both modes. In HTML, write the text in the `data-artui-error-message` element; React and Vue render it into the server HTML. Either way it shows before any script runs. It does not block the form: remove it once the user has fixed the choice.
+Pass `error` (in HTML, a `data-artui-error-message` element) and remove it once the user fixes the choice.
 
 <Example title="An error from the server" demo={<OptionGroupErrorDemo />}>
 
@@ -500,7 +492,7 @@ Without `multiple`, `required` goes on the radios. The browser stops the form fr
 
 ### In another language
 
-Every string the user meets can be set: the messages (`{min}` and `{max}` are filled in) and the select-all name.
+In the messages, `{min}` and `{max}` are filled in.
 
 <Example title="In another language" demo={<OptionGroupTranslatedDemo />}>
 
@@ -565,7 +557,6 @@ Every string the user meets can be set: the messages (`{min}` and `{max}` are fi
 ## Do and don't
 
 <Do title="Keep radios to a handful">
-Two to seven options scan at a glance. For more, use a [select](/docs/components/select).
 </Do>
 
 <Do title="Say the limit before the user starts">
@@ -602,28 +593,27 @@ Two to seven options scan at a glance. For more, use a [select](/docs/components
 <label for="terms">I accept the terms of use</label>
 <p id="terms-hint">Read the <a href="/terms">terms of use</a> first.</p>
 ```
-One checkbox on its own, such as accepting the terms, needs no component: `required` blocks the submit with the browser's own message, and the `<label>` names it. For an error from the server, add its id to `aria-describedby` and set `aria-invalid="true"` until it is fixed.
 </Do>
 
 <Dont title="Put a link or a button inside an option">
 ```html
 <label><input type="radio" name="d" value="pickup"> Pick up (<a href="/shops">see shops</a>)</label>
 ```
-A press on the link also checks the input, and its text becomes part of the input's name. Put the link after the group. In development the element reports it.
+Put the link after the group: a press on it also checks the input.
 </Dont>
 
 <Dont title="Disable the other boxes at the limit">
 ```html
 <label><input type="checkbox" name="interests" value="art" disabled> Art</label>
 ```
-A disabled box drops out of the tab order and says nothing about why. The group keeps every box enabled and tells the user, in text and through a live region, that one too many is ticked.
+A disabled box drops out of the tab order and says nothing about why.
 </Dont>
 
 <Dont title="Put required on one box of a group">
 ```html
 <input type="checkbox" name="toppings" value="ham" required>
 ```
-That box itself then has to be ticked. To ask for at least one choice, put `required` on the group. In development the element warns.
+To ask for at least one choice, put `required` on the group.
 </Dont>
 
 </PageTab>
@@ -639,7 +629,7 @@ The element also has a `value` property: the checked radio's value, or with `mul
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-change` | The host, after the user checks a radio, or ticks or unticks a box or select-all (once). Not when the page sets `value`. Bubbles. | `{ value: string }`, or with `multiple` `{ value: string[] }` |
+| `artui-change` | The host, after the user changes the choice; not when the page sets `value`. Bubbles. | `{ value: string }`, or with `multiple` `{ value: string[] }` |
 | `change`, `input` | Each input, as usual; select-all fires them on every box it changes. | |
 
 ### Styling
@@ -652,10 +642,10 @@ Everything is light DOM, and every rule is wrapped in `:where()`, so any class w
 | `artui-option-group > fieldset`, `.artui-option-group-legend` | The group and its question. |
 | `.artui-option-group-option` | An option the layers render: the `<label>` around the input. `:has(:checked)`, `:has(:focus)`, `:has(:disabled)`. |
 | `.artui-option-group-label`, `.artui-option-group-description` | An option's title and description, as the layers render them. |
-| `.artui-option-group-hint`, `.artui-option-group-error` | The hint; the error and validation messages, hidden while empty. Classes the layers render; in HTML, style `[data-artui-hint]` and the message attributes. |
+| `.artui-option-group-hint`, `.artui-option-group-error` | The hint and the messages; in HTML, style `[data-artui-hint]` and the message attributes. |
 | `[data-artui-select-all]` | The select-all option; its checkbox matches `:indeterminate` while mixed. |
 
-Tokens: `--artui-option-group-gap`, `--artui-option-group-option-gap`, `--artui-option-group-inline-gap`, `--artui-option-group-input-size`, `--artui-option-group-target-size`, `--artui-option-group-hint-size`, `--artui-option-group-hint-color` (falls back to `--artui-fg-muted`), `--artui-option-group-description-size`, `--artui-option-group-error-color`, `--artui-option-group-error-label` (what a screen reader says for the "!" mark, default `"Error:"`), `--artui-option-group-card-padding`, `--artui-option-group-card-border`, `--artui-option-group-card-radius`, `--artui-option-group-card-bg`, `--artui-option-group-card-hover-bg`, `--artui-option-group-card-checked-border`, `--artui-option-group-card-checked-bg`.
+Tokens: `--artui-option-group-gap`, `--artui-option-group-option-gap`, `--artui-option-group-inline-gap`, `--artui-option-group-input-size`, `--artui-option-group-target-size`, `--artui-option-group-hint-size`, `--artui-option-group-hint-color`, `--artui-option-group-description-size`, `--artui-option-group-error-color`, `--artui-option-group-error-label`, `--artui-option-group-card-padding`, `--artui-option-group-card-border`, `--artui-option-group-card-radius`, `--artui-option-group-card-bg`, `--artui-option-group-card-hover-bg`, `--artui-option-group-card-checked-border`, `--artui-option-group-card-checked-bg`.
 
 </PageTab>
 <PageTab label="Accessibility">
@@ -679,7 +669,7 @@ Tokens: `--artui-option-group-gap`, `--artui-option-group-option-gap`, `--artui-
 
 ### Without JavaScript
 
-The inputs check, move with the arrow keys and submit with the form, and radios with `required` stop the submit with the browser's own message. An error rendered on the server shows too. The validation messages, `min` and `max`, and select-all need the script; select-all stays hidden until then.
+The inputs and `required` radios work without script, but the messages, `min`, `max` and select-all need it.
 
 ### Development checks
 

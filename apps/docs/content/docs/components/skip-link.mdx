@@ -18,23 +18,21 @@ npx @artui/cli@latest add skip-link
 
 Use Skip link to jump past the header to the main content, [Nav](/docs/components/nav) for links to the site's pages. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
 
-Put it first in `<body>`, before the header, and point it at the element where the main content starts. Several skip links, such as "Skip to search", follow each other there, each in its own `<artui-skip-link>`.
-
 <Only framework="html">
 
-Import `skip-link-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup).
+Import `skip-link-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the link first in `<body>`, pointing at the main content.
 
 </Only>
 
 <Only framework="react">
 
-Render `SkipLink` first in your root layout. `href` is `#` and the target's id. In the Next.js App Router, add `'use client'` to the copied file, as [framework setup](/docs/how-to/framework-setup) shows.
+Render `SkipLink` first in your root layout, and in the Next.js App Router add `'use client'` to the copied file, as [framework setup](/docs/how-to/framework-setup) shows.
 
 </Only>
 
 <Only framework="vue">
 
-Import `SkipLink` from `skip-link.vue` and render it first in your root layout. The text is its `label`.
+Import `SkipLink` from `skip-link.vue`, render it first in your root layout and pass its text as `label`.
 
 </Only>
 
@@ -114,7 +112,7 @@ export class App {}
 </header>
 ```
 
-A keyboard user tabs through the logo before they can skip. In development the element warns.
+A keyboard user tabs through the logo before they can skip.
 </Dont>
 
 <Dont title='Say only "Skip"'>
@@ -122,7 +120,7 @@ A keyboard user tabs through the logo before they can skip. In development the e
 <artui-skip-link><a href="#main">Skip</a></artui-skip-link>
 ```
 
-Skip to where? Name the place. Vue's `label` rejects it at compile time; everywhere else the element reports it in development.
+Name the place.
 </Dont>
 
 </PageTab>
@@ -151,7 +149,7 @@ None: listen for the link's `click`.
 
 ## Accessibility
 
-A skip link meets WCAG 2.4.1 Bypass Blocks: the first Tab reaches it, Enter moves past the header. Browsers move focus to the target only when the target can take focus, so the element gives a `<main>` `tabindex="-1"` for the move and takes it back when focus leaves.
+A skip link meets WCAG 2.4.1 Bypass Blocks: the first Tab reaches it, Enter moves past the header.
 
 ### Keyboard
 
@@ -168,7 +166,7 @@ A skip link meets WCAG 2.4.1 Bypass Blocks: the first Tab reaches it, Enter move
 
 ### Without JavaScript
 
-A plain in-page link: Chrome, Safari and Firefox scroll to the target and the next Tab goes on from there, but focus drops to the page body, so a screen reader or magnifier may stay at the top.
+A plain in-page link: browsers scroll to the target, but focus drops to the page body.
 
 ### Development checks
 

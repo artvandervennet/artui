@@ -16,11 +16,9 @@ description: A light, dark and follow-the-system switch, as one button or three 
 npx @artui/cli@latest add scheme
 ```
 
-The switch writes the scheme to `data-scheme` on `<html>`: `auto` follows the visitor's system, `light` and `dark` pin one. Your stylesheet decides what each value looks like; see [Style the page](#style-the-page).
-
 <Only framework="html">
 
-Import `scheme-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup), and write the button and its scheme names yourself.
+Import `scheme-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the button and its scheme names yourself.
 
 </Only>
 
@@ -38,7 +36,7 @@ Import `Scheme` from `scheme.vue`.
 
 <Only framework="svelte angular">
 
-Import `scheme-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the button and its scheme names yourself.
+Import `scheme-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the button and its scheme names yourself.
 
 </Only>
 
@@ -102,13 +100,9 @@ export class SiteHeader {}
 
 </Example>
 
-Each press moves System → Light → Dark → System. The button's name says where it is and where it goes next: "Colour scheme: Dark. Switch to System." Inside the button, an element with `data-artui-when="dark"` shows only while the scheme is dark, so the markup holds every state and the server HTML never has to change.
-
 ## Apply the scheme before the first paint
 
-The switch runs after the page has loaded. Without help, a visitor who chose dark sees the page flash light first. `scheme-script.ts` exports a small script for `<head>` that applies the remembered scheme while the page is parsed. Put it after `<meta name="color-scheme">` and before your stylesheets, as an ordinary inline script: not `type="module"`, not `defer`.
-
-`SCHEME_SCRIPT` uses the defaults. If you change `attribute` or `storage-key` on the switch, build the script with the same values: `getSchemeScript({ attribute: 'data-mode', storageKey: 'site-scheme' })`.
+Put `SCHEME_SCRIPT` from `scheme-script.ts` inline in `<head>`, after `<meta name="color-scheme">` and before your stylesheets, and give the switch `remember`.
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -159,11 +153,9 @@ export default defineNuxtConfig({
 </Only>
 </FrameworkExamples>
 
-The script only reads storage, so it needs a switch with `remember` to have saved something. A value that is not a scheme, or storage the browser blocks, leaves the page as the server sent it.
-
 ## Style the page
 
-The switch does not paint the page: your CSS reads the attribute. Keep `color-scheme: light dark` as the default, so a page without script follows the system, and let `light-dark()` pick the colours:
+Keep `color-scheme: light dark` as the default and let `light-dark()` pick the colours.
 
 ```css title="styles.css"
 :root {
@@ -180,13 +172,9 @@ body {
 }
 ```
 
-A page whose `<html>` has no `data-scheme`, or a value other than the three, counts as `auto`. Render `data-scheme="auto"` on the server if your CSS reads a missing attribute differently.
-
 ## Examples
 
 ### Choice
-
-Three radios suit a settings page, where there is room to show every option. Native radios give the keyboard: Tab into the group, arrow keys to choose.
 
 <Example title="Choice" demo={<SchemeChoiceDemo />}>
 
@@ -223,11 +211,9 @@ import SchemeChoice from '@/components/ui/vue/scheme-choice.vue';
 
 </Example>
 
-No radio is checked in the server HTML: the server cannot know what the visitor chose, so the element checks the right one when it runs.
-
 ### Your own wording
 
-`button-label` is the whole sentence the button is named with: `{scheme}` is the current scheme, `{next}` the one a press moves to. The scheme names are set apart, and the visible names must match them.
+`{scheme}` is the current scheme and `{next}` the one a press moves to.
 
 <Example title="Your own wording" demo={<SchemeWordingDemo />}>
 
@@ -276,8 +262,6 @@ No radio is checked in the server HTML: the server cannot know what the visitor 
 </Example>
 
 ### React to a change
-
-Every switch on the page fires `artui-scheme-change` when the scheme changes, whichever switch or tab changed it.
 
 <FrameworkExamples>
 <Only framework="html">
@@ -393,7 +377,7 @@ Every switch on the page fires `artui-scheme-change` when the scheme changes, wh
 
 <RegistryApi component="Scheme" />
 
-The element also has a `scheme` property: read it for the current scheme, set it to switch (and save, with `remember`).
+The element also has a `scheme` property that reads and sets the current scheme.
 
 ### Head script
 
@@ -409,7 +393,7 @@ The element also has a `scheme` property: read it for the current scheme, set it
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-scheme-change` | Every `<artui-scheme>` on the page, when the scheme it shows changes: from itself, another switch, another tab or script. Not for the scheme found on load. Bubbles, so a listener on `document` hears it once per switch. | `{ scheme: 'auto' \| 'light' \| 'dark' }` |
+| `artui-scheme-change` | Every `<artui-scheme>` on the page, when its scheme changes, not on load. Bubbles. | `{ scheme: 'auto' \| 'light' \| 'dark' }` |
 
 ### Styling
 
@@ -446,7 +430,7 @@ Tokens: `--artui-scheme-gap`, `--artui-scheme-choice-gap`, `--artui-scheme-radio
 
 ### Without JavaScript
 
-The switch cannot work without script, so it does not pretend to. Until the element runs, `<artui-scheme>` keeps its space but shows nothing (`visibility: hidden`), so nothing moves when it appears. Where scripting is off it takes no space at all (`@media (scripting: none)`). The page itself still follows the visitor's system, as long as your CSS keeps `color-scheme: light dark` as the default.
+The switch shows nothing without script, and the page follows the visitor's system.
 
 ### Development checks
 

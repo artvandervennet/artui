@@ -32,7 +32,7 @@ Import `Disclosure`; in the Next.js App Router, render it from a [client compone
 
 <Only framework="vue">
 
-Import `disclosure.vue`; it loads the element.
+Import `Disclosure` from `disclosure.vue`.
 
 </Only>
 
@@ -132,10 +132,6 @@ export class Filters {}
 
 ### Show more
 
-The toggle may read differently open and closed. The words of the other state are hidden with `display: none`, so the accessible name always matches what is on screen, and screen readers add "expanded" or "collapsed" themselves.
-
-The revealed text follows the toggle in the page, so after "Show more" the next thing a screen reader reads is the new text. Focus stays on the toggle; nothing has to move it. Keep the toggle before the content: a toggle drawn after the content it reveals would leave keyboard and screen reader users past the new text.
-
 <Example title="Show more" demo={<DisclosureShowMoreDemo />}>
 <Reference summary="Show the full example">
 <FrameworkExamples>
@@ -175,11 +171,9 @@ The revealed text follows the toggle in the page, so after "Show more" the next 
 </Reference>
 </Example>
 
-Clamped text with a "Read more" button is a different pattern, and Disclosure does not support it. A clamp hides lines from the eye only: screen readers read the whole text, so the button does nothing for them, and the cut falls mid-sentence. Show a complete first part as normal text and put the rest in the disclosure, as above.
-
 ### With a heading
 
-A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and drop the heading. When the section needs one, `headingLevel` renders the heading with a `<button>` inside it and the panel after it. The closed panel is hidden with `hidden="until-found"`, so find-in-page still opens it where the browser supports that. This shape needs the script to open and close.
+A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a `<button>` inside.
 
 <Example title="With a heading" demo={<DisclosureHeadingDemo />}>
 <Reference summary="Show the full example">
@@ -218,7 +212,7 @@ A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and d
 
 ### Controlled
 
-`open` opens and closes it from your state. The user can still toggle it, because the `<details>` toggles before any script runs: keep your state in step in `onOpenChange` (React), with `v-model:open` (Vue) or on `artui-open-change`. A change you make through `open` is not reported back. When the content that has focus closes, such as the Apply button below, focus moves to the toggle.
+Keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
 <Example title="Controlled" demo={<DisclosureControlledDemo />}>
 <Reference summary="Show the full example">
@@ -314,7 +308,7 @@ export class Filters {
 
 ### Exclusive group
 
-The same `name` on several disclosures lets one be open at a time. The browser does this itself; the element only follows. The group has no headings, and closing what the user just read moves the page under a screen magnifier: for a set of sections, use [Accordion](/docs/components/accordion).
+The same `name` on several disclosures lets one be open at a time.
 
 <Example title="Exclusive group" demo={<DisclosureGroupDemo />}>
 <Reference summary="Show the full example">
@@ -390,12 +384,12 @@ The same `name` on several disclosures lets one be open at a time. The browser d
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-open-change` | `<artui-disclosure>`, when the user, find-in-page, a link to the content, a `name` group or script opens or closes it; not for changes to the host's `open`. Bubbles. | `{ open: boolean }`. Type: `DisclosureOpenChangeDetail`. |
+| `artui-open-change` | `<artui-disclosure>`, when it opens or closes, but not for changes to its `open`. Bubbles. | `{ open: boolean }`. Type: `DisclosureOpenChangeDetail`. |
 | `toggle` | The `<details>`, after each change. Native; does not bubble. | `newState`, `oldState`. |
 
 ### Styling
 
-The CSS selects markup, not classes, at low specificity, so your classes win. State is on the markup: `artui-disclosure[open]`, `details[open]`, and `aria-expanded` on the heading shape's button.
+State is on the markup: `artui-disclosure[open]`, `details[open]`, and `aria-expanded` on the heading shape's button.
 
 | Selector | What it styles |
 | --- | --- |
@@ -415,7 +409,7 @@ The CSS selects markup, not classes, at low specificity, so your classes win. St
 | `--artui-disclosure-easing` | `ease` | Timing function of both. |
 | `--artui-disclosure-clip-margin` | `4px` | Room outside the sliding content for focus rings. |
 
-The slide runs only where the browser can animate to `auto` height (`interpolate-size`) and the user has not asked for reduced motion; elsewhere the content opens at once. While it can slide, the content clips what overflows it by more than `--artui-disclosure-clip-margin`, so a menu inside should use a popover. Printing shows closed content.
+Where the content can slide, it clips overflow, so a menu inside should use a popover.
 
 </PageTab>
 <PageTab label="Accessibility">

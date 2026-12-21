@@ -18,26 +18,21 @@ npx @artui/cli@latest add tooltip
 
 Use Tooltip for a short hint on hover and focus, [Popover](/docs/components/popover) for anything people need to act: a tooltip never opens on touch screens, and some screen readers skip descriptions. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
 
-`kind` says what the text is to the control:
-
-- `kind="label"`: the text is the control's name. Use it for an icon button, and hide the icon with `aria-hidden="true"`.
-- `kind="description"`: the control has a name, and the text adds to it. Screen readers read it after the name.
-
 <Only framework="html svelte angular">
 
-Import `tooltip-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Put the control and a `<span role="tooltip" popover="manual">` inside `<artui-tooltip>`, and point the control's `aria-labelledby` or `aria-describedby` at the span.
+Import `tooltip-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); put the control and a `<span role="tooltip" popover="manual">` inside `<artui-tooltip>`, and point the control's `aria-labelledby` (`kind="label"`) or `aria-describedby` (`kind="description"`) at the span.
 
 </Only>
 
 <Only framework="react">
 
-Wrap the one control in `Tooltip`. It adds `aria-labelledby` or `aria-describedby` to the control and renders the text, both in the server HTML.
+Wrap the one control in `Tooltip` and set `kind` to `label` or `description`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Tooltip` from `tooltip.vue` and put the one control in its slot. It adds `aria-labelledby` or `aria-describedby` to the control and renders the text, both in the server HTML.
+Import `Tooltip` from `tooltip.vue`, put the one control in its slot and set `kind` to `label` or `description`.
 
 </Only>
 
@@ -154,7 +149,7 @@ export class CopyLink {
 
 ### Name a toggle button
 
-The control can be an artui component that renders one, such as a [toggle button](/docs/components/button#toggle-button). In React and Vue it requires a name, so give the tooltip an `id` and pass it to the button's `aria-labelledby`.
+In React and Vue, pass the tooltip's `id` to the [toggle button's](/docs/components/button#toggle-button) `aria-labelledby`.
 
 <Example title="Name a toggle button" demo={<TooltipToggleDemo />}>
 
@@ -193,7 +188,7 @@ The control can be an artui component that renders one, such as a [toggle button
 
 ### A control that is not available
 
-A `disabled` control gets no hover or focus, so its tooltip never shows. Use `aria-disabled="true"`, which keeps it focusable, and ignore presses yourself.
+Use `aria-disabled="true"`, not `disabled`, and ignore presses yourself.
 
 <Example title="A control that is not available" demo={<TooltipUnavailableDemo />}>
 
@@ -246,7 +241,7 @@ A `disabled` control gets no hover or focus, so its tooltip never shows. Use `ar
 </artui-tooltip>
 ```
 
-The tooltip closes when the pointer or focus leaves, so nobody can use the link. Use a [Popover](/docs/components/popover). In development the element reports it.
+Use a [Popover](/docs/components/popover) instead.
 </Dont>
 
 <Dont title="Name a field with a tooltip">
@@ -256,7 +251,7 @@ The tooltip closes when the pointer or focus leaves, so nobody can use the link.
 </Tooltip>
 ```
 
-A field needs a label people can see while they type. Give it a `<label>`; a tooltip with `kind="description"` can add a hint. In development the element reports it.
+Give the field a visible `<label>`.
 </Dont>
 
 <Dont title="Repeat the name">
@@ -266,7 +261,7 @@ A field needs a label people can see while they type. Give it a `<label>`; a too
 </Tooltip>
 ```
 
-Screen readers read "Delete" twice. Leave out `aria-label` and use `kind="label"`. In development the element warns.
+Leave out `aria-label` and use `kind="label"`.
 </Dont>
 
 </PageTab>
@@ -292,16 +287,14 @@ The element fires no events of its own. The tooltip fires the native `beforetogg
 | `--artui-tooltip-max-width` | Default `min(240px, calc(100vw - 16px))`. |
 | `--artui-tooltip-font-size` | Default `0.875rem`. |
 
-`<artui-tooltip>` has `display: contents`, so the control sits in your layout as if the host were not there. The tooltip opens above the control, and below it when there is no room. It fades only when the user has not asked for reduced motion.
+`<artui-tooltip>` has `display: contents`, so the control sits in your layout as if the host were not there.
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-The tooltip follows the [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): the text has `role="tooltip"`, focus stays on the control, and the control points at the text with `aria-labelledby` or `aria-describedby`. Screen readers get the text whether or not it shows.
-
-The platform's own tooltip, `popover="hint"` opened by `interestfor`, is not in all the browsers artui supports: `interestfor` is missing in Firefox and Safari. So the element opens and closes a `popover="manual"` itself, the same way in every browser.
+The tooltip follows the [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): the text has `role="tooltip"`, focus stays on the control, and the control points at the text with `aria-labelledby` or `aria-describedby`.
 
 ### Keyboard
 
@@ -315,11 +308,7 @@ The platform's own tooltip, `popover="hint"` opened by `interestfor`, is not in 
 
 ### Pointer and touch
 
-The tooltip opens when the pointer has rested on the control for 300 milliseconds, at once when another tooltip is open. It stays while the pointer moves onto the text, so people who magnify the screen can read it, and closes 200 milliseconds after the pointer leaves both. Pressing the control closes it until the pointer and focus have left. Focus that follows a click, such as a dialog closed with the mouse handing focus back, does not open it: only keyboard focus does.
-
-It never opens on a touch screen: a tap is a press. A label (`kind="label"`) is still the control's name for screen readers there, but a sighted touch user sees only the icon.
-
-The tooltip sits above the control, or below it when there is no room, with CSS anchor positioning. A browser without anchor positioning shows it in the middle of the window, as it does any popover. There the pointer cannot reach the text before it closes.
+The tooltip opens when the pointer rests on the control, and never on a touch screen.
 
 ### WCAG
 
@@ -327,7 +316,7 @@ The tooltip sits above the control, or below it when there is no room, with CSS 
 
 ### Without JavaScript
 
-The markup names or describes the control without the script: write `aria-labelledby` or `aria-describedby` on the control, and `popover="manual"` on the text so the browser hides it. The React and Vue layers render all three. The tooltip only shows once the script runs.
+The markup names or describes the control without the script, but the tooltip only shows once the script runs.
 
 ### Development checks
 

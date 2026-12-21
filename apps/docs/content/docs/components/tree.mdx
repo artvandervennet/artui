@@ -18,23 +18,21 @@ npx @artui/cli@latest add tree
 
 Use Tree for a hierarchy people work in, such as files and folders, [Nav](/docs/components/nav) for site links, [Accordion](/docs/components/accordion) to show and hide content. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
 
-This version has no lazy loading, drag and drop, editing or checkboxes.
-
 <Only framework="html svelte angular">
 
-Import `tree-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write a nested list inside `<artui-tree>`, named with `aria-label` or `aria-labelledby`. A parent `<li>` holds its text, then its nested `<ul>`. Mark a parent open with `aria-expanded="true"`. An item's value is its `data-value`, or its text.
+Import `tree-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write a nested list inside `<artui-tree>`, named with `aria-label` or `aria-labelledby`.
 
 </Only>
 
 <Only framework="react">
 
-Import `Tree`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup). A leaf's text is its children; a parent takes `label` and holds its `Tree.Item` children.
+Import `Tree` and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Tree` and `TreeItem` from their `.vue` files; `tree.vue` loads the element. A leaf's text goes in the slot; a parent takes `label` and holds its `TreeItem` children.
+Import `Tree` and `TreeItem` from their `.vue` files.
 
 </Only>
 
@@ -168,13 +166,9 @@ export class ProjectFiles {
 
 </Example>
 
-Without a selection mode, Enter, Space or a click on a parent opens or closes it, and on any other item fires `click` on it, so you can act on it. An item that is only an `<a href>` (React and Vue: `href`) is a link the keys follow.
-
 ## Examples
 
 ### Single selection
-
-Enter, Space or a click selects an item; the arrow keys only move focus, so people can look around without changing what is open. A parent's chevron opens it without selecting it.
 
 <Example title="Single selection" demo={<TreeSingleDemo />}>
 
@@ -235,8 +229,6 @@ const file = ref('src/index.ts');
 
 ### Multiple selection
 
-Space, Enter or a click adds an item to the selection or takes it out; no modifier key is needed.
-
 <Example title="Multiple selection" demo={<TreeMultipleDemo />}>
 
 <FrameworkExamples>
@@ -282,7 +274,7 @@ const files = ref<string[]>([]);
 
 ### Controlled
 
-Hold the open parents in your state to open or close them from outside the tree.
+Pass `expanded` to open or close parents from outside the tree.
 
 <Example title="Controlled" demo={<TreeControlledDemo />}>
 
@@ -357,7 +349,7 @@ const expanded = ref(['src']);
 </nav>
 ```
 
-A tree takes every link out of the Tab order and puts arrow keys in its place, which visitors to a site do not expect. Use [Nav](/docs/components/nav), or nested lists of links with a disclosure button per group. In development the element warns.
+Visitors to a site expect Tab, not arrow keys, so use [Nav](/docs/components/nav).
 </Dont>
 
 <Dont title="Use a tree to show and hide content">
@@ -367,7 +359,7 @@ A tree takes every link out of the Tab order and puts arrow keys in its place, w
 </artui-tree>
 ```
 
-Text in a tree is read one item at a time, as names, not as content. To show and hide sections, use [Accordion](/docs/components/accordion) or [Disclosure](/docs/components/disclosure); to switch between panels, [Tabs](/docs/components/tabs).
+Use [Accordion](/docs/components/accordion) or [Disclosure](/docs/components/disclosure) to show and hide sections.
 </Dont>
 
 <Dont title="Put a button or a second link in an item">
@@ -375,7 +367,7 @@ Text in a tree is read one item at a time, as names, not as content. To show and
 <li>report.pdf <button type="button">Delete</button></li>
 ```
 
-Arrow keys move between items and Tab leaves the tree, so the button cannot be reached. Put actions outside the tree, for example in a row of buttons that acts on the selected item. In development the element reports it.
+Keyboard users cannot reach it, so put actions outside the tree.
 </Dont>
 
 </PageTab>
@@ -397,7 +389,7 @@ Arrow keys move between items and Tab leaves the tree, so the button cannot be r
 
 | Selector or token | What it styles |
 | --- | --- |
-| `[data-artui-tree-row]` | An item's row: the `<span>` around its text, or the link of a link item. Focus, hover and selection show here. |
+| `[data-artui-tree-row]` | An item's row: the `<span>` around its text, or its link. |
 | `[data-artui-tree-toggle]` | The chevron of a parent, before its text. |
 | `[role="group"]` | A nested list. |
 | `--artui-tree-row-size` | Row height: `32px`, `44px` on touch screens. |
@@ -411,7 +403,7 @@ Arrow keys move between items and Tab leaves the tree, so the button cannot be r
 
 ## Accessibility
 
-The element follows the [APG tree view pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/). Tab moves to the tree and out of it; inside, the arrow keys move. Selection is separate from focus.
+The element follows the [APG tree view pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/): Tab enters and leaves the tree, arrow keys move inside it.
 
 ### Keyboard
 
@@ -434,7 +426,7 @@ The element follows the [APG tree view pattern](https://www.w3.org/WAI/ARIA/apg/
 
 ### Without JavaScript
 
-The nested list shows every level with bullets and indents, and links work. Nothing opens, closes or selects.
+The nested list shows every level, and links work.
 
 ### Development checks
 

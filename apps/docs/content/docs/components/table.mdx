@@ -16,23 +16,21 @@ description: A native data table that sorts by every column, selects rows and st
 npx @artui/cli@latest add table
 ```
 
-A data table stays a table: screen readers move through it with their own table commands, and the arrow keys do not move between cells. Lay out a page with CSS grid, never with a table.
-
 <Only framework="html">
 
-Import `table-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one `<table>` in `<artui-table>`. Name it with a `<caption>`, give every column a `<th scope="col">` in `<thead>`, and start each row with a `<th scope="row">`.
+Import `table-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one `<table>` with a `<caption>` and `<th scope>` headers in `<artui-table>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass `Table` a `caption` (or `aria-labelledby` for a heading on the page), then `Table.Head` and `Table.Body` with rows of `Table.ColumnHeader`, `Table.RowHeader` and `Table.Cell`. Other props, `className` included, go to the `<table>`.
+Pass `Table` a `caption` or `aria-labelledby`, then `Table.Head` and `Table.Body` with rows of `Table.ColumnHeader`, `Table.RowHeader` and `Table.Cell`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Table` and its parts (`TableHead`, `TableBody`, `TableRow`, `TableColumnHeader`, `TableRowHeader`, `TableCell`) from their `.vue` files and pass `Table` a `caption` or `aria-labelledby`. Other attributes, `class` included, go to the `<table>`.
+Import `Table` and its parts from their `.vue` files and pass `Table` a `caption` or `aria-labelledby`.
 
 </Only>
 
@@ -127,7 +125,7 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
 
 ### Sort by every column
 
-`sortable` makes every column sortable, and the table sorts its own rows. The first press sorts ascending and the next descending; there is no unsorted third state. Numbers sort as numbers, ISO dates and `<time datetime>` in time order, and text in the page's language. A formatted cell such as "1,432 million km" needs its raw value in `sortValue`. Empty cells go last.
+Give a formatted cell such as "1,432 million km" its raw value in `sortValue`.
 
 <Example title="Sort by every column" demo={<TableSortableDemo />}>
 
@@ -211,7 +209,7 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
 
 ### Sorted by your app, page by page
 
-For paged or server data your app sorts. A press then only reports the column and direction; load the rows in that order. The pagination sits next to the table, with no import between the two.
+Handle `onSortChange` (Vue: `@sort-change`, the element: `artui-sort-change`) and load the rows in that order.
 
 <Example title="Sorted by your app, page by page" demo={<TableServerDemo />}>
 
@@ -307,7 +305,7 @@ function sortBy(next: TableSort) {
 
 ### Row selection
 
-A checkbox column selects rows. Select-all in the header is checked, mixed or clear, and each row checkbox is named "Select" and its row header, such as "Select Mars". The selection is a list of row keys.
+The selection is a list of row keys.
 
 <Example title="Row selection" demo={<TableSelectionDemo />}>
 
@@ -337,8 +335,6 @@ A checkbox column selects rows. Select-all in the header is checked, mixed or cl
   <button type="submit">Archive selected</button>
 </form>
 ```
-
-The element names the checkboxes and fires `artui-selection-change`; `selectedRows` reads and sets the selection. In a form the checked rows submit without script.
 </Only>
 <Only framework="react">
 ```tsx
@@ -392,7 +388,7 @@ const [selected, setSelected] = useState<string[]>([]);
 
 ### Row actions
 
-Put the actions in their own column, under a header with hidden text. Name each button after its row, so a screen reader hears "Edit Mars", not "Edit" eight times.
+Name each button after its row, and in a sortable table set `sortable={false}` on its header (HTML: `data-sortable="false"`).
 
 <Example title="Row actions" demo={<TableActionsDemo />}>
 
@@ -441,13 +437,11 @@ Put the actions in their own column, under a header with hidden text. Name each 
 </Only>
 </FrameworkExamples>
 
-In a sortable table, give the actions column `sortable={false}` (`data-sortable="false"` in HTML).
-
 </Example>
 
 ### Filter, empty and loading
 
-Filter in your app, with a field above the table, and render only the rows that match. When none do, `Table.Empty` (`<tr data-empty>`) says so in one cell across every column. While rows load, `busy` sets `aria-busy` and dims the rows in place, so nothing jumps.
+Filter in your app and render only the rows that match.
 
 <Example title="Filter, empty and loading" demo={<TableFilterDemo />}>
 
@@ -503,7 +497,7 @@ const rows = planets.filter((planet) => planet.name.toLowerCase().includes(query
 
 ### Wide table
 
-A table wider than its container scrolls sideways inside `<artui-table>`. While it does, the host is a region named after the caption that keyboard users can Tab to and scroll with the arrow keys. `stickyHeader` keeps the header row in view, within `--artui-table-max-block-size`; `stickyFirstColumn` keeps the first column in view.
+`stickyHeader` and `stickyFirstColumn` keep the header row and the first column in view.
 
 <Example title="Wide table" demo={<TableWideDemo />}>
 
@@ -549,7 +543,7 @@ A table wider than its container scrolls sideways inside `<artui-table>`. While 
 <th scope="col" onclick="sortBy('name')">Name</th>
 ```
 
-Keyboard users cannot reach it and screen readers do not call it a button. Use `sortable`, which puts a `<button>` in the cell.
+Use `sortable`, which puts a `<button>` in the cell.
 </Dont>
 
 <Dont title="Use a table for layout">
@@ -559,7 +553,7 @@ Keyboard users cannot reach it and screen readers do not call it a button. Use `
 </table>
 ```
 
-Screen readers announce rows and columns that mean nothing. Lay out the page with CSS grid. In development the element reports `role="presentation"`, a table without header cells and a nested table.
+Lay out the page with CSS grid.
 </Dont>
 
 </PageTab>
@@ -573,7 +567,7 @@ Screen readers announce rows and columns that mean nothing. Lay out the page wit
 
 | Name | Type | When |
 | --- | --- | --- |
-| `artui-sort-change` | event, `detail: { column, direction }` | A sort button is pressed. Fired from the `<th>`; bubbles. `column` is the header's `data-column`, else its text. |
+| `artui-sort-change` | event, `detail: { column, direction }` | A sort button is pressed, from the `<th>`. `column` is its `data-column` or text. |
 | `artui-selection-change` | event, `detail: { selected: string[] }` | A row checkbox or select-all is pressed. Fired from `<artui-table>`. |
 | `selectedRows` | property, `string[]` | The values of the checked row checkboxes. Setting it checks those rows. |
 
@@ -584,7 +578,7 @@ All of it is light DOM: plain selectors reach the table and its cells.
 | Selector or token | What it styles |
 | --- | --- |
 | `artui-table` | The scroll container. `[role="region"]` while it scrolls, `:focus-visible` for its focus ring. |
-| `artui-table th > button` | A sort button. Its `::after` is the order: a hollow diamond, or a triangle up or down. |
+| `artui-table th > button` | A sort button. Its `::after` draws the order: a diamond, or a triangle up or down. |
 | `th[aria-sort]` | The sorted column's header. |
 | `tr[data-empty] > td` | The empty state. |
 | `table[aria-busy="true"] > tbody` | The rows while they load. |
@@ -606,8 +600,6 @@ All of it is light DOM: plain selectors reach the table and its cells.
 
 ## Accessibility
 
-A native `<table>` with a `<caption>` and `<th scope>`, as the [table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/) asks; screen readers move through it with their own table commands. Sorting follows the [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/): a button in the header cell, `aria-sort` on the sorted column only. Selection uses native checkboxes, whose checked state screen readers read with the row; `aria-selected` on a table row is left out, because screen readers do not announce it there.
-
 ### Keyboard
 
 <KeyTable
@@ -626,7 +618,7 @@ A native `<table>` with a `<caption>` and `<th scope>`, as the [table pattern](h
 
 ### Without JavaScript
 
-The table is complete in the HTML: the caption, the headers and every row. `sortable` adds its buttons from script, so without it the headers are plain text. Checkboxes still check and submit with a form, but select-all does nothing. A wide table scrolls with the mouse and touch but takes no keyboard focus.
+The table is complete in the HTML, but the sort buttons and select-all need script.
 
 ### Development checks
 

@@ -20,13 +20,13 @@ Use the field's own error for one field, [Error summary](/docs/components/error-
 
 <Only framework="html">
 
-Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order. Without script it is a plain labelled field with the browser's own validation.
+Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order.
 
 </Only>
 
 <Only framework="react">
 
-Give `Field` a `label` and the control as its child. The label, hint and error message render inside the field, in that order above the control; the element ties them to the control.
+Give `Field` a `label` and the control as its child.
 
 </Only>
 
@@ -167,22 +167,13 @@ export class OrderForm {}
 
 ### When errors show
 
-With validation on, the field follows "reward early, punish late":
-
-- Nothing shows while the user types a first value, or tabs through without typing.
-- The message for the failed check shows when the user leaves a field they edited, or when they submit.
-- While they correct it, the message follows the value, and it goes as soon as the value is valid.
-- Once fixed, a value that breaks again waits until they leave the field.
-
-The message sits between the label (and hint) and the control, so it is seen and read before the control, and a long message never hides under an autocomplete list or the on-screen keyboard. The control moves down when a message appears and back up when it goes; if that pushes the control the user is in off screen, the field scrolls it back into view.
-
-On a failed submit the first invalid control in the form gets focus, which reads its error; this works across every field in the form, and in a `novalidate` form too, where the field stops the submit while its control is invalid. A button with `formnovalidate` still submits.
+With `validate` (`validation` on the element), a message shows once the user leaves an edited field or submits.
 
 ## Examples
 
 ### An error from the server
 
-Set `error` after a failed request. It wins over a validation message, marks the control invalid in the same task, and is announced once unless focus moves to an invalid control first. Move focus to the first invalid control yourself after a failed request.
+Set `error` after a failed request and move focus to the first invalid control yourself.
 
 <Example title="An error from the server" demo={<FieldServerErrorDemo />}>
 
@@ -195,8 +186,6 @@ Set `error` after a failed request. It wins over a validation message, marks the
   <input id="email" name="email" type="email" autocomplete="email">
 </artui-field>
 ```
-
-Text you write in the error message counts as an error from the app too, so a server-rendered page can fill it in.
 </Only>
 <Only framework="react">
 ```tsx
@@ -222,7 +211,7 @@ const [errors, setErrors] = useState<Record<string, string>>({});
 
 ### Around another component
 
-Password, NumberField, FileUpload, Datepicker and Select render their own input, so pass them the field's control props: the label's id names them through `aria-labelledby`, and the hint and error ids describe them. Don't give them a `label` of their own.
+Pass the field's control props to Password, NumberField, FileUpload, Datepicker or Select, and give them no `label` of their own.
 
 <Example title="Around a Password" demo={<FieldPasswordDemo />}>
 
@@ -259,11 +248,9 @@ Password, NumberField, FileUpload, Datepicker and Select render their own input,
 
 </Example>
 
-A [number field](/docs/components/number-field) and a [file upload](/docs/components/file-upload) check their own value, and the field shows what they find, with or without `validate`. A datepicker checks and shows its own errors: keep `validate` and `error` off a field around one and give the datepicker its `error` instead.
-
 ### Count against maxlength
 
-With `counter`, the field shows the count in its `counter` part and announces the characters left when a fifth is left and at the limit, never on each keystroke.
+With `counter`, the field shows the count against `maxlength`.
 
 <Example title="Count against maxlength" demo={<FieldCounterDemo />}>
 
@@ -299,8 +286,6 @@ With `counter`, the field shows the count in its `counter` part and announces th
 </Example>
 
 ### In another language
-
-Every string can be set: the validation messages, the optional text, the mark read before errors and the count.
 
 <Example title="In another language" demo={<FieldTranslatedDemo />}>
 
@@ -356,7 +341,7 @@ Every string can be set: the validation messages, the optional text, the mark re
 
 ### Disabled and read-only
 
-The field follows its control. A disabled control fades, while its label and hint stay readable; a read-only one is filled, so it doesn't look editable. Style the whole field with `artui-field:has(:disabled)` and `artui-field:has([readonly])`. A `<fieldset disabled>` around it counts too.
+The field follows the `disabled` or `readonly` state of its control.
 
 <Example title="Disabled and read-only" demo={<FieldDisabledDemo />}>
 
@@ -388,7 +373,6 @@ The field follows its control. A disabled control fades, while its label and hin
 </fieldset>
 ```
 
-A set of radio buttons or checkboxes is a group, named by its `<legend>`; a field is for one control. A single checkbox can go in a field.
 </Do>
 
 <Dont title="Use a placeholder as the label">
@@ -398,7 +382,7 @@ A set of radio buttons or checkboxes is a group, named by its `<legend>`; a fiel
 </artui-field>
 ```
 
-The placeholder disappears once the user types, and is no label. A compile error in React and Vue (no `label`); in development the element reports it.
+The placeholder disappears once the user types.
 </Dont>
 
 <Dont title="Give a Password its own label inside a field">
@@ -432,7 +416,7 @@ The placeholder disappears once the user types, and is no label. A compile error
 </Only>
 </FrameworkExamples>
 
-The input is named twice. Pass the field's control props instead. In development the element reports it.
+The input is named twice.
 </Dont>
 
 </PageTab>
@@ -457,21 +441,21 @@ Everything but the count is light DOM. State comes from the control, so it is re
 | `artui-field:has(:required)` | A required field. |
 | `artui-field:has(:disabled)`, `artui-field:has([readonly])` | A disabled or read-only field. |
 | `--artui-field-required-mark`, `--artui-field-optional-text`, `--artui-field-error-label` | The wording of the marks, as CSS strings. Defaults `"*"`, `"(optional)"`, `"Error:"`. |
-| `--artui-field-gap` | The space between the label, hint and error message (4px). The control sits twice as far below them, so its focus ring clears the text. |
+| `--artui-field-gap` | The space between the label, hint and error message (4px). |
 | `--artui-field-label-weight`, `--artui-field-small-size`, `--artui-field-line-height` | Label weight, hint and error size, and the line height of the texts (1.5). |
 | `--artui-field-error-color` | The error message and the edge of an invalid control. Unset, it follows `--artui-color-error`. |
-| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` written directly in the field. Its edge is `--artui-control-border`, a read-only one is filled with `--artui-surface-2`, and any rule of your own wins over these defaults. A plain `<select>` draws its caret as a background image in `--artui-fg-muted`: recolour it with `background-color`, as the `background` shorthand removes the caret. |
+| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` in the field. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-A native `<label for>` names the control. The field adds what HTML doesn't do by itself: the hint and error in `aria-describedby` (the error only while it shows, so a hidden message is never read), `aria-invalid` that is `"false"` until an error shows (Firefox and Safari would otherwise call an untouched required field invalid), messages at the moment the user is done with a field, focus on the first invalid control after a failed submit, and one polite announcement when an error appears while focus is elsewhere. The error message is not a live region: it would repeat itself on every keystroke while the user corrects the value. The required asterisk is hidden from screen readers, which hear "required" from the control; the field never adds `aria-required`.
+A native `<label for>` names the control, and the field puts the hint and error in `aria-describedby`.
 
 ### Keyboard
 
-The field adds no keys; the control keeps its own. After a failed submit, focus moves to the first invalid control.
+After a failed submit, focus moves to the first invalid control.
 
 ### WCAG
 

@@ -20,19 +20,19 @@ Use Tabs to show one panel at a time, [Accordion](/docs/components/accordion) fo
 
 <Only framework="html svelte angular">
 
-Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Write the tab list first, a `<div role="tablist">` with a name and one `<button>` per tab, then one panel per tab. A tab's `value` matches its panel's `data-value`. Mark the selected tab with `aria-selected="true"` and give every other panel `hidden="until-found"`, so the page looks the same before and after the script runs.
+Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a named `<div role="tablist">` of `<button>` tabs and one panel per tab, with each tab's `value` matching its panel's `data-value`.
 
 </Only>
 
 <Only framework="react">
 
-Import `Tabs`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup). Give it `defaultValue`, or `value` with `onValueChange`: the server HTML then already shows the selected tab.
+Import `Tabs` and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
 
 </Only>
 
 <Only framework="vue">
 
-Import each part from its own `.vue` file; `tabs.vue` loads the element. Give `Tabs` a `v-model` or a `default-value`.
+Import each part from its own `.vue` file and give `Tabs` a `v-model` or a `default-value`.
 
 </Only>
 
@@ -149,13 +149,11 @@ export class AccountSettings {}
 
 ### Without script
 
-Before the element upgrades, the markup above already shows the selected panel. When script is off, the browser matches `@media (scripting: none)`: the tab list is hidden and every panel shows, one after the other. Nothing on the page is a tab that does nothing. Start each panel with a heading if the panels need titles in that state.
+Without script every panel shows, so start each one with a heading.
 
 ## Examples
 
 ### Vertical
-
-Up and Down move between tabs, and the panel sits beside the tab list.
 
 <Example title="Vertical" demo={<TabsVerticalDemo />}>
 
@@ -232,11 +230,11 @@ Up and Down move between tabs, and the panel sits beside the tab list.
 
 ### Controlled, in the URL
 
-When selecting a tab does more than show its panel, such as changing the URL or loading data, use `activation="manual"`: the arrow keys then only move focus, and Enter or Space selects. Otherwise every arrow press would add a navigation. Render the panels on the server and read the tab from the URL there too, so the first HTML already shows it.
+Use `activation="manual"` when selecting a tab changes the URL or loads data.
 
 <Only framework="html svelte">
 
-Write `event.detail.value` back to `value`: the element acts only when `value` changes.
+Write `event.detail.value` back to `value`.
 
 </Only>
 
@@ -410,11 +408,9 @@ export class PageSections {
 
 ### Disabled tab
 
-A disabled tab stays in the arrow-key order, so people can still find it and hear why it is off, but it is never selected. Say why in its name or next to the tab list.
-
 <Only framework="html svelte angular">
 
-Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page cannot open it.
+Give its panel plain `hidden`, not `hidden="until-found"`.
 
 </Only>
 
@@ -528,7 +524,7 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 ```
 </Dont>
 
-Links that open another page are navigation: use [Nav](/docs/components/nav) and mark the current page with `aria-current="page"`.
+Use [Nav](/docs/components/nav) for links to other pages.
 
 <Dont title="Show one panel for several tabs">
 ```html
@@ -540,7 +536,7 @@ Links that open another page are navigation: use [Nav](/docs/components/nav) and
 ```
 </Dont>
 
-Each tab has its own panel. To filter one list, use [toggle buttons](/docs/components/button#toggle-button) or an [Option group](/docs/components/option-group) above it.
+To filter one list, use [toggle buttons](/docs/components/button#toggle-button) or an [Option group](/docs/components/option-group).
 
 <Dont title="Put a control inside a tab">
 ```html
@@ -550,7 +546,7 @@ Each tab has its own panel. To filter one list, use [toggle buttons](/docs/compo
 ```
 </Dont>
 
-A tab is one control. Move a checkbox, close button or link out of the tab list, for example into the panel.
+Move the control out of the tab list.
 
 </PageTab>
 <PageTab label="API">
@@ -584,7 +580,7 @@ A tab is one control. Move a checkbox, close button or link out of the tab list,
   ]}
 />
 
-With automatic activation, the tab an arrow key focuses is selected at once. A disabled tab takes focus but is not selected. A panel with nothing focusable in it gets `tabindex="0"`, so Tab reaches its text.
+With automatic activation, an arrow key selects the tab it focuses. A disabled tab takes focus but is not selected.
 
 ### WCAG
 

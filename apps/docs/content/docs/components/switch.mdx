@@ -20,19 +20,19 @@ Use Switch for a setting that applies at once, a [toggle button](/docs/component
 
 <Only framework="html">
 
-Import `switch-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<input type="checkbox" role="switch">` in `<artui-switch>`. The CSS draws the switch; the input does the rest, also before any script runs.
+Import `switch-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<input type="checkbox" role="switch">` in `<artui-switch>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass `Switch` a name (`label`, `aria-label` or `aria-labelledby`) and either `checked` with `onCheckedChange` or nothing at all; every other prop goes to the `<input>`. A switch pressed before React hydrates keeps its state, and `onCheckedChange` runs once after hydration so your state catches up; the same happens when the browser restores the state of a form on back navigation.
+Pass `Switch` a name (`label`, `aria-label` or `aria-labelledby`) and either `checked` with `onCheckedChange` or nothing.
 
 </Only>
 
 <Only framework="vue">
 
-Import `Switch` from `switch.vue`, bind the state with `v-model` and pass a name. A switch pressed before Vue hydrates keeps its state, and the model is updated once after hydration; the same happens when the browser restores the state of a form on back navigation. Pass `autocomplete="off"` to stop that restoring.
+Import `Switch` from `switch.vue`, bind the state with `v-model` and pass a name.
 
 </Only>
 
@@ -132,9 +132,7 @@ export class NotificationsSetting {
 
 ### Saved on the server
 
-Switch at once and save in the background. While the save runs, mark the switch pending: the input gets `aria-busy="true"`, stays focusable and ignores presses, so a second press cannot overtake the first save. If the save fails, switch it back and say so in a status message.
-
-The element does not announce the failure. It knows neither that the save failed nor what to say about it, so the message is the app's: put it in an element with `role="status"` that is on the page before the message is written.
+Set `pending` (the element: `aria-busy="true"` on the input) while the save runs.
 
 <Example title="Saved on the server" demo={<SwitchPendingDemo />}>
 
@@ -229,7 +227,7 @@ async function save(next: boolean) {
 
 ### The state in words
 
-The thumb's side and the colour show the state, which not everyone can read. `stateText` writes "On" or "Off" after the track; pass your own words to translate them. Screen readers skip the words, because the switch role already makes them say on or off.
+`stateText` writes "On" or "Off" after the track.
 
 <Example title="The state in words" demo={<SwitchStateTextDemo />}>
 
@@ -267,8 +265,6 @@ The thumb's side and the colour show the state, which not everyone can read. `st
 
 ### With a hint
 
-The input keeps every attribute you give it, so describe it with `aria-describedby` as usual.
-
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
@@ -296,8 +292,6 @@ The input keeps every attribute you give it, so describe it with `aria-described
 </FrameworkExamples>
 
 ### Disabled
-
-A disabled switch keeps its state and is skipped by Tab, also inside a `<fieldset disabled>`. Say why it is disabled next to it.
 
 <Example title="Disabled" demo={<SwitchDisabledDemo />}>
 
@@ -376,7 +370,7 @@ A disabled switch keeps its state and is skipped by Tab, also inside a `<fieldse
 </Only>
 </FrameworkExamples>
 
-Screen readers already say on or off, so they hear "On, switch, on" and never what it switches. Use `stateText` to show the state in words. In development the element reports it.
+Screen readers then say "On, switch, on" and never what it switches.
 </Dont>
 
 <Dont title="Use a switch for a setting that applies on Save">
@@ -412,7 +406,7 @@ Screen readers already say on or off, so they hear "On, switch, on" and never wh
 </Only>
 </FrameworkExamples>
 
-People expect a switch to act the moment they flip it. Here nothing happens until Save, so use a plain checkbox. In development the element warns.
+Nothing happens until Save, so use a plain checkbox.
 </Dont>
 
 <Only framework="html svelte angular">
@@ -423,7 +417,7 @@ People expect a switch to act the moment they flip it. Here nothing happens unti
 </artui-switch>
 ```
 
-Only Safari knows the `switch` attribute; Chrome, Edge and Firefox call this a checkbox. Write `role="switch"`. In development the element reports it.
+Only Safari knows the `switch` attribute, so write `role="switch"`.
 </Dont>
 </Only>
 
@@ -436,15 +430,15 @@ Only Safari knows the `switch` attribute; Chrome, Edge and Firefox call this a c
 
 ### Events
 
-The element fires no events of its own: listen for the input's native `change` and read `checked`. A press while pending fires nothing.
+The element fires no events of its own: listen for the input's native `change` and read `checked`.
 
 ### Styling
 
-The input is the track and its `::before` the thumb; the state text is the host's `::after`. All of it is light DOM, so plain selectors reach it. The state is the input's own: `:checked`, `:disabled`, `:focus-visible` and `[aria-busy="true"]`.
+All parts are light DOM, so plain selectors reach them.
 
 | Selector or token | What it styles |
 | --- | --- |
-| `artui-switch` | The row: label, track and state text, `inline-flex` and at least `--artui-switch-target-size` tall, so the press area stays inside it. |
+| `artui-switch` | The row: label, track and state text, at least `--artui-switch-target-size` tall. |
 | `.artui-switch-label` | The label the React and Vue layers render inside the host, before the track. |
 | `artui-switch > input` | The track. `:checked`, `:disabled`, `:focus-visible`, `[aria-busy="true"]` for its states. |
 | `artui-switch > input::before` | The thumb. |
@@ -456,14 +450,14 @@ The input is the track and its `::before` the thumb; the state text is the host'
 | `--artui-switch-track-bg`, `--artui-switch-track-border`, `--artui-switch-thumb-bg` | Colours when off. |
 | `--artui-switch-checked-bg`, `--artui-switch-checked-thumb-bg` | Colours when on. |
 | `--artui-switch-target-size` | Smallest press area: `24px`, `44px` on touch screens. |
-| `--artui-switch-gap`, `--artui-switch-duration`, `--artui-switch-pending-opacity` | Space between the parts, how long the thumb takes, how faded a pending switch is. |
+| `--artui-switch-gap`, `--artui-switch-duration`, `--artui-switch-pending-opacity` | Gap between the parts, thumb animation time, pending opacity. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-The switch is a native checkbox with the [switch role](https://www.w3.org/WAI/ARIA/apg/patterns/switch/): screen readers say "on" or "off" instead of "checked", and Tab and Space work before any script runs. The HTML `switch` attribute would do the same, but only Safari supports it, so artui uses `role="switch"`. The name says what the switch controls and never changes; the state is in `checked`.
+The switch is a native checkbox with the [switch role](https://www.w3.org/WAI/ARIA/apg/patterns/switch/), so Tab and Space work before any script runs. Name what it controls and keep that name when the state changes.
 
 ### Keyboard
 

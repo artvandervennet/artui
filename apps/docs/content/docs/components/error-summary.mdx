@@ -18,23 +18,19 @@ npx @artui/cli@latest add error-summary
 
 Use Error summary to list every error after a failed submit, the [field's own error](/docs/components/field) for one field, [Toast](/docs/components/toast) for a message not tied to a field. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
 
-Put the summary at the top of the form, before the fields. After a failed submit it lists every invalid field of the form in order, with the message shown next to the field, and takes focus. Each link moves focus to its field. The list stays as it is while the user fixes fields, until the next submit.
-
-It reads what the artui form components show: `<artui-field>`, Option group, Number field, Datepicker, File upload and the rest, and plain inputs the browser rejected. A message that does not name its field, such as "Enter a value", gets the name in front: "Phone number: Enter a value". Write messages that say how to fix the error, such as "Enter your email address".
-
-The summary replaces the browser's own error bubble. A plain input shows its error only in the summary, so give each field an inline message too, as `<artui-field validation>` does.
-
 <Only framework="html svelte angular">
 
-Import `error-summary-element.ts` once and write a heading and an empty `<ul>` in `<artui-error-summary>`. Outside the form, point `for` at the form's id.
+Import `error-summary-element.ts` once, write a heading and an empty `<ul>` in `<artui-error-summary>`, and set `for` to the form's id when it sits outside the form.
 
 </Only>
 
 <Only framework="react vue">
 
-Pass `heading`; without it, or with an empty one, the code does not compile. Outside the form, pass `for` with the form's id.
+Pass `heading`, and `for` with the form's id when the summary sits outside the form.
 
 </Only>
+
+It replaces the browser's error bubbles, so give every field its own message, as `Field` does.
 
 <Example title="With artui fields" demo={<ErrorSummaryUsageDemo />}>
 
@@ -119,7 +115,7 @@ import OptionGroupOption from '@/components/ui/vue/option-group-option.vue';
 
 ### Errors from the server
 
-Write the errors your server found as links: `href` is `#` and the id of the field's control, the text is the message shown next to the field. They work as plain in-page links without JavaScript. The summary takes focus when new errors appear, on page load or when your app renders them, and adds no item for a field they already link to. In an app, clear `errors` when the form is sent, so the same errors coming back take focus again.
+Pass `errors` (the element: `<a href="#field-id">` items in the list) and clear it when the form is sent.
 
 <Example title="Errors from the server" demo={<ErrorSummaryServerDemo />}>
 
@@ -179,8 +175,6 @@ const [errors, setErrors] = useState<ErrorSummaryError[]>([]);
 ```html
 <li><a href="#email">Enter your email address</a></li>
 ```
-
-GOV.UK's rule: the same words in the summary and at the field, so the user recognises the error when they get there.
 </Do>
 
 <Dont title="Put the summary after the fields">
@@ -203,7 +197,7 @@ GOV.UK's rule: the same words in the summary and at the field, so the user recog
 </Only>
 </FrameworkExamples>
 
-A screen reader reading the page reaches the list of what is wrong last. In development the element warns.
+A screen reader reaches the list of what is wrong last.
 </Dont>
 
 </PageTab>
@@ -215,7 +209,7 @@ A screen reader reading the page reaches the list of what is wrong last. In deve
 
 ### Events
 
-None. Each link moves focus with a click handler; the generated items carry `data-artui-generated`.
+None.
 
 ### Styling
 
@@ -233,7 +227,7 @@ None. Each link moves focus with a click handler; the generated items carry `dat
 
 ## Accessibility
 
-The summary follows the [GOV.UK error summary](https://design-system.service.gov.uk/components/error-summary/): after a failed submit it takes focus with `tabindex="-1"`, so a screen reader reads the heading and the list, and drops the `tabindex` when focus leaves. Unlike GOV.UK's, it has no `role="alert"` wrapper: focus is what makes it read. With a summary on the form, focus ends on the summary, not on the first invalid field.
+The summary follows the [GOV.UK error summary](https://design-system.service.gov.uk/components/error-summary/), without its `role="alert"` wrapper. After a failed submit, focus moves to the summary, not to the first invalid field.
 
 ### Keyboard
 
@@ -250,7 +244,7 @@ The summary follows the [GOV.UK error summary](https://design-system.service.gov
 
 ### Without JavaScript
 
-The box shows while its list has items, so errors from the server show and their links work as in-page links: the browser scrolls to the field, without moving focus to it. Nothing is collected and nothing takes focus.
+Errors from the server show, and their links scroll to the field without moving focus to it.
 
 ### Development checks
 

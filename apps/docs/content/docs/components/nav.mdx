@@ -20,13 +20,13 @@ Use Nav for links to the site's pages, [Breadcrumb](/docs/components/breadcrumb)
 
 <Only framework="html">
 
-Import `nav-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the toggle right before the element that holds the links; without script the links simply show.
+Import `nav-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and put the toggle right before the element that holds the links.
 
 </Only>
 
 <Only framework="react">
 
-Name the `Nav` with `aria-label` or `aria-labelledby`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup) when you pass `onOpenChange` or `onCurrentChange`.
+Name the `Nav` with `aria-label` or `aria-labelledby`, and pass `onOpenChange` or `onCurrentChange` only from a [client component](/docs/how-to/framework-setup).
 
 </Only>
 
@@ -137,7 +137,7 @@ export class SiteNav {
 
 ### Fold at another width
 
-The links fold while the toggle is displayed, and CSS decides that: by default below 48rem. Change the width with one rule of your own, a media query or a container query; the element follows.
+The links fold while the toggle shows, so set its `display` in your own CSS.
 
 <Example title="Folded at every width" demo={<NavFoldedDemo />}>
 
@@ -151,7 +151,7 @@ artui-nav > nav > button[command="--toggle"] {
 
 ### Section links with spy
 
-With `spy`, the link to the section crossing the top quarter of the window gets `aria-current="location"`. At the end of the page, where a short last section never reaches that band, the last section in view is current. A link you follow is current at once and stays so until you scroll somewhere else yourself. A row too long for the bar scrolls the current link into view.
+With `spy`, the link to the section in view gets `aria-current="location"`.
 
 <Example title="Section links with spy" demo={<NavSpyDemo />}>
 
@@ -215,14 +215,14 @@ With `spy`, the link to the section crossing the top quarter of the window gets 
   </nav>
 </artui-nav>
 ```
-Tab from the open toggle would leave the nav instead of entering the menu. The element reports it in development.
+Tab would then leave the nav instead of entering the menu.
 </Dont>
 
 <Dont title="Build site navigation as a dropdown menu">
 ```tsx
 <DropdownMenu>…site links…</DropdownMenu>
 ```
-A menu takes the links out of the Tab order and promises arrow keys. Site navigation is a disclosure of plain links.
+A menu takes the links out of the Tab order.
 </Dont>
 
 </PageTab>
@@ -253,7 +253,7 @@ Restyle from outside with these hooks; the selectors in `nav.css` hold only elem
 | `[aria-expanded="true"]` on the toggle | Open; the default icon turns into a cross. |
 | `a[aria-current="page"]`, `a[aria-current="location"]` | The current page, or with `spy` the section in view. |
 | `[data-fold]` | An action that folds into the menu. |
-| `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is the space the scrolling row leaves for a focus ring drawn outside a control in it: the ring's width plus its offset. |
+| `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is room for a focus ring: its width plus offset. |
 
 </PageTab>
 <PageTab label="Accessibility">

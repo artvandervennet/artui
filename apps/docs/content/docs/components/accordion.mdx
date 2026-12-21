@@ -631,7 +631,7 @@ export class Faq {
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-change` | `<artui-accordion>`, when the user or find-in-page opens or closes an item; not for `value` changes. Bubbles. | `{ value: string[] }`: every open `data-value`, in document order. Type: `AccordionChangeDetail`. |
+| `artui-change` | `<artui-accordion>`, when the user or find-in-page opens or closes an item. Bubbles. | `{ value: string[] }`: every open `data-value`, in document order. Type: `AccordionChangeDetail`. |
 | `beforematch` | A closed panel, when find-in-page or a link to its text opens it. Native; bubbles. | None. |
 
 ### Styling
@@ -645,7 +645,7 @@ The accordion has no shadow root: style its markup directly (`artui-accordion`, 
 | `--artui-accordion-chevron-size` | `1em` | Width and height of the chevron |
 | `--artui-accordion-font-weight` | `600` | Weight of the item headings |
 
-Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-border` (outline and dividers), `--artui-hover-bg`, `--artui-focus-ring`, `--artui-radius`, `--artui-disabled-opacity`. The hover colour only applies where the device can hover.
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-hover-bg`, `--artui-focus-ring`, `--artui-radius`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">
