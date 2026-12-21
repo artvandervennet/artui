@@ -1,10 +1,7 @@
 :root {
   --artui-error-summary-border-width: 1px;
-  /* The thicker edge at the start, with the mark before the heading, sets
-     the box apart without relying on its colour alone (WCAG 1.4.1). */
-  --artui-error-summary-accent-width: 3px;
-  --artui-error-summary-padding: 14px 16px;
-  --artui-error-summary-gap: 6px;
+  --artui-error-summary-padding: 12px 16px;
+  --artui-error-summary-gap: 4px;
   --artui-error-summary-radius: var(--artui-radius-sm);
   /* --artui-error-summary-color is unset on purpose: unset, it follows
      --artui-color-error wherever that is set, not only on :root. */
@@ -24,10 +21,9 @@ artui-error-summary {
   display: grid;
   gap: var(--artui-error-summary-gap);
   padding: var(--artui-error-summary-padding);
-  /* A quiet box: only the edge at the start and the mark carry the error
-     colour, so a long list of links stays easy to read. */
-  border: var(--artui-error-summary-border-width) solid var(--artui-border);
-  border-inline-start: var(--artui-error-summary-accent-width) solid
+  /* The same edge an invalid field has. The mark before the heading says
+     it without colour (WCAG 1.4.1). */
+  border: var(--artui-error-summary-border-width) solid
     var(--artui-error-summary-color, var(--artui-color-error));
   border-radius: var(--artui-error-summary-radius);
   color: var(--artui-fg);
@@ -41,9 +37,13 @@ artui-error-summary[hidden] {
   display: none;
 }
 
-/* It takes focus after a failed submit; the ring shows where focus went,
-   also after a press on the submit button. */
+/* It takes focus after a failed submit. The ring is for keyboard users;
+   after a press on the submit button the box appearing is enough. */
 artui-error-summary:focus {
+  outline: none;
+}
+
+artui-error-summary:focus-visible {
   outline: var(--artui-focus-ring);
   outline-offset: 2px;
 }
@@ -85,7 +85,7 @@ artui-error-summary > ul a {
   min-block-size: var(--artui-error-summary-target-size);
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--artui-error-summary-color, var(--artui-color-error));
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 
   &:focus-visible {
@@ -106,7 +106,7 @@ artui-error-summary > ul a {
     border-color: CanvasText;
   }
 
-  artui-error-summary:focus,
+  artui-error-summary:focus-visible,
   artui-error-summary > ul a:focus-visible {
     outline-color: CanvasText;
   }

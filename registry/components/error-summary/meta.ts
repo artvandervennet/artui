@@ -94,7 +94,7 @@ export const meta: ComponentMeta = {
     },
     {
       wcag: "1.4.1",
-      description: "The box has a thicker edge at its start and a mark before the heading, and the heading says in words that something is wrong.",
+      description: "The box has a mark before the heading, and the heading says in words that something is wrong.",
     },
     {
       wcag: "2.4.3",
