@@ -59,6 +59,10 @@ artui-checkbox-group[hidden] {
 
 :where(artui-checkbox-group :is([data-artui-error-message], [data-artui-validation-message])) {
   margin: 0;
+  /* The mark hangs before the first line, so a message that wraps lines up
+     under its first word: 1.25em of mark and 0.4em of space at its 0.85em. */
+  padding-inline-start: calc(0.85 * 1.65em);
+  text-indent: calc(-0.85 * 1.65em);
   color: var(--artui-checkbox-group-error-color);
   font-size: var(--artui-checkbox-group-hint-size);
   font-weight: 500;
@@ -77,6 +81,7 @@ artui-checkbox-group[hidden] {
   border-radius: 50%;
   font-size: 0.85em;
   line-height: 1;
+  text-indent: 0;
 }
 
 :where(artui-checkbox-group :is([data-artui-error-message], [data-artui-validation-message]):empty) {

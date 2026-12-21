@@ -99,8 +99,10 @@
     outline-offset: -2px;
   }
 
+  /* The item stays focusable, so dim its text, not the whole box: opacity
+     would fade the focus ring too. */
   &[aria-disabled='true'] {
-    opacity: var(--artui-disabled-opacity);
+    color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
     cursor: not-allowed;
   }
 }
@@ -134,6 +136,10 @@
     &::after {
       color: inherit;
     }
+  }
+
+  :where(artui-menu [focusgroup~='menu'] > button)[aria-disabled='true'] {
+    color: GrayText;
   }
 }
 

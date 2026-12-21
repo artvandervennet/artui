@@ -56,13 +56,13 @@ const KEYWORDS = new Set([
 ]);
 
 const TOKEN_CLASS: Record<TokenKind, string> = {
-  keyword: 'text-violet-500 dark:text-violet-400',
-  component: 'text-teal-600 dark:text-teal-400',
-  element: 'text-sky-600 dark:text-sky-400',
+  keyword: 'text-violet-700 dark:text-violet-400',
+  component: 'text-teal-700 dark:text-teal-400',
+  element: 'text-sky-700 dark:text-sky-400',
   punct: 'text-fd-muted-foreground',
-  string: 'text-orange-500 dark:text-orange-400',
-  comment: 'text-green-600 dark:text-green-500 italic',
-  number: 'text-amber-500 dark:text-amber-400',
+  string: 'text-orange-800 dark:text-orange-400',
+  comment: 'text-green-700 dark:text-green-500 italic',
+  number: 'text-amber-800 dark:text-amber-400',
   plain: 'text-fd-foreground',
 };
 

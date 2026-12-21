@@ -80,11 +80,6 @@ artui-select > select:where(:not([multiple])) {
 }
 
 @media (forced-colors: active) {
-  /* Forced colours drop the shadow that thickens the edge. */
-  artui-select > select:where(:not([multiple]))[aria-invalid='true'] {
-    border-width: 2px;
-  }
-
   artui-select > select:where(:not([multiple])) {
     border-color: ButtonText;
     --_artui-select-caret: ButtonText;
@@ -92,5 +87,12 @@ artui-select > select:where(:not([multiple])) {
     color: ButtonText;
     /* Forced colours drop gradients unless the element opts out. */
     forced-color-adjust: none;
+  }
+
+  /* Opted out, so the red would stay: thickness alone marks it here. */
+  artui-select > select:where(:not([multiple]))[aria-invalid='true'] {
+    border-width: 2px;
+    border-color: ButtonText;
+    box-shadow: none;
   }
 }

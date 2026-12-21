@@ -100,9 +100,16 @@
   cursor: progress;
 }
 
-:where(artui-toggle) :where(button:disabled, button[aria-disabled='true']) {
+:where(artui-toggle) :where(button:disabled) {
   cursor: not-allowed;
   opacity: var(--artui-disabled-opacity);
+}
+
+/* Still focusable, so dim its text, not the whole box: opacity would fade
+   the focus ring too. */
+:where(artui-toggle) :where(button[aria-disabled='true']) {
+  cursor: not-allowed;
+  color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
 }
 
 :where(artui-toggle) :where([data-artui-icon]) {

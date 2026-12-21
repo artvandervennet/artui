@@ -37,7 +37,7 @@ A pass over every component's default look, in light, dark and forced colours. C
 
 **Toggle**: a pressed toggle has a 2px accent edge and stays visible in forced colours.
 
-**Accordion and tabs**: a disabled item dims its text, not its whole box, so its focus ring keeps full contrast.
+**Accordion, tabs, dropdown-menu and toggle**: a disabled item that stays focusable dims its text, not its whole box, so its focus ring keeps full contrast.
 
 **Tabs**: the panel's space is a margin and its focus ring sits 4px out. A vertical panel starts level with the first tab. Arrow keys scroll a focused tab into view.
 
