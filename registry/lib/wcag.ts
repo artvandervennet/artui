@@ -7,6 +7,7 @@ export const WCAG_KEYBOARD = '2.1.1';
 export const WCAG_TIMING_ADJUSTABLE = '2.2.1';
 export const WCAG_FOCUS_ORDER = '2.4.3';
 export const WCAG_LINK_PURPOSE_IN_CONTEXT = '2.4.4';
+export const WCAG_HEADINGS_AND_LABELS = '2.4.6';
 export const WCAG_LINK_PURPOSE_LINK_ONLY = '2.4.9';
 export const WCAG_LABEL_IN_NAME = '2.5.3';
 export const WCAG_ERROR_IDENTIFICATION = '3.3.1';

@@ -3,16 +3,25 @@
   "pages": [
     "accordion",
     "card",
+    "checkbox-group",
+    "combobox",
     "datepicker",
     "dialog",
+    "disclosure",
     "dropdown-menu",
+    "field",
     "image",
     "nav",
     "password",
+    "popover",
+    "radio-group",
     "scheme",
     "select",
     "share",
     "slider",
-    "toast"
+    "switch",
+    "tabs",
+    "toast",
+    "toggle"
   ]
 }

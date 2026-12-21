@@ -1,0 +1,128 @@
+/* Selectors follow the markup, not class names, so hand-written HTML gets the
+   same look as the React and Vue layers. `:where()` keeps them at zero
+   specificity: any class a consumer or a skin adds wins. The panel is a
+   popover in the top layer, so it needs no z-index. */
+
+:root {
+  /* A position-area value. The placement attribute sets it per popover. */
+  --artui-popover-placement: block-end span-inline-end;
+  /* Gap to the trigger and to the viewport edge. The offset attribute sets it per popover. */
+  --artui-popover-offset: 4px;
+  --artui-popover-padding: 12px;
+  --artui-popover-max-width: min(360px, calc(100vw - 16px));
+}
+
+/* Top and bottom follow the block axis, start and end the text direction,
+   so the panel mirrors in right-to-left pages. */
+artui-popover[placement='bottom'] { --artui-popover-placement: block-end; }
+artui-popover[placement='bottom-end'] { --artui-popover-placement: block-end span-inline-start; }
+artui-popover[placement='top-start'] { --artui-popover-placement: block-start span-inline-end; }
+artui-popover[placement='top'] { --artui-popover-placement: block-start; }
+artui-popover[placement='top-end'] { --artui-popover-placement: block-start span-inline-start; }
+artui-popover[placement='start'] { --artui-popover-placement: inline-start span-block-end; }
+artui-popover[placement='end'] { --artui-popover-placement: inline-end span-block-end; }
+
+/* Never set `display` on a closed panel: it must keep the browser's
+   `display: none`. */
+:where(artui-popover > [popover]) {
+  box-sizing: border-box;
+  max-inline-size: var(--artui-popover-max-width);
+  padding: var(--artui-popover-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius-lg);
+  box-shadow: var(--artui-shadow);
+  font: inherit;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Anchored only once the element has defined itself: it names the anchor on
+   open. Before that, and without script, the browser centres the panel, which
+   still works. Browsers without anchor positioning (Firefox up to now) keep
+   that centred panel too, because inset and margin change only here. */
+@supports (position-area: block-end) {
+  :where(artui-popover:defined > [popover]) {
+    inset: auto;
+    /* Only on the axis that faces the trigger, so the aligned edges line up. */
+    margin-block: var(--artui-popover-offset);
+    margin-inline: 0;
+    position-area: var(--artui-popover-placement);
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  :where(artui-popover:defined:is([placement='start'], [placement='end']) > [popover]) {
+    margin-block: 0;
+    margin-inline: var(--artui-popover-offset);
+  }
+}
+
+/* A dialog panel puts its close button beside the first line, whatever its
+   place in the source: it comes last, so focus reaches the content first.
+   Scoped to the open panel, as `display` must be. */
+:where(artui-popover > :is(dialog, [role='dialog'])[popover]:popover-open) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 8px 12px;
+}
+
+:where(artui-popover > :is(dialog, [role='dialog'])[popover] > *) {
+  grid-column: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+:where(artui-popover > [popover] > :is([command='hide-popover'], [popovertargetaction='hide'])) {
+  grid-row: 1;
+  grid-column: 2;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-start: -8px;
+  margin-inline-end: -8px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25em;
+  border: none;
+  border-radius: var(--artui-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--artui-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Closing: in effect once :popover-open is gone. `display` and `overlay`
+     keep the panel rendered and in the top layer until the fade ends, where
+     the browser can. */
+  :where(artui-popover > [popover]) {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  :where(artui-popover > [popover]:popover-open) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+:root {
+  --artui-field-gap: 4px;
+  --artui-field-label-weight: 500;
+  --artui-field-small-size: 0.875em;
+  --artui-field-error-color: var(--artui-color-error);
+  /* Strings, so a page can translate them: artui-field { --artui-field-optional-text: "(optioneel)"; } */
+  --artui-field-required-mark: "*";
+  --artui-field-optional-text: "(optional)";
+  --artui-field-error-label: "Error:";
+}
+
+/* <artui-field>: label, hint, control and error message are page markup,
+   stacked in source order. The count is the element's own, in ::part(counter). */
+artui-field {
+  display: grid;
+  gap: var(--artui-field-gap);
+  align-content: start;
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-field[hidden] {
+  display: none;
+}
+
+artui-field > label {
+  font-weight: var(--artui-field-label-weight);
+}
+
+/* The asterisk has empty alternative text: the control's `required` already
+   makes screen readers say "required". Works before the element runs. */
+artui-field:has(:required):not([marker="optional"], [marker="none"]) > label::after {
+  content: " " var(--artui-field-required-mark) / "";
+}
+
+/* "(optional)" is part of the visible label, so it is part of the name too. */
+artui-field[marker="optional"]:not(:has(:required)) > label::after {
+  content: " " var(--artui-field-optional-text);
+}
+
+artui-field > [data-artui-hint] {
+  margin: 0;
+  font-size: var(--artui-field-small-size);
+}
+
+artui-field > [data-artui-error-message] {
+  margin: 0;
+  color: var(--artui-field-error-color);
+  font-size: var(--artui-field-small-size);
+  font-weight: var(--artui-field-label-weight);
+}
+
+/* Always in the page, out of sight while empty. */
+artui-field > [data-artui-error-message]:empty {
+  display: none;
+}
+
+/* Not colour alone: a mark before every error, read as "Error:". */
+artui-field > [data-artui-error-message]:not(:empty)::before {
+  content: "!" / var(--artui-field-error-label);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+artui-field :where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--artui-field-error-color);
+}
+
+artui-field:has(:where(input, select, textarea):disabled) > :is(label, [data-artui-hint]) {
+  opacity: var(--artui-disabled-opacity);
+}
+
+artui-field::part(counter) {
+  justify-self: end;
+  margin: 0;
+  font-size: var(--artui-field-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  artui-field > [data-artui-error-message] {
+    color: CanvasText;
+  }
+}

@@ -1,0 +1,187 @@
+:root {
+  --artui-combobox-label-gap: 4px;
+  --artui-combobox-field-padding: 8px 12px;
+  --artui-combobox-clear-size: 44px;
+  --artui-combobox-listbox-gap: 4px;
+  --artui-combobox-listbox-padding: 4px;
+  --artui-combobox-listbox-max-height: 18rem;
+  --artui-combobox-option-min-height: 44px;
+  --artui-combobox-option-padding: 8px 12px;
+  --artui-combobox-option-gap: 12px;
+  --artui-combobox-active-bg: var(--artui-selected-bg);
+  --artui-combobox-match-bg: color-mix(in oklch, var(--artui-accent) 25%, transparent);
+}
+
+/* <artui-combobox>: the input, the clear button and the listbox are page
+   markup, styled by structure so hand-written markup looks like the React
+   and Vue layers. The clear button sits over the end of the input, in the
+   same grid cell. anchor-scope keeps one combobox's anchor from another's. */
+artui-combobox {
+  display: inline-grid;
+  grid-template-areas: 'label' 'field';
+  align-items: stretch;
+  anchor-scope: --artui-combobox;
+}
+
+artui-combobox[hidden] {
+  display: none;
+}
+
+/* The label the React and Vue layers render inside the host. */
+artui-combobox > .artui-combobox-label {
+  grid-area: label;
+  justify-self: start;
+  margin-block-end: var(--artui-combobox-label-gap);
+}
+
+artui-combobox > input {
+  grid-area: field;
+  anchor-name: --artui-combobox;
+  min-inline-size: 0;
+  padding: var(--artui-combobox-field-padding);
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  font: inherit;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--artui-color-error);
+  }
+}
+
+/* Room for the clear button, so the text never runs under it. */
+artui-combobox:has(> button) > input {
+  padding-inline-end: var(--artui-combobox-clear-size);
+}
+
+artui-combobox > button {
+  grid-area: field;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  inline-size: var(--artui-combobox-clear-size);
+  min-block-size: var(--artui-combobox-clear-size);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: var(--artui-radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover:not(:disabled) {
+    background: var(--artui-hover-bg);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--artui-disabled-opacity);
+  }
+}
+
+/* Nothing to clear, or no script to clear it with. */
+artui-combobox[data-empty] > button,
+artui-combobox:not(:defined) > button {
+  display: none;
+}
+
+/* The listbox popover. Never set `display` here: a closed popover must keep
+   the browser's `display: none`. Under the input where anchor positioning
+   exists; without it (Firefox before 147) the element places it by script. */
+:where(artui-combobox > [role='listbox']) {
+  box-sizing: border-box;
+  max-block-size: var(--artui-combobox-listbox-max-height);
+  overflow: auto;
+  padding: var(--artui-combobox-listbox-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius-lg);
+  box-shadow: var(--artui-shadow);
+  font: inherit;
+  position-anchor: --artui-combobox;
+}
+
+@supports (position-area: block-end) {
+  :where(artui-combobox > [role='listbox']) {
+    inset: auto;
+    margin: 0;
+    margin-block-start: var(--artui-combobox-listbox-gap);
+    min-inline-size: anchor-size(inline);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+/* "Loading…" or "No results" when there are no options. Screen readers
+   hear it from the live region, so the text here is hidden from them. */
+:where(artui-combobox > [role='listbox'][data-message])::after {
+  content: attr(data-message) / '';
+  display: block;
+  padding: var(--artui-combobox-option-padding);
+  color: var(--artui-fg-muted);
+}
+
+:where(artui-combobox [role='option']) {
+  display: flex;
+  align-items: center;
+  gap: var(--artui-combobox-option-gap);
+  min-block-size: var(--artui-combobox-option-min-height);
+  box-sizing: border-box;
+  padding: var(--artui-combobox-option-padding);
+  border-radius: var(--artui-radius-sm);
+  /* No user-select: none here. WebKit then paints the match highlight on the
+     wrong text, and the element's mousedown handling already stops a click
+     from selecting option text. */
+  cursor: pointer;
+
+  &:hover {
+    background: var(--artui-hover-bg);
+  }
+
+  &[aria-selected='true'] {
+    background: var(--artui-combobox-active-bg);
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: var(--artui-disabled-opacity);
+  }
+}
+
+/* Filtering hides options and groups with the hidden attribute; a skin that
+   lays options out with display must not bring them back. */
+:is(artui-combobox [role='option'], artui-combobox [role='group'])[hidden] {
+  display: none !important;
+}
+
+:where(artui-combobox .artui-combobox-group-label) {
+  padding: var(--artui-combobox-option-padding);
+  font-size: 0.875em;
+  font-weight: 600;
+  color: var(--artui-fg-muted);
+}
+
+::highlight(artui-combobox-match) {
+  background-color: var(--artui-combobox-match-bg);
+  color: inherit;
+}
+
+@media (forced-colors: active) {
+  :where(artui-combobox [role='option'][aria-selected='true']) {
+    outline-color: Highlight;
+  }
+
+  ::highlight(artui-combobox-match) {
+    background-color: Mark;
+    color: MarkText;
+  }
+}

@@ -1,0 +1,354 @@
+---
+title: Radio group
+description: One choice from a few options, as a plain list or as cards, built on a fieldset of native radios.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<RadioGroupPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add radio-group
+```
+
+The group is a `<fieldset>` whose `<legend>` asks the question, with one native radio per answer. The browser already gives the arrow keys, form submission, `required` and a page that works without script. The element adds what is missing: the value on the host, a change event, a visible error that screen readers read with the group, and development checks.
+
+<Only framework="html">
+
+Import `radio-group-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup), and write the fieldset yourself.
+
+</Only>
+
+<Only framework="react">
+
+`RadioGroup` renders the fieldset, the legend and the radios. Pass `value` with `onValueChange`, or `defaultValue`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `RadioGroup` from `radio-group.vue` and `RadioGroupOption` from `radio-group-option.vue`, and bind the value with `v-model`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `radio-group-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the fieldset yourself.
+
+</Only>
+
+<Example title="Usage" demo={<RadioGroupUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="delivery.html"
+<artui-radio-group>
+  <fieldset>
+    <legend>Delivery</legend>
+    <label><input type="radio" name="delivery" value="standard" checked> Standard</label>
+    <label><input type="radio" name="delivery" value="express"> Express</label>
+    <label><input type="radio" name="delivery" value="pickup"> Pick up in a shop</label>
+  </fieldset>
+</artui-radio-group>
+```
+</Only>
+<Only framework="react">
+```tsx title="delivery.tsx"
+import { useState } from 'react';
+import { RadioGroup } from '@/components/ui/react/radio-group';
+
+export function Delivery() {
+  const [delivery, setDelivery] = useState('standard');
+  return (
+    <RadioGroup legend="Delivery" value={delivery} onValueChange={setDelivery}>
+      <RadioGroup.Option value="standard">Standard</RadioGroup.Option>
+      <RadioGroup.Option value="express">Express</RadioGroup.Option>
+      <RadioGroup.Option value="pickup">Pick up in a shop</RadioGroup.Option>
+    </RadioGroup>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Delivery.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+import RadioGroup from '@/components/ui/vue/radio-group.vue';
+import RadioGroupOption from '@/components/ui/vue/radio-group-option.vue';
+
+const delivery = ref('standard');
+</script>
+
+<template>
+  <RadioGroup v-model="delivery" legend="Delivery">
+    <RadioGroupOption value="standard">Standard</RadioGroupOption>
+    <RadioGroupOption value="express">Express</RadioGroupOption>
+    <RadioGroupOption value="pickup">Pick up in a shop</RadioGroupOption>
+  </RadioGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Cards
+
+`variant="cards"` draws each option as a bordered card. The card is the radio's `<label>`, so a click anywhere on it checks the radio, with no script. A description sits under the title and is read as the radio's description, not as part of its name.
+
+<Example title="Cards" demo={<RadioGroupCardsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-radio-group variant="cards">
+  <fieldset>
+    <legend>Share how</legend>
+    <label>
+      <input type="radio" name="mode" value="copy" checked
+        aria-labelledby="copy-title" aria-describedby="copy-text">
+      <span id="copy-title">Copy the list</span>
+      <span id="copy-text" data-artui-description>They get their own copy and can change it.</span>
+    </label>
+    <label>
+      <input type="radio" name="mode" value="linked"
+        aria-labelledby="linked-title" aria-describedby="linked-text">
+      <span id="linked-title">Share the list itself</span>
+      <span id="linked-text" data-artui-description>They see every change you make.</span>
+    </label>
+  </fieldset>
+</artui-radio-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<RadioGroup legend="Share how" variant="cards" defaultValue="copy">
+  <RadioGroup.Option value="copy" description="They get their own copy and can change it.">
+    Copy the list
+  </RadioGroup.Option>
+  <RadioGroup.Option value="linked" description="They see every change you make.">
+    Share the list itself
+  </RadioGroup.Option>
+</RadioGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <RadioGroup v-model="mode" legend="Share how" variant="cards">
+    <RadioGroupOption value="copy" description="They get their own copy and can change it.">Copy the list</RadioGroupOption>
+    <RadioGroupOption value="linked" description="They see every change you make.">Share the list itself</RadioGroupOption>
+  </RadioGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### In a row
+
+`orientation="horizontal"` puts the options side by side and wraps them on a narrow screen. It only changes the layout: the arrow keys work the same.
+
+<Example title="In a row" demo={<RadioGroupHorizontalDemo />}>
+
+```tsx
+<RadioGroup legend="Size" variant="cards" orientation="horizontal" defaultValue="m">
+  <RadioGroup.Option value="s">Small</RadioGroup.Option>
+  <RadioGroup.Option value="m">Medium</RadioGroup.Option>
+  <RadioGroup.Option value="l">Large</RadioGroup.Option>
+</RadioGroup>
+```
+
+</Example>
+
+### Required
+
+With `required`, the browser stops the form from submitting while nothing is chosen and moves focus to the first radio. The element then shows the message under the legend, marks the radios `aria-invalid="true"` and adds the message to the fieldset's `aria-describedby`, so the focused radio reads it. The message is linked only while it shows. Word it after the question: "Choose how we deliver your order." says more than the default "Choose an option.".
+
+<Example title="Required" demo={<RadioGroupRequiredDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form>
+  <artui-radio-group required-message="Choose how we deliver your order.">
+    <fieldset>
+      <legend>Delivery</legend>
+      <p data-artui-error-message></p>
+      <label><input type="radio" name="delivery" value="standard" required> Standard</label>
+      <label><input type="radio" name="delivery" value="express" required> Express</label>
+    </fieldset>
+  </artui-radio-group>
+  <button>Send</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx
+<form>
+  <RadioGroup legend="Delivery" required requiredMessage="Choose how we deliver your order.">
+    <RadioGroup.Option value="standard">Standard</RadioGroup.Option>
+    <RadioGroup.Option value="express">Express</RadioGroup.Option>
+  </RadioGroup>
+  <button>Send</button>
+</form>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <form>
+    <RadioGroup v-model="delivery" legend="Delivery" required required-message="Choose how we deliver your order.">
+      <RadioGroupOption value="standard">Standard</RadioGroupOption>
+      <RadioGroupOption value="express">Express</RadioGroupOption>
+    </RadioGroup>
+    <button>Send</button>
+  </form>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### An error from the server
+
+`error` shows an error the page already knows, such as one from the server. It shows in the server HTML before any script runs, and stays until you remove it.
+
+<Example title="An error from the server" demo={<RadioGroupServerErrorDemo />}>
+
+```tsx
+<RadioGroup legend="Delivery" error="Express is sold out today. Choose another option.">
+  <RadioGroup.Option value="standard">Standard</RadioGroup.Option>
+  <RadioGroup.Option value="express">Express</RadioGroup.Option>
+</RadioGroup>
+```
+
+</Example>
+
+## Do and don't
+
+<Do title="Keep to a handful of options">
+Two to seven options scan at a glance. For more, use a [select](/docs/components/select).
+</Do>
+
+<Dont title="Put a link or a button inside an option">
+```html
+<label><input type="radio" name="d" value="pickup"> Pick up (<a href="/shops">see shops</a>)</label>
+```
+A click on the link also checks the radio, and its text becomes part of the radio's name. Put the link after the group.
+</Dont>
+
+<Only framework="html svelte angular">
+<Dont title="Leave a description in the name">
+```html
+<label><input type="radio" name="d" value="a"> Standard <span data-artui-description>3 to 5 days</span></label>
+```
+Screen readers read "Standard 3 to 5 days" as the name. Point `aria-labelledby` at the title and `aria-describedby` at the description, as the cards example does.
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### RadioGroup
+
+Vue: `v-model` for `value` and `onValueChange`, kebab-case props, `class` for `className`.
+
+<RegistryPropsTable component="RadioGroup" />
+
+### RadioGroup.Option
+
+Vue: `RadioGroupOption` from `radio-group-option.vue`; its default slot is the name.
+
+<RegistryPropsTable component="RadioGroup" sub="Option" />
+
+### Element
+
+Attributes of `<artui-radio-group>` and the markup it looks for inside.
+
+<PropsTable
+  rows={[
+    { name: 'value', type: 'string', description: 'Mirrors the checked radio ("" for none). Set it, or the value property, to check a radio.' },
+    { name: 'error', type: 'string', description: 'An error that applies now. Marks the group invalid; an empty error message element gets this text.' },
+    { name: 'required-message', type: 'string', default: '"Choose an option."', description: 'Text for an empty error message element after a submit with nothing chosen.' },
+    { name: 'variant', type: '"cards"', description: 'Draws each option as a card. Left out: a plain list.' },
+    { name: 'orientation', type: '"vertical" | "horizontal"', default: '"vertical"', description: 'Layout only.' },
+    { name: 'data-invalid', type: 'boolean attribute', description: 'Set by the element while an error shows.' },
+    { name: '<fieldset>', type: 'element', description: 'A <legend> (or aria-labelledby) and radios with one shared name, each in a <label>.' },
+    { name: 'data-artui-error-message', type: 'attribute', description: 'On the element that shows the error, inside the fieldset after the legend.' },
+    { name: 'data-artui-description', type: 'attribute', description: "On an option's description inside its label. Needs its id in the radio's aria-describedby." },
+  ]}
+/>
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-change` | The host, when the user checks a radio. Not when the page sets `value`. Bubbles. | `{ value: string }` |
+
+### Styling
+
+| Selector | What it is |
+| --- | --- |
+| `artui-radio-group[variant="cards"]`, `[orientation="horizontal"]`, `[data-invalid]` | The host, by look and state. |
+| `artui-radio-group > fieldset`, `legend` | The group and its question. |
+| `artui-radio-group label:has(input[type="radio"])` | An option (`.artui-radio-group-option` in React and Vue). |
+| `label:has(:checked)`, `label:has(:focus)`, `label:has(:disabled)` | Option states. |
+| `.artui-radio-group-label`, `[data-artui-description]` | An option's title and description. |
+| `.artui-radio-group-hint`, `[data-artui-error-message]` | The group's hint and error. |
+
+Tokens: `--artui-radio-group-gap`, `--artui-radio-group-option-gap`, `--artui-radio-group-target-size`, `--artui-radio-group-description-size`, `--artui-radio-group-error-color`, `--artui-radio-group-card-padding`, `--artui-radio-group-card-border`, `--artui-radio-group-card-radius`, `--artui-radio-group-card-bg`, `--artui-radio-group-card-hover-bg`, `--artui-radio-group-card-checked-border`, `--artui-radio-group-card-checked-bg`.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move into the group, onto the checked radio (or the first one)' },
+    { keys: ['↓', '→'], action: 'Check the next option' },
+    { keys: ['↑', '←'], action: 'Check the previous option' },
+    { keys: ['Space'], action: 'Check the focused option' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="RadioGroup" />
+
+### Without JavaScript
+
+Everything but the error message works: the radios check, move with the arrow keys and submit with the form, and a `required` group stops the submit with the browser's own message. An `error` rendered on the server shows too.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <fieldset> with a <legend> and the radios, each in a <label>, inside <artui-radio-group>.` | 1.3.1 | No fieldset. |
+| `The radios have no group name, …` | 1.3.1 | No legend, an empty one, and no `aria-label` or `aria-labelledby`. |
+| `The fieldset has no radios. …` | 4.1.2 | No radios. |
+| `Give every radio the same name attribute. …` | 2.1.1 | Radios without one shared `name`. |
+| `Two radios have value="express", …` | 4.1.2 | Duplicate values. |
+| `The radio for "drone" has no accessible name. …` | 4.1.2 | A radio without a label. |
+| `The label of the radio for "pickup" holds interactive content (<a>). …` | 4.1.2 | A link, button, field or `tabindex` inside an option's label. |
+| `The description of the radio for "pickup" is read as part of its name. …` | 1.3.1 | A `data-artui-description` not in the radio's `aria-describedby`, or a radio named by its whole label. |
+| `The group has an error but nowhere to show it. …` | 3.3.1 | `error` without a `data-artui-error-message` element. |
+| `A group with one radio cannot be unchecked again. …` (warning) | 4.1.2 | One radio. |
+| `8 options take a lot of room to scan. …` (warning) | | More than seven radios. |
+
+</PageTab>
+</PageTabs>

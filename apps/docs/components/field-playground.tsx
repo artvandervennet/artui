@@ -1,0 +1,214 @@
+'use client';
+
+import { Field } from '@artui/registry';
+import { useState } from 'react';
+
+import {
+  Playground,
+  type PlaygroundCode,
+  PlaygroundSelect,
+  PlaygroundTextField,
+  PlaygroundToggle,
+} from '@/components/playground';
+
+const MARKERS = ['required', 'optional', 'none'] as const;
+type Marker = (typeof MARKERS)[number];
+
+interface Settings {
+  label: string;
+  hint: string;
+  error: string;
+  validate: boolean;
+  required: boolean;
+  marker: Marker;
+  counter: boolean;
+}
+
+export function FieldPlayground() {
+  const [label, setLabel] = useState('Email');
+  const [hint, setHint] = useState('We only use it to send the receipt.');
+  const [error, setError] = useState('');
+  const [validate, setValidate] = useState(true);
+  const [required, setRequired] = useState(true);
+  const [marker, setMarker] = useState<Marker>('required');
+  const [counter, setCounter] = useState(false);
+
+  const settings: Settings = { label, hint, error, validate, required, marker, counter };
+  const isUnlabelled = label.trim() === '';
+  const markup = getMarkup(settings);
+  const code: PlaygroundCode = {
+    html: markup,
+    react: getReactCode(settings),
+    vue: getVueCode(settings),
+    svelte: markup,
+    angular: getAngularCode(markup),
+  };
+
+  return (
+    <Playground
+      previewClass="bg-fd-card p-8 min-h-[220px] flex items-center justify-center"
+      preview={
+        <form
+          onSubmit={(event) => event.preventDefault()}
+          className="grid gap-4 justify-items-start"
+        >
+          <Field
+            label={label}
+            hint={hint || undefined}
+            error={error || undefined}
+            validate={validate}
+            marker={marker}
+            counter={counter}
+            messages={{
+              valueMissing: 'Enter your email address.',
+              typeMismatch: 'Enter an email address like name@example.com.',
+            }}
+          >
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required={required}
+              maxLength={counter ? 80 : undefined}
+            />
+          </Field>
+          <button type="submit">Send</button>
+        </form>
+      }
+      code={code}
+      controls={
+        <>
+          <PlaygroundTextField
+            label="label"
+            value={label}
+            onChange={setLabel}
+            placeholder="Name the field…"
+            hint={
+              isUnlabelled ? (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  &#9888; No label: the error overlay appears in development
+                </p>
+              ) : undefined
+            }
+          />
+          <PlaygroundTextField label="hint" value={hint} onChange={setHint} />
+          <PlaygroundTextField
+            label="error"
+            value={error}
+            onChange={setError}
+            placeholder="An error from the server…"
+          />
+          <PlaygroundToggle
+            label="validate"
+            options={['false', 'true'] as const}
+            value={validate ? 'true' : 'false'}
+            onChange={(value) => setValidate(value === 'true')}
+          />
+          <PlaygroundToggle
+            label="required"
+            options={['false', 'true'] as const}
+            value={required ? 'true' : 'false'}
+            onChange={(value) => setRequired(value === 'true')}
+          />
+          <PlaygroundSelect label="marker" options={MARKERS} value={marker} onChange={setMarker} />
+          <PlaygroundToggle
+            label="counter"
+            options={['false', 'true'] as const}
+            value={counter ? 'true' : 'false'}
+            onChange={(value) => setCounter(value === 'true')}
+          />
+        </>
+      }
+    />
+  );
+}
+
+function getInputAttributes(settings: Settings, isJsx: boolean): string {
+  const autocomplete = isJsx ? 'autoComplete' : 'autocomplete';
+  const maxLength = isJsx ? 'maxLength={80}' : 'maxlength="80"';
+  return [
+    'type="email" name="email"',
+    `${autocomplete}="email"`,
+    settings.required ? 'required' : '',
+    settings.counter ? maxLength : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function getLayerProps(settings: Settings): string[] {
+  const props = [`label="${settings.label}"`];
+  if (settings.hint) props.push(`hint="${settings.hint}"`);
+  if (settings.error) props.push(`error="${settings.error}"`);
+  if (settings.validate) props.push('validate');
+  if (settings.marker !== 'required') props.push(`marker="${settings.marker}"`);
+  if (settings.counter) props.push('counter');
+  return props;
+}
+
+function getReactCode(settings: Settings): string {
+  return [
+    '<Field',
+    ...getLayerProps(settings).map((prop) => `  ${prop}`),
+    '>',
+    `  <input ${getInputAttributes(settings, true)} />`,
+    '</Field>',
+  ].join('\n');
+}
+
+function getVueCode(settings: Settings): string {
+  return [
+    '<script setup lang="ts">',
+    "import Field from '@/components/ui/vue/field.vue';",
+    '</script>',
+    '',
+    '<template>',
+    '  <Field',
+    ...getLayerProps(settings).map((prop) => `    ${prop}`),
+    '  >',
+    `    <input ${getInputAttributes(settings, false)}>`,
+    '  </Field>',
+    '</template>',
+  ].join('\n');
+}
+
+/** The element markup, the same in plain HTML and in Svelte and Angular templates. */
+function getMarkup(settings: Settings): string {
+  const host = [
+    'artui-field',
+    settings.validate ? 'validation' : '',
+    settings.error ? `error="${settings.error}"` : '',
+    settings.marker !== 'required' ? `marker="${settings.marker}"` : '',
+    settings.counter ? 'counter' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return [
+    `<${host}>`,
+    `  <label for="email">${settings.label}</label>`,
+    settings.hint ? `  <p data-artui-hint>${settings.hint}</p>` : '',
+    `  <input id="email" ${getInputAttributes(settings, false)}>`,
+    '  <p data-artui-error-message></p>',
+    '</artui-field>',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-email-field',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    markup
+      .split('\n')
+      .map((line) => `    ${line}`)
+      .join('\n'),
+    '  `,',
+    '})',
+    'export class EmailField {}',
+  ].join('\n');
+}

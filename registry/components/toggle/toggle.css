@@ -1,0 +1,155 @@
+:root {
+  --artui-toggle-gap: 6px;
+  --artui-toggle-padding: 4px 12px;
+  /* 24px is the WCAG 2.5.8 minimum; coarse pointers get 44px. */
+  --artui-toggle-min-size: 24px;
+  --artui-toggle-touch-size: 44px;
+  --artui-toggle-bg: var(--artui-bg);
+  --artui-toggle-fg: var(--artui-fg);
+  --artui-toggle-border: var(--artui-border);
+  --artui-toggle-hover-bg: var(--artui-hover-bg);
+  --artui-toggle-pressed-bg: var(--artui-selected-bg);
+  --artui-toggle-pressed-border: var(--artui-accent);
+  --artui-toggle-icon-size: 1.25em;
+  --artui-toggle-group-gap: 4px;
+  --artui-toggle-transition: 120ms ease-out;
+}
+
+/* <artui-toggle> and <artui-toggle-group>: the button, its icons and the
+   count are page markup, styled by structure and state attributes. Every
+   rule sits in :where(), so any selector of yours wins. */
+
+:where(artui-toggle) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--artui-toggle-gap);
+}
+
+:where(artui-toggle-group) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artui-toggle-group-gap);
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+:where(artui-toggle[hidden], artui-toggle-group[hidden]) {
+  display: none;
+}
+
+/* Until the element runs, a press would change nothing the user can see.
+   visibility keeps the button's space and takes it out of the tab order;
+   the count stays readable. */
+:where(artui-toggle:not(:defined)) :where(button) {
+  visibility: hidden;
+}
+
+:where(artui-toggle) :where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--artui-toggle-gap);
+  box-sizing: border-box;
+  min-block-size: var(--artui-toggle-min-size);
+  min-inline-size: var(--artui-toggle-min-size);
+  padding: var(--artui-toggle-padding);
+  background: var(--artui-toggle-bg);
+  color: var(--artui-toggle-fg);
+  border: 1px solid var(--artui-toggle-border);
+  border-radius: var(--artui-radius);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  :where(artui-toggle) :where(button) {
+    min-block-size: var(--artui-toggle-touch-size);
+    min-inline-size: var(--artui-toggle-touch-size);
+  }
+}
+
+@media (hover: hover) {
+  :where(artui-toggle) :where(button:not([aria-pressed='true'], :disabled, [aria-disabled='true'])):hover {
+    background: var(--artui-toggle-hover-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-toggle) :where(button) {
+    transition:
+      background-color var(--artui-toggle-transition),
+      border-color var(--artui-toggle-transition);
+  }
+}
+
+:where(artui-toggle) :where(button):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The background alone may not reach 3:1 against the page, so the border
+   and an inner ring carry the pressed state too. */
+:where(artui-toggle) :where(button[aria-pressed='true']) {
+  background: var(--artui-toggle-pressed-bg);
+  border-color: var(--artui-toggle-pressed-border);
+  box-shadow: inset 0 0 0 1px var(--artui-toggle-pressed-border);
+}
+
+:where(artui-toggle) :where(button[aria-busy='true']) {
+  cursor: progress;
+}
+
+:where(artui-toggle) :where(button:disabled, button[aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: var(--artui-disabled-opacity);
+}
+
+:where(artui-toggle) :where([data-artui-icon]) {
+  display: inline-flex;
+}
+
+:where(artui-toggle) :where([data-artui-icon]) > :where(svg, img) {
+  inline-size: var(--artui-toggle-icon-size);
+  block-size: var(--artui-toggle-icon-size);
+}
+
+/* One icon per state where there are two. */
+:where(artui-toggle) :where(button[aria-pressed='true']) :where([data-artui-icon='unpressed']),
+:where(artui-toggle) :where(button:not([aria-pressed='true'])) :where([data-artui-icon='pressed']) {
+  display: none;
+}
+
+:where(artui-toggle) :where([data-artui-count]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The words after the number ("likes"): read, not shown. */
+:where(artui-toggle) :where(.artui-toggle-count-label) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  :where(artui-toggle) :where(button) {
+    border-color: ButtonText;
+  }
+
+  :where(artui-toggle) :where(button[aria-pressed='true']) {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  :where(artui-toggle) :where(button:disabled, button[aria-disabled='true']) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

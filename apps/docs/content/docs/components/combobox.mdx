@@ -1,0 +1,855 @@
+---
+title: Combobox
+description: A text field with a list of suggestions that filters as you type, loads results from your app, or accepts free text. Focus stays in the field.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<ComboboxPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add combobox
+```
+
+<Only framework="html">
+
+Import `combobox-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Inside `<artui-combobox>`, write a labelled `<input>` and after it a `<div role="listbox" popover="manual">` with a name and one `role="option"` per suggestion.
+
+</Only>
+
+<Only framework="react">
+
+Pass `Combobox` a name (`label`, `aria-label` or `aria-labelledby`) and `Combobox.Option` children. Every prop not listed in the API goes to the `<input>`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Combobox` from `combobox.vue` and `ComboboxOption` from `combobox-option.vue`, bind the value with `v-model` and pass a name.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `combobox-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Inside `<artui-combobox>`, write a labelled `<input>` and after it a `<div role="listbox" popover="manual">` with a name and one `role="option"` per suggestion.
+
+</Only>
+
+`filter` makes the element hide the options that do not contain the text. It ignores case and accents, so "liege" finds "Liège". The form submits the accepted option's value under the input's name; the field shows its text.
+
+<Example title="Usage" demo={<ComboboxUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<form method="post" action="/address">
+  <label for="city">City</label>
+  <artui-combobox filter>
+    <input id="city" name="city" autocomplete="off">
+    <button aria-label="Clear">×</button>
+    <div role="listbox" aria-label="City" popover="manual">
+      <div role="option" data-value="ant">Antwerp</div>
+      <div role="option" data-value="bru">Bruges</div>
+      <div role="option" data-value="bxl">Brussels</div>
+      <div role="option" data-value="ghe">Ghent</div>
+      <div role="option" data-value="leu">Leuven</div>
+      <div role="option" data-value="lie">Liège</div>
+      <div role="option" data-value="nam">Namur</div>
+    </div>
+  </artui-combobox>
+  <button type="submit">Save</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx title="address-form.tsx"
+import { Combobox } from '@/components/ui/react/combobox';
+
+const CITIES = [
+  { value: 'ant', label: 'Antwerp' },
+  { value: 'bru', label: 'Bruges' },
+  { value: 'bxl', label: 'Brussels' },
+  { value: 'ghe', label: 'Ghent' },
+  { value: 'leu', label: 'Leuven' },
+  { value: 'lie', label: 'Liège' },
+  { value: 'nam', label: 'Namur' },
+];
+
+export function AddressForm() {
+  return (
+    <form method="post" action="/address">
+      <Combobox label="City" name="city" filter clearable>
+        {CITIES.map((city) => (
+          <Combobox.Option key={city.value} value={city.value}>
+            {city.label}
+          </Combobox.Option>
+        ))}
+      </Combobox>
+      <button type="submit">Save</button>
+    </form>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="AddressForm.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Combobox from '@/components/ui/vue/combobox.vue';
+import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
+
+const CITIES = [
+  { value: 'ant', label: 'Antwerp' },
+  { value: 'bru', label: 'Bruges' },
+  { value: 'bxl', label: 'Brussels' },
+  { value: 'ghe', label: 'Ghent' },
+  { value: 'leu', label: 'Leuven' },
+  { value: 'lie', label: 'Liège' },
+  { value: 'nam', label: 'Namur' },
+];
+
+const city = ref('');
+</script>
+
+<template>
+  <form method="post" action="/address">
+    <Combobox v-model="city" label="City" name="city" filter clearable>
+      <ComboboxOption v-for="item in CITIES" :key="item.value" :value="item.value">
+        {{ item.label }}
+      </ComboboxOption>
+    </Combobox>
+    <button type="submit">Save</button>
+  </form>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="AddressForm.svelte"
+<script lang="ts">
+  const cities = [
+    { value: 'ant', label: 'Antwerp' },
+    { value: 'bru', label: 'Bruges' },
+    { value: 'bxl', label: 'Brussels' },
+    { value: 'ghe', label: 'Ghent' },
+    { value: 'leu', label: 'Leuven' },
+    { value: 'lie', label: 'Liège' },
+    { value: 'nam', label: 'Namur' },
+  ];
+  let city = $state('');
+</script>
+
+<form method="post" action="/address">
+  <label for="city">City</label>
+  <artui-combobox filter onartui-value-change={(event) => (city = event.detail.value)}>
+    <input id="city" name="city" autocomplete="off">
+    <button aria-label="Clear">×</button>
+    <div role="listbox" aria-label="City" popover="manual">
+      {#each cities as item (item.value)}
+        <div role="option" data-value={item.value}>{item.label}</div>
+      {/each}
+    </div>
+  </artui-combobox>
+  <button type="submit">Save</button>
+</form>
+```
+</Only>
+<Only framework="angular">
+```ts title="address-form.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-address-form',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <form method="post" action="/address">
+      <label for="city">City</label>
+      <artui-combobox filter (artui-value-change)="city = $any($event).detail.value">
+        <input id="city" name="city" autocomplete="off">
+        <button aria-label="Clear">×</button>
+        <div role="listbox" aria-label="City" popover="manual">
+          @for (item of cities; track item.value) {
+            <div role="option" [attr.data-value]="item.value">{{ item.label }}</div>
+          }
+        </div>
+      </artui-combobox>
+      <button type="submit">Save</button>
+    </form>
+  `,
+})
+export class AddressForm {
+  city = '';
+  cities = [
+    { value: 'ant', label: 'Antwerp' },
+    { value: 'bru', label: 'Bruges' },
+    { value: 'bxl', label: 'Brussels' },
+    { value: 'ghe', label: 'Ghent' },
+    { value: 'leu', label: 'Leuven' },
+    { value: 'lie', label: 'Liège' },
+    { value: 'nam', label: 'Namur' },
+  ];
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Select or Combobox?
+
+Both let people pick one value from a list. Pick by what the person does and what the field accepts.
+
+| Use | When |
+| --- | --- |
+| [Select](/docs/components/select) | A fixed list of fewer than about 15 choices, every one allowed and nothing else. All choices show at once, no typing is needed, and phones open their own picker. |
+| Combobox | A list too long to scan, so people type to find a choice. Results your app looks up as the person types, such as people or addresses. A value that may be missing from the list, such as an email address to invite. |
+
+A combobox with a handful of fixed options and no free text should be a select. In development the element warns when a filtered list without `free-text` has fewer than six options.
+
+Switching between them is mostly a rename. Both take `aria-label` or `aria-labelledby` for the name, `Option` with a `value` and `Group` with a `label`, `onValueChange` with a string (Vue: `v-model`), and `artui-open-change` for the list. Select builds on a native `<select>` with `<option>` elements; a combobox needs a text input, so its options are `role="option"` elements in a `role="listbox"`, and its layers also take a visible `label`.
+
+## Examples
+
+### Groups
+
+A group names its options for screen readers and shows its name above them. Filtering hides a group when none of its options match.
+
+<Example title="Groups" demo={<ComboboxGroupsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="city">City</label>
+<artui-combobox filter>
+  <input id="city" name="city" autocomplete="off">
+  <div role="listbox" aria-label="City" popover="manual">
+    <div role="group" aria-label="Flanders">
+      <div class="artui-combobox-group-label" aria-hidden="true">Flanders</div>
+      <div role="option" data-value="ant">Antwerp</div>
+      <div role="option" data-value="bru">Bruges</div>
+      <div role="option" data-value="ghe">Ghent</div>
+      <div role="option" data-value="leu">Leuven</div>
+    </div>
+    <div role="group" aria-label="Wallonia">
+      <div class="artui-combobox-group-label" aria-hidden="true">Wallonia</div>
+      <div role="option" data-value="lie">Liège</div>
+      <div role="option" data-value="nam">Namur</div>
+    </div>
+  </div>
+</artui-combobox>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Combobox label="City" name="city" filter>
+  <Combobox.Group label="Flanders">
+    <Combobox.Option value="ant">Antwerp</Combobox.Option>
+    <Combobox.Option value="bru">Bruges</Combobox.Option>
+    <Combobox.Option value="ghe">Ghent</Combobox.Option>
+    <Combobox.Option value="leu">Leuven</Combobox.Option>
+  </Combobox.Group>
+  <Combobox.Group label="Wallonia">
+    <Combobox.Option value="lie">Liège</Combobox.Option>
+    <Combobox.Option value="nam">Namur</Combobox.Option>
+  </Combobox.Group>
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Combobox v-model="city" label="City" name="city" filter>
+    <ComboboxGroup label="Flanders">
+      <ComboboxOption value="ant">Antwerp</ComboboxOption>
+      <ComboboxOption value="bru">Bruges</ComboboxOption>
+      <ComboboxOption value="ghe">Ghent</ComboboxOption>
+      <ComboboxOption value="leu">Leuven</ComboboxOption>
+    </ComboboxGroup>
+    <ComboboxGroup label="Wallonia">
+      <ComboboxOption value="lie">Liège</ComboboxOption>
+      <ComboboxOption value="nam">Namur</ComboboxOption>
+    </ComboboxGroup>
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Results loaded as you type
+
+Leave `filter` off and search yourself: listen to `onQueryChange` (Vue: `@query-change`, the element: `artui-query-change`), set `loading` while the request runs, and render what comes back. It fires each time the person changes the text, never in the middle of an IME composition, and once more with the option's text when one is accepted. Debounce or cancel requests in your app as you would for any search.
+
+While `loading` is set, the list is `aria-busy` and shows "Loading…" until options arrive. When loading ends, the element announces the number of results, or "No results.", once typing has paused for half a second.
+
+An option can hold a picture and a second line. Its text is its accessible name, so a screen reader hears "Jane Doe jane@example.com"; hide decoration such as initials with `aria-hidden`. Give a rich option a `label` (in HTML `data-label`): that is the text the field shows once the option is accepted.
+
+<Example title="Results loaded as you type" demo={<ComboboxAsyncDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="person">Person</label>
+<artui-combobox id="person-picker">
+  <input id="person" name="person" autocomplete="off">
+  <div role="listbox" aria-label="Person" popover="manual"></div>
+</artui-combobox>
+
+<script type="module">
+  const picker = document.getElementById('person-picker');
+  const listbox = picker.querySelector('[role="listbox"]');
+
+  let latestQuery = '';
+
+  picker.addEventListener('artui-query-change', async (event) => {
+    const query = (latestQuery = event.detail.query);
+    picker.toggleAttribute('loading', true);
+    const people = await searchPeople(query);
+    // A newer query has started: its answer replaces this one.
+    if (query !== latestQuery) return;
+    listbox.replaceChildren(
+      ...people.map((person) => {
+        const option = document.createElement('div');
+        option.role = 'option';
+        option.dataset.value = person.id;
+        option.dataset.label = person.name;
+        const name = document.createElement('span');
+        name.textContent = person.name;
+        const email = document.createElement('small');
+        email.textContent = person.email;
+        option.append(name, ' ', email);
+        return option;
+      }),
+    );
+    picker.toggleAttribute('loading', false);
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+const [personId, setPersonId] = useState('');
+const { people, isLoading, search } = usePeopleSearch();
+
+<Combobox label="Person" name="person" loading={isLoading} onQueryChange={search} onValueChange={setPersonId}>
+  {people.map((person) => (
+    <Combobox.Option key={person.id} value={person.id} label={person.name}>
+      <img src={person.avatar} alt="" width={32} height={32} />
+      <span>
+        {person.name} <small>{person.email}</small>
+      </span>
+    </Combobox.Option>
+  ))}
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+const personId = ref('');
+const { people, isLoading, search } = usePeopleSearch();
+</script>
+
+<template>
+  <Combobox v-model="personId" label="Person" name="person" :loading="isLoading" @query-change="search">
+    <ComboboxOption v-for="person in people" :key="person.id" :value="person.id" :label="person.name">
+      <img :src="person.avatar" alt="" width="32" height="32">
+      <span>{{ person.name }} <small>{{ person.email }}</small></span>
+    </ComboboxOption>
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+To show a saved value before anyone types, render its option along with the value. The field then shows its text, also in the server HTML.
+
+### Free text
+
+With `freeText` (`free-text` on the element), any text is a value: the suggestions only help. Without it, text that names no option is invalid. The element sets a validation message on the input, so the form does not submit it, and `aria-invalid` once the person leaves the field or presses Enter, not on every key.
+
+<Example title="Free text" demo={<ComboboxFreeTextDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="invite">Invite</label>
+<artui-combobox filter free-text>
+  <input id="invite" name="invite" type="email" autocomplete="off">
+  <div role="listbox" aria-label="Invite" popover="manual">
+    <div role="option">jane@example.com</div>
+    <div role="option">james@example.com</div>
+    <div role="option">jurgen@example.com</div>
+  </div>
+</artui-combobox>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Combobox label="Invite" name="invite" type="email" freeText filter>
+  {contacts.map((contact) => (
+    <Combobox.Option key={contact.id} value={contact.email}>
+      {contact.email}
+    </Combobox.Option>
+  ))}
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Combobox v-model="email" label="Invite" name="invite" type="email" free-text filter>
+    <ComboboxOption v-for="contact in contacts" :key="contact.id" :value="contact.email">
+      {{ contact.email }}
+    </ComboboxOption>
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Suggestions from a datalist
+
+<Only framework="html svelte angular">
+
+A `<datalist>` inside the element can stand in for the listbox. Before the script runs, the input shows the browser's own suggestions through its `list` attribute. Once the element upgrades, it removes `list`, draws the options as a listbox, filters them, and puts `list` back if it is removed from the page.
+
+</Only>
+
+<Only framework="react vue">
+
+The element also accepts a `<datalist>` in place of the listbox, for markup written without a framework. The layers always render a listbox, so this applies to HTML, Svelte and Angular.
+
+</Only>
+
+```html
+<label for="fruit">Fruit</label>
+<artui-combobox>
+  <input id="fruit" name="fruit" list="fruits" autocomplete="off">
+  <datalist id="fruits">
+    <option value="apple">Apple</option>
+    <option value="banana">Banana</option>
+    <option value="cherry">Cherry</option>
+    <option value="date">Date</option>
+    <option value="elderberry">Elderberry</option>
+    <option value="fig">Fig</option>
+  </datalist>
+</artui-combobox>
+```
+
+### In another language
+
+Every string the user meets can be set: the clear button's name, the three announcements, the loading text and the validation message. `resultsMessage` needs `{count}` where the number goes; a message without it is a type error in React and Vue.
+
+<Example title="In another language" demo={<ComboboxTranslatedDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="stad">Stad</label>
+<artui-combobox
+  filter
+  results-message="{count} resultaten beschikbaar."
+  one-result-message="1 resultaat beschikbaar."
+  no-results-message="Geen resultaten."
+  loading-message="Laden…"
+  invalid-message="Kies een van de suggesties."
+>
+  <input id="stad" name="stad" autocomplete="off">
+  <button aria-label="Wissen">×</button>
+  <div role="listbox" aria-label="Stad" popover="manual">…</div>
+</artui-combobox>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Combobox
+  label="Stad"
+  name="stad"
+  filter
+  clearable
+  clearLabel="Wissen"
+  resultsMessage="{count} resultaten beschikbaar."
+  oneResultMessage="1 resultaat beschikbaar."
+  noResultsMessage="Geen resultaten."
+  loadingMessage="Laden…"
+  invalidMessage="Kies een van de suggesties."
+>
+  …
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Combobox
+    v-model="stad"
+    label="Stad"
+    name="stad"
+    filter
+    clearable
+    clear-label="Wissen"
+    results-message="{count} resultaten beschikbaar."
+    one-result-message="1 resultaat beschikbaar."
+    no-results-message="Geen resultaten."
+    loading-message="Laden…"
+    invalid-message="Kies een van de suggesties."
+  >
+    …
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Label outside the component
+
+When a form layout renders the `<label>` itself, give it an id and point `aria-labelledby` at it; it names the input and the listbox. Keep its `for` on the input's id, so a click on it still focuses the field.
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label id="city-label" for="city">City</label>
+<artui-combobox filter>
+  <input id="city" name="city" autocomplete="off">
+  <div role="listbox" aria-labelledby="city-label" popover="manual">…</div>
+</artui-combobox>
+```
+</Only>
+<Only framework="react">
+```tsx
+<label id="city-label" htmlFor="city">City</label>
+<Combobox id="city" aria-labelledby="city-label" name="city" filter>
+  …
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <label id="city-label" for="city">City</label>
+  <Combobox id="city" v-model="city" aria-labelledby="city-label" name="city" filter>
+    …
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+## Do and don't
+
+<Do title="Use a select for a short fixed list">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="size">Size</label>
+<artui-select>
+  <select id="size" name="size">
+    <option value="s">Small</option>
+    <option value="m">Medium</option>
+    <option value="l">Large</option>
+  </select>
+</artui-select>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Select aria-label="Size" name="size">
+  <Select.Option value="s">Small</Select.Option>
+  <Select.Option value="m">Medium</Select.Option>
+  <Select.Option value="l">Large</Select.Option>
+</Select>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Select v-model="size" aria-label="Size" name="size">
+    <SelectOption value="s">Small</SelectOption>
+    <SelectOption value="m">Medium</SelectOption>
+    <SelectOption value="l">Large</SelectOption>
+  </Select>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Make people type to find one of three choices">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="size">Size</label>
+<artui-combobox filter>
+  <input id="size" name="size" autocomplete="off">
+  <div role="listbox" aria-label="Size" popover="manual">
+    <div role="option" data-value="s">Small</div>
+    <div role="option" data-value="m">Medium</div>
+    <div role="option" data-value="l">Large</div>
+  </div>
+</artui-combobox>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Combobox label="Size" name="size" filter>
+  <Combobox.Option value="s">Small</Combobox.Option>
+  <Combobox.Option value="m">Medium</Combobox.Option>
+  <Combobox.Option value="l">Large</Combobox.Option>
+</Combobox>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Combobox v-model="size" label="Size" name="size" filter>
+    <ComboboxOption value="s">Small</ComboboxOption>
+    <ComboboxOption value="m">Medium</ComboboxOption>
+    <ComboboxOption value="l">Large</ComboboxOption>
+  </Combobox>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+The choices stay hidden until someone opens the list. In development the element warns and points to select.
+</Dont>
+
+<Only framework="html svelte angular">
+<Dont title="Wrap the element in its label">
+```html
+<label>
+  City
+  <artui-combobox filter>
+    <input name="city" autocomplete="off">
+    <div role="listbox" aria-label="City" popover="manual">…</div>
+  </artui-combobox>
+</label>
+```
+
+The label then holds every option too, so the input is named after all of them. In development the element reports it.
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+### Combobox
+
+Vue: kebab-case props, `v-model` for the value, `v-model:open` for `open`, `@query-change` for `onQueryChange`, `class` for `className`. Every prop not listed goes to the `<input>`; the component sets `role`, `list` and the ARIA attributes itself, and `autoComplete` defaults to `"off"` so the browser's autofill list does not cover the suggestions.
+
+<RegistryPropsTable component="Combobox" />
+
+### Option
+
+<RegistryPropsTable component="Combobox" sub="Option" />
+
+### Group
+
+<RegistryPropsTable component="Combobox" sub="Group" />
+
+### Combobox element
+
+Attributes of `<artui-combobox>` and the parts it looks for among its direct children.
+
+<PropsTable
+  rows={[
+    {
+      name: '<input>',
+      type: 'element',
+      required: true,
+      description: 'One, the first field, with type text, search, email, url or tel and a name from a <label for>, aria-label or aria-labelledby. The element gives it role="combobox" and the ARIA states.',
+    },
+    {
+      name: '<div role="listbox" popover="manual">',
+      type: 'element',
+      required: true,
+      description: 'After the input, named by aria-label or aria-labelledby. Holds role="option" elements, optionally in role="group" elements with a name. Or a <datalist> in its place.',
+    },
+    {
+      name: 'role="option"',
+      type: 'element',
+      required: true,
+      description: 'Its text is its name. data-value is submitted (default: the text), data-label is written to the input (default: the text), aria-disabled="true" skips it.',
+    },
+    {
+      name: '<button>',
+      type: 'element',
+      description: 'Optional, after the input: clears the field. Name it with aria-label or text. The element sets type="button" and tabindex="-1".',
+    },
+    {
+      name: 'filter',
+      type: 'boolean attribute',
+      description: 'Hide the options that do not contain the text, ignoring case and accents. Always on with a <datalist>.',
+    },
+    {
+      name: 'free-text',
+      type: 'boolean attribute',
+      description: 'Any text is a value. Without it, text that names no option is invalid.',
+    },
+    {
+      name: 'loading',
+      type: 'boolean attribute',
+      description: 'The listbox is aria-busy and shows loading-message while it has no options.',
+    },
+    {
+      name: 'open',
+      type: 'boolean attribute',
+      description: 'The list is open. The element sets and removes it as the user opens and closes the list; set it yourself to open it.',
+    },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'A change selects the option with that data-value, or with free-text sets the text. The value property reads the accepted option\'s value, the text with free-text, or "".',
+    },
+    {
+      name: 'results-message',
+      type: 'string',
+      default: '"{count} results available."',
+      description: 'Announced when several options match; needs {count}.',
+    },
+    {
+      name: 'one-result-message',
+      type: 'string',
+      default: '"1 result available."',
+      description: 'Announced when one option matches.',
+    },
+    {
+      name: 'no-results-message',
+      type: 'string',
+      default: '"No results."',
+      description: 'Shown in the list and announced when nothing matches.',
+    },
+    {
+      name: 'loading-message',
+      type: 'string',
+      default: '"Loading…"',
+      description: 'Shown in the empty list while loading.',
+    },
+    {
+      name: 'invalid-message',
+      type: 'string',
+      default: '"Choose one of the suggestions."',
+      description: 'Validation message for text that names no option.',
+    },
+  ]}
+/>
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-query-change` | The host, when the user changes the text (never mid-composition) and when an option is accepted or the field cleared. Bubbles. | `{ query: string }` |
+| `artui-value-change` | The host, when the value changes: an option accepted, text committed, the field cleared. Bubbles. | `{ value: string, label: string }` |
+| `artui-open-change` | The host, when the user opens or closes the list. Bubbles. | `{ open: boolean }` |
+| `input`, `change` | The `<input>`, when an option is accepted or the field cleared, as a native suggestion does. | |
+
+### Form value
+
+The form gets the accepted option's `data-value` under the input's name; the element rewrites the entry in the `formdata` event, so `new FormData(form)` and a normal submit both see it. `input.value` and `form.elements` still hold the text. With `free-text`, text that names no option is submitted as it is.
+
+### Without JavaScript
+
+Before the element runs, or without script, the field is a plain text input. The listbox stays hidden because it is a popover, and the form submits the text the person typed, not an option's value: let your server accept either. With a `<datalist>` and a `list` attribute, the browser's own suggestions work until the element upgrades.
+
+### Styling
+
+The input, the listbox and the options are light DOM, so plain selectors reach them. The state is in ARIA attributes and in `data-empty` on the host.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `.artui-combobox-label` | The label the React and Vue layers render, stacked above the field. |
+| `artui-combobox > input` | The field; `[aria-invalid="true"]` after the person commits text that names no option. |
+| `artui-combobox > button` | The clear button, over the end of the field. Hidden while the field is empty (`[data-empty]` on the host). |
+| `artui-combobox > [role="listbox"]` | The popup, anchored under the field. `[aria-busy="true"]` while loading; `[data-message]` holds the loading or no-results text it shows. |
+| `[role="option"]` | An option; `[aria-selected="true"]` on the active one, `[aria-disabled="true"]`. |
+| `.artui-combobox-group-label` | The visible name of a group. |
+| `::highlight(artui-combobox-match)` | The matched part of each option's text. |
+| `--artui-combobox-option-min-height`, `--artui-combobox-clear-size` | Option height and clear-button size. Default `44px`. |
+| `--artui-combobox-listbox-max-height` | Height before the list scrolls. Default `18rem`. |
+| `--artui-combobox-active-bg`, `--artui-combobox-match-bg` | Background of the active option and of the matched text. |
+| `--artui-combobox-field-padding`, `--artui-combobox-listbox-gap`, `--artui-combobox-listbox-padding`, `--artui-combobox-option-padding`, `--artui-combobox-option-gap`, `--artui-combobox-label-gap` | Spacing. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The element follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) for an editable combobox with list autocomplete. Focus stays in the input the whole time: the arrow keys move `aria-activedescendant` and `aria-selected` through the options, so the caret and the text stay where they are and screen readers read the active option.
+
+- **Tab never accepts.** It closes the list and moves on, leaving the text as typed. An option is accepted only by Enter or a click, so moving through the form cannot change a value by accident. Without free text, text that names no option is then marked invalid.
+- **The clear button is out of the tab order.** The pattern keeps a combobox to one tab stop, and Escape already clears the field from the keyboard. The button is for pointer and touch, with a 44px target.
+- **Strict mode marks the text invalid instead of reverting it.** The person's text stays so they can correct it, the form does not submit it, and `aria-invalid` appears only when they leave the field or press Enter.
+- **Announcements are polite and debounced.** "3 results available." or "No results." is spoken half a second after typing pauses, once per new text. Loading is not announced; the list is `aria-busy` instead.
+- **Input methods are left alone.** While an IME composes text (Japanese, Chinese, Korean and others), keys go to the IME: Enter confirms the composition and does not accept an option, and the list filters on the composed text only.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Arrow Down'], action: 'Open the list and move to the next option; on the last, go back to the first' },
+    { keys: ['Arrow Up'], action: 'Open the list and move to the previous option; on the first, go to the last' },
+    { keys: ['Alt', 'Arrow Down'], action: 'Open the list without moving to an option' },
+    { keys: ['Alt', 'Arrow Up'], action: 'Close the list' },
+    { keys: ['Enter'], action: 'Accept the active option and close the list; with no active option, close it and keep the text' },
+    { keys: ['Escape'], action: 'Close the list; when it is closed, clear the field' },
+    { keys: ['Home'], action: 'Move the caret to the start of the text' },
+    { keys: ['End'], action: 'Move the caret to the end of the text' },
+    { keys: ['Arrow Left', 'Arrow Right'], action: 'Move the caret; the active option is let go' },
+    { keys: ['Tab'], action: 'Close the list and move on, without accepting an option' },
+  ]}
+/>
+
+### Pointer, touch and screen readers
+
+A click or tap on an option accepts it and keeps focus in the field; a press outside closes the list. While the list is open, its options are in the page, so a screen reader's virtual cursor or swipe can reach each one and activate it with a double tap. A disabled option is announced and skipped.
+
+### Browser support
+
+The popup is a manual popover, so it shows in the top layer above dialogs and overflow. It is anchored under the field with CSS anchor positioning and flips above it when there is no room below. Safari 26.2 and Chrome and Edge 135 support this. Firefox supports it from 147; on Firefox 144 to 146 the element places the list under the field with script and keeps it there on scroll and resize. The match highlight uses the CSS Custom Highlight API, which every supported browser has.
+
+### WCAG
+
+<RegistryAccessibility component="Combobox" />
+
+### Development checks
+
+<Reference summary="Development checks: 16 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs an <input> inside it, its first child field.` | 4.1.2 | No input child. |
+| `It wraps one input. Give each <input> its own <artui-combobox>.` | 4.1.2 | More than one input child. |
+| `The input has type="number". A combobox edits text: use type="text", "search", "email", "url" or "tel".` | 4.1.2 | Any other input type. |
+| `The input has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | No name. |
+| `The input is named "Icon" by its <label>, which says nothing. Write a name that says what it is for.` | 4.1.2 | Empty or placeholder name. |
+| `The input has both aria-label and aria-labelledby. Keep one of them.` | 4.1.2 | Two name sources where one hides the other. |
+| `A <label> wraps the whole combobox, so the input is named after every option too. …` | 4.1.2 | A `<label>` around the element. |
+| `It needs a <div role="listbox"> (or a <datalist>) after the input to hold the options.` | 4.1.2 | No listbox. |
+| `It holds one listbox. Put every option in the same role="listbox".` | 4.1.2 | More than one listbox. |
+| `The listbox has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | Unnamed listbox. |
+| `The option with data-value="x" has no text. …` | 1.3.1 | An option without text or `data-label`. |
+| `Every role="group" in the listbox needs aria-label or aria-labelledby that names the group.` | 1.3.1 | Unnamed group. |
+| `More than one option has the value "x". Give each option a unique data-value.` | 4.1.2 | Two options share a value. |
+| `results-message="…" has no {count}, so screen readers never hear how many results there are. …` | 4.1.2 | The template lacks `{count}`. |
+| `It holds one button, the clear button. …` or `The clear button has no accessible name. …` | 4.1.2 | Several buttons, or an unnamed one. |
+| `It offers 3 fixed options and accepts nothing else. Use <artui-select> …` (a warning, no overlay) | | A filtered list or datalist without `free-text` and fewer than six options. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>

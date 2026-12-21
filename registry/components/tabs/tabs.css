@@ -1,0 +1,153 @@
+:root {
+  --artui-tabs-tab-padding: 10px 16px;
+  --artui-tabs-tab-gap: 4px;
+  --artui-tabs-indicator-size: 2px;
+  --artui-tabs-indicator-color: var(--artui-accent);
+  --artui-tabs-selected-fg: var(--artui-fg);
+  --artui-tabs-fg: var(--artui-fg);
+  --artui-tabs-list-border: 1px solid var(--artui-border);
+  --artui-tabs-panel-space: 16px;
+}
+
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too: the tab list, its tabs and the panels after it. They hold element
+ * names, roles and attributes only, so any class of yours still wins. */
+
+artui-tabs {
+  display: block;
+  color: var(--artui-fg);
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+artui-tabs[hidden] {
+  display: none;
+}
+
+/* One row that scrolls when the tabs do not fit: wrapped rows make the order
+ * and the selected tab hard to follow. */
+artui-tabs > [role="tablist"] {
+  display: flex;
+  gap: var(--artui-tabs-tab-gap);
+  overflow-x: auto;
+  border-block-end: var(--artui-tabs-list-border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The element scrolls the selected tab into view by changing scrollLeft,
+   * which follows this. */
+  artui-tabs > [role="tablist"] {
+    scroll-behavior: smooth;
+  }
+}
+
+artui-tabs > [role="tablist"] > [role="tab"] {
+  position: relative;
+  flex: none;
+  /* 44px minimum touch target (WCAG 2.5.8). */
+  min-block-size: 44px;
+  margin: 0;
+  padding: var(--artui-tabs-tab-padding);
+  border: 0;
+  background: none;
+  color: var(--artui-tabs-fg);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* :where() keeps the guard from raising specificity. */
+  &:where(:not([aria-disabled="true"], [aria-selected="true"])):hover {
+    background: var(--artui-hover-bg);
+  }
+
+  &[aria-disabled="true"],
+  &:disabled {
+    opacity: var(--artui-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* An underline as well as colour (WCAG 1.4.1). A border on a pseudo-element
+   * takes no space, so selecting a tab never changes its size, and forced
+   * colours keep it, unlike a box-shadow or background. */
+  &[aria-selected="true"] {
+    color: var(--artui-tabs-selected-fg);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: var(--artui-tabs-indicator-size) solid var(--artui-tabs-indicator-color);
+    }
+  }
+}
+
+/* Vertical: the tab list in a column beside the panels, which all share one
+ * grid cell, so hidden="until-found" panels add no space. */
+artui-tabs[orientation="vertical"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+
+  & > [role="tablist"] {
+    flex-direction: column;
+    overflow: visible auto;
+    border-block-end: 0;
+    border-inline-end: var(--artui-tabs-list-border);
+  }
+
+  & > [role="tablist"] > [role="tab"] {
+    text-align: start;
+  }
+
+  & > [role="tablist"] > [role="tab"][aria-selected="true"]::after {
+    inset: 0 0 0 auto;
+    border-block-end: 0;
+    border-inline-end: var(--artui-tabs-indicator-size) solid var(--artui-tabs-indicator-color);
+  }
+
+  & > :not([role="tablist"]) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+/* The panel gets no padding, border or margin of its own: under
+ * hidden="until-found" a hidden panel keeps its box, and they would show as an
+ * empty strip. Space goes on the shown panel only. */
+artui-tabs > :where(:not([role="tablist"], [hidden])) {
+  padding-block-start: var(--artui-tabs-panel-space);
+}
+
+artui-tabs[orientation="vertical"] > :where(:not([role="tablist"], [hidden])) {
+  padding-block-start: 0;
+  padding-inline-start: var(--artui-tabs-panel-space);
+}
+
+artui-tabs > [role="tabpanel"]:focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Without script no tab can be selected, so the tab list would be a row of
+ * dead buttons. Hide it and show every panel, one after the other. Before the
+ * script loads with scripting on, the server HTML already shows one panel, so
+ * nothing moves on upgrade. */
+@media (scripting: none) {
+  artui-tabs > [role="tablist"] {
+    display: none;
+  }
+
+  artui-tabs > [hidden] {
+    display: block;
+    content-visibility: visible;
+    padding-block-start: var(--artui-tabs-panel-space);
+  }
+
+  artui-tabs[orientation="vertical"] {
+    display: block;
+  }
+}
