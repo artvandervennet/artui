@@ -34,9 +34,7 @@ export function OptionGroupMultipleDemo() {
     >
       <OptionGroup legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
         <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
-        <OptionGroup.Option value="ham" description="From the farm down the road">
-          Ham
-        </OptionGroup.Option>
+        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
         <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
       </OptionGroup>
       <button type="submit" className={SUBMIT_CLASS}>
@@ -110,8 +108,6 @@ export function OptionGroupHorizontalDemo() {
       <OptionGroup.Option value="mon">Monday</OptionGroup.Option>
       <OptionGroup.Option value="tue">Tuesday</OptionGroup.Option>
       <OptionGroup.Option value="wed">Wednesday</OptionGroup.Option>
-      <OptionGroup.Option value="thu">Thursday</OptionGroup.Option>
-      <OptionGroup.Option value="fri">Friday</OptionGroup.Option>
     </OptionGroup>
   );
 }
@@ -126,18 +122,9 @@ export function OptionGroupRequiredDemo() {
         setIsSent(true);
       }}
     >
-      <OptionGroup
-        legend="Delivery"
-        hint="Press Send without choosing to see the error."
-        required
-        requiredMessage="Choose how we deliver your order."
-      >
-        <OptionGroup.Option value="standard" description="3 to 5 working days">
-          Standard
-        </OptionGroup.Option>
-        <OptionGroup.Option value="express" description="Tomorrow, ordered before 18:00">
-          Express
-        </OptionGroup.Option>
+      <OptionGroup legend="Delivery" required requiredMessage="Choose how we deliver your order.">
+        <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+        <OptionGroup.Option value="express">Express</OptionGroup.Option>
       </OptionGroup>
       <button type="submit" className={SUBMIT_CLASS}>
         Send
@@ -164,24 +151,19 @@ export function OptionGroupErrorDemo() {
 
 export function OptionGroupTranslatedDemo() {
   return (
-    <form className="flex flex-col gap-3 items-start" onSubmit={(event) => event.preventDefault()}>
-      <OptionGroup
-        legend="Beleg"
-        multiple
-        name="beleg"
-        hint="Kies er minstens twee."
-        min={2}
-        minMessage="Kies er minstens {min}."
-        selectAll
-        selectAllLabel="Alles kiezen"
-      >
-        <OptionGroup.Option value="kaas">Kaas</OptionGroup.Option>
-        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
-        <OptionGroup.Option value="olijven">Olijven</OptionGroup.Option>
-      </OptionGroup>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Bestellen
-      </button>
-    </form>
+    <OptionGroup
+      legend="Beleg"
+      multiple
+      name="beleg"
+      hint="Kies er minstens twee."
+      min={2}
+      minMessage="Kies er minstens {min}."
+      selectAll
+      selectAllLabel="Alles kiezen"
+    >
+      <OptionGroup.Option value="kaas">Kaas</OptionGroup.Option>
+      <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+      <OptionGroup.Option value="olijven">Olijven</OptionGroup.Option>
+    </OptionGroup>
   );
 }

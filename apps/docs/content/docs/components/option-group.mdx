@@ -116,11 +116,7 @@ const delivery = ref('standard');
       <legend>Toppings</legend>
       <p data-artui-hint>Choose one or more.</p>
       <label><input type="checkbox" name="toppings" value="cheese"> Cheese</label>
-      <label>
-        <input type="checkbox" name="toppings" value="ham" aria-labelledby="ham-title">
-        <span id="ham-title">Ham</span>
-        <span data-artui-description>From the farm down the road</span>
-      </label>
+      <label><input type="checkbox" name="toppings" value="ham"> Ham</label>
       <label><input type="checkbox" name="toppings" value="olives"> Olives</label>
     </fieldset>
   </artui-option-group>
@@ -137,7 +133,7 @@ export function OrderForm() {
     <form method="post" action="/order">
       <OptionGroup legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
         <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
-        <OptionGroup.Option value="ham" description="From the farm down the road">Ham</OptionGroup.Option>
+        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
         <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
       </OptionGroup>
       <button type="submit">Order</button>
@@ -160,7 +156,7 @@ const toppings = ref<string[]>([]);
   <form method="post" action="/order">
     <OptionGroup v-model="toppings" legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
       <OptionGroupOption value="cheese">Cheese</OptionGroupOption>
-      <OptionGroupOption value="ham" description="From the farm down the road">Ham</OptionGroupOption>
+      <OptionGroupOption value="ham">Ham</OptionGroupOption>
       <OptionGroupOption value="olives">Olives</OptionGroupOption>
     </OptionGroup>
     <button type="submit">Order</button>
@@ -282,6 +278,11 @@ With `multiple`, the select-all checkbox is checked when every enabled box is, m
     <label><input type="checkbox" name="wishes" value="socks" checked> Wool socks</label>
     <label><input type="checkbox" name="wishes" value="teapot"> Teapot</label>
     <label><input type="checkbox" name="wishes" value="book"> Cookbook</label>
+    <label>
+      <input type="checkbox" name="wishes" value="game" disabled aria-labelledby="game-title">
+      <span id="game-title">Board game</span>
+      <span data-artui-description>Already on your list</span>
+    </label>
   </fieldset>
 </artui-option-group>
 ```

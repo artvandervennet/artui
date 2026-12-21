@@ -141,26 +141,11 @@ The links fold while the toggle is displayed, and CSS decides that: by default b
 
 <Example title="Folded at every width" demo={<NavFoldedDemo />}>
 
-<FrameworkExamples>
-<Only framework="html svelte angular">
 ```css
-/* Fold below 64rem instead of 48rem */
-@media (width < 64rem) {
-  artui-nav > nav > button[command="--toggle"] {
-    display: inline-flex;
-  }
-}
-```
-</Only>
-<Only framework="react vue">
-```css
-/* The demo folds at every width with this rule on its class */
-.nav-demo-folded > nav > button[command="--toggle"] {
+artui-nav > nav > button[command="--toggle"] {
   display: inline-flex;
 }
 ```
-</Only>
-</FrameworkExamples>
 
 </Example>
 

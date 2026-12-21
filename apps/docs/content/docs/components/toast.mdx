@@ -56,7 +56,7 @@ Put one `<artui-toaster>` in your root component's template and call `toast` whe
 <body>
   <button type="button" id="save">Save</button>
 
-  <artui-toaster position="bottom-right"></artui-toaster>
+  <artui-toaster></artui-toaster>
 
   <script type="module">
     import { toast } from '@/components/ui/toast-element';
@@ -83,7 +83,7 @@ function SaveButton() {
 
 export function App() {
   return (
-    <ToastProvider position="bottom-right">
+    <ToastProvider>
       <SaveButton />
     </ToastProvider>
   );
@@ -99,7 +99,7 @@ import { toast } from '@/components/ui/toast-element';
 
 <template>
   <button type="button" @click="toast.success('Changes saved.')">Save</button>
-  <Toaster position="bottom-right" />
+  <Toaster />
 </template>
 ```
 </Only>
@@ -110,7 +110,7 @@ import { toast } from '@/components/ui/toast-element';
 </script>
 
 <button type="button" onclick={() => toast.success('Changes saved.')}>Save</button>
-<artui-toaster position="bottom-right"></artui-toaster>
+<artui-toaster></artui-toaster>
 ```
 </Only>
 <Only framework="angular">
@@ -124,7 +124,7 @@ import { toast } from '@/components/ui/toast-element';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <button type="button" (click)="save()">Save</button>
-    <artui-toaster position="bottom-right"></artui-toaster>
+    <artui-toaster></artui-toaster>
   `,
 })
 export class App {

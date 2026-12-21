@@ -37,9 +37,8 @@ export function ShareUsageDemo() {
   return (
     <div className="flex flex-col items-start gap-3">
       <Share
-        text="Here is the artui share component."
+        text="Here is my wishlist."
         wordings={{ share: 'Share', copy: 'Copy link', copied: 'Copied' }}
-        icon={SHARE_ICON}
         onShare={setDetail}
       />
       <output className="text-sm text-fd-muted-foreground">
@@ -50,7 +49,7 @@ export function ShareUsageDemo() {
 }
 
 export function ShareCopyOnlyDemo() {
-  return <Share copyOnly wordings={{ copy: 'Copy link', copied: 'Copied' }} />;
+  return <Share copyOnly wordings={{ copy: 'Copy feed link', copied: 'Copied' }} />;
 }
 
 export function ShareIconDemo() {

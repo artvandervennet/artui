@@ -99,7 +99,7 @@ export function PopoverGroupDemo() {
   );
 }
 
-const PEOPLE = ['Ann', 'Bob', 'Chloé'];
+const PEOPLE = ['Ann', 'Bob'];
 
 export function PopoverSharedDemo() {
   const [person, setPerson] = useState('Ann');

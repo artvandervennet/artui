@@ -98,7 +98,7 @@ export function ComboboxAsyncDemo() {
 export function ComboboxFreeTextDemo() {
   return (
     <Combobox label="Invite" name="invite" type="email" freeText filter>
-      {PEOPLE.map((person) => (
+      {PEOPLE.slice(0, 3).map((person) => (
         <Combobox.Option key={person.id} value={person.email}>
           {person.email}
         </Combobox.Option>

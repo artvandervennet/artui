@@ -39,7 +39,7 @@ Pass `heading`; without it, or with an empty one, the code does not compile. Out
 <Example title="With artui fields" demo={<ErrorSummaryUsageDemo />}>
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <form>
   <artui-error-summary>
@@ -111,23 +111,6 @@ import OptionGroupOption from '@/components/ui/vue/option-group-option.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte angular">
-```html
-<form>
-  <artui-error-summary>
-    <h2>There is a problem</h2>
-    <ul></ul>
-  </artui-error-summary>
-
-  <artui-field validation value-missing-message="Enter your full name">
-    <label for="name">Full name</label>
-    <input id="name" name="name" autocomplete="name" required>
-  </artui-field>
-
-  <button type="submit">Continue</button>
-</form>
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -167,7 +150,7 @@ const [errors, setErrors] = useState<ErrorSummaryError[]>([]);
 <form noValidate onSubmit={handleSubmit}>
   <ErrorSummary heading="There is a problem" errors={errors} />
   <Field label="Email address" id="email" error={errors[0]?.message}>
-    <input type="email" name="email" autoComplete="email" />
+    <input type="email" name="email" autoComplete="email" defaultValue="ada@example.com" />
   </Field>
   <button type="submit">Create account</button>
 </form>
@@ -179,7 +162,7 @@ const [errors, setErrors] = useState<ErrorSummaryError[]>([]);
   <form novalidate @submit.prevent="save">
     <ErrorSummary heading="There is a problem" :errors="errors" />
     <Field id="email" label="Email address" :error="errors[0]?.message">
-      <input type="email" name="email" autocomplete="email">
+      <input type="email" name="email" autocomplete="email" value="ada@example.com">
     </Field>
     <button type="submit">Create account</button>
   </form>
@@ -240,9 +223,8 @@ None. Each link moves focus with a click handler; the generated items carry `dat
 | --- | --- |
 | `artui-error-summary` | The box: hidden while its list is empty, `:focus` after a failed submit. |
 | `artui-error-summary > ul a` | A link. |
-| `--artui-error-summary-color` | Edge and links. Unset, it follows `--artui-color-error`. |
-| `--artui-error-summary-border-width`, `--artui-error-summary-accent-width` | The edge: `1px`, and `3px` at the start. |
-| `--artui-error-summary-tint` | How much of the error colour tints the box: `6%`. |
+| `--artui-error-summary-color` | The edge and the mark. Unset, it follows `--artui-color-error`. |
+| `--artui-error-summary-border-width` | The edge: `1px`. |
 | `--artui-error-summary-padding`, `--artui-error-summary-gap`, `--artui-error-summary-radius` | Space inside, between heading and list, corners. |
 | `--artui-error-summary-target-size` | Smallest link height: `24px`, `44px` on touch screens. |
 

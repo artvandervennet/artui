@@ -143,7 +143,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
         <th scope="col">Type</th>
         <th scope="col" data-numeric>Moons</th>
         <th scope="col" data-numeric>Distance from the Sun</th>
-        <th scope="col" data-sortable="false">Notes</th>
       </tr>
     </thead>
     <tbody>
@@ -152,7 +151,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
         <td>Gas giant</td>
         <td data-numeric>146</td>
         <td data-numeric data-sort-value="1432">1,432 million km</td>
-        <td>Rings</td>
       </tr>
     </tbody>
   </table>
@@ -168,7 +166,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
       <Table.ColumnHeader>Type</Table.ColumnHeader>
       <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
       <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>
-      <Table.ColumnHeader sortable={false}>Notes</Table.ColumnHeader>
     </Table.Row>
   </Table.Head>
   <Table.Body>
@@ -178,7 +175,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
         <Table.Cell>{planet.type}</Table.Cell>
         <Table.Cell numeric>{planet.moons}</Table.Cell>
         <Table.Cell numeric sortValue={planet.distance}>{format(planet.distance)} million km</Table.Cell>
-        <Table.Cell>{planet.notes}</Table.Cell>
       </Table.Row>
     ))}
   </Table.Body>
@@ -195,7 +191,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
         <TableColumnHeader>Type</TableColumnHeader>
         <TableColumnHeader numeric>Moons</TableColumnHeader>
         <TableColumnHeader numeric>Distance from the Sun</TableColumnHeader>
-        <TableColumnHeader :sortable="false">Notes</TableColumnHeader>
       </TableRow>
     </TableHead>
     <TableBody>
@@ -204,7 +199,6 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
         <TableCell>{{ planet.type }}</TableCell>
         <TableCell numeric>{{ planet.moons }}</TableCell>
         <TableCell numeric :sort-value="planet.distance">{{ format(planet.distance) }} million km</TableCell>
-        <TableCell>{{ planet.notes }}</TableCell>
       </TableRow>
     </TableBody>
   </Table>

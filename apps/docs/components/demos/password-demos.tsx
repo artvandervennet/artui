@@ -46,12 +46,5 @@ export function PasswordTranslatedDemo() {
 }
 
 export function PasswordDisabledDemo() {
-  return (
-    <Password
-      label="Password"
-      autoComplete="current-password"
-      disabled
-      defaultValue="hunter2hunter2"
-    />
-  );
+  return <Password label="Password" autoComplete="current-password" disabled />;
 }

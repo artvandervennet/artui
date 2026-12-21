@@ -121,7 +121,11 @@ const email = ref('');
 </script>
 
 <form method="post" action="/order">
-  <artui-field validation value-missing-message="Enter your email address.">
+  <artui-field
+    validation
+    value-missing-message="Enter your email address."
+    type-mismatch-message="Enter an email address like name@example.com."
+  >
     <label for="email">Email</label>
     <p data-artui-hint>We only use it to send the receipt.</p>
     <p data-artui-error-message></p>
@@ -140,7 +144,11 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <form method="post" action="/order">
-      <artui-field validation value-missing-message="Enter your email address.">
+      <artui-field
+        validation
+        value-missing-message="Enter your email address."
+        type-mismatch-message="Enter an email address like name@example.com."
+      >
         <label for="email">Email</label>
         <p data-artui-hint>We only use it to send the receipt.</p>
         <p data-artui-error-message></p>
@@ -241,7 +249,7 @@ Password, NumberField, FileUpload, Datepicker and Select render their own input,
 <Only framework="vue">
 ```vue
 <template>
-  <Field v-slot="{ control }" label="New password" hint="At least 12 characters." validate>
+  <Field v-slot="{ control }" label="New password" hint="At least 12 characters." validate :messages="{ tooShort: 'Use at least 12 characters.' }">
     <Password v-bind="control" v-model="password" autocomplete="new-password" :minlength="12" required />
   </Field>
 </template>

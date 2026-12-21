@@ -62,12 +62,7 @@ Import `scheme-element.ts` once in your app's [entry file](/docs/how-to/framewor
 import { Scheme } from '@/components/ui/react/scheme';
 
 export function SiteHeader() {
-  return (
-    <header>
-      <a href="/">Home</a>
-      <Scheme remember />
-    </header>
-  );
+  return <Scheme remember />;
 }
 ```
 </Only>
@@ -78,10 +73,7 @@ import Scheme from '@/components/ui/vue/scheme.vue';
 </script>
 
 <template>
-  <header>
-    <a href="/">Home</a>
-    <Scheme remember />
-  </header>
+  <Scheme remember />
 </template>
 ```
 </Only>

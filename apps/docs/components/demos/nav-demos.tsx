@@ -23,15 +23,15 @@ function SiteLinks({ onLogOut }: { onLogOut: () => void }) {
   return (
     <Nav.Links>
       <Nav.Item>
-        <a href="/docs">Introduction</a>
-      </Nav.Item>
-      <Nav.Item>
-        <a href="/docs/components/nav" aria-current="page">
-          Nav
+        <a href="#nav-demo-home" aria-current="page">
+          Home
         </a>
       </Nav.Item>
       <Nav.Item>
-        <a href="/docs/getting-started">Getting started</a>
+        <a href="#nav-demo-work">Work</a>
+      </Nav.Item>
+      <Nav.Item>
+        <a href="#nav-demo-about">About</a>
       </Nav.Item>
       <Nav.Item fold>
         <button type="button" className={ACTION_CLASS} onClick={onLogOut}>

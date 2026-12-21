@@ -43,13 +43,6 @@ export function NumberFieldControlledDemo() {
         )}
       </Field>
       <p className="m-0 text-sm opacity-75">The app holds: {String(weight)}</p>
-      <button
-        type="button"
-        className="rounded-md border border-fd-border px-3 py-1.5 text-sm"
-        onClick={() => setWeight(null)}
-      >
-        Clear
-      </button>
     </div>
   );
 }

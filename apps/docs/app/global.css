@@ -398,7 +398,9 @@ artui-toaster {
 .page-tabs-list {
   display: flex;
   gap: 0.25rem;
-  border-block-end: 1px solid var(--color-fd-border);
+  /* A shadow, not a border: the open tab's line then covers it without a
+     negative margin, which made the row scroll up and down by a pixel. */
+  box-shadow: inset 0 -1px 0 var(--color-fd-border);
   overflow-x: auto;
 }
 
@@ -412,7 +414,6 @@ artui-toaster {
   padding-inline: 1rem;
   border: 0;
   border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
   background: none;
   color: var(--color-fd-muted-foreground);
   font: inherit;
@@ -710,11 +711,37 @@ html:has(.landing) {
 }
 
 /* Headings in Young Serif, as everywhere in Gesso. Not inside a demo. */
-#nd-page h1,
+#nd-page h1:not(:where(.not-prose *)),
 .prose :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
   font-family: var(--font-display);
   font-weight: var(--weight-regular);
   letter-spacing: -0.01em;
+}
+
+/* An error summary's heading follows the page's heading style, so the one in
+   a demo gets what a heading of its level gets on this site. */
+#nd-page artui-error-summary > :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: var(--weight-regular);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+#nd-page artui-error-summary > h1 {
+  font-size: 1.75rem;
+}
+
+#nd-page artui-error-summary > h2 {
+  font-size: 1.5rem;
+}
+
+#nd-page artui-error-summary > h3 {
+  font-size: 1.25rem;
+}
+
+#nd-page artui-error-summary > h4 {
+  font-size: 1.125rem;
 }
 
 #nd-toc a[data-active="true"],

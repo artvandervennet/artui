@@ -31,43 +31,10 @@ function CopyIcon() {
   );
 }
 
-function EditIcon() {
-  return (
-    <Icon>
-      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
-      <path d="M13.5 6.5l4 4" />
-    </Icon>
-  );
-}
-
-function DeleteIcon() {
-  return (
-    <Icon>
-      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-    </Icon>
-  );
-}
-
 function BoldIcon() {
   return (
     <Icon>
       <path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" />
-    </Icon>
-  );
-}
-
-function ItalicIcon() {
-  return (
-    <Icon>
-      <path d="M10 5h8M6 19h8M14 5l-4 14" />
-    </Icon>
-  );
-}
-
-function UnderlineIcon() {
-  return (
-    <Icon>
-      <path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" />
     </Icon>
   );
 }
@@ -77,23 +44,11 @@ const BUTTON_CLASS =
 
 export function TooltipUsageDemo() {
   return (
-    <div className="flex gap-2">
-      <Tooltip kind="label" text="Copy link">
-        <button type="button" className={BUTTON_CLASS}>
-          <CopyIcon />
-        </button>
-      </Tooltip>
-      <Tooltip kind="label" text="Edit">
-        <button type="button" className={BUTTON_CLASS}>
-          <EditIcon />
-        </button>
-      </Tooltip>
-      <Tooltip kind="label" text="Delete">
-        <button type="button" className={BUTTON_CLASS}>
-          <DeleteIcon />
-        </button>
-      </Tooltip>
-    </div>
+    <Tooltip kind="label" text="Copy link">
+      <button type="button" className={BUTTON_CLASS}>
+        <CopyIcon />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -108,39 +63,17 @@ export function TooltipDescriptionDemo() {
 }
 
 export function TooltipToggleDemo() {
-  const [styles, setStyles] = useState({ bold: false, italic: false, underline: false });
-
-  function handlePressedChange(style: keyof typeof styles) {
-    return (pressed: boolean) => setStyles((current) => ({ ...current, [style]: pressed }));
-  }
+  const [isBold, setIsBold] = useState(false);
 
   return (
-    <div className="flex gap-1">
-      <Tooltip kind="label" text="Bold" id="demo-bold-tip">
-        <Button
-          aria-labelledby="demo-bold-tip"
-          icon={<BoldIcon />}
-          pressed={styles.bold}
-          onPressedChange={handlePressedChange('bold')}
-        />
-      </Tooltip>
-      <Tooltip kind="label" text="Italic" id="demo-italic-tip">
-        <Button
-          aria-labelledby="demo-italic-tip"
-          icon={<ItalicIcon />}
-          pressed={styles.italic}
-          onPressedChange={handlePressedChange('italic')}
-        />
-      </Tooltip>
-      <Tooltip kind="label" text="Underline" id="demo-underline-tip">
-        <Button
-          aria-labelledby="demo-underline-tip"
-          icon={<UnderlineIcon />}
-          pressed={styles.underline}
-          onPressedChange={handlePressedChange('underline')}
-        />
-      </Tooltip>
-    </div>
+    <Tooltip kind="label" text="Bold" id="demo-bold-tip">
+      <Button
+        aria-labelledby="demo-bold-tip"
+        icon={<BoldIcon />}
+        pressed={isBold}
+        onPressedChange={setIsBold}
+      />
+    </Tooltip>
   );
 }
 

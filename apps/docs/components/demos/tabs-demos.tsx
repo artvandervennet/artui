@@ -13,16 +13,12 @@ export function TabsUsageDemo() {
         <Tabs.List aria-label="Account settings">
           <Tabs.Tab value="profile">Profile</Tabs.Tab>
           <Tabs.Tab value="security">Security</Tabs.Tab>
-          <Tabs.Tab value="notifications">Notifications</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="profile">
           <p>Your name and photo are shown on everything you post.</p>
         </Tabs.Panel>
         <Tabs.Panel value="security">
-          <p>Two-factor sign-in is on. You last changed your password in March.</p>
-        </Tabs.Panel>
-        <Tabs.Panel value="notifications">
-          <p>We email you when someone replies to you.</p>
+          <p>Two-factor sign-in is on.</p>
         </Tabs.Panel>
       </Tabs>
     </div>
@@ -61,16 +57,12 @@ export function TabsControlledDemo() {
         <Tabs.List aria-label="Page sections">
           <Tabs.Tab value="usage">Usage</Tabs.Tab>
           <Tabs.Tab value="api">API</Tabs.Tab>
-          <Tabs.Tab value="accessibility">Accessibility</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="usage">
           <p>Install the component and import it once.</p>
         </Tabs.Panel>
         <Tabs.Panel value="api">
           <p>Every attribute, prop and event.</p>
-        </Tabs.Panel>
-        <Tabs.Panel value="accessibility">
-          <p>Keyboard support and the WCAG criteria it meets.</p>
         </Tabs.Panel>
       </Tabs>
       <p className="mt-4 text-sm text-fd-muted-foreground">

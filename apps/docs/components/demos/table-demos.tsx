@@ -99,7 +99,7 @@ export function TableUsageDemo() {
         </Table.Row>
       </Table.Head>
       <Table.Body>
-        {PLANETS.slice(2, 5).map((planet) => (
+        {PLANETS.slice(2, 4).map((planet) => (
           <Table.Row key={planet.name}>
             <Table.RowHeader>{planet.name}</Table.RowHeader>
             <Table.Cell numeric>{planet.moons}</Table.Cell>
@@ -172,7 +172,7 @@ export function TableServerDemo() {
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <h3 id={headingId} tabIndex={-1} className="m-0 text-base font-semibold">
-        Planets, page {page} of {Math.ceil(PLANETS.length / PAGE_SIZE)}
+        Planets, page {page}
       </h3>
       <Table
         aria-labelledby={headingId}
@@ -213,7 +213,7 @@ export function TableServerDemo() {
 }
 
 export function TableSelectionDemo() {
-  const [selected, setSelected] = useState<string[]>(['Earth']);
+  const [selected, setSelected] = useState<string[]>([]);
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
@@ -235,12 +235,7 @@ export function TableSelectionDemo() {
           ))}
         </Table.Body>
       </Table>
-      <div className="flex items-center gap-3 text-sm">
-        <span>{selected.length} selected</span>
-        <button type="button" className={BUTTON} onClick={() => setSelected([])}>
-          Clear selection
-        </button>
-      </div>
+      <p className="m-0 text-sm">{selected.length} selected</p>
     </div>
   );
 }

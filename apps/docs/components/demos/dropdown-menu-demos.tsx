@@ -119,10 +119,6 @@ export function DropdownMenuContextDemo() {
           <DropdownMenu.Item onSelect={() => setResult('report.pdf renamed.')}>
             Rename
           </DropdownMenu.Item>
-          <DropdownMenu.Item onSelect={() => setResult('report.pdf duplicated.')}>
-            Duplicate
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator />
           <DropdownMenu.Item onSelect={() => setResult('report.pdf deleted.')}>
             Delete
           </DropdownMenu.Item>
@@ -151,25 +147,6 @@ export function DropdownMenuBarDemo() {
           <DropdownMenu.Content>
             <DropdownMenu.Item onSelect={() => setResult('Undone.')}>Undo</DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => setResult('Redone.')}>Redo</DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenu.Trigger>View</DropdownMenu.Trigger>
-          <DropdownMenu.Content>
-            <DropdownMenu.Sub>
-              <DropdownMenu.SubTrigger>Zoom</DropdownMenu.SubTrigger>
-              <DropdownMenu.SubContent>
-                <DropdownMenu.Item onSelect={() => setResult('Zoomed in.')}>
-                  Zoom in
-                </DropdownMenu.Item>
-                <DropdownMenu.Item onSelect={() => setResult('Zoomed out.')}>
-                  Zoom out
-                </DropdownMenu.Item>
-              </DropdownMenu.SubContent>
-            </DropdownMenu.Sub>
-            <DropdownMenu.Item onSelect={() => setResult('Full screen.')}>
-              Full screen
-            </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu>
       </DropdownMenu.Bar>

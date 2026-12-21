@@ -260,8 +260,8 @@ A `count` after the button describes it and is announced once when the press cha
 <Example title="Toggle button" demo={<ButtonToggleDemo />}>
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-button rollback-message="Like not saved">
   <button type="button" aria-pressed="false" aria-label="Like">
     <span data-artui-icon="unpressed"><svg>…</svg></span>
@@ -330,35 +330,6 @@ async function like(pressed: boolean) {
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="MuteButton.svelte"
-<script lang="ts">
-  let muted = $state(false);
-</script>
-
-<artui-button pressed={muted || undefined} onartui-pressed-change={(event) => (muted = event.detail.pressed)}>
-  <button type="button" aria-pressed="false">Mute</button>
-</artui-button>
-```
-</Only>
-<Only framework="angular">
-```ts title="mute-button.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-mute-button',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-button [attr.pressed]="muted() ? '' : null" (artui-pressed-change)="muted.set($any($event).detail.pressed)">
-      <button type="button" aria-pressed="false">Mute</button>
-    </artui-button>
-  `,
-})
-export class MuteButton {
-  muted = signal(false);
-}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -413,9 +384,9 @@ import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
 </script>
 
 <artui-button-group type="single" aria-label="Text alignment" onartui-value-change={(event) => (align = event.detail.value[0])}>
-  {#each ['left', 'center', 'right'] as value}
+  {#each [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] as [value, label]}
     <artui-button {value} pressed={align === value || undefined}>
-      <button type="button" aria-pressed={align === value}>{value}</button>
+      <button type="button" aria-pressed={align === value}>{label}</button>
     </artui-button>
   {/each}
 </artui-button-group>
@@ -428,9 +399,9 @@ import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <artui-button-group type="single" aria-label="Text alignment" (artui-value-change)="align.set($any($event).detail.value[0])">
-      @for (value of ['left', 'center', 'right']; track value) {
-        <artui-button [attr.value]="value" [attr.pressed]="align() === value ? '' : null">
-          <button type="button" [attr.aria-pressed]="align() === value">{{ value }}</button>
+      @for (option of [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]; track option.value) {
+        <artui-button [attr.value]="option.value" [attr.pressed]="align() === option.value ? '' : null">
+          <button type="button" [attr.aria-pressed]="align() === option.value">{{ option.label }}</button>
         </artui-button>
       }
     </artui-button-group>

@@ -308,11 +308,14 @@ An option can hold a picture and a second line. Its text is its accessible name,
         option.role = 'option';
         option.dataset.value = person.id;
         option.dataset.label = person.name;
+        const initials = document.createElement('span');
+        initials.ariaHidden = 'true';
+        initials.textContent = getInitials(person.name);
         const name = document.createElement('span');
         name.textContent = person.name;
         const email = document.createElement('small');
         email.textContent = person.email;
-        option.append(name, ' ', email);
+        option.append(initials, name, ' ', email);
         return option;
       }),
     );
@@ -329,7 +332,7 @@ const { people, isLoading, search } = usePeopleSearch();
 <Combobox label="Person" name="person" loading={isLoading} onQueryChange={search} onValueChange={setPersonId}>
   {people.map((person) => (
     <Combobox.Option key={person.id} value={person.id} label={person.name}>
-      <img src={person.avatar} alt="" width={32} height={32} />
+      <span aria-hidden="true">{getInitials(person.name)}</span>
       <span>
         {person.name} <small>{person.email}</small>
       </span>
@@ -348,7 +351,7 @@ const { people, isLoading, search } = usePeopleSearch();
 <template>
   <Combobox v-model="personId" label="Person" name="person" :loading="isLoading" @query-change="search">
     <ComboboxOption v-for="person in people" :key="person.id" :value="person.id" :label="person.name">
-      <img :src="person.avatar" alt="" width="32" height="32">
+      <span aria-hidden="true">{{ getInitials(person.name) }}</span>
       <span>{{ person.name }} <small>{{ person.email }}</small></span>
     </ComboboxOption>
   </Combobox>

@@ -73,10 +73,5 @@ export function SwitchStateTextDemo() {
 }
 
 export function SwitchDisabledDemo() {
-  return (
-    <div className="grid gap-3 justify-items-start">
-      <Switch label="Location (set by your organisation)" defaultChecked disabled />
-      <Switch label="Bluetooth (not available)" disabled />
-    </div>
-  );
+  return <Switch label="Location (set by your organisation)" defaultChecked disabled />;
 }
