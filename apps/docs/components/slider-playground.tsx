@@ -1,7 +1,6 @@
 'use client';
 
 import { Slider } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type SliderMode = 'single' | 'range';
 type SliderOrientation = 'horizontal' | 'vertical';
@@ -45,18 +45,24 @@ interface Thumb {
 }
 
 export function SliderPlayground() {
-  const [mode, setMode] = useState<SliderMode>('single');
-  const [orientation, setOrientation] = useState<SliderOrientation>('horizontal');
-  const [domain, setDomain] = useState<SliderDomain>('numeric');
-  const [disabled, setDisabled] = useState<DisabledState>('off');
-  const [values, setValues] = useState<ValuesState>('off');
+  const [mode, setMode] = usePlaygroundState<SliderMode>('slider:mode', 'single');
+  const [orientation, setOrientation] = usePlaygroundState<SliderOrientation>(
+    'slider:orientation',
+    'horizontal',
+  );
+  const [domain, setDomain] = usePlaygroundState<SliderDomain>('slider:domain', 'numeric');
+  const [disabled, setDisabled] = usePlaygroundState<DisabledState>('slider:disabled', 'off');
+  const [values, setValues] = usePlaygroundState<ValuesState>('slider:values', 'off');
 
-  const [singleValue, setSingleValue] = useState(250);
-  const [rangeValue, setRangeValue] = useState<readonly [number, number]>([100, 750]);
+  const [singleValue, setSingleValue] = usePlaygroundState('slider:singleValue', 250);
+  const [rangeValue, setRangeValue] = usePlaygroundState<readonly [number, number]>(
+    'slider:rangeValue',
+    [100, 750],
+  );
 
-  const [minValue, setMinValue] = useState(0);
-  const [maxValue, setMaxValue] = useState(1000);
-  const [stepValue, setStepValue] = useState(10);
+  const [minValue, setMinValue] = usePlaygroundState('slider:minValue', 0);
+  const [maxValue, setMaxValue] = usePlaygroundState('slider:maxValue', 1000);
+  const [stepValue, setStepValue] = usePlaygroundState('slider:stepValue', 10);
 
   const isWeekday = mode === 'single' && domain === 'weekday';
   const isDisabled = disabled === 'on';
@@ -96,6 +102,7 @@ export function SliderPlayground() {
 
   return (
     <Playground
+      name="SliderPlayground"
       previewClass={
         orientation === 'vertical'
           ? 'bg-fd-card p-8 min-h-[280px] flex items-center justify-center'

@@ -1,7 +1,6 @@
 'use client';
 
 import { Combobox } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const CITIES = [
   { value: 'ant', label: 'Antwerp' },
@@ -31,11 +31,11 @@ interface Settings {
 }
 
 export function ComboboxPlayground() {
-  const [label, setLabel] = useState('City');
-  const [filter, setFilter] = useState(true);
-  const [freeText, setFreeText] = useState(false);
-  const [clearable, setClearable] = useState(true);
-  const [disabled, setDisabled] = useState(false);
+  const [label, setLabel] = usePlaygroundState('combobox:label', 'City');
+  const [filter, setFilter] = usePlaygroundState('combobox:filter', true);
+  const [freeText, setFreeText] = usePlaygroundState('combobox:freeText', false);
+  const [clearable, setClearable] = usePlaygroundState('combobox:clearable', true);
+  const [disabled, setDisabled] = usePlaygroundState('combobox:disabled', false);
 
   const settings: Settings = { label, filter, freeText, clearable, disabled };
   const isUnnamed = label.trim() === '';
@@ -50,6 +50,7 @@ export function ComboboxPlayground() {
 
   return (
     <Playground
+      name="ComboboxPlayground"
       previewClass="bg-fd-card p-8 min-h-[360px] flex items-start justify-center"
       preview={
         <Combobox

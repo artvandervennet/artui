@@ -1,7 +1,6 @@
 'use client';
 
 import { Field, FileUpload } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const ACCEPTS = ['any', '.pdf', 'image/*'] as const;
@@ -33,7 +33,7 @@ interface Settings {
 }
 
 export function FileUploadPlayground() {
-  const [settings, setSettings] = useState<Settings>({
+  const [settings, setSettings] = usePlaygroundState<Settings>('file-upload:settings', {
     label: 'Documents',
     accept: '.pdf',
     maxSize: '5 MB',
@@ -64,6 +64,7 @@ export function FileUploadPlayground() {
 
   return (
     <Playground
+      name="FileUploadPlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-md">

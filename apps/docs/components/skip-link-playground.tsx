@@ -1,14 +1,14 @@
 'use client';
 
 import { SkipLink } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundTextField } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const VAGUE_TEXTS = ['skip', 'skip link', 'click here', 'here', 'link'];
 
 export function SkipLinkPlayground() {
-  const [label, setLabel] = useState('Skip to main content');
+  const [label, setLabel] = usePlaygroundState('skip-link:label', 'Skip to main content');
 
   const isUnnamed = label.trim() === '';
   const isVague = VAGUE_TEXTS.includes(label.trim().toLowerCase());
@@ -48,6 +48,7 @@ export function SkipLinkPlayground() {
 
   return (
     <Playground
+      name="SkipLinkPlayground"
       previewClass="bg-fd-card p-6 min-h-[200px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-md rounded-lg border border-fd-border bg-fd-background p-3 [contain:layout]">

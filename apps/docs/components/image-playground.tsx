@@ -1,7 +1,6 @@
 'use client';
 
 import { Image } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const SRC = 'https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop';
 
@@ -27,9 +27,12 @@ const IMG_STYLE: React.CSSProperties = {
 };
 
 export function ImagePlayground() {
-  const [decorative, setDecorative] = useState(false);
-  const [alt, setAlt] = useState('A mountain lake at dawn with mist rising off the still water');
-  const [loading, setLoading] = useState<'lazy' | 'eager'>('lazy');
+  const [decorative, setDecorative] = usePlaygroundState('image:decorative', false);
+  const [alt, setAlt] = usePlaygroundState(
+    'image:alt',
+    'A mountain lake at dawn with mist rising off the still water',
+  );
+  const [loading, setLoading] = usePlaygroundState<'lazy' | 'eager'>('image:loading', 'lazy');
 
   const isInvalidAlt = !decorative && isForbidden(alt);
 
@@ -49,6 +52,7 @@ export function ImagePlayground() {
 
   return (
     <Playground
+      name="ImagePlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         decorative ? (

@@ -2,7 +2,6 @@
 
 import type { ErrorSummaryHeadingLevel } from '@artui/registry';
 import { ErrorSummary, Field } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundSelect,
   PlaygroundTextField,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const LEVELS = ['1', '2', '3', '4', '5', '6'] as const;
 const SUBMIT_CLASS =
@@ -21,8 +21,8 @@ interface Settings {
 }
 
 export function ErrorSummaryPlayground() {
-  const [heading, setHeading] = useState('There is a problem');
-  const [level, setLevel] = useState<Settings['level']>('2');
+  const [heading, setHeading] = usePlaygroundState('error-summary:heading', 'There is a problem');
+  const [level, setLevel] = usePlaygroundState<Settings['level']>('error-summary:level', '2');
 
   const settings: Settings = { heading, level };
   const markup = getMarkup(settings);
@@ -36,6 +36,7 @@ export function ErrorSummaryPlayground() {
 
   return (
     <Playground
+      name="ErrorSummaryPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <form

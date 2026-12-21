@@ -1,7 +1,6 @@
 'use client';
 
 import { Tooltip } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const KINDS = ['label', 'description'] as const;
 
@@ -25,8 +25,8 @@ interface Settings {
 }
 
 export function TooltipPlayground() {
-  const [kind, setKind] = useState<Kind>('label');
-  const [text, setText] = useState('Copy link');
+  const [kind, setKind] = usePlaygroundState<Kind>('tooltip:kind', 'label');
+  const [text, setText] = usePlaygroundState('tooltip:text', 'Copy link');
 
   const settings: Settings = { kind, text };
   const isEmpty = text.trim() === '';
@@ -41,6 +41,7 @@ export function TooltipPlayground() {
 
   return (
     <Playground
+      name="TooltipPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <Tooltip kind={kind} text={text}>

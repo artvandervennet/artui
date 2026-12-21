@@ -1,7 +1,6 @@
 'use client';
 
 import { Switch } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const STATE_WORDS = ['on', 'off', 'enabled', 'disabled'];
@@ -21,11 +21,11 @@ interface Settings {
 }
 
 export function SwitchPlayground() {
-  const [label, setLabel] = useState('Email notifications');
-  const [isOn, setIsOn] = useState(false);
-  const [stateText, setStateText] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [disabled, setDisabled] = useState(false);
+  const [label, setLabel] = usePlaygroundState('switch:label', 'Email notifications');
+  const [isOn, setIsOn] = usePlaygroundState('switch:isOn', false);
+  const [stateText, setStateText] = usePlaygroundState('switch:stateText', false);
+  const [pending, setPending] = usePlaygroundState('switch:pending', false);
+  const [disabled, setDisabled] = usePlaygroundState('switch:disabled', false);
 
   const settings: Settings = { label, stateText, pending, disabled };
   const isUnnamed = label.trim() === '';
@@ -41,6 +41,7 @@ export function SwitchPlayground() {
 
   return (
     <Playground
+      name="SwitchPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <Switch

@@ -1,0 +1,77 @@
+/* The stylesheet of a preview frame (app/(preview)/layout.tsx). No reset and nothing of the
+   docs site: Tailwind's utilities for the demos' own layout, artui's tokens, and the plain page
+   a demo stands on. The components bring their own CSS with their elements. */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../../../../registry/styles/artui-tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The few docs colours the demos' own text and borders use, at the values the stage had. */
+@theme inline {
+  --color-fd-card: var(--preview-stage);
+  --color-fd-foreground: var(--preview-fg);
+  --color-fd-muted: var(--preview-muted);
+  --color-fd-muted-foreground: var(--preview-fg-muted);
+  --color-fd-border: var(--preview-border);
+}
+
+:root {
+  --preview-stage: hsl(0 0% 99%);
+  --preview-fg: hsl(0 0% 3.9%);
+  --preview-muted: hsl(0 0% 95%);
+  --preview-fg-muted: hsl(0 0% 40%);
+  --preview-border: hsl(0 0% 87%);
+}
+
+.dark {
+  --preview-stage: hsl(0 0% 9.8%);
+  --preview-fg: hsl(0 0% 92%);
+  --preview-muted: hsl(0 0% 12.9%);
+  --preview-fg-muted: hsl(0 0% 70% / 0.8);
+  --preview-border: hsl(0 0% 40% / 0.2);
+}
+
+/* Tailwind's border utilities only set a width and expect a reset to have set the style.
+   There is no reset here, so the demos' own bordered boxes get it, and nothing else does. */
+@layer base {
+  :where([class~="border"], [class*="border-"]) {
+    border: 0 solid;
+  }
+}
+
+/* The frame can be taller than the demo, next to a long list of controls: the demo sits in the
+   middle of it. */
+body {
+  display: grid;
+  align-content: center;
+  min-block-size: 100vh;
+  margin: 0;
+  background: var(--preview-stage);
+  color: color-mix(in oklab, var(--preview-fg) 90%, transparent);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* A demo form's submit button is the page's own, not a component. */
+:where(form button[type="submit"]:not([class])) {
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(form button[type="submit"]:not([class])):hover {
+  background: var(--artui-hover-bg);
+}
+
+/* Next's development badge, once per frame otherwise. */
+nextjs-portal {
+  display: none;
+}

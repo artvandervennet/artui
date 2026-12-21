@@ -1,7 +1,6 @@
 'use client';
 
 import { Field, NumberField } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const STEPS = ['1', '0.5', '0.01'] as const;
@@ -37,7 +37,7 @@ interface Settings {
 }
 
 export function NumberFieldPlayground() {
-  const [settings, setSettings] = useState<Settings>({
+  const [settings, setSettings] = usePlaygroundState<Settings>('number-field:settings', {
     label: 'Quantity',
     step: '1',
     range: '0 to 10',
@@ -62,6 +62,7 @@ export function NumberFieldPlayground() {
 
   return (
     <Playground
+      name="NumberFieldPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         // A new field for each setting, so the number is written again in

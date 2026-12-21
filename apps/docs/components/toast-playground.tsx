@@ -1,7 +1,6 @@
 'use client';
 
 import { ToastProvider, useToast } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 type DurationMode = 'auto' | 'persistent';
@@ -41,10 +41,16 @@ function PlaygroundInner({
   maxVisible: number;
   onMaxVisibleChange: (v: number) => void;
 }) {
-  const [variant, setVariant] = useState<ToastVariant>('info');
-  const [durationMode, setDurationMode] = useState<DurationMode>('auto');
-  const [actionMode, setActionMode] = useState<ActionMode>('none');
-  const [descriptionMode, setDescriptionMode] = useState<DescriptionMode>('off');
+  const [variant, setVariant] = usePlaygroundState<ToastVariant>('toast:variant', 'info');
+  const [durationMode, setDurationMode] = usePlaygroundState<DurationMode>(
+    'toast:durationMode',
+    'auto',
+  );
+  const [actionMode, setActionMode] = usePlaygroundState<ActionMode>('toast:actionMode', 'none');
+  const [descriptionMode, setDescriptionMode] = usePlaygroundState<DescriptionMode>(
+    'toast:descriptionMode',
+    'off',
+  );
 
   const toast = useToast();
 
@@ -68,6 +74,7 @@ function PlaygroundInner({
 
   return (
     <Playground
+      name="ToastPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>
@@ -127,7 +134,7 @@ function PlaygroundInner({
 }
 
 export function ToastPlayground() {
-  const [maxVisible, setMaxVisible] = useState(3);
+  const [maxVisible, setMaxVisible] = usePlaygroundState('toast:maxVisible', 3);
 
   return (
     // Remount the provider when maxVisible changes so the limit applies to the live stack.

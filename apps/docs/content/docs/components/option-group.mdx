@@ -42,7 +42,7 @@ Import `option-group-element.ts` once in your app's [entry file](/docs/how-to/fr
 
 </Only>
 
-<Example title="Usage" demo={<OptionGroupUsageDemo />}>
+<Example title="Usage" demo="OptionGroupUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -103,7 +103,7 @@ const delivery = ref('standard');
 
 With `multiple`, the value is a list and `required` asks for at least one box.
 
-<Example title="Several choices" demo={<OptionGroupMultipleDemo />}>
+<Example title="Several choices" demo="OptionGroupMultipleDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -215,7 +215,7 @@ export class OrderForm {}
 
 With `multiple`, set `max` or `min` and a `hint` that says the limit.
 
-<Example title="At most a few" demo={<OptionGroupLimitDemo />}>
+<Example title="At most a few" demo="OptionGroupLimitDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -262,7 +262,7 @@ const [toppings, setToppings] = useState<string[]>(['cheese']);
 
 ### Select all
 
-<Example title="Select all" demo={<OptionGroupSelectAllDemo />}>
+<Example title="Select all" demo="OptionGroupSelectAllDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -311,7 +311,7 @@ const [toppings, setToppings] = useState<string[]>(['cheese']);
 
 ### Cards
 
-<Example title="Cards" demo={<OptionGroupCardsDemo />}>
+<Example title="Cards" demo="OptionGroupCardsDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -361,7 +361,7 @@ const [toppings, setToppings] = useState<string[]>(['cheese']);
 
 ### In a row
 
-<Example title="In a row" demo={<OptionGroupHorizontalDemo />}>
+<Example title="In a row" demo="OptionGroupHorizontalDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -404,7 +404,7 @@ const [toppings, setToppings] = useState<string[]>(['cheese']);
 
 Set `required` (in HTML, on each radio) and word `requiredMessage` (`required-message`) after the question.
 
-<Example title="Required" demo={<OptionGroupRequiredDemo />}>
+<Example title="Required" demo="OptionGroupRequiredDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -453,7 +453,7 @@ Set `required` (in HTML, on each radio) and word `requiredMessage` (`required-me
 
 Pass `error` (in HTML, a `data-artui-error-message` element) and remove it once the user fixes the choice.
 
-<Example title="An error from the server" demo={<OptionGroupErrorDemo />}>
+<Example title="An error from the server" demo="OptionGroupErrorDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -494,7 +494,7 @@ Pass `error` (in HTML, a `data-artui-error-message` element) and remove it once 
 
 In the messages, `{min}` and `{max}` are filled in.
 
-<Example title="In another language" demo={<OptionGroupTranslatedDemo />}>
+<Example title="In another language" demo="OptionGroupTranslatedDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">

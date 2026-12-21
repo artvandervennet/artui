@@ -1,7 +1,6 @@
 'use client';
 
 import { Breadcrumb } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const ROLE_NAMES = ['nav', 'navigation'];
@@ -24,8 +24,8 @@ interface Settings {
 }
 
 export function BreadcrumbPlayground() {
-  const [label, setLabel] = useState('Breadcrumb');
-  const [collapse, setCollapse] = useState(false);
+  const [label, setLabel] = usePlaygroundState('breadcrumb:label', 'Breadcrumb');
+  const [collapse, setCollapse] = usePlaygroundState('breadcrumb:collapse', false);
 
   const settings: Settings = { label, collapse };
   const isUnnamed = label.trim() === '';
@@ -41,6 +41,7 @@ export function BreadcrumbPlayground() {
 
   return (
     <Playground
+      name="BreadcrumbPlayground"
       previewClass="bg-fd-card p-8 min-h-[160px] flex items-center justify-center"
       preview={
         // The preview links lead nowhere, so a click on one does not leave the docs.

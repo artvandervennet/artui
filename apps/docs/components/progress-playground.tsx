@@ -1,7 +1,6 @@
 'use client';
 
 import { Progress } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const FILE_COUNT = 8;
@@ -21,10 +21,10 @@ interface Settings {
 }
 
 export function ProgressPlayground() {
-  const [label, setLabel] = useState('Uploading files');
-  const [value, setValue] = useState(3);
-  const [isUnknown, setIsUnknown] = useState(false);
-  const [showValueText, setShowValueText] = useState(true);
+  const [label, setLabel] = usePlaygroundState('progress:label', 'Uploading files');
+  const [value, setValue] = usePlaygroundState('progress:value', 3);
+  const [isUnknown, setIsUnknown] = usePlaygroundState('progress:isUnknown', false);
+  const [showValueText, setShowValueText] = usePlaygroundState('progress:showValueText', true);
 
   const settings: Settings = { label, value: isUnknown ? null : value, showValueText };
   const markup = getMarkup(settings);
@@ -38,6 +38,7 @@ export function ProgressPlayground() {
 
   return (
     <Playground
+      name="ProgressPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-sm">

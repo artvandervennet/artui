@@ -42,7 +42,7 @@ Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework
 
 </Only>
 
-<Example title="Usage" demo={<FieldUsageDemo />}>
+<Example title="Usage" demo="FieldUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -175,7 +175,7 @@ With `validate` (`validation` on the element), a message shows once the user lea
 
 Set `error` after a failed request and move focus to the first invalid control yourself.
 
-<Example title="An error from the server" demo={<FieldServerErrorDemo />}>
+<Example title="An error from the server" demo="FieldServerErrorDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -213,7 +213,7 @@ const [errors, setErrors] = useState<Record<string, string>>({});
 
 Pass the field's control props to Password, NumberField, FileUpload, Datepicker or Select, and give them no `label` of their own.
 
-<Example title="Around a Password" demo={<FieldPasswordDemo />}>
+<Example title="Around a Password" demo="FieldPasswordDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -252,7 +252,7 @@ Pass the field's control props to Password, NumberField, FileUpload, Datepicker 
 
 With `counter`, the field shows the count against `maxlength`.
 
-<Example title="Count against maxlength" demo={<FieldCounterDemo />}>
+<Example title="Count against maxlength" demo="FieldCounterDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -287,7 +287,7 @@ With `counter`, the field shows the count against `maxlength`.
 
 ### In another language
 
-<Example title="In another language" demo={<FieldTranslatedDemo />}>
+<Example title="In another language" demo="FieldTranslatedDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -343,7 +343,7 @@ With `counter`, the field shows the count against `maxlength`.
 
 The field follows the `disabled` or `readonly` state of its control.
 
-<Example title="Disabled and read-only" demo={<FieldDisabledDemo />}>
+<Example title="Disabled and read-only" demo="FieldDisabledDemo">
 
 ```html
 <artui-field>

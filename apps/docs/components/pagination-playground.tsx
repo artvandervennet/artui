@@ -1,7 +1,7 @@
 'use client';
 
 import { getPageItems, Pagination } from '@artui/registry';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import {
   Playground,
@@ -9,6 +9,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type Mode = 'links' | 'buttons';
 
@@ -24,11 +25,11 @@ interface Settings {
 }
 
 export function PaginationPlayground() {
-  const [mode, setMode] = useState<Mode>('links');
-  const [page, setPage] = useState(6);
-  const [pageCount, setPageCount] = useState(12);
-  const [siblingCount, setSiblingCount] = useState(1);
-  const [boundaryCount, setBoundaryCount] = useState(1);
+  const [mode, setMode] = usePlaygroundState<Mode>('pagination:mode', 'links');
+  const [page, setPage] = usePlaygroundState('pagination:page', 6);
+  const [pageCount, setPageCount] = usePlaygroundState('pagination:pageCount', 12);
+  const [siblingCount, setSiblingCount] = usePlaygroundState('pagination:siblingCount', 1);
+  const [boundaryCount, setBoundaryCount] = usePlaygroundState('pagination:boundaryCount', 1);
 
   // The preview's links point at this page's hash, so following one moves the current page.
   useEffect(() => {
@@ -38,7 +39,7 @@ export function PaginationPlayground() {
     }
     window.addEventListener('hashchange', readHash);
     return () => window.removeEventListener('hashchange', readHash);
-  }, []);
+  }, [setPage]);
 
   const shownPage = Math.min(page, pageCount);
   const settings: Settings = { mode, page: shownPage, pageCount, siblingCount, boundaryCount };
@@ -60,6 +61,7 @@ export function PaginationPlayground() {
 
   return (
     <Playground
+      name="PaginationPlayground"
       isStacked
       previewClass="bg-fd-card p-8 min-h-[140px] flex items-center justify-center"
       preview={

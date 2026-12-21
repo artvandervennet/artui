@@ -1,10 +1,10 @@
 'use client';
 
 import { Scheme } from '@artui/registry';
-import { useState } from 'react';
 
 import { DEMO_SCHEME_ATTRIBUTE, SchemePreview } from '@/components/demos/scheme-demos';
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type Shape = 'button' | 'choice';
 type Wording = 'english' | 'dutch';
@@ -38,10 +38,10 @@ interface CodeOptions {
 }
 
 export function SchemePlayground() {
-  const [shape, setShape] = useState<Shape>('button');
-  const [wording, setWording] = useState<Wording>('english');
-  const [remember, setRemember] = useState(false);
-  const [lastChange, setLastChange] = useState('');
+  const [shape, setShape] = usePlaygroundState<Shape>('scheme:shape', 'button');
+  const [wording, setWording] = usePlaygroundState<Wording>('scheme:wording', 'english');
+  const [remember, setRemember] = usePlaygroundState('scheme:remember', false);
+  const [lastChange, setLastChange] = usePlaygroundState('scheme:lastChange', '');
 
   const words = WORDS[wording];
   const options: CodeOptions = { shape, words, remember };
@@ -66,6 +66,7 @@ export function SchemePlayground() {
 
   return (
     <Playground
+      name="SchemePlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex flex-col items-center justify-center gap-4"
       preview={
         <>

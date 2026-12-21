@@ -1,14 +1,14 @@
 'use client';
 
 import { Tree, type TreeSelectionMode } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const MODES: TreeSelectionMode[] = ['none', 'single', 'multiple'];
 
 export function TreePlayground() {
-  const [mode, setMode] = useState<TreeSelectionMode>('none');
+  const [mode, setMode] = usePlaygroundState<TreeSelectionMode>('tree:mode', 'none');
   const code: PlaygroundCode = {
     html: getMarkup(mode),
     react: getReactCode(mode),
@@ -19,6 +19,7 @@ export function TreePlayground() {
 
   return (
     <Playground
+      name="TreePlayground"
       previewClass="bg-fd-card p-6 min-h-[260px]"
       preview={
         <div className="w-full max-w-xs">

@@ -1,7 +1,6 @@
 'use client';
 
 import { Card } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type LinkPlace = 'heading' | 'data-card-link';
 
@@ -51,9 +51,9 @@ function getTextProblem(text: string): string | null {
 }
 
 export function CardPlayground() {
-  const [place, setPlace] = useState<LinkPlace>('heading');
-  const [linkText, setLinkText] = useState(TITLE);
-  const [hasCredits, setHasCredits] = useState(true);
+  const [place, setPlace] = usePlaygroundState<LinkPlace>('card:place', 'heading');
+  const [linkText, setLinkText] = usePlaygroundState('card:linkText', TITLE);
+  const [hasCredits, setHasCredits] = usePlaygroundState('card:hasCredits', true);
 
   const problem = getTextProblem(linkText);
   // An empty name is misuse (an error); a vague one still works (a warning).
@@ -68,6 +68,7 @@ export function CardPlayground() {
 
   return (
     <Playground
+      name="CardPlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-sm">

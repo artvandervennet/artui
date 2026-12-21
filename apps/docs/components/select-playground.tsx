@@ -1,9 +1,9 @@
 'use client';
 
 import { Select } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type SelectMode = 'single' | 'multi';
 type GroupMode = 'flat' | 'grouped';
@@ -36,13 +36,15 @@ const GROUPED_OPTIONS = {
 };
 
 export function SelectPlayground() {
-  const [selectMode, setSelectMode] = useState<SelectMode>('multi');
-  const [groupMode, setGroupMode] = useState<GroupMode>('flat');
-  const [clearAll, setClearAll] = useState<ClearAll>('off');
-  const [disabled, setDisabled] = useState<Disabled>('off');
+  const [selectMode, setSelectMode] = usePlaygroundState<SelectMode>('select:selectMode', 'multi');
+  const [groupMode, setGroupMode] = usePlaygroundState<GroupMode>('select:groupMode', 'flat');
+  const [clearAll, setClearAll] = usePlaygroundState<ClearAll>('select:clearAll', 'off');
+  const [disabled, setDisabled] = usePlaygroundState<Disabled>('select:disabled', 'off');
 
-  const [multiValue, setMultiValue] = useState<readonly string[]>(['react']);
-  const [singleValue, setSingleValue] = useState('react');
+  const [multiValue, setMultiValue] = usePlaygroundState<readonly string[]>('select:multiValue', [
+    'react',
+  ]);
+  const [singleValue, setSingleValue] = usePlaygroundState('select:singleValue', 'react');
 
   const isMulti = selectMode === 'multi';
   const isGrouped = groupMode === 'grouped';
@@ -194,6 +196,7 @@ export function SelectPlayground() {
 
   return (
     <Playground
+      name="SelectPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-start justify-center gap-4"
       preview={
         <>

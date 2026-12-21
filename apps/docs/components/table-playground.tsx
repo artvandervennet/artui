@@ -1,7 +1,6 @@
 'use client';
 
 import { Table } from '@artui/registry';
-import { useState } from 'react';
 
 import { NUMBER, PLANETS } from '@/components/demos/table-demos';
 import {
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 
@@ -24,11 +24,11 @@ interface Settings {
 }
 
 export function TablePlayground() {
-  const [caption, setCaption] = useState('Planets');
-  const [hideCaption, setHideCaption] = useState(false);
-  const [sortable, setSortable] = useState(true);
-  const [selectable, setSelectable] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [caption, setCaption] = usePlaygroundState('table:caption', 'Planets');
+  const [hideCaption, setHideCaption] = usePlaygroundState('table:hideCaption', false);
+  const [sortable, setSortable] = usePlaygroundState('table:sortable', true);
+  const [selectable, setSelectable] = usePlaygroundState('table:selectable', false);
+  const [busy, setBusy] = usePlaygroundState('table:busy', false);
 
   const settings: Settings = { caption, hideCaption, sortable, selectable, busy };
   const markup = getMarkup(settings);
@@ -42,6 +42,7 @@ export function TablePlayground() {
 
   return (
     <Playground
+      name="TablePlayground"
       isStacked
       previewClass="bg-fd-card p-4 sm:p-8 min-h-[200px] flex items-center justify-center"
       preview={

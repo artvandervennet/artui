@@ -1,9 +1,10 @@
 'use client';
 
 import { Dialog, DialogTrigger } from '@artui/registry';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type LabelMode = 'title' | 'aria-labelledby';
 type DescriptionOption = 'none' | 'short' | 'long';
@@ -41,13 +42,22 @@ type CodeOptions = {
 };
 
 export function DialogPlayground() {
-  const [open, setOpen] = useState(false);
-  const [labelMode, setLabelMode] = useState<LabelMode>('title');
-  const [description, setDescription] = useState<DescriptionOption>('short');
-  const [initialFocus, setInitialFocus] = useState<InitialFocusOption>('default');
-  const [returnFocus, setReturnFocus] = useState<ReturnFocusOption>('default');
-  const [closeOnBackdrop, setCloseOnBackdrop] = useState(true);
-  const [isAlert, setIsAlert] = useState(false);
+  const [open, setOpen] = usePlaygroundState('dialog:open', false);
+  const [labelMode, setLabelMode] = usePlaygroundState<LabelMode>('dialog:labelMode', 'title');
+  const [description, setDescription] = usePlaygroundState<DescriptionOption>(
+    'dialog:description',
+    'short',
+  );
+  const [initialFocus, setInitialFocus] = usePlaygroundState<InitialFocusOption>(
+    'dialog:initialFocus',
+    'default',
+  );
+  const [returnFocus, setReturnFocus] = usePlaygroundState<ReturnFocusOption>(
+    'dialog:returnFocus',
+    'default',
+  );
+  const [closeOnBackdrop, setCloseOnBackdrop] = usePlaygroundState('dialog:closeOnBackdrop', true);
+  const [isAlert, setIsAlert] = usePlaygroundState('dialog:isAlert', false);
 
   const cancelRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -87,6 +97,7 @@ export function DialogPlayground() {
 
   return (
     <Playground
+      name="DialogPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>

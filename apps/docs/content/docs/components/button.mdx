@@ -36,7 +36,7 @@ Import `Button` from `button.vue` and name it with `label`, or with `aria-label`
 
 </Only>
 
-<Example title="Usage" demo={<ButtonUsageDemo />}>
+<Example title="Usage" demo="ButtonUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -105,7 +105,7 @@ export class AddToBasket {
 
 Without text, `aria-label` names the button.
 
-<Example title="Icon button" demo={<ButtonIconDemo />}>
+<Example title="Icon button" demo="ButtonIconDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -177,7 +177,7 @@ To show the name on hover, put a [Tooltip](/docs/components/tooltip) with `kind=
 
 Set `pending` while the app works on a press, and `pendingLabel` only when the wait is worth saying.
 
-<Example title="Pending" demo={<ButtonPendingDemo />}>
+<Example title="Pending" demo="ButtonPendingDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -220,7 +220,7 @@ Set `pending` while the app works on a press, and `pendingLabel` only when the w
 
 Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disabled button in the tab order.
 
-<Example title="Disabled but focusable" demo={<ButtonDisabledDemo />}>
+<Example title="Disabled but focusable" demo="ButtonDisabledDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -253,7 +253,7 @@ Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disa
 
 Pass `pressed` and `onPressedChange` (Vue: `v-model:pressed`, the element: `aria-pressed="false"` on the `<button>`).
 
-<Example title="Toggle button" demo={<ButtonToggleDemo />}>
+<Example title="Toggle button" demo="ButtonToggleDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -334,7 +334,7 @@ async function like(pressed: boolean) {
 
 `type="single"` keeps one button pressed at most, `type="multiple"` lets each go its own way.
 
-<Example title="Button group" demo={<ButtonGroupDemo />}>
+<Example title="Button group" demo="ButtonGroupDemo">
 
 <FrameworkExamples>
 <Only framework="html">

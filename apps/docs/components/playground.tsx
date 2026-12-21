@@ -3,6 +3,8 @@
 import { type ReactNode, useId, useState } from 'react';
 
 import { FrameworkFallbackNotes } from '@/components/docs/framework-fallback-notes';
+import { PreviewIframe } from '@/components/preview/preview-iframe';
+import { useIsInPreviewFrame } from '@/components/preview/preview-runtime';
 import { FRAMEWORKS, type Framework } from '@/lib/framework';
 
 // --- Syntax highlighter -------------------------------------------------------
@@ -206,7 +208,9 @@ function highlightCode(code: string): ReactNode {
 export type PlaygroundCode = { html: string } & Partial<Record<Framework, string>>;
 
 interface PlaygroundProps {
-  /** Always-visible live component preview */
+  /** The playground's export name, as in components/preview/previews.tsx: the frame loads it. */
+  name: string;
+  /** The live component. Rendered in the preview frame only, where the docs' CSS cannot reach. */
   preview: ReactNode;
   /**
    * Generated code for the Code tab. A string is React code; an object gives
@@ -223,7 +227,10 @@ interface PlaygroundProps {
   isStacked?: boolean;
 }
 
+const DEFAULT_PREVIEW_CLASS = 'bg-fd-card p-8 min-h-[200px] flex items-center justify-center';
+
 export function Playground({
+  name,
   preview,
   code,
   controls,
@@ -232,6 +239,11 @@ export function Playground({
   isStacked = false,
 }: PlaygroundProps) {
   const [tab, setTab] = useState<'controls' | 'code'>('controls');
+  const isInPreviewFrame = useIsInPreviewFrame();
+
+  if (isInPreviewFrame) {
+    return <div className={`box-border ${previewClass ?? DEFAULT_PREVIEW_CLASS}`}>{preview}</div>;
+  }
 
   // No overflow-hidden on the shell: preview content (e.g. slider value bubbles)
   // may legitimately extend past the panels. The rounded-card look is preserved
@@ -241,11 +253,11 @@ export function Playground({
       <div className={isStacked ? 'flex flex-col' : 'flex flex-col md:flex-row'}>
         {/* Preview: always visible, grows to fill its half.
          * Stacked (mobile) → top corners; side-by-side (desktop) → left corners. */}
+        {/* The frame fills the pane when the controls beside it are taller. */}
         <div
-          // demo-stage: the docs site is repainted, the components are not. See global.css.
-          className={`demo-stage rounded-t-xl ${isStacked ? '' : 'md:rounded-t-none md:rounded-l-xl md:flex-1'} ${previewClass ?? 'bg-fd-card p-8 min-h-[200px] flex items-center justify-center'}`}
+          className={`demo-stage flex overflow-hidden rounded-t-xl bg-fd-card ${isStacked ? '' : 'md:rounded-t-none md:rounded-l-xl md:flex-1 md:min-w-0'}`}
         >
-          {preview}
+          <PreviewIframe name={name} title="Live preview" minHeight={200} />
         </div>
 
         {/* Controls / Code panel.

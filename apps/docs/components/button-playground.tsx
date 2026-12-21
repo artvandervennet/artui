@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@artui/registry';
-import { useState } from 'react';
 
 import { TrashIcon } from '@/components/demos/button-demos';
 import {
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const CONTENT_OPTIONS = ['text', 'icon only'] as const;
@@ -33,14 +33,14 @@ interface Settings {
 }
 
 export function ButtonPlayground() {
-  const [name, setName] = useState('Save changes');
-  const [content, setContent] = useState<Content>('text');
-  const [isToggle, setIsToggle] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
-  const [type, setType] = useState<Type>('button');
-  const [pending, setPending] = useState(false);
-  const [pendingLabel, setPendingLabel] = useState('');
-  const [disabled, setDisabled] = useState<Disabled>('false');
+  const [name, setName] = usePlaygroundState('button:name', 'Save changes');
+  const [content, setContent] = usePlaygroundState<Content>('button:content', 'text');
+  const [isToggle, setIsToggle] = usePlaygroundState('button:isToggle', false);
+  const [isPressed, setIsPressed] = usePlaygroundState('button:isPressed', false);
+  const [type, setType] = usePlaygroundState<Type>('button:type', 'button');
+  const [pending, setPending] = usePlaygroundState('button:pending', false);
+  const [pendingLabel, setPendingLabel] = usePlaygroundState('button:pendingLabel', '');
+  const [disabled, setDisabled] = usePlaygroundState<Disabled>('button:disabled', 'false');
 
   // A toggle button never submits and keeps its state while pending, so
   // type and pendingLabel do not apply to it.
@@ -73,6 +73,7 @@ export function ButtonPlayground() {
 
   return (
     <Playground
+      name="ButtonPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={getPreview()}
       code={code}

@@ -1,7 +1,6 @@
 'use client';
 
 import { Meter } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 // Disk use: below 70 is fine, 70 to 90 a warning, above 90 bad.
@@ -23,10 +23,13 @@ interface Settings {
 }
 
 export function MeterPlayground() {
-  const [label, setLabel] = useState('Disk used');
-  const [value, setValue] = useState(80);
-  const [hasThresholds, setHasThresholds] = useState(true);
-  const [valueText, setValueText] = useState('80 of 100 GB, almost full');
+  const [label, setLabel] = usePlaygroundState('meter:label', 'Disk used');
+  const [value, setValue] = usePlaygroundState('meter:value', 80);
+  const [hasThresholds, setHasThresholds] = usePlaygroundState('meter:hasThresholds', true);
+  const [valueText, setValueText] = usePlaygroundState(
+    'meter:valueText',
+    '80 of 100 GB, almost full',
+  );
 
   const settings: Settings = { label, value, hasThresholds, valueText };
   const isColourOnly = hasThresholds && value > THRESHOLDS.low && valueText.trim() === '';
@@ -41,6 +44,7 @@ export function MeterPlayground() {
 
   return (
     <Playground
+      name="MeterPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-sm">

@@ -6,7 +6,7 @@ import { FRAMEWORK_SCRIPT } from '@/lib/framework';
 import { PAGE_TAB_SCRIPT } from '@/lib/page-tabs';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
-import './global.css';
+import '../global.css';
 
 const HOME_TITLE = 'Artui: accessibility-first custom elements';
 

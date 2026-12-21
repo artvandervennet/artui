@@ -40,7 +40,7 @@ Import `table-element.ts` once in your app's [entry file](/docs/how-to/framework
 
 </Only>
 
-<Example title="Usage" demo={<TableUsageDemo />}>
+<Example title="Usage" demo="TableUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -127,7 +127,7 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
 
 Give a formatted cell such as "1,432 million km" its raw value in `sortValue`.
 
-<Example title="Sort by every column" demo={<TableSortableDemo />}>
+<Example title="Sort by every column" demo="TableSortableDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -211,7 +211,7 @@ Give a formatted cell such as "1,432 million km" its raw value in `sortValue`.
 
 Handle `onSortChange` (Vue: `@sort-change`, the element: `artui-sort-change`) and load the rows in that order.
 
-<Example title="Sorted by your app, page by page" demo={<TableServerDemo />}>
+<Example title="Sorted by your app, page by page" demo="TableServerDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -307,7 +307,7 @@ function sortBy(next: TableSort) {
 
 The selection is a list of row keys.
 
-<Example title="Row selection" demo={<TableSelectionDemo />}>
+<Example title="Row selection" demo="TableSelectionDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -390,7 +390,7 @@ const [selected, setSelected] = useState<string[]>([]);
 
 Name each button after its row, and in a sortable table set `sortable={false}` on its header (HTML: `data-sortable="false"`).
 
-<Example title="Row actions" demo={<TableActionsDemo />}>
+<Example title="Row actions" demo="TableActionsDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -443,7 +443,7 @@ Name each button after its row, and in a sortable table set `sortable={false}` o
 
 Filter in your app and render only the rows that match.
 
-<Example title="Filter, empty and loading" demo={<TableFilterDemo />}>
+<Example title="Filter, empty and loading" demo="TableFilterDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -499,7 +499,7 @@ const rows = planets.filter((planet) => planet.name.toLowerCase().includes(query
 
 `stickyHeader` and `stickyFirstColumn` keep the header row and the first column in view.
 
-<Example title="Wide table" demo={<TableWideDemo />}>
+<Example title="Wide table" demo="TableWideDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">

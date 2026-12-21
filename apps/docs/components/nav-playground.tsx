@@ -1,9 +1,9 @@
 'use client';
 
 import { Nav } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type FoldOption = 'below 48rem' | 'always' | 'never';
 type ToggleLabel = 'Menu' | 'Browse';
@@ -28,10 +28,10 @@ type CodeOptions = {
 };
 
 export function NavPlayground() {
-  const [fold, setFold] = useState<FoldOption>('always');
-  const [hasAction, setHasAction] = useState(true);
-  const [toggleLabel, setToggleLabel] = useState<ToggleLabel>('Menu');
-  const [status, setStatus] = useState('');
+  const [fold, setFold] = usePlaygroundState<FoldOption>('nav:fold', 'always');
+  const [hasAction, setHasAction] = usePlaygroundState('nav:hasAction', true);
+  const [toggleLabel, setToggleLabel] = usePlaygroundState<ToggleLabel>('nav:toggleLabel', 'Menu');
+  const [status, setStatus] = usePlaygroundState('nav:status', '');
 
   const options: CodeOptions = { fold, hasAction, toggleLabel };
   const markup = getMarkup(options);
@@ -48,6 +48,7 @@ export function NavPlayground() {
 
   return (
     <Playground
+      name="NavPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col gap-4"
       preview={
         <>

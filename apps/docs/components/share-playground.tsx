@@ -1,9 +1,9 @@
 'use client';
 
 import { Share } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type NameMode = 'wordings' | 'text' | 'icon';
 type UrlOption = 'this page' | 'path';
@@ -44,11 +44,11 @@ type CodeOptions = {
 };
 
 export function SharePlayground() {
-  const [nameMode, setNameMode] = useState<NameMode>('wordings');
-  const [urlOption, setUrlOption] = useState<UrlOption>('this page');
-  const [hasText, setHasText] = useState(true);
-  const [isCopyOnly, setIsCopyOnly] = useState(false);
-  const [via, setVia] = useState('');
+  const [nameMode, setNameMode] = usePlaygroundState<NameMode>('share:nameMode', 'wordings');
+  const [urlOption, setUrlOption] = usePlaygroundState<UrlOption>('share:urlOption', 'this page');
+  const [hasText, setHasText] = usePlaygroundState('share:hasText', true);
+  const [isCopyOnly, setIsCopyOnly] = usePlaygroundState('share:isCopyOnly', false);
+  const [via, setVia] = usePlaygroundState('share:via', '');
 
   const options: CodeOptions = {
     nameMode,
@@ -74,6 +74,7 @@ export function SharePlayground() {
 
   return (
     <Playground
+      name="SharePlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>

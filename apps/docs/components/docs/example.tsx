@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 
+import { PreviewIframe } from '@/components/preview/preview-iframe';
+
 /**
- * A usage example: the live component on top, in the playground's preview stage, and its code
- * underneath. The demo must do exactly what the code shows. The heading stays above, outside.
+ * A usage example: the live component on top, in its own frame, and its code underneath. The
+ * demo must do exactly what the code shows. The heading stays above, outside. `demo` is the
+ * demo's export name, as in components/preview/previews.tsx.
  *
  *   ### Full options with show()
  *
- *   <Example title="Full options with show()" demo={<ToastFullOptionsDemo />}>
+ *   <Example title="Full options with show()" demo="ToastFullOptionsDemo">
  *
  *   ```ts
  *   toast.show({ … });
@@ -20,7 +23,7 @@ export function Example({
   children,
 }: {
   title: string;
-  demo: ReactNode;
+  demo: string;
   children: ReactNode;
 }) {
   return (
@@ -28,9 +31,8 @@ export function Example({
       aria-label={`${title}: live example and code`}
       className="example not-prose my-5 rounded-xl border border-fd-border"
     >
-      {/* demo-stage: the docs site is repainted, the components are not. See global.css. */}
-      <div className="demo-stage flex min-h-28 flex-wrap items-center justify-center gap-4 rounded-t-xl bg-fd-card p-6">
-        {demo}
+      <div className="demo-stage overflow-hidden rounded-t-xl bg-fd-card">
+        <PreviewIframe name={demo} title={`${title}: live example`} />
       </div>
       <div className="example-code border-t border-fd-border">{children}</div>
     </figure>
