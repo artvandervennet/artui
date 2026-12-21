@@ -57,7 +57,8 @@ export interface FieldProps<L extends string = string> {
 
 /**
  * React layer for `<artui-field>`. It renders the label, the hint and the
- * error message inside the host; the control is the child. A label is a
+ * error message inside the host, in that order above the control, which is
+ * the child. A label is a
  * compile-time requirement.
  *
  *   <Field label="Email" hint="We only use it for the receipt." error={errors.email} validate>
@@ -133,9 +134,9 @@ export function Field<L extends string>(props: FieldProps<L>): ReactElement {
         {hint}
       </p>
     ) : null,
-    typeof children === 'function' ? children(control) : children,
     <p id={errorId} className="artui-field-error" data-artui-error-message="">
       {errorText}
     </p>,
+    typeof children === 'function' ? children(control) : children,
   );
 }

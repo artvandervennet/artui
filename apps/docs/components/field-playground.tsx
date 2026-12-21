@@ -14,6 +14,9 @@ import {
 const MARKERS = ['required', 'optional', 'none'] as const;
 type Marker = (typeof MARKERS)[number];
 
+const VALUE_MISSING = 'Enter your email address.';
+const TYPE_MISMATCH = 'Enter an email address like name@example.com.';
+
 interface Settings {
   label: string;
   hint: string;
@@ -50,19 +53,17 @@ export function FieldPlayground() {
       preview={
         <form
           onSubmit={(event) => event.preventDefault()}
-          className="grid gap-4 justify-items-start"
+          className="grid w-full max-w-xs gap-4 justify-items-start"
         >
           <Field
+            className="justify-self-stretch"
             label={label}
             hint={hint || undefined}
             error={error || undefined}
             validate={validate}
             marker={marker}
             counter={counter}
-            messages={{
-              valueMissing: 'Enter your email address.',
-              typeMismatch: 'Enter an email address like name@example.com.',
-            }}
+            messages={{ valueMissing: VALUE_MISSING, typeMismatch: TYPE_MISMATCH }}
           >
             <input
               type="email"
@@ -136,11 +137,14 @@ function getInputAttributes(settings: Settings, isJsx: boolean): string {
     .join(' ');
 }
 
-function getLayerProps(settings: Settings): string[] {
+function getLayerProps(settings: Settings, isJsx: boolean): string[] {
   const props = [`label="${settings.label}"`];
   if (settings.hint) props.push(`hint="${settings.hint}"`);
   if (settings.error) props.push(`error="${settings.error}"`);
-  if (settings.validate) props.push('validate');
+  if (settings.validate) {
+    const messages = `{ valueMissing: '${VALUE_MISSING}', typeMismatch: '${TYPE_MISMATCH}' }`;
+    props.push('validate', isJsx ? `messages={${messages}}` : `:messages="${messages}"`);
+  }
   if (settings.marker !== 'required') props.push(`marker="${settings.marker}"`);
   if (settings.counter) props.push('counter');
   return props;
@@ -149,7 +153,7 @@ function getLayerProps(settings: Settings): string[] {
 function getReactCode(settings: Settings): string {
   return [
     '<Field',
-    ...getLayerProps(settings).map((prop) => `  ${prop}`),
+    ...getLayerProps(settings, true).map((prop) => `  ${prop}`),
     '>',
     `  <input ${getInputAttributes(settings, true)} />`,
     '</Field>',
@@ -164,7 +168,7 @@ function getVueCode(settings: Settings): string {
     '',
     '<template>',
     '  <Field',
-    ...getLayerProps(settings).map((prop) => `    ${prop}`),
+    ...getLayerProps(settings, false).map((prop) => `    ${prop}`),
     '  >',
     `    <input ${getInputAttributes(settings, false)}>`,
     '  </Field>',
@@ -176,7 +180,9 @@ function getVueCode(settings: Settings): string {
 function getMarkup(settings: Settings): string {
   const host = [
     'artui-field',
-    settings.validate ? 'validation' : '',
+    settings.validate
+      ? `validation value-missing-message="${VALUE_MISSING}" type-mismatch-message="${TYPE_MISMATCH}"`
+      : '',
     settings.error ? `error="${settings.error}"` : '',
     settings.marker !== 'required' ? `marker="${settings.marker}"` : '',
     settings.counter ? 'counter' : '',
@@ -187,8 +193,8 @@ function getMarkup(settings: Settings): string {
     `<${host}>`,
     `  <label for="email">${settings.label}</label>`,
     settings.hint ? `  <p data-artui-hint>${settings.hint}</p>` : '',
-    `  <input id="email" ${getInputAttributes(settings, false)}>`,
     '  <p data-artui-error-message></p>',
+    `  <input id="email" ${getInputAttributes(settings, false)}>`,
     '</artui-field>',
   ]
     .filter(Boolean)

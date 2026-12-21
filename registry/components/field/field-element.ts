@@ -10,6 +10,7 @@ import {
   WCAG_INFO_AND_RELATIONSHIPS,
   WCAG_LABEL_IN_NAME,
   WCAG_LABELS_OR_INSTRUCTIONS,
+  WCAG_MEANINGFUL_SEQUENCE,
   WCAG_NAME_ROLE_VALUE,
 } from '../../lib/wcag';
 
@@ -107,10 +108,12 @@ interface FieldParts {
  *   <artui-field validation>
  *     <label for="email">Email</label>
  *     <p data-artui-hint>We only use it for the receipt.</p>
- *     <input id="email" type="email" autocomplete="email" required>
  *     <p data-artui-error-message></p>
+ *     <input id="email" type="email" autocomplete="email" required>
  *   </artui-field>
  *
+ * The error message sits above the control, so it is read before the user
+ * types; the element adds an empty one there when the page has none.
  * All of it is page markup that works without script. The element fills in
  * missing ids and `for`, lists the hint (and the error while one shows) in
  * the control's `aria-describedby` after the ids already there, and keeps
@@ -158,7 +161,7 @@ export class ArtuiFieldElement extends ArtuiElement {
     if (!control || this.hasAttribute(HYDRATING_ATTRIBUTE)) return;
 
     if (label) linkLabel(label, control);
-    const errorMessage = this.#getErrorMessage() ?? this.#addErrorMessage();
+    const errorMessage = this.#getErrorMessage() ?? this.#addErrorMessage(label, hint, control);
     const hintId = hint ? ensureId(hint, 'artui-field-hint') : null;
     const errorId = ensureId(errorMessage, 'artui-field-error');
     const error = this.#syncErrorText(errorMessage, control);
@@ -177,7 +180,7 @@ export class ArtuiFieldElement extends ArtuiElement {
     if (this.hasAttribute(HYDRATING_ATTRIBUTE)) return null;
     const parts = this.#getParts();
     const control = parts.controls.length === 1 ? parts.controls[0] : undefined;
-    reportWarning(this, control ? getAutocompleteWarning(control) : null);
+    reportWarning(this, control ? (this.#getOrderWarning(control) ?? getAutocompleteWarning(control)) : null);
     return getMisuse(this, parts);
   }
 
@@ -204,6 +207,17 @@ export class ArtuiFieldElement extends ArtuiElement {
     };
   }
 
+  #getOrderWarning(control: Control): Problem | null {
+    const errorMessage = this.#getErrorMessage();
+    // A label that wraps the control leaves no place between them.
+    if (!errorMessage || !isAfter(errorMessage, control) || control.closest('label')?.parentElement === this) return null;
+    return {
+      wcag: WCAG_MEANINGFUL_SEQUENCE,
+      message:
+        'The error message comes after the control, so a screen reader reaches it only after leaving the field. Put it between the label (and hint) and the control.',
+    };
+  }
+
   #getControl(): Control | undefined {
     const { controls } = this.#getParts();
     return controls.length === 1 ? controls[0] : undefined;
@@ -213,9 +227,13 @@ export class ArtuiFieldElement extends ArtuiElement {
     return this.querySelector(ERROR_MESSAGE);
   }
 
-  #addErrorMessage(): HTMLElement {
+  // Above the control, as it is read: label, hint, error, then the control
+  // (and below a label that wraps the control).
+  #addErrorMessage(label: HTMLLabelElement | null, hint: HTMLElement | null, control: Control): HTMLElement {
     const errorMessage = createElement('p', { 'data-artui-error-message': '' });
-    this.append(errorMessage);
+    const controlChild = getChildHolding(this, control);
+    if (controlChild === label) (hint && isAfter(hint, label) ? hint : label).after(errorMessage);
+    else this.insertBefore(errorMessage, controlChild);
     return errorMessage;
   }
 
@@ -230,7 +248,7 @@ export class ArtuiFieldElement extends ArtuiElement {
     }
     this.#isAppAnnouncement = attributeError !== '';
     const error = attributeError || this.#getNativeError(control);
-    setText(errorMessage, error);
+    if (error !== (errorMessage.textContent ?? '')) keepInView(document.activeElement, () => setText(errorMessage, error));
     this.#writtenError = error;
     return error;
   }
@@ -387,6 +405,30 @@ function linkLabel(label: HTMLLabelElement, control: Control): void {
 
 function isNamedBy(control: Control, label: HTMLLabelElement): boolean {
   return label.id !== '' && (control.getAttribute('aria-labelledby') ?? '').split(/\s+/).includes(label.id);
+}
+
+// The error sits above the control, so everything below it moves when it
+// appears, changes or goes: keep the control the user is in on screen.
+function keepInView(element: Element | null, change: () => void): void {
+  const wasInView = element !== null && isInView(element);
+  change();
+  if (wasInView && element && !isInView(element)) element.scrollIntoView({ block: 'nearest' });
+}
+
+function isInView(element: Element): boolean {
+  const { top, bottom } = element.getBoundingClientRect();
+  return top >= 0 && bottom <= window.innerHeight;
+}
+
+/** The direct child of the field that is or contains the control. */
+function getChildHolding(host: HTMLElement, control: Control): Element {
+  let child: Element = control;
+  while (child.parentElement !== host && child.parentElement) child = child.parentElement;
+  return child;
+}
+
+function isAfter(element: Node, other: Node): boolean {
+  return (other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 function isInDatepicker(control: Control): boolean {

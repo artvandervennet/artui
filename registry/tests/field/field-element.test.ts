@@ -12,7 +12,7 @@ const INPUT = '<input id="email" name="email" type="email" autocomplete="email">
 const REQUIRED_INPUT = '<input id="email" name="email" type="email" autocomplete="email" required>';
 const ERROR_MESSAGE = '<p id="email-error" data-artui-error-message></p>';
 
-function field(inner = `${LABEL}${INPUT}${ERROR_MESSAGE}`, host = ''): string {
+function field(inner = `${LABEL}${ERROR_MESSAGE}${INPUT}`, host = ''): string {
   return `<artui-field ${host}>${inner}</artui-field>`;
 }
 
@@ -96,7 +96,7 @@ describe('<artui-field>', () => {
     });
 
     it('describes the control with the hint', async () => {
-      await mount(field(`${LABEL}${HINT}${INPUT}${ERROR_MESSAGE}`), 'artui-field');
+      await mount(field(`${LABEL}${HINT}${ERROR_MESSAGE}${INPUT}`), 'artui-field');
 
       expect(getInput()).toHaveAccessibleDescription('We only use it to send the receipt.');
     });
@@ -140,9 +140,33 @@ describe('<artui-field>', () => {
       expect(getErrorMessage(host)).toBeEmptyDOMElement();
     });
 
+    it('adds a missing error message between the hint and the control', async () => {
+      const host = await mount(field(`${LABEL}${HINT}${INPUT}`), 'artui-field');
+
+      expect([...host.children].map((child) => child.localName)).toEqual(['label', 'p', 'p', 'input']);
+    });
+
+    it('adds a missing error message before the wrapper that holds the control', async () => {
+      const host = await mount(field(`${LABEL}<div class="field-row">${INPUT}<button type="submit">Send</button></div>`), 'artui-field');
+
+      expect(host.querySelector('.field-row')?.previousElementSibling).toBe(getErrorMessage(host));
+    });
+
+    it('adds a missing error message after a label that wraps the control', async () => {
+      const host = await mount(field('<label>Email <input type="email" autocomplete="email"></label>'), 'artui-field');
+
+      expect(host.querySelector('label')?.nextElementSibling).toBe(getErrorMessage(host));
+    });
+
+    it('leaves an error message the author wrote where it is', async () => {
+      const host = await mount(field(`${LABEL}${INPUT}${ERROR_MESSAGE}`), 'artui-field');
+
+      expect(host.lastElementChild).toBe(getErrorMessage(host));
+    });
+
     it('finds a control inside a wrapper, next to a button', async () => {
       await mount(
-        field(`${LABEL}<div class="field-row">${INPUT}<button type="submit">Send</button></div>${ERROR_MESSAGE}`),
+        field(`${LABEL}${ERROR_MESSAGE}<div class="field-row">${INPUT}<button type="submit">Send</button></div>`),
         'artui-field',
       );
 
@@ -193,7 +217,7 @@ describe('<artui-field>', () => {
     });
 
     it('describes the control with the hint first, then the error', async () => {
-      await mount(field(`${LABEL}${HINT}${INPUT}${ERROR_MESSAGE}`, 'error="Taken."'), 'artui-field');
+      await mount(field(`${LABEL}${HINT}${ERROR_MESSAGE}${INPUT}`, 'error="Taken."'), 'artui-field');
 
       expect(getInput()).toHaveAttribute('aria-describedby', 'email-hint email-error');
     });
@@ -216,13 +240,13 @@ describe('<artui-field>', () => {
     });
 
     it('treats text the author wrote in the error message as the error', async () => {
-      await mount(field(`${LABEL}${INPUT}<p id="email-error" data-artui-error-message>Taken.</p>`), 'artui-field');
+      await mount(field(`${LABEL}<p id="email-error" data-artui-error-message>Taken.</p>${INPUT}`), 'artui-field');
 
       expect(getInput()).toHaveAttribute('aria-invalid', 'true');
     });
 
     it('marks the control valid again when the author empties the error message', async () => {
-      const host = await mount(field(`${LABEL}${INPUT}<p id="email-error" data-artui-error-message>Taken.</p>`), 'artui-field');
+      const host = await mount(field(`${LABEL}<p id="email-error" data-artui-error-message>Taken.</p>${INPUT}`), 'artui-field');
 
       getErrorMessage(host).textContent = '';
       await flush();
@@ -265,10 +289,38 @@ describe('<artui-field>', () => {
 
       expect(getErrorMessage(host)).not.toHaveAttribute('aria-live');
     });
+    // jsdom has no layout: the box of the control the user is in is given, as
+    // a browser would report it before and after the error appears above it.
+    function stubFocusedControl(boxes: ReadonlyArray<{ top: number; bottom: number }>): HTMLInputElement {
+      const other = document.getElementById('other') as HTMLInputElement;
+      const getBox = vi.spyOn(other, 'getBoundingClientRect');
+      for (const box of boxes) getBox.mockReturnValueOnce(DOMRect.fromRect({ y: box.top, height: box.bottom - box.top }));
+      other.scrollIntoView = vi.fn();
+      other.focus();
+      return other;
+    }
+
+    it('scrolls the control the user is in back into view when the error pushes it off screen', async () => {
+      const host = await mount(`${field()}<input id="other" name="query">`, 'artui-field');
+      const other = stubFocusedControl([{ top: 720, bottom: 760 }, { top: 750, bottom: 790 + window.innerHeight }]);
+
+      host.setAttribute('error', 'Taken.');
+
+      expect(other.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    });
+
+    it('does not scroll when the control the user is in stays in view', async () => {
+      const host = await mount(`${field()}<input id="other" name="query">`, 'artui-field');
+      const other = stubFocusedControl([{ top: 100, bottom: 140 }, { top: 130, bottom: 170 }]);
+
+      host.setAttribute('error', 'Taken.');
+
+      expect(other.scrollIntoView).not.toHaveBeenCalled();
+    });
   });
 
   describe('native validation with the validation attribute', () => {
-    const VALIDATED = field(`${LABEL}${REQUIRED_INPUT}${ERROR_MESSAGE}`, 'validation value-missing-message="Enter your email address." type-mismatch-message="Enter an email address like name@example.com."');
+    const VALIDATED = field(`${LABEL}${ERROR_MESSAGE}${REQUIRED_INPUT}`, 'validation value-missing-message="Enter your email address." type-mismatch-message="Enter an email address like name@example.com."');
 
     it('shows no error while the user types a first value', async () => {
       const host = await mount(VALIDATED, 'artui-field');
@@ -357,7 +409,7 @@ describe('<artui-field>', () => {
     });
 
     it('falls back to the browser message for a check without its own message', async () => {
-      const host = await mount(field(`${LABEL}${INPUT}${ERROR_MESSAGE}`, 'validation'), 'artui-field');
+      const host = await mount(field(`${LABEL}${ERROR_MESSAGE}${INPUT}`, 'validation'), 'artui-field');
       getInput().setCustomValidity('Use your work address.');
 
       await type(getInput(), 'name@example.com');
@@ -392,7 +444,7 @@ describe('<artui-field>', () => {
     });
 
     it('leaves the browser bubble alone without the validation attribute', async () => {
-      await mount(form(field(`${LABEL}${REQUIRED_INPUT}${ERROR_MESSAGE}`)), 'artui-field');
+      await mount(form(field(`${LABEL}${ERROR_MESSAGE}${REQUIRED_INPUT}`)), 'artui-field');
       const invalid = new Event('invalid', { cancelable: true });
 
       getInput().dispatchEvent(invalid);
@@ -580,7 +632,7 @@ describe('<artui-field>', () => {
 
   describe('development checks', () => {
     it('reports nothing for a correct field', async () => {
-      const host = await mount(field(`${LABEL}${HINT}${INPUT}${ERROR_MESSAGE}`), 'artui-field');
+      const host = await mount(field(`${LABEL}${HINT}${ERROR_MESSAGE}${INPUT}`), 'artui-field');
 
       expect(host).not.toHaveAttribute(ERROR);
     });
@@ -724,6 +776,24 @@ describe('<artui-field>', () => {
       expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('autocomplete="postal-code"'));
     });
 
+    it('warns about an error message written after the control', async () => {
+      await mount(field(`${LABEL}${INPUT}${ERROR_MESSAGE}`), 'artui-field');
+
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('[WCAG 1.3.2]'));
+    });
+
+    it('does not warn about an error message after a label that wraps the control', async () => {
+      await mount(field('<label>Search <input name="query"></label><p data-artui-error-message></p>'), 'artui-field');
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not warn about an error message written before the control', async () => {
+      await mount(field(), 'artui-field');
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
     it('does not warn about an input that is not personal data', async () => {
       await mount(field('<label for="q">Search</label><input id="q" name="query">'), 'artui-field');
 
@@ -733,7 +803,7 @@ describe('<artui-field>', () => {
 });
 
 function fieldFor(id: string, host: string): string {
-  return `<artui-field ${host}><label for="${id}">${id}</label><input id="${id}" name="${id}" required><p data-artui-error-message></p></artui-field>`;
+  return `<artui-field ${host}><label for="${id}">${id}</label><p data-artui-error-message></p><input id="${id}" name="${id}" required></artui-field>`;
 }
 
 /** Mounts with fake timers on: `mount` waits for a timer that would never run. */

@@ -59,6 +59,16 @@ describe('Field (React)', () => {
       expect(getHost().firstElementChild).toHaveTextContent('Email');
     });
 
+    it('renders the error message between the hint and the control', () => {
+      const html = renderToString(
+        <Field label="Email" hint="Hint" error="Taken.">
+          <input type="email" autoComplete="email" />
+        </Field>,
+      );
+
+      expect(html).toMatch(/<\/label><p[^>]*data-artui-hint[^>]*>Hint<\/p><p[^>]*data-artui-error-message[^>]*>Taken.<\/p><input /);
+    });
+
     it('names a control it did not render after the label', async () => {
       await renderField(
         <Field label="Email">

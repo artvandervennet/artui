@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Field",
   description:
-    "The <artui-field> custom element ties one <label>, an optional hint, one form control and an error message together. All four are page markup that works without script; the element fills in missing ids and for, lists the hint (and the error while one shows) in the control's aria-describedby, and keeps aria-invalid in step. Errors come from the app (the error attribute or prop, such as a server response) or, with validation on, from the control's own constraints: shown once the user leaves an edited field or submits, updated while they correct it and cleared as soon as it is valid, with a message per failed check. On a failed submit the first invalid control gets focus. A required field gets an asterisk that screen readers skip; marker=\"optional\" marks optional fields instead. With counter, a count against maxlength shows and is announced near the limit. It wraps a plain input, select or textarea, or an artui Password, Datepicker or Select. In React and Vue a missing or placeholder label is a compile error; in development the element reports a missing or extra control, a radio group, a missing or empty label, a placeholder used as the label, an aria-label that hides the label, double labels, id clashes and nested fields, and warns about personal-data inputs without autocomplete.",
+    "The <artui-field> custom element ties one <label>, an optional hint, an error message and one form control together, in that order: the error sits above the control, so it is seen and read before the user types. All four are page markup that works without script; the element fills in missing ids and for, lists the hint (and the error while one shows) in the control's aria-describedby, and keeps aria-invalid in step. Errors come from the app (the error attribute or prop, such as a server response) or, with validation on, from the control's own constraints: shown once the user leaves an edited field or submits, updated while they correct it and cleared as soon as it is valid, with a message per failed check. On a failed submit the first invalid control gets focus. A required field gets an asterisk that screen readers skip; marker=\"optional\" marks optional fields instead. With counter, a count against maxlength shows and is announced near the limit. It wraps a plain input, select or textarea, or an artui Password, Datepicker or Select. In React and Vue a missing or placeholder label is a compile error; in development the element reports a missing or extra control, a radio group, a missing or empty label, a placeholder used as the label, an aria-label that hides the label, double labels, id clashes and nested fields, and warns about personal-data inputs without autocomplete and an error message written after the control.",
   status: "beta",
   files: ["field-element.ts", "field.css"],
   frameworks: {
@@ -126,6 +126,11 @@ export const meta: ComponentMeta = {
         "The label is a real <label for>, and the hint and error are tied to the control through aria-describedby: the hint always, the error only while it shows, after ids already there. The element reports a missing or extra control, a radio or checkbox group (use <fieldset> and <legend>), a label for that points elsewhere, an id used twice and a field inside a field.",
     },
     {
+      wcag: "1.3.2",
+      description:
+        "Label, hint, error message and control follow in that order in the DOM and on screen, so the error is read before the control. The element adds a missing error message there, and warns in development about one written after the control.",
+    },
+    {
       wcag: "1.3.5",
       description: "In development the element warns about email, phone, name, address and postal-code inputs without autocomplete.",
     },
@@ -142,7 +147,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "3.3.1",
       description:
-        "Errors show as text next to the control and set aria-invalid=\"true\"; aria-invalid is \"false\" otherwise, so an untouched required field is not announced as invalid.",
+        "Errors show as text above the control and set aria-invalid=\"true\"; aria-invalid is \"false\" otherwise, so an untouched required field is not announced as invalid.",
     },
     {
       wcag: "3.3.2",
@@ -231,12 +236,12 @@ const errors = ref<Record<string, string>>({});
     {
       name: "Plain HTML",
       description:
-        "Write the parts yourself and import field-element.ts once in your bundle. The same markup works in Svelte and Angular templates. Mark the hint with data-artui-hint and the error with data-artui-error-message. Host attributes: validation, error, value-missing-message (and the other *-message attributes), marker, counter, counter-text, counter-message. Set the wording of the marks with --artui-field-required-mark, --artui-field-optional-text and --artui-field-error-label.",
+        "Write the parts yourself and import field-element.ts once in your bundle. The same markup works in Svelte and Angular templates. Write them in this order: label, hint, error message, control. Mark the hint with data-artui-hint and the error with data-artui-error-message. Host attributes: validation, error, value-missing-message (and the other *-message attributes), marker, counter, counter-text, counter-message. Set the wording of the marks with --artui-field-required-mark, --artui-field-optional-text and --artui-field-error-label.",
       code: `<artui-field validation value-missing-message="Enter your email address.">
   <label for="email">Email</label>
   <p data-artui-hint>We only use it to send the receipt.</p>
-  <input id="email" name="email" type="email" autocomplete="email" required>
   <p data-artui-error-message></p>
+  <input id="email" name="email" type="email" autocomplete="email" required>
 </artui-field>`,
     },
   ],

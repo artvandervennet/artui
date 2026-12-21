@@ -6,8 +6,12 @@ import { useState } from 'react';
 
 export function FieldUsageDemo() {
   return (
-    <form onSubmit={(event) => event.preventDefault()} className="grid gap-4 justify-items-start">
+    <form
+      onSubmit={(event) => event.preventDefault()}
+      className="grid w-full max-w-xs gap-4 justify-items-start"
+    >
       <Field
+        className="justify-self-stretch"
         label="Email"
         hint="We only use it to send the receipt."
         validate
@@ -36,8 +40,12 @@ export function FieldServerErrorDemo() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-4 justify-items-start">
-      <Field label="Email" id="server-error-email" error={error}>
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="grid w-full max-w-xs gap-4 justify-items-start"
+    >
+      <Field className="justify-self-stretch" label="Email" id="server-error-email" error={error}>
         <input type="email" name="email" autoComplete="email" onInput={() => setError(undefined)} />
       </Field>
       <button type="submit">Create account</button>
@@ -48,6 +56,7 @@ export function FieldServerErrorDemo() {
 export function FieldPasswordDemo() {
   return (
     <Field
+      className="w-full max-w-xs"
       label="New password"
       hint="At least 12 characters."
       validate
@@ -68,7 +77,13 @@ export function FieldPasswordDemo() {
 
 export function FieldCounterDemo() {
   return (
-    <Field label="Bio" hint="Shown on your profile." counter marker="optional">
+    <Field
+      className="w-full max-w-xs"
+      label="Bio"
+      hint="Shown on your profile."
+      counter
+      marker="optional"
+    >
       <textarea name="bio" rows={3} maxLength={160} />
     </Field>
   );
@@ -79,9 +94,10 @@ export function FieldTranslatedDemo() {
     <form
       onSubmit={(event) => event.preventDefault()}
       noValidate
-      className="grid gap-4 justify-items-start"
+      className="grid w-full max-w-xs gap-4 justify-items-start"
     >
       <Field
+        className="justify-self-stretch"
         label="Telefoon"
         marker="optional"
         optionalText="(optioneel)"
@@ -98,8 +114,13 @@ export function FieldTranslatedDemo() {
 
 export function FieldDisabledDemo() {
   return (
-    <Field label="Account number" hint="Set when the account was opened.">
-      <input name="account" defaultValue="BE68 5390 0754 7034" disabled />
-    </Field>
+    <div className="grid w-full max-w-xs gap-6">
+      <Field label="Account number" hint="Set when the account was opened.">
+        <input name="account" defaultValue="BE68 5390 0754 7034" disabled />
+      </Field>
+      <Field label="Customer number" hint="Quote it when you call us.">
+        <input name="customer" defaultValue="C-20481" readOnly />
+      </Field>
+    </div>
   );
 }

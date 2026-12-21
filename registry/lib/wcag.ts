@@ -2,6 +2,7 @@
 
 export const WCAG_NON_TEXT_CONTENT = '1.1.1';
 export const WCAG_INFO_AND_RELATIONSHIPS = '1.3.1';
+export const WCAG_MEANINGFUL_SEQUENCE = '1.3.2';
 export const WCAG_IDENTIFY_INPUT_PURPOSE = '1.3.5';
 export const WCAG_KEYBOARD = '2.1.1';
 export const WCAG_TIMING_ADJUSTABLE = '2.2.1';

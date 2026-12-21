@@ -13,7 +13,7 @@ import Field from '../../../components/field/vue/field.vue';
 import type { FieldControlAttributes } from '../../../components/field/vue/field.vue';
 
 describe('Field (Vue) on the server', () => {
-  it('renders the label, hint, control and error message into the server HTML', async () => {
+  it('renders the label, hint, error message and control, in that order, into the server HTML', async () => {
     const html = await renderToString(
       createSSRApp(() =>
         h(
@@ -31,8 +31,8 @@ describe('Field (Vue) on the server', () => {
       '<artui-field error="Taken." data-artui-hydrating>' +
         '<label id="v-0-label" for="email" class="artui-field-label">Email</label>' +
         '<p id="v-0-hint" class="artui-field-hint" data-artui-hint>For the receipt.</p>' +
-        '<!--[--><input type="email" autocomplete="email" id="email" aria-labelledby="v-0-label" aria-describedby="v-0-hint v-0-error" aria-invalid="true"><!--]-->' +
         '<p id="v-0-error" class="artui-field-error" data-artui-error-message>Taken.</p>' +
+        '<!--[--><input type="email" autocomplete="email" id="email" aria-labelledby="v-0-label" aria-describedby="v-0-hint v-0-error" aria-invalid="true"><!--]-->' +
         '</artui-field>',
     );
   });

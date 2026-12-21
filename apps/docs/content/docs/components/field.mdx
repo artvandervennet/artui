@@ -18,13 +18,13 @@ npx @artui/cli@latest add field
 
 <Only framework="html">
 
-Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, one control and an error message marked `data-artui-error-message` in `<artui-field>`. Without script it is a plain labelled field with the browser's own validation.
+Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order. Without script it is a plain labelled field with the browser's own validation.
 
 </Only>
 
 <Only framework="react">
 
-Give `Field` a `label` and the control as its child. The label, hint and error message render inside the field; the element ties them to the control.
+Give `Field` a `label` and the control as its child. The label, hint and error message render inside the field, in that order above the control; the element ties them to the control.
 
 </Only>
 
@@ -36,7 +36,7 @@ Import `Field` from `field.vue`, give it a `label` and put the control in the de
 
 <Only framework="svelte angular">
 
-Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, one control and an error message marked `data-artui-error-message` in `<artui-field>`.
+Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order.
 
 </Only>
 
@@ -53,8 +53,8 @@ Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework
   >
     <label for="email">Email</label>
     <p data-artui-hint>We only use it to send the receipt.</p>
-    <input id="email" name="email" type="email" autocomplete="email" required>
     <p data-artui-error-message></p>
+    <input id="email" name="email" type="email" autocomplete="email" required>
   </artui-field>
   <button type="submit">Send</button>
 </form>
@@ -122,8 +122,8 @@ const email = ref('');
   <artui-field validation value-missing-message="Enter your email address.">
     <label for="email">Email</label>
     <p data-artui-hint>We only use it to send the receipt.</p>
-    <input id="email" name="email" type="email" autocomplete="email" required bind:value={email}>
     <p data-artui-error-message></p>
+    <input id="email" name="email" type="email" autocomplete="email" required bind:value={email}>
   </artui-field>
   <button type="submit">Send</button>
 </form>
@@ -141,8 +141,8 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
       <artui-field validation value-missing-message="Enter your email address.">
         <label for="email">Email</label>
         <p data-artui-hint>We only use it to send the receipt.</p>
-        <input id="email" name="email" type="email" autocomplete="email" required>
         <p data-artui-error-message></p>
+        <input id="email" name="email" type="email" autocomplete="email" required>
       </artui-field>
       <button type="submit">Send</button>
     </form>
@@ -164,6 +164,8 @@ With validation on, the field follows "reward early, punish late":
 - While they correct it, the message follows the value, and it goes as soon as the value is valid.
 - Once fixed, a value that breaks again waits until they leave the field.
 
+The message sits between the label (and hint) and the control, so it is seen and read before the control, and a long message never hides under an autocomplete list or the on-screen keyboard. The control moves down when a message appears and back up when it goes; if that pushes the control the user is in off screen, the field scrolls it back into view.
+
 On a failed submit the first invalid control in the form gets focus, which reads its error; this works across every field in the form, and in a `novalidate` form too, where the field stops the submit while its control is invalid. A button with `formnovalidate` still submits.
 
 ## Examples
@@ -179,8 +181,8 @@ Set `error` after a failed request. It wins over a validation message, marks the
 ```html
 <artui-field error="This address already has an account.">
   <label for="email">Email</label>
-  <input id="email" name="email" type="email" autocomplete="email">
   <p data-artui-error-message></p>
+  <input id="email" name="email" type="email" autocomplete="email">
 </artui-field>
 ```
 
@@ -220,10 +222,10 @@ These components render their own name, so pass them the field's control props: 
 <artui-field validation too-short-message="Use at least 12 characters.">
   <label for="new-password">New password</label>
   <p data-artui-hint>At least 12 characters.</p>
+  <p data-artui-error-message></p>
   <artui-password>
     <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="12" required>
   </artui-password>
-  <p data-artui-error-message></p>
 </artui-field>
 ```
 </Only>
@@ -261,8 +263,8 @@ With `counter`, the field shows the count in its `counter` part and announces th
 <artui-field counter marker="optional">
   <label for="bio">Bio</label>
   <p data-artui-hint>Shown on your profile.</p>
-  <textarea id="bio" name="bio" rows="3" maxlength="160"></textarea>
   <p data-artui-error-message></p>
+  <textarea id="bio" name="bio" rows="3" maxlength="160"></textarea>
 </artui-field>
 ```
 </Only>
@@ -303,8 +305,8 @@ Every string can be set: the validation messages, the optional text, the mark re
 </style>
 <artui-field validation marker="optional" pattern-mismatch-message="Schrijf alleen cijfers, spaties en een + vooraan.">
   <label for="phone">Telefoon</label>
-  <input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 ]+">
   <p data-artui-error-message></p>
+  <input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 ]+">
 </artui-field>
 ```
 </Only>
@@ -344,16 +346,22 @@ Every string can be set: the validation messages, the optional text, the mark re
 
 ### Disabled and read-only
 
-The field follows its control: style it with `artui-field:has(:disabled)` and `artui-field:has([readonly])`. A `<fieldset disabled>` around it counts too.
+The field follows its control. A disabled control fades, while its label and hint stay readable; a read-only one is filled, so it doesn't look editable. Style the whole field with `artui-field:has(:disabled)` and `artui-field:has([readonly])`. A `<fieldset disabled>` around it counts too.
 
-<Example title="Disabled" demo={<FieldDisabledDemo />}>
+<Example title="Disabled and read-only" demo={<FieldDisabledDemo />}>
 
 ```html
 <artui-field>
   <label for="account">Account number</label>
   <p data-artui-hint>Set when the account was opened.</p>
-  <input id="account" name="account" value="BE68 5390 0754 7034" disabled>
   <p data-artui-error-message></p>
+  <input id="account" name="account" value="BE68 5390 0754 7034" disabled>
+</artui-field>
+<artui-field>
+  <label for="customer">Customer number</label>
+  <p data-artui-hint>Quote it when you call us.</p>
+  <p data-artui-error-message></p>
+  <input id="customer" name="customer" value="C-20481" readonly>
 </artui-field>
 ```
 
@@ -445,7 +453,7 @@ Attributes of `<artui-field>` and the parts it looks for. The label, hint and er
     {
       name: '[data-artui-error-message]',
       type: 'element',
-      description: 'Where errors show. Added at the end when missing. Text you write in it counts as an error from the app.',
+      description: 'Where errors show, between the hint and the control. Added there when missing. Text you write in it counts as an error from the app.',
     },
     { name: 'validation', type: 'boolean', description: 'Show the control\'s own validation messages. Not validate: frameworks would set the element\'s validate method instead.' },
     { name: 'error', type: 'string', description: 'An error from the app. Wins over a validation message.' },
@@ -476,8 +484,10 @@ Everything but the count is light DOM. State comes from the control, so it is re
 | `artui-field:has(:required)` | A required field. |
 | `artui-field:has(:disabled)`, `artui-field:has([readonly])` | A disabled or read-only field. |
 | `--artui-field-required-mark`, `--artui-field-optional-text`, `--artui-field-error-label` | The wording of the marks, as CSS strings. Defaults `"*"`, `"(optional)"`, `"Error:"`. |
-| `--artui-field-gap`, `--artui-field-label-weight`, `--artui-field-small-size`, `--artui-field-error-color` | Spacing, label weight, hint and error size, error colour. |
-| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` written directly in the field. Its edge is `--artui-control-border`; any rule of your own wins over these defaults. |
+| `--artui-field-gap` | The space between the label, hint and error message (4px). The control sits twice as far below them, so its focus ring clears the text. |
+| `--artui-field-label-weight`, `--artui-field-small-size`, `--artui-field-line-height` | Label weight, hint and error size, and the line height of the texts (1.5). |
+| `--artui-field-error-color` | The error message and the edge of an invalid control. Unset, it follows `--artui-color-error`. |
+| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` written directly in the field. Its edge is `--artui-control-border`, a read-only one is filled with `--artui-surface-2`, and any rule of your own wins over these defaults. A plain `<select>` draws its caret as a background image in `--artui-fg-muted`: recolour it with `background-color`, as the `background` shorthand removes the caret. |
 
 </PageTab>
 <PageTab label="Accessibility">
@@ -511,6 +521,7 @@ The field adds no keys; the control keeps its own. After a failed submit, focus 
 | `More than one element has id="…". …` | 1.3.1 | The label, hint, error or control shares its id. |
 | `It sits inside another <artui-field>. …` | 1.3.1 | Nested fields. |
 | `<artui-datepicker> checks and shows its own errors. …` | 3.3.1 | `validation` or `error` on a field around a datepicker. |
+| `The error message comes after the control, so a screen reader reaches it only after leaving the field. …` (a warning, no overlay) | 1.3.2 | An error message written after the control. |
 | `The control asks for personal data but has no autocomplete. …` (a warning, no overlay) | 1.3.5 | An email, phone, name, address or postal-code input without `autocomplete`. |
 
 </PageTab>

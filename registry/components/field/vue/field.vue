@@ -1,7 +1,8 @@
 <script lang="ts">
 /**
  * Vue layer for `<artui-field>`. It renders the label, the hint and the error
- * message inside the host; the control goes in the default slot. A label is
+ * message inside the host, in that order above the control, which goes in
+ * the default slot. A label is
  * a vue-tsc requirement. `class` and other attributes go to the host.
  *
  *   <Field label="Email" :error="errors.email" validate>
@@ -118,7 +119,7 @@ const ERROR_MARK = { 'data-artui-error-message': '' };
   <component :is="'artui-field'" v-bind="hostAttributes">
     <label :id="labelId" :for="controlId" class="artui-field-label">{{ props.label }}</label>
     <p v-if="props.hint" :id="hintId" class="artui-field-hint" v-bind="HINT_MARK">{{ props.hint }}</p>
-    <slot :control="control" />
     <p :id="errorId" class="artui-field-error" v-bind="ERROR_MARK">{{ errorText }}</p>
+    <slot :control="control" />
   </component>
 </template>
