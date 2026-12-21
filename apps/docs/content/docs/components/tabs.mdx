@@ -16,6 +16,8 @@ description: A tab list of buttons that shows one panel at a time; the other pan
 npx @artui/cli@latest add tabs
 ```
 
+Use Tabs to show one panel at a time, [Accordion](/docs/components/accordion) for sections under headings, a [button group](/docs/components/button#button-group) to filter one list. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
 <Only framework="html svelte angular">
 
 Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Write the tab list first, a `<div role="tablist">` with a name and one `<button>` per tab, then one panel per tab. A tab's `value` matches its panel's `data-value`. Mark the selected tab with `aria-selected="true"` and give every other panel `hidden="until-found"`, so the page looks the same before and after the script runs.
@@ -538,7 +540,7 @@ Links that open another page are navigation: use [Nav](/docs/components/nav) and
 ```
 </Dont>
 
-Each tab has its own panel. To filter one list, use [Toggle](/docs/components/toggle) buttons or a [Option group](/docs/components/option-group) above it.
+Each tab has its own panel. To filter one list, use [toggle buttons](/docs/components/button#toggle-button) or an [Option group](/docs/components/option-group) above it.
 
 <Dont title="Put a control inside a tab">
 ```html

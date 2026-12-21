@@ -40,10 +40,10 @@ import SkipLink from '../components/skip-link/vue/skip-link.vue';
 import Slider from '../components/slider/vue/slider.vue';
 import Switch from '../components/switch/vue/switch.vue';
 import Table from '../components/table/vue/table.vue';
+import TableColumnHeader from '../components/table/vue/table-column-header.vue';
+import TableSelectCell from '../components/table/vue/table-select-cell.vue';
 import Tabs from '../components/tabs/vue/tabs.vue';
-import Toggle from '../components/toggle/vue/toggle.vue';
 import Toaster from '../components/toast/vue/toaster.vue';
-import Toolbar from '../components/toolbar/vue/toolbar.vue';
 import Tooltip from '../components/tooltip/vue/tooltip.vue';
 import Tree from '../components/tree/vue/tree.vue';
 import TreeItem from '../components/tree/vue/tree-item.vue';
@@ -96,10 +96,10 @@ const open = ref(false);
   <Field label="Email" required><input type="email" autocomplete="email"></Field>
 
   <!-- @vue-expect-error FileUpload has no upload-url prop: it selects files, the app uploads them -->
-  <FileUpload label="Documents" upload-url="/upload" />
+  <FileUpload aria-labelledby="documents-label" upload-url="/upload" />
 
   <!-- @vue-expect-error FileUpload has no max-size-mb prop: max-size is in bytes -->
-  <FileUpload label="Documents" :max-size-mb="5" />
+  <FileUpload aria-labelledby="documents-label" :max-size-mb="5" />
 
   <!-- @vue-expect-error Image has no caption prop -->
   <Image src="/x.jpg" alt="Team photo from May 2026" caption="The team" />
@@ -111,10 +111,10 @@ const open = ref(false);
   <Nav aria-label="Main" sticky />
 
   <!-- @vue-expect-error NumberField has no precision prop: step sets the decimals -->
-  <NumberField label="Price" :step="0.01" :precision="2" />
+  <NumberField aria-labelledby="price-label" :step="0.01" :precision="2" />
 
   <!-- @vue-expect-error NumberField has no format prop: the locale writes the number -->
-  <NumberField label="Price" locale="nl-BE" format="0,00" />
+  <NumberField aria-labelledby="price-label" locale="nl-BE" format="0,00" />
 
   <!-- @vue-expect-error OptionGroup has no columns prop -->
   <OptionGroup legend="Toppings" multiple :columns="2" />
@@ -161,17 +161,21 @@ const open = ref(false);
   <!-- @vue-expect-error Table has no rows prop: write the rows as TableRow children -->
   <Table caption="Planets" :rows="[]" />
 
+  <!-- @vue-expect-error TableColumnHeader has no sort-direction prop: the sort of Table sets aria-sort -->
+  <TableColumnHeader sort-direction="ascending">Moons</TableColumnHeader>
+
+  <!-- @vue-expect-error TableSelectCell has no checked prop: the selected-rows of Table checks it -->
+  <TableSelectCell row-key="mars" :checked="true" />
+
   <!-- @vue-expect-error Tabs has no variant prop -->
   <Tabs default-value="profile" variant="pills" />
 
-  <!-- @vue-expect-error Toggle has no variant prop -->
-  <Toggle label="Like" variant="outline" />
+  <!-- @vue-expect-error a toggle Button has no variant prop -->
+  <Button :pressed="false" label="Like" variant="outline" />
 
   <!-- @vue-expect-error Toaster has no theme prop -->
   <Toaster theme="dark" />
 
-  <!-- @vue-expect-error Toolbar has no loop prop: the arrow keys always wrap at the ends -->
-  <Toolbar aria-label="Formatting" :loop="false" />
 
   <!-- @vue-expect-error Tooltip has no placement prop: it sits above the control and flips below -->
   <Tooltip kind="label" text="Bold" placement="bottom"><button type="button" /></Tooltip>

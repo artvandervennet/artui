@@ -16,6 +16,8 @@ description: A text field with a list of suggestions that filters as you type, l
 npx @artui/cli@latest add combobox
 ```
 
+Use Combobox when people type to find a choice, [Select](/docs/components/select) for a short fixed list. [How to choose](/docs/how-to/which-component#select-combobox-or-option-group).
+
 <Only framework="html">
 
 Import `combobox-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Inside `<artui-combobox>`, write a labelled `<input>` and after it a `<div role="listbox" popover="manual">` with a name and one `role="option"` per suggestion.
@@ -199,19 +201,6 @@ export class AddressForm {
 </FrameworkExamples>
 
 </Example>
-
-## Select or Combobox?
-
-Both let people pick one value from a list. Pick by what the person does and what the field accepts.
-
-| Use | When |
-| --- | --- |
-| [Select](/docs/components/select) | A fixed list of fewer than about 15 choices, every one allowed and nothing else. All choices show at once, no typing is needed, and phones open their own picker. |
-| Combobox | A list too long to scan, so people type to find a choice. Results your app looks up as the person types, such as people or addresses. A value that may be missing from the list, such as an email address to invite. |
-
-A combobox with a handful of fixed options and no free text should be a select. In development the element warns when a filtered list without `free-text` has fewer than six options.
-
-Switching between them is mostly a rename. Both take `aria-label` or `aria-labelledby` for the name, `Option` with a `value` and `Group` with a `label`, `onValueChange` with a string (Vue: `v-model`), and `artui-open-change` for the list. Select builds on a native `<select>` with `<option>` elements; a combobox needs a text input, so its options are `role="option"` elements in a `role="listbox"`, and its layers also take a visible `label`.
 
 ## Examples
 

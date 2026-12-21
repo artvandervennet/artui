@@ -20,8 +20,10 @@ import {
 } from '@/components/demos/breadcrumb-demos';
 import {
   ButtonDisabledDemo,
+  ButtonGroupDemo,
   ButtonIconDemo,
   ButtonPendingDemo,
+  ButtonToggleDemo,
   ButtonUsageDemo,
 } from '@/components/demos/button-demos';
 import {
@@ -151,9 +153,11 @@ import {
   SwitchUsageDemo,
 } from '@/components/demos/switch-demos';
 import {
-  TableRowHeadersDemo,
+  TableActionsDemo,
+  TableFilterDemo,
+  TableSelectionDemo,
+  TableServerDemo,
   TableSortableDemo,
-  TableSortRowsDemo,
   TableUsageDemo,
   TableWideDemo,
 } from '@/components/demos/table-demos';
@@ -168,19 +172,6 @@ import {
   ToastFullOptionsDemo,
   ToastUsageDemo,
 } from '@/components/demos/toast-demos';
-import {
-  ToggleGroupDemo,
-  ToggleGroupMultipleDemo,
-  ToggleLikeDemo,
-  TogglePendingDemo,
-  ToggleUsageDemo,
-} from '@/components/demos/toggle-demos';
-import {
-  ToolbarMenuDemo,
-  ToolbarTogglesDemo,
-  ToolbarUsageDemo,
-  ToolbarVerticalDemo,
-} from '@/components/demos/toolbar-demos';
 import {
   TooltipDescriptionDemo,
   TooltipToggleDemo,
@@ -230,8 +221,6 @@ import { SwitchPlayground } from '@/components/switch-playground';
 import { TablePlayground } from '@/components/table-playground';
 import { TabsPlayground } from '@/components/tabs-playground';
 import { ToastPlayground } from '@/components/toast-playground';
-import { TogglePlayground } from '@/components/toggle-playground';
-import { ToolbarPlayground } from '@/components/toolbar-playground';
 import { TooltipPlayground } from '@/components/tooltip-playground';
 import { TreePlayground } from '@/components/tree-playground';
 
@@ -249,9 +238,11 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     BreadcrumbSeparatorDemo,
     BreadcrumbUsageDemo,
     ButtonDisabledDemo,
+    ButtonGroupDemo,
     ButtonIconDemo,
     ButtonPendingDemo,
     ButtonPlayground,
+    ButtonToggleDemo,
     ButtonUsageDemo,
     PaginationButtonsDemo,
     PaginationPlayground,
@@ -298,9 +289,11 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     SwitchUsageDemo,
     SwitchPlayground,
     TablePlayground,
-    TableRowHeadersDemo,
+    TableActionsDemo,
+    TableFilterDemo,
+    TableSelectionDemo,
+    TableServerDemo,
     TableSortableDemo,
-    TableSortRowsDemo,
     TableUsageDemo,
     TableWideDemo,
     MeterPlayground,
@@ -331,17 +324,6 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     FileUploadPlayground,
     FileUploadTranslatedDemo,
     FileUploadUsageDemo,
-    ToggleGroupDemo,
-    ToggleGroupMultipleDemo,
-    ToggleLikeDemo,
-    TogglePendingDemo,
-    ToggleUsageDemo,
-    TogglePlayground,
-    ToolbarMenuDemo,
-    ToolbarTogglesDemo,
-    ToolbarUsageDemo,
-    ToolbarVerticalDemo,
-    ToolbarPlayground,
     ComboboxAsyncDemo,
     ComboboxFreeTextDemo,
     ComboboxGroupsDemo,

@@ -35,9 +35,9 @@ A pass over every component's default look, in light, dark and forced colours. C
 - An error has the field's "!" mark, read as "Error:" (`--artui-option-group-error-label`).
 - A card's radio lines up with the first line of its title, and hover no longer replaces a checked card's tint.
 
-**Toggle**: a pressed toggle has a 2px accent edge and stays visible in forced colours.
+**Toggle button**: a pressed toggle button has a 2px accent edge and stays visible in forced colours.
 
-**Accordion, tabs, dropdown-menu and toggle**: a disabled item that stays focusable dims its text, not its whole box, so its focus ring keeps full contrast.
+**Accordion, tabs, dropdown-menu and toggle buttons**: a disabled item that stays focusable dims its text, not its whole box, so its focus ring keeps full contrast.
 
 **Tabs**: the panel's space is a margin and its focus ring sits 4px out. A vertical panel starts level with the first tab. Arrow keys scroll a focused tab into view.
 

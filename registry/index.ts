@@ -8,9 +8,10 @@
 export { Image } from './components/image/react/image';
 export type { ImageProps } from './components/image/react/image';
 
-export { Button } from './components/button/react/button';
-export type { ButtonProps } from './components/button/react/button';
-export type { ArtuiButtonElement, ButtonText } from './components/button/button-element';
+export { Button, ButtonGroup } from './components/button/react/button';
+export type { ButtonGroupItemProps, ButtonGroupProps, ButtonProps } from './components/button/react/button';
+export type { ArtuiButtonElement, ButtonText, PressedChangeDetail } from './components/button/button-element';
+export type { ArtuiButtonGroupElement, ValueChangeDetail } from './components/button/button-group-element';
 
 export { Datepicker } from './components/datepicker/react/datepicker';
 export type { DatepickerProps } from './components/datepicker/react/datepicker';
@@ -93,14 +94,6 @@ export type { ArtuiOptionGroupElement, OptionGroupChangeDetail } from './compone
 export { Field } from './components/field/react/field';
 export type { FieldControlProps, FieldProps } from './components/field/react/field';
 
-export { Toggle, ToggleGroup, ToggleGroupItem } from './components/toggle/react/toggle';
-export type { ToggleProps, ToggleGroupProps, ToggleGroupItemProps } from './components/toggle/react/toggle';
-export type { ArtuiToggleElement, PressedChangeDetail } from './components/toggle/toggle-element';
-export type { ArtuiToggleGroupElement, ValueChangeDetail } from './components/toggle/toggle-group-element';
-
-export { Toolbar } from './components/toolbar/react/toolbar';
-export type { ToolbarGroupProps, ToolbarProps, ToolbarSeparatorProps } from './components/toolbar/react/toolbar';
-export type { ArtuiToolbarElement, ToolbarOrientation } from './components/toolbar/toolbar-element';
 
 export { Combobox } from './components/combobox/react/combobox';
 export type { ComboboxGroupProps, ComboboxInputType, ComboboxOptionProps, ComboboxProps, ResultsMessage } from './components/combobox/react/combobox';
@@ -111,8 +104,8 @@ export type { TabsListProps, TabsPanelProps, TabsProps, TabsTabProps } from './c
 export type { TabsActivation, TabsChangeDetail, TabsOrientation } from './components/tabs/tabs-element';
 
 export { Table } from './components/table/react/table';
-export type { SortPattern, TableCellProps, TableColumnHeaderProps, TableHeaderContent, TableProps, TableRowHeaderProps, TableRowProps, TableSectionProps } from './components/table/react/table';
-export type { ArtuiTableElement, SortDirection, TableSortChangeDetail } from './components/table/table-element';
+export type { SortPattern, TableCellProps, TableColumnHeaderProps, TableEmptyProps, TableHeaderContent, TableProps, TableRowHeaderProps, TableRowProps, TableSectionProps, TableSelectAllHeaderProps, TableSelectCellProps, TableSort } from './components/table/react/table';
+export type { ArtuiTableElement, SortDirection, TableSelectionChangeDetail, TableSortChangeDetail } from './components/table/table-element';
 
 export { Popover, PopoverTrigger } from './components/popover/react/popover';
 export type { PopoverProps, PopoverSemanticsProps, PopoverTriggerProps } from './components/popover/react/popover';

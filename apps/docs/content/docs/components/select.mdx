@@ -16,6 +16,8 @@ description: A native select; with multiple it becomes a chip field and listbox 
 npx @artui/cli@latest add select
 ```
 
+Use Select for a fixed list, [Combobox](/docs/components/combobox) when people type to find a choice, [Option group](/docs/components/option-group) for two to seven choices that should all show. [How to choose](/docs/how-to/which-component#select-combobox-or-option-group).
+
 <Only framework="html svelte angular">
 
 Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<select>` in `<artui-select>`. Name it with a `<label for>` inside the element, which then sits above the select, or with `aria-label` or `aria-labelledby`.

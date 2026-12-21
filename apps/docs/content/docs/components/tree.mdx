@@ -16,7 +16,9 @@ description: A nested list that becomes a tree view, one Tab stop with arrow key
 npx @artui/cli@latest add tree
 ```
 
-Use a tree for a hierarchy people work in: files and folders, a nested category picker, an outline. For site navigation and for showing content, see [Do and don't](#do-and-dont). This version has no lazy loading, drag and drop, editing or checkboxes.
+Use Tree for a hierarchy people work in, such as files and folders, [Nav](/docs/components/nav) for site links, [Accordion](/docs/components/accordion) to show and hide content. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
+This version has no lazy loading, drag and drop, editing or checkboxes.
 
 <Only framework="html svelte angular">
 
@@ -361,7 +363,7 @@ Text in a tree is read one item at a time, as names, not as content. To show and
 <li>report.pdf <button type="button">Delete</button></li>
 ```
 
-Arrow keys move between items and Tab leaves the tree, so the button cannot be reached. Put actions outside the tree, for example in a toolbar that acts on the selected item. In development the element reports it.
+Arrow keys move between items and Tab leaves the tree, so the button cannot be reached. Put actions outside the tree, for example in a row of buttons that acts on the selected item. In development the element reports it.
 </Dont>
 
 </PageTab>

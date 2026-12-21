@@ -16,6 +16,8 @@ description: One choice from a few options as radios, or several as checkboxes w
 npx @artui/cli@latest add option-group
 ```
 
+Use Option group for an answer the form sends, a [button group](/docs/components/button#button-group) for a choice that acts on the page at once, [Select](/docs/components/select) for more than seven choices. [How to choose](/docs/how-to/which-component#button-group-option-group-or-tabs).
+
 The group is a `<fieldset>` whose `<legend>` asks the question, with one native radio per answer, or one checkbox per answer with `multiple`. The browser already gives the arrow keys, form submission, `required` on radios and a page that works without script. The element adds the rest: the value and a change event on the host, the hint and descriptions tied to the inputs, visible errors that screen readers read with the group, a minimum and maximum for checkboxes, select-all, and development checks.
 
 <Only framework="html">

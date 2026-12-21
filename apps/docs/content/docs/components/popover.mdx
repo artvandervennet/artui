@@ -16,6 +16,8 @@ description: A panel that opens next to the button that opens it, built on the n
 npx @artui/cli@latest add popover
 ```
 
+Use Popover for content next to its button while the page stays usable, [Tooltip](/docs/components/tooltip) for a short hint on hover and focus, [Dialog](/docs/components/dialog) for a task that blocks the page, [Dropdown menu](/docs/components/dropdown-menu) for a list of actions. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
+
 <Only framework="html svelte angular">
 
 Import `popover-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Write a `<button type="button" popovertarget="panel-id">`, and put the panel, an element with `id` and `popover`, inside `<artui-popover>`. The button can sit anywhere on the page; for a panel of text, put `<artui-popover>` right after it.
@@ -112,21 +114,6 @@ export class Delivery {}
 </Example>
 
 The browser does most of the work: the button opens and closes the panel, Escape and a click elsewhere close it, and the panel draws on top of the page, all before any script runs. The element places the panel next to the button, keeps `aria-expanded` on the button in step, moves focus into a panel with controls, closes the panel when focus leaves it, and reports misuse in development.
-
-## Popover, DropdownMenu, Dialog or tooltip?
-
-Each of these opens something from a button. Pick by what the panel holds and what the user must do with it.
-
-| You need | Use | Why |
-| --- | --- | --- |
-| A list of actions or choices: Rename, Move, Delete | [DropdownMenu](/docs/components/dropdown-menu) | A menu has its own roles and keys: arrow keys move between items, typing jumps to one. Screen readers announce it as a menu. |
-| A task that must be finished or cancelled before anything else: confirm a delete, fill in a long form | [Dialog](/docs/components/dialog) | A modal dialog makes the rest of the page inert, so focus and screen readers stay in it until it closes. |
-| Extra details, a short note, a small form, a picker, a few related controls next to their button | Popover | The page stays usable. The panel closes on Escape, on a click elsewhere and when focus moves on. |
-| A short name or hint for one control, shown on hover or focus | [Tooltip](/docs/components/tooltip) | Plain text that names an icon button or adds to a name. It never opens on touch, so it must not carry anything the user needs. |
-
-Popover with `role="dialog"` is a non-modal dialog: it takes focus, has a close button, and the page behind it stays live. Use it for a small form that belongs to one button. When the task needs the user's full attention, or the form is longer than a few fields, use Dialog.
-
-A panel of menu items (`role="menu"`, `role="menuitem"`) inside a popover gets a development error that points to DropdownMenu: the menu roles promise arrow keys and typeahead that a popover does not give.
 
 A panel with `popover="hint"` gets a development error that points to Tooltip. For a longer explanation behind an "i" button, use a popover of text: it opens on press, also on touch screens, and focus stays on the button, so a screen reader reads on into it.
 

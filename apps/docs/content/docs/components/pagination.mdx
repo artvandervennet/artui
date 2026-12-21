@@ -16,6 +16,8 @@ description: Links to the pages of a long list, between Previous and Next arrows
 npx @artui/cli@latest add pagination
 ```
 
+Use Pagination for pages of one list, [Nav](/docs/components/nav) for links to the site's pages. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
 <Only framework="html">
 
 Import `pagination-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Write each page as a link named `aria-label="Page 4"`, mark the page shown with `aria-current="page"`, and put Previous before the list and Next after it. They stay empty: the CSS draws a chevron, and `aria-label` names them. On the first page an empty `<span aria-hidden="true">` holds Previous's place, and on the last Next's.

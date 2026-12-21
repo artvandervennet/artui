@@ -16,6 +16,8 @@ description: A menu that opens from a button, a right click or a menubar, with a
 npx @artui/cli@latest add dropdown-menu
 ```
 
+Use Dropdown menu for a list of actions, [Popover](/docs/components/popover) for other content next to a button, [Dialog](/docs/components/dialog) for a task that blocks the page. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
+
 <Only framework="html angular">
 
 Import `dropdown-menu-element.ts` once in your [entry file](/docs/how-to/framework-setup) and give every item a `click` listener.
@@ -309,7 +311,7 @@ Wrap what the user right-clicks in a context area, in place of the trigger butto
 
 ### Menubar
 
-For application menus such as File, Edit and View: `DropdownMenu.Bar` (Vue: `DropdownMenuBar`) joins the menus into one row that is a single Tab stop, with Left and Right between them. It needs a name. Use [Nav](/docs/components/nav) for site navigation. Without a layer, import `menubar-element.ts` as well and use `<artui-menubar>` in place of `<artui-menu>`.
+For application menus such as File, Edit and View: `DropdownMenu.Bar` (Vue: `DropdownMenuBar`) joins the menus into one row that is a single Tab stop, with Left and Right between them. It needs a name. Use [Nav](/docs/components/nav) for site navigation. [How to choose an opener](/docs/how-to/which-component#menu-button-context-menu-or-menubar). Without a layer, import `menubar-element.ts` as well and use `<artui-menubar>` in place of `<artui-menu>`.
 
 <Example title="Menubar" demo={<DropdownMenuBarDemo />}>
 

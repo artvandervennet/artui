@@ -7,7 +7,6 @@ import type { Separator } from 'fumadocs-core/page-tree';
 // drawn one step quieter than a section title.
 const COMPONENT_GROUPS = new Set([
   'Forms',
-  'Actions',
   'Overlays',
   'Navigation',
   'Content',

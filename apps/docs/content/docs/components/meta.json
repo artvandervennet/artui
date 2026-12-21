@@ -3,6 +3,7 @@
   "pages": [
     "---Forms---",
     "field",
+    "button",
     "combobox",
     "datepicker",
     "error-summary",
@@ -13,10 +14,6 @@
     "select",
     "slider",
     "switch",
-    "---Actions---",
-    "button",
-    "toggle",
-    "toolbar",
     "---Overlays---",
     "dialog",
     "dropdown-menu",

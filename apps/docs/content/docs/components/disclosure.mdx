@@ -16,6 +16,8 @@ description: One section that shows and hides, built on a native details element
 npx @artui/cli@latest add disclosure
 ```
 
+Use Disclosure for one section on its own, [Accordion](/docs/components/accordion) for a set of sections under headings. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
 <Only framework="html svelte angular">
 
 Import `disclosure-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a `<details>` with its `<summary>` inside `<artui-disclosure>`.
@@ -125,14 +127,6 @@ export class Filters {}
 </FrameworkExamples>
 
 </Example>
-
-## Disclosure or Accordion?
-
-Use Disclosure for one section that can stand anywhere: a "Show more" under a text, a filter panel above a list, extra options in a form. Use [Accordion](/docs/components/accordion) for a set of sections, each under its own heading, such as a FAQ, where screen reader users jump from item to item by heading.
-
-A row of disclosures with the same `name` is the browser's own exclusive accordion: opening one closes the others. That works, but it has no headings, and closing what the user just read moves the page under a screen magnifier. For a set of sections, Accordion is the better choice.
-
-A single section that belongs in the page outline takes `headingLevel`: the toggle then sits inside a real heading, as in Accordion.
 
 ## Examples
 
@@ -320,7 +314,7 @@ export class Filters {
 
 ### Exclusive group
 
-The same `name` on several disclosures lets one be open at a time. The browser does this itself; the element only follows. Read [Disclosure or Accordion?](#disclosure-or-accordion) first.
+The same `name` on several disclosures lets one be open at a time. The browser does this itself; the element only follows. The group has no headings, and closing what the user just read moves the page under a screen magnifier: for a set of sections, use [Accordion](/docs/components/accordion).
 
 <Example title="Exclusive group" demo={<DisclosureGroupDemo />}>
 <Reference summary="Show the full example">
