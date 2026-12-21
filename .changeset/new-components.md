@@ -2,12 +2,11 @@
 '@artui/registry': minor
 ---
 
-Add nine components, each as a custom element with React and Vue layers.
+Add eight components, each as a custom element with React and Vue layers.
 
 - `tabs` (`<artui-tabs>`): a tab list of buttons and one panel per tab. Arrow keys follow orientation and writing direction, hidden panels stay findable with find-in-page, and every panel shows without script.
 - `switch` (`<artui-switch>`): a native checkbox with `role="switch"`, optional on/off text and a pending state while a change saves.
-- `radio-group` (`<artui-radio-group>`): native radios in a fieldset, as a list or as clickable cards, with a required message and a server error.
-- `checkbox-group` (`<artui-checkbox-group>`): native checkboxes in a fieldset, with select all, a minimum and a maximum.
+- `option-group` (`<artui-option-group>`): native radios in a fieldset, or checkboxes with `multiple`, as a list or as clickable cards. One answer has a required message; several have select all, a minimum and a maximum. Both take a server error.
 - `combobox` (`<artui-combobox>`): a text field with a list of suggestions from children, a `<datalist>` or results the app loads while the user types.
 - `popover` (`<artui-popover>`): a panel anchored to the button that opens it, as plain content, a named group or a small non-modal dialog.
 - `field` (`<artui-field>`): ties a label, a hint and an error message to one control, shows errors after the user leaves the field or submits, and focuses the first invalid control.

@@ -197,65 +197,7 @@ toast.error('Sync failed.', { duration: 3000 });
 
 ## API
 
-### Toaster
-
-Attributes of `<artui-toaster>`. `ToastProvider` (React) and `Toaster` (Vue) take them as `position`, `maxVisible` and `defaultDuration` props, with `null` for `"none"`; `ToastProvider` also takes `children`.
-
-<PropsTable
-  rows={[
-    {
-      name: 'position',
-      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
-      default: 'top, inline end',
-      description: 'Where the stack sits.',
-    },
-    {
-      name: 'max-visible',
-      type: 'whole number, 1 or more',
-      default: 'no limit',
-      description: 'Most toasts shown at once; a new one over the limit dismisses the oldest.',
-    },
-    {
-      name: 'default-duration',
-      type: 'milliseconds | "none"',
-      default: '10000',
-      description: 'Auto-dismiss time for toasts without a duration; "none" keeps them until dismissed.',
-    },
-  ]}
-/>
-
-Style toasts through their parts and the `--artui-*` custom properties: see [Styling](#styling).
-
-### Toast
-
-<PropsTable
-  rows={[
-    { name: 'show', type: '(opts: ToastOptions) => ToastHandle', description: 'Show a toast with full options.' },
-    { name: 'success', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "success"; opts takes the other options.' },
-    { name: 'error', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "error"; opts takes the other options.' },
-    { name: 'warning', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "warning"; opts takes the other options.' },
-    { name: 'info', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "info"; opts takes the other options.' },
-    { name: 'useToast()', type: '() => ToastApi', description: 'React hook, not a method; returns this object and throws outside a ToastProvider.' },
-  ]}
-/>
-
-### ToastOptions
-
-<RegistryPropsTable component="Toast" sub="ToastOptions" />
-
-### ToastAction
-
-<RegistryPropsTable component="Toast" sub="ToastAction" />
-
-### ToastHandle
-
-<PropsTable
-  rows={[
-    { name: 'id', type: 'string', description: 'Identifier of this toast.' },
-    { name: 'dismiss', type: '() => void', description: 'Dismisses the toast.' },
-    { name: 'done', type: 'Promise<void>', description: 'Resolves when the toast has been removed, for any reason.' },
-  ]}
-/>
+<RegistryApi component="Toast" />
 
 ### Styling
 

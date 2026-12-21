@@ -1,5 +1,5 @@
 ---
-title: DropdownMenu
+title: Dropdown menu
 description: A button that opens a menu, with arrow keys, typeahead, submenus and focus return.
 ---
 
@@ -473,85 +473,7 @@ export class ShareMenu {
 
 ## API
 
-### DropdownMenu
-
-<RegistryPropsTable component="DropdownMenu" />
-
-### Trigger
-
-<RegistryPropsTable component="DropdownMenu" sub="Trigger" />
-
-### Content
-
-<RegistryPropsTable component="DropdownMenu" sub="Content" />
-
-### Item
-
-<RegistryPropsTable component="DropdownMenu" sub="Item" />
-
-### Separator
-
-<RegistryPropsTable component="DropdownMenu" sub="Separator" />
-
-### SubTrigger
-
-Goes in a `DropdownMenu.Sub` with its `SubContent`.
-
-<RegistryPropsTable component="DropdownMenu" sub="SubTrigger" />
-
-### SubContent
-
-<RegistryPropsTable component="DropdownMenu" sub="SubContent" />
-
-### DropdownMenu element
-
-Attributes of `<artui-menu>` and the markup inside it, which you write yourself in HTML, Svelte and Angular.
-
-<PropsTable
-  rows={[
-    {
-      name: 'open',
-      type: '"true" | "false"',
-      description: 'On the host; opens or closes the root menu when the value changes.',
-    },
-    {
-      name: 'commandfor',
-      type: 'string',
-      required: true,
-      description: 'On each trigger: the id of the popover it opens, inside the same <artui-menu>.',
-    },
-    {
-      name: 'command',
-      type: '"toggle-popover"',
-      required: true,
-      description: 'On every trigger, next to commandfor.',
-    },
-    {
-      name: 'popover',
-      type: 'boolean attribute',
-      required: true,
-      description: 'On each menu, with an id, right after the button that opens it.',
-    },
-    {
-      name: 'focusgroup',
-      type: '"menu nomemory"',
-      required: true,
-      description: 'On a <div> directly inside each popover; its direct <button> children are the items.',
-    },
-    {
-      name: 'aria-disabled',
-      type: '"true"',
-      description: 'On an item or submenu trigger; the element stops its click, as with disabled.',
-    },
-    {
-      name: 'aria-label / aria-labelledby',
-      type: 'string',
-      description: 'A trigger\'s name instead of its text; on a focusgroup <div>, the menu\'s name.',
-    },
-  ]}
-/>
-
-Do not write `role="menu"` or `role="menuitem"`: they stop focusgroup from inferring the roles.
+<RegistryApi component="DropdownMenu" />
 
 ### Events
 

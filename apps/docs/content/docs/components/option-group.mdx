@@ -1,0 +1,711 @@
+---
+title: Option group
+description: One choice from a few options as radios, or several as checkboxes with multiple, in a list or as cards, built on a fieldset of native inputs.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<OptionGroupPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add option-group
+```
+
+The group is a `<fieldset>` whose `<legend>` asks the question, with one native radio per answer, or one checkbox per answer with `multiple`. The browser already gives the arrow keys, form submission, `required` on radios and a page that works without script. The element adds the rest: the value and a change event on the host, the hint and descriptions tied to the inputs, visible errors that screen readers read with the group, a minimum and maximum for checkboxes, select-all, and development checks.
+
+<Only framework="html">
+
+Import `option-group-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup), and write the fieldset yourself: radios without `multiple`, checkboxes with it.
+
+</Only>
+
+<Only framework="react">
+
+`OptionGroup` renders the fieldset, the legend and the inputs. Pass `value` with `onValueChange`, or `defaultValue`: a string, or with `multiple` a `string[]`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `OptionGroup` from `option-group.vue` and `OptionGroupOption` from `option-group-option.vue`, and bind the value with `v-model`: a string, or with `multiple` a `string[]`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `option-group-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the fieldset yourself: radios without `multiple`, checkboxes with it.
+
+</Only>
+
+<Example title="Usage" demo={<OptionGroupUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="delivery.html"
+<artui-option-group>
+  <fieldset>
+    <legend>Delivery</legend>
+    <label><input type="radio" name="delivery" value="standard" checked> Standard</label>
+    <label><input type="radio" name="delivery" value="express"> Express</label>
+    <label><input type="radio" name="delivery" value="pickup"> Pick up in a shop</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx title="delivery.tsx"
+import { useState } from 'react';
+import { OptionGroup } from '@/components/ui/react/option-group';
+
+export function Delivery() {
+  const [delivery, setDelivery] = useState('standard');
+  return (
+    <OptionGroup legend="Delivery" value={delivery} onValueChange={setDelivery}>
+      <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+      <OptionGroup.Option value="express">Express</OptionGroup.Option>
+      <OptionGroup.Option value="pickup">Pick up in a shop</OptionGroup.Option>
+    </OptionGroup>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Delivery.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+import OptionGroup from '@/components/ui/vue/option-group.vue';
+import OptionGroupOption from '@/components/ui/vue/option-group-option.vue';
+
+const delivery = ref('standard');
+</script>
+
+<template>
+  <OptionGroup v-model="delivery" legend="Delivery">
+    <OptionGroupOption value="standard">Standard</OptionGroupOption>
+    <OptionGroupOption value="express">Express</OptionGroupOption>
+    <OptionGroupOption value="pickup">Pick up in a shop</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Several choices
+
+`multiple` makes the options checkboxes. The value is then a list of the checked values, in document order. `required` asks for at least one box: the browser blocks the submit and says "Select at least 1.", and the group shows the same message.
+
+<Example title="Several choices" demo={<OptionGroupMultipleDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<form method="post" action="/order">
+  <artui-option-group multiple required>
+    <fieldset>
+      <legend>Toppings</legend>
+      <p data-artui-hint>Choose one or more.</p>
+      <label><input type="checkbox" name="toppings" value="cheese"> Cheese</label>
+      <label>
+        <input type="checkbox" name="toppings" value="ham" aria-labelledby="ham-title">
+        <span id="ham-title">Ham</span>
+        <span data-artui-description>From the farm down the road</span>
+      </label>
+      <label><input type="checkbox" name="toppings" value="olives"> Olives</label>
+    </fieldset>
+  </artui-option-group>
+  <button type="submit">Order</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx title="order-form.tsx"
+import { OptionGroup } from '@/components/ui/react/option-group';
+
+export function OrderForm() {
+  return (
+    <form method="post" action="/order">
+      <OptionGroup legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
+        <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
+        <OptionGroup.Option value="ham" description="From the farm down the road">Ham</OptionGroup.Option>
+        <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
+      </OptionGroup>
+      <button type="submit">Order</button>
+    </form>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="OrderForm.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+import OptionGroup from '@/components/ui/vue/option-group.vue';
+import OptionGroupOption from '@/components/ui/vue/option-group-option.vue';
+
+const toppings = ref<string[]>([]);
+</script>
+
+<template>
+  <form method="post" action="/order">
+    <OptionGroup v-model="toppings" legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
+      <OptionGroupOption value="cheese">Cheese</OptionGroupOption>
+      <OptionGroupOption value="ham" description="From the farm down the road">Ham</OptionGroupOption>
+      <OptionGroupOption value="olives">Olives</OptionGroupOption>
+    </OptionGroup>
+    <button type="submit">Order</button>
+  </form>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="OrderForm.svelte"
+<script lang="ts">
+  let toppings = $state<string[]>([]);
+</script>
+
+<form method="post" action="/order">
+  <artui-option-group multiple required>
+    <fieldset>
+      <legend>Toppings</legend>
+      <p data-artui-hint>Choose one or more.</p>
+      <label><input type="checkbox" name="toppings" value="cheese" bind:group={toppings}> Cheese</label>
+      <label><input type="checkbox" name="toppings" value="ham" bind:group={toppings}> Ham</label>
+      <label><input type="checkbox" name="toppings" value="olives" bind:group={toppings}> Olives</label>
+    </fieldset>
+  </artui-option-group>
+  <button type="submit">Order</button>
+</form>
+```
+</Only>
+<Only framework="angular">
+```ts title="order-form.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-order-form',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <form method="post" action="/order">
+      <artui-option-group multiple required>
+        <fieldset>
+          <legend>Toppings</legend>
+          <p data-artui-hint>Choose one or more.</p>
+          <label><input type="checkbox" name="toppings" value="cheese"> Cheese</label>
+          <label><input type="checkbox" name="toppings" value="ham"> Ham</label>
+          <label><input type="checkbox" name="toppings" value="olives"> Olives</label>
+        </fieldset>
+      </artui-option-group>
+      <button type="submit">Order</button>
+    </form>
+  `,
+})
+export class OrderForm {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### At most a few
+
+With `multiple`, `max` needs a `hint` that says the limit before the user starts. The boxes stay enabled at the limit, so nothing changes under the user's hands: ticking one too many shows "Select no more than 2.", announces it, and keeps the form from submitting until one is unticked. `min` works the same way; its message shows once the form is sent or focus leaves the group after a change.
+
+<Example title="At most a few" demo={<OptionGroupLimitDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group multiple max="2">
+  <fieldset>
+    <legend>Toppings</legend>
+    <p data-artui-hint>Choose up to 2.</p>
+    <label><input type="checkbox" name="toppings" value="cheese" checked> Cheese</label>
+    <label><input type="checkbox" name="toppings" value="ham"> Ham</label>
+    <label><input type="checkbox" name="toppings" value="olives"> Olives</label>
+    <label><input type="checkbox" name="toppings" value="pineapple"> Pineapple</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+const [toppings, setToppings] = useState<string[]>(['cheese']);
+
+<OptionGroup legend="Toppings" multiple name="toppings" hint="Choose up to 2." max={2} value={toppings} onValueChange={setToppings}>
+  <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
+  <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+  <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
+  <OptionGroup.Option value="pineapple">Pineapple</OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="toppings" legend="Toppings" multiple name="toppings" hint="Choose up to 2." :max="2">
+    <OptionGroupOption value="cheese">Cheese</OptionGroupOption>
+    <OptionGroupOption value="ham">Ham</OptionGroupOption>
+    <OptionGroupOption value="olives">Olives</OptionGroupOption>
+    <OptionGroupOption value="pineapple">Pineapple</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Select all
+
+With `multiple`, the select-all checkbox is checked when every enabled box is, mixed when some are, and unchecked when none are; the mixed state is the native `indeterminate`, so screen readers say it themselves. Ticking it ticks every enabled box and leaves disabled ones alone. It is not submitted, and it stays hidden until the element runs.
+
+<Example title="Select all" demo={<OptionGroupSelectAllDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group multiple>
+  <fieldset>
+    <legend>Wishes to take over</legend>
+    <label data-artui-select-all><input type="checkbox"> Select all</label>
+    <label><input type="checkbox" name="wishes" value="socks" checked> Wool socks</label>
+    <label><input type="checkbox" name="wishes" value="teapot"> Teapot</label>
+    <label><input type="checkbox" name="wishes" value="book"> Cookbook</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup legend="Wishes to take over" multiple name="wishes" selectAll defaultValue={['socks']}>
+  <OptionGroup.Option value="socks">Wool socks</OptionGroup.Option>
+  <OptionGroup.Option value="teapot">Teapot</OptionGroup.Option>
+  <OptionGroup.Option value="book">Cookbook</OptionGroup.Option>
+  <OptionGroup.Option value="game" disabled description="Already on your list">Board game</OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="wishes" legend="Wishes to take over" multiple name="wishes" select-all>
+    <OptionGroupOption value="socks">Wool socks</OptionGroupOption>
+    <OptionGroupOption value="teapot">Teapot</OptionGroupOption>
+    <OptionGroupOption value="book">Cookbook</OptionGroupOption>
+    <OptionGroupOption value="game" disabled description="Already on your list">Board game</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Cards
+
+`variant="cards"` draws each option as a bordered card. The card is the input's `<label>`, so a press anywhere on it checks the input, with no script. A description sits under the title and is read as the input's description, not as part of its name. Cards work the same with `multiple`.
+
+<Example title="Cards" demo={<OptionGroupCardsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group variant="cards">
+  <fieldset>
+    <legend>Share how</legend>
+    <label>
+      <input type="radio" name="mode" value="copy" checked aria-labelledby="copy-title">
+      <span id="copy-title">Copy the list</span>
+      <span data-artui-description>They get their own copy and can change it.</span>
+    </label>
+    <label>
+      <input type="radio" name="mode" value="linked" aria-labelledby="linked-title">
+      <span id="linked-title">Share the list itself</span>
+      <span data-artui-description>They see every change you make.</span>
+    </label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup legend="Share how" variant="cards" defaultValue="copy">
+  <OptionGroup.Option value="copy" description="They get their own copy and can change it.">
+    Copy the list
+  </OptionGroup.Option>
+  <OptionGroup.Option value="linked" description="They see every change you make.">
+    Share the list itself
+  </OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="mode" legend="Share how" variant="cards">
+    <OptionGroupOption value="copy" description="They get their own copy and can change it.">Copy the list</OptionGroupOption>
+    <OptionGroupOption value="linked" description="They see every change you make.">Share the list itself</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### In a row
+
+`orientation="horizontal"` puts the options side by side and wraps them on a narrow screen. It only changes the layout: the keys work the same.
+
+<Example title="In a row" demo={<OptionGroupHorizontalDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group multiple orientation="horizontal">
+  <fieldset>
+    <legend>Days</legend>
+    <label><input type="checkbox" name="days" value="mon"> Monday</label>
+    <label><input type="checkbox" name="days" value="tue"> Tuesday</label>
+    <label><input type="checkbox" name="days" value="wed"> Wednesday</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup legend="Days" multiple name="days" orientation="horizontal">
+  <OptionGroup.Option value="mon">Monday</OptionGroup.Option>
+  <OptionGroup.Option value="tue">Tuesday</OptionGroup.Option>
+  <OptionGroup.Option value="wed">Wednesday</OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="days" legend="Days" multiple name="days" orientation="horizontal">
+    <OptionGroupOption value="mon">Monday</OptionGroupOption>
+    <OptionGroupOption value="tue">Tuesday</OptionGroupOption>
+    <OptionGroupOption value="wed">Wednesday</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Required
+
+Without `multiple`, `required` goes on the radios. The browser stops the form from submitting while nothing is chosen and moves focus to the first radio. The element then shows the message under the legend, marks the radios `aria-invalid="true"` and adds the message to the fieldset's `aria-describedby`, so the focused radio reads it. Word it after the question: "Choose how we deliver your order." says more than the default "Choose an option.".
+
+<Example title="Required" demo={<OptionGroupRequiredDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form>
+  <artui-option-group required-message="Choose how we deliver your order.">
+    <fieldset>
+      <legend>Delivery</legend>
+      <label><input type="radio" name="delivery" value="standard" required> Standard</label>
+      <label><input type="radio" name="delivery" value="express" required> Express</label>
+    </fieldset>
+  </artui-option-group>
+  <button>Send</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx
+<form>
+  <OptionGroup legend="Delivery" required requiredMessage="Choose how we deliver your order.">
+    <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+    <OptionGroup.Option value="express">Express</OptionGroup.Option>
+  </OptionGroup>
+  <button>Send</button>
+</form>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <form>
+    <OptionGroup v-model="delivery" legend="Delivery" required required-message="Choose how we deliver your order.">
+      <OptionGroupOption value="standard">Standard</OptionGroupOption>
+      <OptionGroupOption value="express">Express</OptionGroupOption>
+    </OptionGroup>
+    <button>Send</button>
+  </form>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### An error from the server
+
+`error` shows an error the page already knows, such as one from the server, in both modes. In HTML, write the text in the `data-artui-error-message` element; React and Vue render it into the server HTML. Either way it shows before any script runs. It does not block the form: remove it once the user has fixed the choice.
+
+<Example title="An error from the server" demo={<OptionGroupErrorDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group>
+  <fieldset>
+    <legend>Delivery</legend>
+    <p data-artui-error-message>Express is sold out today. Choose another option.</p>
+    <label><input type="radio" name="delivery" value="standard"> Standard</label>
+    <label><input type="radio" name="delivery" value="express" checked> Express</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup legend="Delivery" defaultValue="express" error="Express is sold out today. Choose another option.">
+  <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+  <OptionGroup.Option value="express">Express</OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="delivery" legend="Delivery" error="Express is sold out today. Choose another option.">
+    <OptionGroupOption value="standard">Standard</OptionGroupOption>
+    <OptionGroupOption value="express">Express</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### In another language
+
+Every string the user meets can be set: the messages (`{min}` and `{max}` are filled in) and the select-all name.
+
+<Example title="In another language" demo={<OptionGroupTranslatedDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group multiple min="2" min-message="Kies er minstens {min}." max-message="Kies er hoogstens {max}.">
+  <fieldset>
+    <legend>Beleg</legend>
+    <p data-artui-hint>Kies er minstens twee.</p>
+    <label data-artui-select-all><input type="checkbox"> Alles kiezen</label>
+    <label><input type="checkbox" name="beleg" value="kaas"> Kaas</label>
+    <label><input type="checkbox" name="beleg" value="ham"> Ham</label>
+    <label><input type="checkbox" name="beleg" value="olijven"> Olijven</label>
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup
+  legend="Beleg"
+  multiple
+  name="beleg"
+  hint="Kies er minstens twee."
+  min={2}
+  minMessage="Kies er minstens {min}."
+  selectAll
+  selectAllLabel="Alles kiezen"
+>
+  <OptionGroup.Option value="kaas">Kaas</OptionGroup.Option>
+  <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+  <OptionGroup.Option value="olijven">Olijven</OptionGroup.Option>
+</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup
+    v-model="beleg"
+    legend="Beleg"
+    multiple
+    name="beleg"
+    hint="Kies er minstens twee."
+    :min="2"
+    min-message="Kies er minstens {min}."
+    select-all
+    select-all-label="Alles kiezen"
+  >
+    <OptionGroupOption value="kaas">Kaas</OptionGroupOption>
+    <OptionGroupOption value="ham">Ham</OptionGroupOption>
+    <OptionGroupOption value="olijven">Olijven</OptionGroupOption>
+  </OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Keep radios to a handful">
+Two to seven options scan at a glance. For more, use a [select](/docs/components/select).
+</Do>
+
+<Do title="Say the limit before the user starts">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-option-group multiple max="3">
+  <fieldset>
+    <legend>Interests</legend>
+    <p data-artui-hint>Choose up to 3.</p>
+    …
+  </fieldset>
+</artui-option-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+<OptionGroup legend="Interests" multiple max={3} hint="Choose up to 3.">…</OptionGroup>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <OptionGroup v-model="interests" legend="Interests" multiple :max="3" hint="Choose up to 3.">…</OptionGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Do title="Write a single checkbox without a group">
+```html
+<input type="checkbox" id="terms" name="terms" required aria-describedby="terms-hint">
+<label for="terms">I accept the terms of use</label>
+<p id="terms-hint">Read the <a href="/terms">terms of use</a> first.</p>
+```
+One checkbox on its own, such as accepting the terms, needs no component: `required` blocks the submit with the browser's own message, and the `<label>` names it. For an error from the server, add its id to `aria-describedby` and set `aria-invalid="true"` until it is fixed.
+</Do>
+
+<Dont title="Put a link or a button inside an option">
+```html
+<label><input type="radio" name="d" value="pickup"> Pick up (<a href="/shops">see shops</a>)</label>
+```
+A press on the link also checks the input, and its text becomes part of the input's name. Put the link after the group. In development the element reports it.
+</Dont>
+
+<Dont title="Disable the other boxes at the limit">
+```html
+<label><input type="checkbox" name="interests" value="art" disabled> Art</label>
+```
+A disabled box drops out of the tab order and says nothing about why. The group keeps every box enabled and tells the user, in text and through a live region, that one too many is ticked.
+</Dont>
+
+<Dont title="Put required on one box of a group">
+```html
+<input type="checkbox" name="toppings" value="ham" required>
+```
+That box itself then has to be ticked. To ask for at least one choice, put `required` on the group. In development the element warns.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="OptionGroup" />
+
+The element also has a `value` property: the checked radio's value, or with `multiple` the checked values. Setting it checks those inputs and fires no event.
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-change` | The host, after the user checks a radio, or ticks or unticks a box or select-all (once). Not when the page sets `value`. Bubbles. | `{ value: string }`, or with `multiple` `{ value: string[] }` |
+| `change`, `input` | Each input, as usual; select-all fires them on every box it changes. | |
+
+### Styling
+
+Everything is light DOM, and every rule is wrapped in `:where()`, so any class wins.
+
+| Selector | What it is |
+| --- | --- |
+| `artui-option-group[multiple]`, `[variant="cards"]`, `[orientation="horizontal"]`, `[data-invalid]` | The host, by mode, look and state. |
+| `artui-option-group > fieldset`, `.artui-option-group-legend` | The group and its question. |
+| `.artui-option-group-option` | An option the layers render: the `<label>` around the input. `:has(:checked)`, `:has(:focus)`, `:has(:disabled)`. |
+| `.artui-option-group-label`, `.artui-option-group-description` | An option's title and description, as the layers render them. |
+| `.artui-option-group-hint`, `.artui-option-group-error` | The hint; the error and validation messages, hidden while empty. Classes the layers render; in HTML, style `[data-artui-hint]` and the message attributes. |
+| `[data-artui-select-all]` | The select-all option; its checkbox matches `:indeterminate` while mixed. |
+
+Tokens: `--artui-option-group-gap`, `--artui-option-group-option-gap`, `--artui-option-group-inline-gap`, `--artui-option-group-input-size`, `--artui-option-group-target-size`, `--artui-option-group-hint-size`, `--artui-option-group-hint-color` (falls back to `--artui-fg-muted`), `--artui-option-group-description-size`, `--artui-option-group-error-color`, `--artui-option-group-error-label` (what a screen reader says for the "!" mark, default `"Error:"`), `--artui-option-group-card-padding`, `--artui-option-group-card-border`, `--artui-option-group-card-radius`, `--artui-option-group-card-bg`, `--artui-option-group-card-hover-bg`, `--artui-option-group-card-checked-border`, `--artui-option-group-card-checked-bg`.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Radios: move into the group, onto the checked radio (or the first one). Checkboxes: move to the next box, select-all included' },
+    { keys: ['↓', '→'], action: 'Radios: check the next option' },
+    { keys: ['↑', '←'], action: 'Radios: check the previous option' },
+    { keys: ['Space'], action: 'Check the focused option; on select-all, tick or untick every enabled box' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="OptionGroup" />
+
+### Without JavaScript
+
+The inputs check, move with the arrow keys and submit with the form, and radios with `required` stop the submit with the browser's own message. An error rendered on the server shows too. The validation messages, `min` and `max`, and select-all need the script; select-all stays hidden until then.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <fieldset> directly inside <artui-option-group>, …` | 1.3.1 | No fieldset child. |
+| `A single checkbox needs no <artui-option-group multiple>: …` | 1.3.1 | One checkbox without a fieldset. |
+| `The group holds checkboxes: add multiple …` | 4.1.2 | Checkboxes without `multiple`. |
+| `The group has multiple but holds radios. …` | 4.1.2 | Radios with `multiple`. |
+| `min only works with multiple: …` | | `min`, `max`, `min-message`, `max-message`, a host `required` or select-all without `multiple`; `required-message` with it. |
+| `The <fieldset> needs a <legend> as its first child, …` | 1.3.1 | No legend and no `aria-labelledby`. |
+| `The <legend> says nothing. …` | 4.1.2 | An empty or placeholder legend. |
+| `The group has no radios. …` | 1.3.1 | No input of the mode's type. |
+| `The radio with value="drone" has no accessible name. …` | 4.1.2 | An input without a label. |
+| `… has interactive content (<a>) inside its <label>: …` | 4.1.2 | A link, button, field or `tabindex` inside a label. |
+| `The description of … is read as part of its name. …` | 1.3.1 | A `data-artui-description` inside the label of an input not named by `aria-labelledby`. |
+| `The radio "Pick up" has no value, …` | | No `value`. |
+| `Two radios have value="express", …` | 4.1.2 | Duplicate values. |
+| `Give every radio the same name attribute. …` | 2.1.1 | Radios without one shared `name`. |
+| `min="4" asks for more boxes than the 3 there are. …`, `max="1" is below min="2", …`, `min="two" is not a number of boxes. …` | | A `min` or `max` that cannot work. |
+| `A select-all checkbox would tick more boxes than max allows. …` | | Select-all next to `max`. |
+| `A group has one select-all checkbox. …`, `Put the select-all <input type="checkbox"> and its <label> inside the [data-artui-select-all] element.` | | More than one select-all, or one without its checkbox. |
+| `value="…" is not a JSON list of strings. …` | | With `multiple`, a host `value` that does not parse. |
+| `The group has an error but nowhere to show it. …` | 3.3.1 | `error` without a `data-artui-error-message` element. |
+| `A group with one radio cannot be unchecked again. …` (warning) | 4.1.2 | One radio. |
+| `8 options take a lot of room to scan. …` (warning) | | More than seven radios. |
+| `The checkbox "Ham" has required, …` (warning) | | `required` on one box of a group. |
+| `The select-all checkbox has a name, …` (warning) | | Select-all with a `name`. |
+| `Say how many to choose before the user starts: …` (warning) | 3.3.2 | `max`, or `min` above 1, without a hint. |
+
+</PageTab>
+</PageTabs>

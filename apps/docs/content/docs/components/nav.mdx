@@ -243,45 +243,7 @@ A menu takes the links out of the Tab order and promises arrow keys. Site naviga
 
 ## API
 
-### Nav element
-
-Attributes of `<artui-nav>` and the parts it looks for in the one `<nav>` it holds as its direct child.
-
-<PropsTable
-  rows={[
-    {
-      name: 'spy',
-      type: 'boolean attribute',
-      description: 'Marks the link to the section in view with aria-current="location".',
-    },
-    {
-      name: '<nav aria-label | aria-labelledby>',
-      type: 'element',
-      required: true,
-      description: 'The landmark; needs a name that is not "Navigation".',
-    },
-    {
-      name: 'toggle',
-      type: '<button type="button" commandfor command="--toggle">',
-      description: 'Inside the <nav>, right before the links; commandfor is their id.',
-    },
-    {
-      name: 'data-fold',
-      type: 'boolean attribute',
-      description: 'On an action among the links: at the row end when wide, the last line when folded; a press closes the menu. Focus goes to the toggle, or, when the action opens a dialog or popover, to the toggle once that closes.',
-    },
-    {
-      name: 'data-folded',
-      type: 'state, on the host',
-      description: 'Written while the toggle is displayed.',
-    },
-    {
-      name: 'data-open',
-      type: 'state, on the host',
-      description: 'Written while the folded menu is open.',
-    },
-  ]}
-/>
+<RegistryApi component="Nav" />
 
 ### Events
 
@@ -305,30 +267,6 @@ Restyle from outside with these hooks; the selectors in `nav.css` hold only elem
 | `a[aria-current="page"]`, `a[aria-current="location"]` | The current page, or with `spy` the section in view. |
 | `[data-fold]` | An action that folds into the menu. |
 | `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is the space the scrolling row leaves for a focus ring drawn outside a control in it: the ring's width plus its offset. |
-
-### Nav
-
-Vue: kebab-case props, `@open-change` and `@current-change` for the callbacks, slots for `children`, `class` for `className`.
-
-<RegistryPropsTable component="Nav" />
-
-### Nav.Toggle
-
-Renders a `<button>` and sets `type`, `commandfor`, `command`, `aria-controls` and `aria-expanded` itself; do not pass them. Vue: `NavToggle`, its slot is the text.
-
-<RegistryPropsTable component="Nav" sub="Toggle" />
-
-### Nav.Links
-
-Renders the `<ul>` the toggle opens. Vue: `NavLinks`.
-
-<RegistryPropsTable component="Nav" sub="Links" />
-
-### Nav.Item
-
-Renders an `<li>`. Vue: `NavItem`.
-
-<RegistryPropsTable component="Nav" sub="Item" />
 
 </PageTab>
 <PageTab label="Accessibility">

@@ -13,68 +13,69 @@ export const meta: ComponentMeta = {
   registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/dom-types.ts", "lib/light-dismiss.ts", "lib/wcag.ts"],
   props: [
     {
-      name: "title",
-      type: "AccessibleText",
-      required: false,
-      description:
-        "Visible heading; exactly one of title or aria-labelledby.",
-    },
-    {
-      name: "aria-labelledby",
-      type: "string",
-      required: false,
-      description:
-        "Id of the element that names the dialog.",
-    },
-    {
       name: "open",
       type: "boolean",
       required: true,
-      description:
-        "Whether the dialog is open; a change calls showModal() or close().",
+      description: "Whether the dialog is open; a change calls showModal() or close().",
     },
     {
       name: "onClose",
       type: "() => void",
       required: true,
-      description:
-        "Runs after any close; set open to false here.",
+      description: "Runs after any close; set open to false here.",
     },
     {
       name: "children",
       type: "ReactNode",
       required: true,
-      description:
-        "Body; needs a control besides the close button.",
+      description: "The body; needs a control besides the close button.",
+    },
+    {
+      name: "title",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      description: "Visible heading that names the dialog.",
+    },
+    {
+      name: "aria-labelledby",
+      type: "string",
+      required: false,
+      oneOf: "name",
+      description: "Id of the element that names the dialog.",
     },
     {
       name: "description",
       type: "AccessibleText",
       required: false,
-      description:
-        "Text that the dialog's aria-describedby points at.",
+      description: "Text under the title, read when the dialog opens.",
     },
     {
       name: "initialFocusRef",
       type: "RefObject<HTMLElement | null>",
       required: false,
-      description:
-        "Element to focus on open, through autofocus; React only (Vue: write autofocus).",
+      description: "Element to focus on open; else the first control.",
+      only: "react",
     },
     {
       name: "returnFocusRef",
       type: "RefObject<HTMLElement | null>",
       required: false,
-      description:
-        "Element to focus after close (Vue: the element itself, such as a trigger's $el).",
+      description: "Element to focus after close; else the element that opened it.",
+      vueType: "HTMLElement | null",
     },
     {
       name: "closeOnBackdropClick",
       type: "boolean",
       required: false,
       defaultValue: "true",
-      description:
-        "Whether a backdrop press closes it; Escape always does.",
+      description: "Whether a backdrop press closes it; Escape always does.",
+    },
+    {
+      name: "id",
+      type: "string",
+      required: false,
+      description: "Id of the <dialog>; pass it to DialogTrigger's controls.",
     },
     {
       name: "className",
@@ -83,18 +84,10 @@ export const meta: ComponentMeta = {
       description: "Class on the <dialog>.",
     },
     {
-      name: "id",
-      type: "string",
-      required: false,
-      description:
-        "Id of the <dialog>; pass it to DialogTrigger's controls.",
-    },
-    {
       name: "DialogTrigger.controls",
       type: "string",
       required: true,
-      description:
-        "Id of the Dialog it opens; written as commandfor and aria-controls.",
+      description: "Id of the dialog it opens.",
     },
     {
       name: "DialogTrigger.open",
@@ -106,22 +99,81 @@ export const meta: ComponentMeta = {
       name: "DialogTrigger.children",
       type: "AccessibleText",
       required: false,
-      description:
-        "Button text; exactly one of children, aria-label or aria-labelledby.",
+      oneOf: "name",
+      description: "Button text.",
     },
     {
       name: "DialogTrigger.aria-label",
       type: "AccessibleText",
       required: false,
-      description: "Name without visible text; excludes children and aria-labelledby.",
+      oneOf: "name",
+      description: "Name without visible text.",
     },
     {
       name: "DialogTrigger.aria-labelledby",
       type: "string",
       required: false,
-      description: "Id of the element that names it; excludes children and aria-label.",
+      oneOf: "name",
+      description: "Id of the element that names the button.",
     },
   ],
+  parts: [
+    { key: "Dialog", react: "Dialog", vue: "Dialog" },
+    {
+      key: "DialogTrigger",
+      react: "DialogTrigger",
+      vue: "DialogTrigger",
+      in: ["anywhere"],
+      description: "A <button> that opens the dialog. It sets type, command, commandfor and the aria-* state itself; other button attributes pass through.",
+    },
+  ],
+  element: {
+    tag: "artui-dialog",
+    attributes: [
+      {
+        name: "open",
+        type: "boolean",
+        required: false,
+        description: "Opens the dialog, even open=\"false\"; remove it on close.",
+      },
+      {
+        name: "close-on-backdrop",
+        type: "\"false\"",
+        required: false,
+        description: "\"false\" keeps the dialog open on a backdrop press.",
+      },
+    ],
+    markup: [
+      {
+        element: "<dialog>",
+        placement: "direct child",
+        required: true,
+        needs: ["id"],
+        needsOneOf: ["a heading", "aria-labelledby"],
+        description: "The dialog; the first <h1> to <h6> or role=\"heading\" names it.",
+      },
+      {
+        element: "<button command=\"close\">",
+        placement: "in <dialog>",
+        required: true,
+        needs: ["commandfor"],
+        description: "The close button, pointing at the dialog's id; a <form method=\"dialog\"> button also counts.",
+      },
+      {
+        element: "[data-artui-description]",
+        placement: "in <dialog>",
+        required: false,
+        description: "The description, for aria-describedby.",
+      },
+      {
+        element: "<button command=\"show-modal\">",
+        placement: "anywhere",
+        required: false,
+        needs: ["commandfor"],
+        description: "A trigger; gets aria-haspopup and aria-expanded, and focus returns to it.",
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: "1.3.1",

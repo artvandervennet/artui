@@ -293,48 +293,7 @@ await share.value?.share();
 
 ## API
 
-### Share
-
-`onClick` gets the native click and runs before the element acts, so `preventDefault()` in it stops the press; `aria-disabled="true"` on the button does too.
-
-Vue: kebab-case props, `@share` for `onShare`, the `share-icon`, `copy-icon` and `copied-icon` slots for `wordingIcons`, the default slot for `children`, the `icon` slot for `icon`, `class` for `className`; the component exposes `share()` and `copy()`. Other attributes go to the `<button>`.
-
-<RegistryPropsTable component="Share" />
-
-### Share element
-
-Attributes of `<artui-share>` and what it looks for inside.
-
-<PropsTable
-  rows={[
-    {
-      name: '<button>',
-      type: 'element',
-      required: true,
-      description: 'The first button inside, at any depth, is the share button. aria-disabled="true" stops it.',
-    },
-    {
-      name: 'url',
-      type: 'string',
-      description: 'http(s) address or path to share. Empty or absent: the canonical URL, else this page.',
-    },
-    { name: 'text', type: 'string', description: 'Words that go with the link; the link follows on a line of its own.' },
-    { name: 'share-title', type: 'string', description: 'Subject for the apps that have one, such as mail.' },
-    { name: 'copy-only', type: 'boolean attribute', description: 'Always copy; copy-only="false" turns it off.' },
-    { name: 'copied-label', type: 'string', description: 'Status message after copying. Default "Link copied".' },
-    { name: 'manual-label', type: 'string', description: 'Label of the field to copy by hand. Default "Copy this link".' },
-    {
-      name: 'data-artui-wording',
-      type: '"share" | "copy" | "copied"',
-      description: 'On elements in the button: its words for that state. Needs a "copy" one.',
-    },
-    {
-      name: 'data-state',
-      type: '"share" | "copy" | "copied" | "manual"',
-      description: 'Set by the element on the host. Style on it.',
-    },
-  ]}
-/>
+<RegistryApi component="Share" />
 
 ### Methods
 

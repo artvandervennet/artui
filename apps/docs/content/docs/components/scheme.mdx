@@ -399,75 +399,7 @@ Every switch on the page fires `artui-scheme-change` when the scheme changes, wh
 
 ## API
 
-### Scheme
-
-Vue: kebab-case props, `@scheme-change` for `onSchemeChange`, `class` for `className`.
-
-<RegistryPropsTable component="Scheme" />
-
-### Scheme.Choice
-
-Vue: `SchemeChoice` from `scheme-choice.vue`. It takes the props above except `buttonLabel`, plus:
-
-<RegistryPropsTable component="Scheme" sub="Scheme.Choice" />
-
-### Scheme element
-
-Attributes of `<artui-scheme>` and the markup it looks for inside.
-
-<PropsTable
-  rows={[
-    {
-      name: 'remember',
-      type: 'boolean attribute',
-      description: 'Save the choice in localStorage, apply a saved one on load and follow other tabs.',
-    },
-    {
-      name: 'storage-key',
-      type: 'string',
-      default: '"artui-scheme"',
-      description: 'localStorage key.',
-    },
-    {
-      name: 'attribute',
-      type: 'string',
-      default: '"data-scheme"',
-      description: 'Attribute on <html> that holds the scheme.',
-    },
-    {
-      name: 'button-label',
-      type: 'string',
-      default: '"Colour scheme: {scheme}. Switch to {next}."',
-      description: "The button's name. {scheme} is required.",
-    },
-    {
-      name: 'auto-label, light-label, dark-label',
-      type: 'string',
-      default: '"System", "Light", "Dark"',
-      description: 'Scheme names in the button name.',
-    },
-    {
-      name: 'data-scheme',
-      type: '"auto" | "light" | "dark"',
-      description: 'Set by the element on the host: the current scheme, for styling.',
-    },
-    {
-      name: '<button type="button">',
-      type: 'element',
-      description: 'The cycle shape. The element sets its aria-label.',
-    },
-    {
-      name: 'data-artui-when',
-      type: '"auto" | "light" | "dark"',
-      description: 'On an element inside the button: shown only while that scheme is on.',
-    },
-    {
-      name: '<fieldset>',
-      type: 'element',
-      description: 'The choice shape: a <legend> and three radios with one name and the values auto, light and dark.',
-    },
-  ]}
-/>
+<RegistryApi component="Scheme" />
 
 The element also has a `scheme` property: read it for the current scheme, set it to switch (and save, with `remember`).
 

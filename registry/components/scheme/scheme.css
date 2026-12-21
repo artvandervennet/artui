@@ -3,7 +3,7 @@
   /* Between the choices: wider than the gap between a radio and its own
      label, so each radio reads as part of the label after it. */
   --artui-scheme-choice-gap: 1.25em;
-  /* The same size as a radio-group radio. */
+  /* The same size as an option-group radio. */
   --artui-scheme-radio-size: 1.15em;
   --artui-scheme-padding-inline: 0.75em;
   --artui-scheme-indicator-size: 1em;

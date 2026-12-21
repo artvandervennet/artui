@@ -438,63 +438,7 @@ The element places the panel with CSS anchor positioning. Where the browser lack
 
 ## API
 
-### Popover
-
-Vue: kebab-case props, `v-model:open` for `open` and `onOpenChange`, slots for `children`, `class` for `className`.
-
-<RegistryPropsTable component="Popover" />
-
-### PopoverTrigger
-
-Renders a `<button commandfor command="toggle-popover">` and sets `type`, `commandfor`, `command` and `aria-controls` itself. The element adds `aria-expanded`, and `aria-haspopup="dialog"` when the panel is a dialog. Do not pass any of them.
-
-<RegistryPropsTable component="Popover" sub="PopoverTrigger" />
-
-### Popover element
-
-Attributes of `<artui-popover>`, the panel it holds as its direct child, and the buttons that open it.
-
-<PropsTable
-  rows={[
-    {
-      name: 'open',
-      type: '"true" | "false"',
-      description: 'Opens or closes the panel when it changes. Left out, the popover owns its state.',
-    },
-    {
-      name: 'placement',
-      type: '"bottom-start" | "bottom" | "bottom-end" | "top-start" | "top" | "top-end" | "start" | "end"',
-      description: 'Side of the trigger the panel opens on. Defaults to "bottom-start".',
-    },
-    {
-      name: 'offset',
-      type: 'number',
-      description: 'Gap to the trigger in CSS pixels. Defaults to 4.',
-    },
-    {
-      name: 'panel',
-      type: '<div popover> or <dialog popover>',
-      required: true,
-      description: 'Needs an id. popover="auto" (the default) closes on Escape and a click elsewhere; popover="manual" needs a close button.',
-    },
-    {
-      name: 'panel role',
-      type: '"group" | "dialog"',
-      description: 'Left out: content. group or dialog: needs aria-label or aria-labelledby. A <dialog> is a dialog.',
-    },
-    {
-      name: 'trigger',
-      type: '<button popovertarget> or <button commandfor command="toggle-popover">',
-      required: true,
-      description: 'Anywhere on the page; several may open one panel. Gets aria-expanded, and aria-haspopup="dialog" for a dialog.',
-    },
-    {
-      name: 'close button',
-      type: '<button commandfor command="hide-popover">',
-      description: 'Inside the panel. Every dialog should have one.',
-    },
-  ]}
-/>
+<RegistryApi component="Popover" />
 
 ### Events
 

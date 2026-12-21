@@ -423,55 +423,9 @@ export class Budget {
 
 ## API
 
-### Slider element
+<RegistryApi component="Slider" />
 
-Attributes and children of `<artui-slider>`, the same in every framework.
-
-<PropsTable
-  rows={[
-    {
-      name: 'aria-label, aria-labelledby',
-      type: 'string',
-      description: 'Group name; required with two inputs, which make the host role="group".',
-    },
-    {
-      name: 'orientation',
-      type: '"horizontal" | "vertical"',
-      default: '"horizontal"',
-      description: 'Vertical puts the minimum at the bottom; copied to aria-orientation on each input.',
-    },
-    {
-      name: 'disabled',
-      type: 'boolean attribute',
-      description: 'Disables every input; removing it re-enables only the inputs the host disabled.',
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: 'Makes the slider controlled: "40", or "20 80" for a range.',
-    },
-    {
-      name: 'large-step',
-      type: 'number',
-      description: 'Page Up and Page Down step; without it, or at 0, the browser default.',
-    },
-    {
-      name: 'show-values',
-      type: 'boolean attribute',
-      description: 'Shows aria-hidden bound and value labels, using aria-valuetext when an input has it.',
-    },
-    {
-      name: 'min-label, max-label',
-      type: 'string',
-      description: 'Text for the bound labels instead of the input min and max.',
-    },
-    {
-      name: '<input type="range">',
-      type: 'one or two direct children',
-      description: 'The thumbs; each needs a name, and two need the same min, max and step.',
-    },
-  ]}
-/>
+The React and Vue `Slider` give the inputs no `name`, so it does not submit with a form.
 
 ### Events
 
@@ -480,18 +434,6 @@ Attributes and children of `<artui-slider>`, the same in every framework.
 | `input` | each input | None. On a controlled slider, listen to `artui-change` instead. |
 | `change` | each input | None. |
 | `artui-change` | `<artui-slider>`, bubbles | `{ value: number[] }` (`SliderChangeDetail`): every thumb's value in DOM order, when one changed. |
-
-### Slider
-
-`Slider` gives the inputs no `name`, so it does not submit with a form.
-
-<RegistryPropsTable component="Slider" />
-
-<Only framework="vue">
-
-In Vue, a `value` attribute is a type error; bind with `v-model`.
-
-</Only>
 
 ### Styling
 

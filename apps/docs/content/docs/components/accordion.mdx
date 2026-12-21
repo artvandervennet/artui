@@ -623,70 +623,7 @@ export class Faq {
 
 ## API
 
-### Accordion element
-
-Attributes of `<artui-accordion>` and its items. Each item is a heading holding the button, then the panel, all at one heading level.
-
-<PropsTable
-  rows={[
-    {
-      name: 'type',
-      type: '"single" | "multiple"',
-      default: '"single"',
-      description: 'At most one open item ("single") or any number ("multiple").',
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: 'Space-separated data-values to open, on load and on each change.',
-    },
-    {
-      name: 'button type',
-      type: '"button"',
-      required: true,
-      description: 'The trigger is a <button type="button"> in the heading.',
-    },
-    {
-      name: 'button commandfor',
-      type: 'string',
-      required: true,
-      description: 'The id of the panel right after the heading.',
-    },
-    {
-      name: 'button command',
-      type: '"--toggle"',
-      required: true,
-      description: 'Opens and closes the panel.',
-    },
-    {
-      name: 'button aria-expanded',
-      type: '"true" | "false"',
-      description: '"true" opens the item at first, unless the host has value.',
-    },
-    {
-      name: 'button aria-disabled',
-      type: '"true"',
-      description: 'Disables the item; the button stays in the Tab order.',
-    },
-    {
-      name: 'panel id',
-      type: 'string',
-      required: true,
-      description: 'Referenced by the button\'s commandfor.',
-    },
-    {
-      name: 'panel data-value',
-      type: 'string',
-      required: true,
-      description: 'Item id in value and artui-change; unique, no spaces.',
-    },
-    {
-      name: 'panel hidden',
-      type: '"until-found" | boolean attribute',
-      description: '"until-found" on closed panels stops a shift when the script runs.',
-    },
-  ]}
-/>
+<RegistryApi component="Accordion" />
 
 ### Events
 
@@ -694,28 +631,6 @@ Attributes of `<artui-accordion>` and its items. Each item is a heading holding 
 | --- | --- | --- |
 | `artui-change` | `<artui-accordion>`, when the user or find-in-page opens or closes an item; not for `value` changes. Bubbles. | `{ value: string[] }`: every open `data-value`, in document order. Type: `AccordionChangeDetail`. |
 | `beforematch` | A closed panel, when find-in-page or a link to its text opens it. Native; bubbles. | None. |
-
-### Accordion
-
-Vue: kebab-case props, `v-model` for `value`, slots for `children`, `class` for `className`.
-
-<RegistryPropsTable component="Accordion" />
-
-### Accordion.Item
-
-<RegistryPropsTable component="Accordion" sub="Item" />
-
-### Accordion.Header
-
-<RegistryPropsTable component="Accordion" sub="Header" />
-
-### Accordion.Trigger
-
-<RegistryPropsTable component="Accordion" sub="Trigger" />
-
-### Accordion.Panel
-
-<RegistryPropsTable component="Accordion" sub="Panel" />
 
 ### Styling
 

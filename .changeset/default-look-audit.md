@@ -28,11 +28,11 @@ A pass over every component's default look, in light, dark and forced colours. C
 
 **Slider**: with two thumbs, the start value sits below the track, so close values no longer overlap.
 
-**Radio-group, checkbox-group and scheme**
+**Option-group and scheme**
 
-- Options side by side are 1.25em apart (`--artui-radio-group-inline-gap`, `--artui-checkbox-group-inline-gap`, `--artui-scheme-choice-gap`).
+- Options side by side are 1.25em apart (`--artui-option-group-inline-gap`, `--artui-scheme-choice-gap`).
 - Radios are 1.15em, like checkboxes. Hints are small and muted. The legend has weight 500.
-- An error has the field's "!" mark, read as "Error:" (`--artui-radio-group-error-label`, `--artui-checkbox-group-error-label`).
+- An error has the field's "!" mark, read as "Error:" (`--artui-option-group-error-label`).
 - A card's radio lines up with the first line of its title, and hover no longer replaces a checked card's tint.
 
 **Toggle**: a pressed toggle has a 2px accent edge and stays visible in forced colours.
@@ -51,4 +51,4 @@ A pass over every component's default look, in light, dark and forced colours. C
 
 **Toast**: icon, title, action and close line up on the title's line. The focus ring also shows after Alt+T. The action has a border in forced colours.
 
-Hover styles on disclosure, tabs, nav, radio-group, checkbox-group, scheme, combobox, password, popover and share apply only where the device can hover.
+Hover styles on disclosure, tabs, nav, option-group, scheme, combobox, password, popover and share apply only where the device can hover.

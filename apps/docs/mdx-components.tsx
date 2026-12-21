@@ -3,7 +3,6 @@ import type { MDXComponents } from 'mdx/types';
 
 import { AccordionPlayground } from '@/components/accordion-playground';
 import { CardPlayground } from '@/components/card-playground';
-import { CheckboxGroupPlayground } from '@/components/checkbox-group-playground';
 import { ComboboxPlayground } from '@/components/combobox-playground';
 import { DatepickerPlayground } from '@/components/datepicker-playground';
 import {
@@ -17,15 +16,6 @@ import {
   CardUsageDemo,
   CardWithControlsDemo,
 } from '@/components/demos/card-demos';
-import {
-  CheckboxGroupCardsDemo,
-  CheckboxGroupErrorDemo,
-  CheckboxGroupHorizontalDemo,
-  CheckboxGroupLimitDemo,
-  CheckboxGroupSelectAllDemo,
-  CheckboxGroupTranslatedDemo,
-  CheckboxGroupUsageDemo,
-} from '@/components/demos/checkbox-group-demos';
 import {
   ComboboxAsyncDemo,
   ComboboxFreeTextDemo,
@@ -72,6 +62,17 @@ import {
 import { ImageDecorativeDemo, ImageUsageDemo } from '@/components/demos/image-demos';
 import { NavFoldedDemo, NavSpyDemo, NavUsageDemo } from '@/components/demos/nav-demos';
 import {
+  OptionGroupCardsDemo,
+  OptionGroupErrorDemo,
+  OptionGroupHorizontalDemo,
+  OptionGroupLimitDemo,
+  OptionGroupMultipleDemo,
+  OptionGroupRequiredDemo,
+  OptionGroupSelectAllDemo,
+  OptionGroupTranslatedDemo,
+  OptionGroupUsageDemo,
+} from '@/components/demos/option-group-demos';
+import {
   PasswordDisabledDemo,
   PasswordNewPasswordDemo,
   PasswordTranslatedDemo,
@@ -83,13 +84,6 @@ import {
   PopoverSharedDemo,
   PopoverUsageDemo,
 } from '@/components/demos/popover-demos';
-import {
-  RadioGroupCardsDemo,
-  RadioGroupHorizontalDemo,
-  RadioGroupRequiredDemo,
-  RadioGroupServerErrorDemo,
-  RadioGroupUsageDemo,
-} from '@/components/demos/radio-group-demos';
 import {
   SchemeChoiceDemo,
   SchemeUsageDemo,
@@ -142,19 +136,19 @@ import { Example } from '@/components/docs/example';
 import { FeatureGrid } from '@/components/docs/feature-grid';
 import { FrameworkExamples, Only } from '@/components/docs/framework-examples';
 import { KeyTable } from '@/components/docs/key-table';
+import { MarkdownTable } from '@/components/docs/markdown-table';
 import { PageTab, PageTabs } from '@/components/docs/page-tabs';
-import { PropsTable } from '@/components/docs/props-table';
 import { Reference } from '@/components/docs/reference';
 import { RegistryAccessibility } from '@/components/docs/registry-accessibility';
-import { RegistryPropsTable } from '@/components/docs/registry-props-table';
+import { RegistryApi } from '@/components/docs/registry-api';
 import { WcagTable } from '@/components/docs/wcag-table';
 import { DropdownMenuPlayground } from '@/components/dropdown-menu-playground';
 import { FieldPlayground } from '@/components/field-playground';
 import { ImagePlayground } from '@/components/image-playground';
 import { NavPlayground } from '@/components/nav-playground';
+import { OptionGroupPlayground } from '@/components/option-group-playground';
 import { PasswordPlayground } from '@/components/password-playground';
 import { PopoverPlayground } from '@/components/popover-playground';
-import { RadioGroupPlayground } from '@/components/radio-group-playground';
 import { SchemePlayground } from '@/components/scheme-playground';
 import { SelectPlayground } from '@/components/select-playground';
 import { SharePlayground } from '@/components/share-playground';
@@ -167,6 +161,7 @@ import { TogglePlayground } from '@/components/toggle-playground';
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
+    table: MarkdownTable,
     AccordionControlledDemo,
     AccordionDisabledItemDemo,
     AccordionMultiExpandDemo,
@@ -204,20 +199,16 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     SwitchStateTextDemo,
     SwitchUsageDemo,
     SwitchPlayground,
-    CheckboxGroupCardsDemo,
-    CheckboxGroupErrorDemo,
-    CheckboxGroupHorizontalDemo,
-    CheckboxGroupLimitDemo,
-    CheckboxGroupSelectAllDemo,
-    CheckboxGroupTranslatedDemo,
-    CheckboxGroupUsageDemo,
-    CheckboxGroupPlayground,
-    RadioGroupCardsDemo,
-    RadioGroupHorizontalDemo,
-    RadioGroupRequiredDemo,
-    RadioGroupServerErrorDemo,
-    RadioGroupUsageDemo,
-    RadioGroupPlayground,
+    OptionGroupCardsDemo,
+    OptionGroupErrorDemo,
+    OptionGroupHorizontalDemo,
+    OptionGroupLimitDemo,
+    OptionGroupMultipleDemo,
+    OptionGroupRequiredDemo,
+    OptionGroupSelectAllDemo,
+    OptionGroupTranslatedDemo,
+    OptionGroupUsageDemo,
+    OptionGroupPlayground,
     FieldCounterDemo,
     FieldDisabledDemo,
     FieldPasswordDemo,
@@ -293,10 +284,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     Only,
     PageTab,
     PageTabs,
-    PropsTable,
     Reference,
     RegistryAccessibility,
-    RegistryPropsTable,
+    RegistryApi,
     WcagTable,
     ...components,
   };

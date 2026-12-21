@@ -130,7 +130,7 @@ A toggle button acts the moment it is pressed and sends nothing with a form. Pic
 | An action on this page: like, mute, bold, follow | Toggle | Screen readers say "toggle button, pressed"; the name says what it does. |
 | A setting that applies at once: notifications, dark mode | [Switch](/docs/components/switch) | Screen readers say "on" or "off", which fits a setting. |
 | A value the form sends: subscribe to the newsletter | Checkbox | It submits with the form and works without script. |
-| One choice out of a few that the form sends | [Radio group](/docs/components/radio-group) | Arrow keys move between the options, and the form gets the value. |
+| One choice out of a few that the form sends | [Option group](/docs/components/option-group) | Arrow keys move between the options, and the form gets the value. |
 
 In development the element warns when its button has a `name` inside a `<form>`.
 
@@ -410,92 +410,7 @@ The button's name then changes with every like, other people's included. Put the
 
 ## API
 
-### Toggle
-
-Vue: kebab-case props, `v-model:pressed` for `pressed` and `onPressedChange`, `label` for the text, the `icon` and `pressed-icon` slots for `icon` and `pressedIcon`, `class` for `className`. Without `v-model:pressed` (React: without `pressed`) the toggle keeps its own state. Other attributes go to the `<button>`.
-
-<RegistryPropsTable component="Toggle" />
-
-### ToggleGroup and ToggleGroupItem
-
-<PropsTable
-  rows={[
-    { name: 'type', type: '"single" | "multiple"', required: true, description: 'One pressed at most, or any number.' },
-    { name: 'aria-label', type: 'AccessibleText', description: 'Name of the group; this or aria-labelledby is required.' },
-    { name: 'aria-labelledby', type: 'string', description: 'Id of the element that names the group.' },
-    {
-      name: 'value',
-      type: 'string | null (single), string[] (multiple)',
-      description: 'The pressed items, controlled; needs onValueChange. Vue: v-model.',
-    },
-    { name: 'defaultValue', type: 'same as value', description: 'The first value of an uncontrolled group; React only.' },
-    { name: 'onValueChange', type: '(value) => void', description: 'Runs with the new value after a press.' },
-    { name: 'className', type: 'string', description: 'Class on the <artui-toggle-group> (Vue: class).' },
-  ]}
-/>
-
-`ToggleGroupItem` takes Toggle's props except the state ones, and a required `value`.
-
-### Toggle element
-
-Attributes of `<artui-toggle>` and what it looks for inside.
-
-<PropsTable
-  rows={[
-    {
-      name: '<button>',
-      type: 'element',
-      required: true,
-      description: 'One, at any depth (inside another wrapper is fine). The element sets type="button", aria-pressed and aria-busy.',
-    },
-    {
-      name: 'pressed',
-      type: 'boolean attribute and property',
-      description: 'The state. pressed="false" counts as released. On a button with aria-pressed="true" and no pressed on the host, the host takes the button\'s state.',
-    },
-    {
-      name: 'controlled',
-      type: 'boolean attribute',
-      description: 'The app sets pressed itself; a press only fires artui-pressed-change. The React and Vue layers set it.',
-    },
-    {
-      name: 'pending',
-      type: 'boolean attribute and property',
-      description: 'The app saves the last press: aria-busy on the button, presses ignored before any click handler runs.',
-    },
-    {
-      name: 'rollback-message',
-      type: 'string',
-      description: 'Announced when pending ends with the state from before the press. Default "Change not saved".',
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: 'What the group reports while this toggle is pressed. Required inside <artui-toggle-group>.',
-    },
-    {
-      name: '[data-artui-count]',
-      type: 'element',
-      description: 'After the button: the count. The element adds its id to the button\'s aria-describedby.',
-    },
-    {
-      name: '[data-artui-icon="unpressed" | "pressed"]',
-      type: 'element',
-      description: 'In the button: the icon for each state; toggle.css shows one.',
-    },
-  ]}
-/>
-
-### Toggle group element
-
-<PropsTable
-  rows={[
-    { name: 'type', type: '"single" | "multiple"', description: 'Default "multiple".' },
-    { name: 'aria-label, aria-labelledby', type: 'string', required: true, description: 'The group\'s name.' },
-    { name: 'role', type: 'string', description: 'Set to "group" when absent.' },
-    { name: 'controlled', type: 'boolean attribute', description: 'The app sets each toggle\'s pressed; the group changes none.' },
-  ]}
-/>
+<RegistryApi component="Toggle" />
 
 ### Events
 

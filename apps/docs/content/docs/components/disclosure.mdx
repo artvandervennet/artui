@@ -390,54 +390,7 @@ The same `name` on several disclosures lets one be open at a time. The browser d
 
 ## API
 
-### Disclosure element
-
-Attributes of `<artui-disclosure>` and the markup inside it: one `<details>` with its `<summary>` first, or a heading holding the toggle button followed by its panel.
-
-<PropsTable
-  rows={[
-    {
-      name: 'open',
-      type: 'boolean attribute and property',
-      description: 'Open state, kept in step with the <details> or panel both ways.',
-    },
-    {
-      name: 'details name',
-      type: 'string',
-      description: 'Native exclusive group: one open <details> per name.',
-    },
-    {
-      name: 'data-artui-when',
-      type: '"open" | "closed"',
-      description: 'On a part of the toggle\'s text: shown only in that state.',
-    },
-    {
-      name: 'button type',
-      type: '"button"',
-      description: 'Heading shape: required on the button in the heading.',
-    },
-    {
-      name: 'button commandfor',
-      type: 'string',
-      description: 'Heading shape: the id of the panel right after the heading.',
-    },
-    {
-      name: 'button command',
-      type: '"--toggle"',
-      description: 'Heading shape: opens and closes the panel.',
-    },
-    {
-      name: 'button aria-expanded',
-      type: '"true" | "false"',
-      description: 'Heading shape: "true" opens it at first; the element keeps it in step.',
-    },
-    {
-      name: 'panel hidden',
-      type: '"until-found" | boolean attribute',
-      description: 'Heading shape: the element writes "until-found" on a closed panel.',
-    },
-  ]}
-/>
+<RegistryApi component="Disclosure" />
 
 ### Events
 
@@ -469,12 +422,6 @@ The CSS selects markup, not classes, at low specificity, so your classes win. St
 | `--artui-disclosure-clip-margin` | `4px` | Room outside the sliding content for focus rings. |
 
 The slide runs only where the browser can animate to `auto` height (`interpolate-size`) and the user has not asked for reduced motion; elsewhere the content opens at once. While it can slide, the content clips what overflows it by more than `--artui-disclosure-clip-margin`, so a menu inside should use a popover. Printing shows closed content.
-
-### Disclosure
-
-Vue: kebab-case props, `v-model:open` for `open` and `onOpenChange`, the `#summary` and `#open-summary` slots for markup in the toggle, `class` for `className`.
-
-<RegistryPropsTable component="Disclosure" />
 
 </PageTab>
 <PageTab label="Accessibility">

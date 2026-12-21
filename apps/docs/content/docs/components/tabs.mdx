@@ -538,7 +538,7 @@ Links that open another page are navigation: use [Nav](/docs/components/nav) and
 ```
 </Dont>
 
-Each tab has its own panel. To filter one list, use [Toggle](/docs/components/toggle) buttons or a [Radio group](/docs/components/radio-group) above it.
+Each tab has its own panel. To filter one list, use [Toggle](/docs/components/toggle) buttons or a [Option group](/docs/components/option-group) above it.
 
 <Dont title="Put a control inside a tab">
 ```html
@@ -555,76 +555,7 @@ A tab is one control. Move a checkbox, close button or link out of the tab list,
 
 ## API
 
-### Tabs element
-
-Attributes of `<artui-tabs>` and its parts. The first child is the tab list; every other child is a panel.
-
-<PropsTable
-  rows={[
-    {
-      name: 'value',
-      type: 'string',
-      description: 'The value of the selected tab, on load and on each change.',
-    },
-    {
-      name: 'orientation',
-      type: '"horizontal" | "vertical"',
-      default: '"horizontal"',
-      description: 'Left and Right, or Up and Down, move between tabs.',
-    },
-    {
-      name: 'activation',
-      type: '"automatic" | "manual"',
-      default: '"automatic"',
-      description: 'Arrow keys select the tab they focus, or only move focus.',
-    },
-    {
-      name: 'tablist role',
-      type: '"tablist"',
-      description: 'The element adds it to the first child when it is missing.',
-    },
-    {
-      name: 'tablist aria-label',
-      type: 'string',
-      required: true,
-      description: 'Names the tab list; or aria-labelledby pointing at a visible heading.',
-    },
-    {
-      name: 'tab type',
-      type: '"button"',
-      description: 'Each tab is a <button>; the element adds type="button".',
-    },
-    {
-      name: 'tab value',
-      type: 'string',
-      required: true,
-      description: 'Pairs the tab with the panel of the same data-value; unique.',
-    },
-    {
-      name: 'tab aria-selected',
-      type: '"true"',
-      description: 'Selects the tab at first, unless the host has value.',
-    },
-    {
-      name: 'tab aria-disabled',
-      type: '"true"',
-      description: 'Focusable with the arrow keys, but never selected.',
-    },
-    {
-      name: 'panel data-value',
-      type: 'string',
-      required: true,
-      description: 'The value of the tab that shows this panel.',
-    },
-    {
-      name: 'panel hidden',
-      type: '"until-found" | boolean attribute',
-      description: '"until-found" on unselected panels stops a shift when the script runs; plain hidden for a disabled tab.',
-    },
-  ]}
-/>
-
-The element adds `role="tab"`, `role="tabpanel"`, tab ids, `aria-labelledby` on each panel, `aria-orientation` and the tabindex values the markup leaves out. It keeps a role, id or other attribute the markup wrote. It adds no `aria-controls`: no screen reader uses it.
+<RegistryApi component="Tabs" />
 
 ### Events
 
@@ -632,24 +563,6 @@ The element adds `role="tab"`, `role="tabpanel"`, tab ids, `aria-labelledby` on 
 | --- | --- | --- |
 | `artui-change` | `<artui-tabs>`, when the user or find-in-page selects a tab; not for `value` changes. Bubbles. | `{ value: string }`: the selected tab's value. Type: `TabsChangeDetail`. |
 | `beforematch` | An unselected panel, when find-in-page or a link to its text opens it. Native; bubbles. | None. |
-
-### Tabs
-
-Vue: kebab-case props, `v-model` for `value`, slots for `children`, `class` for `className`.
-
-<RegistryPropsTable component="Tabs" />
-
-### Tabs.List
-
-<RegistryPropsTable component="Tabs" sub="List" />
-
-### Tabs.Tab
-
-<RegistryPropsTable component="Tabs" sub="Tab" />
-
-### Tabs.Panel
-
-<RegistryPropsTable component="Tabs" sub="Panel" />
 
 </PageTab>
 <PageTab label="Accessibility">

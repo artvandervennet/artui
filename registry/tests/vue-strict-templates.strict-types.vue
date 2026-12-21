@@ -12,7 +12,6 @@ import { ref } from 'vue';
 import Accordion from '../components/accordion/vue/accordion.vue';
 import Card from '../components/card/vue/card.vue';
 import CardLink from '../components/card/vue/card-link.vue';
-import CheckboxGroup from '../components/checkbox-group/vue/checkbox-group.vue';
 import Combobox from '../components/combobox/vue/combobox.vue';
 import Datepicker from '../components/datepicker/vue/datepicker.vue';
 import Dialog from '../components/dialog/vue/dialog.vue';
@@ -21,9 +20,9 @@ import DropdownMenu from '../components/dropdown-menu/vue/dropdown-menu.vue';
 import Field from '../components/field/vue/field.vue';
 import Image from '../components/image/vue/image.vue';
 import Nav from '../components/nav/vue/nav.vue';
+import OptionGroup from '../components/option-group/vue/option-group.vue';
 import Password from '../components/password/vue/password.vue';
 import Popover from '../components/popover/vue/popover.vue';
-import RadioGroup from '../components/radio-group/vue/radio-group.vue';
 import Scheme from '../components/scheme/vue/scheme.vue';
 import Select from '../components/select/vue/select.vue';
 import SelectOption from '../components/select/vue/select-option.vue';
@@ -44,9 +43,6 @@ const open = ref(false);
 
   <!-- @vue-expect-error Card has no href prop: the link carries it -->
   <Card href="/projects"><h3><CardLink href="/projects">Projects</CardLink></h3></Card>
-
-  <!-- @vue-expect-error CheckboxGroup has no columns prop -->
-  <CheckboxGroup legend="Toppings" :columns="2" />
 
   <!-- @vue-expect-error Combobox has no searchable prop -->
   <Combobox label="City" searchable />
@@ -72,14 +68,17 @@ const open = ref(false);
   <!-- @vue-expect-error Nav has no sticky prop -->
   <Nav aria-label="Main" sticky />
 
+  <!-- @vue-expect-error OptionGroup has no columns prop -->
+  <OptionGroup legend="Toppings" multiple :columns="2" />
+
+  <!-- @vue-expect-error OptionGroup has no size prop -->
+  <OptionGroup legend="Delivery" size="small" />
+
   <!-- @vue-expect-error Password has no strength prop -->
   <Password label="Password" autocomplete="current-password" strength />
 
   <!-- @vue-expect-error Popover has no modal prop -->
   <Popover id="delivery" modal>Delivered on Tuesday.</Popover>
-
-  <!-- @vue-expect-error RadioGroup has no multiple prop -->
-  <RadioGroup legend="Delivery" multiple />
 
   <!-- @vue-expect-error Scheme has no theme prop -->
   <Scheme theme="dark" />

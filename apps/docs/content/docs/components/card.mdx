@@ -269,41 +269,7 @@ The overlay covers the nearest box around the link that positions it: that must 
 
 ## API
 
-### Card
-
-Vue: `class` for `className`, slots for `children`. Every other attribute goes to `<artui-card>`, except `role` and `tabindex`, which are type errors: the card takes no focus and has no role.
-
-<RegistryPropsTable component="Card" />
-
-### Card.Link
-
-React `Card.Link`, Vue `CardLink`. Renders `<a href data-card-link>`; other `<a>` attributes go on it. The name is exactly one of the text, `aria-label` or `aria-labelledby`. `tabIndex` and `role` are type errors: the link is how keyboard users reach the card. In Vue the slot text is checked at runtime only.
-
-<RegistryPropsTable component="Card" sub="Card.Link" />
-
-### Card element
-
-`<artui-card>` has no attributes and fires no events. It looks for the link it follows in its content; `card.css` does the rest.
-
-<PropsTable
-  rows={[
-    {
-      name: 'heading link',
-      type: '<a href> inside <h1> to <h6>, or role="heading"',
-      description: 'The link the card follows, when no link is marked. Only one may be in the headings.',
-    },
-    {
-      name: 'data-card-link',
-      type: 'boolean attribute on one <a href>',
-      description: 'Marks the link the card follows; wins over a heading link.',
-    },
-    {
-      name: 'data-card-lift',
-      type: 'boolean attribute',
-      description: 'Lifts an element above the overlay: for controls in a shadow root, or text to select. Presses on it no longer follow the link.',
-    },
-  ]}
-/>
+<RegistryApi component="Card" />
 
 ### Styling
 

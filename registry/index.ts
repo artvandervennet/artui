@@ -52,12 +52,9 @@ export type { DisclosureOpenChangeDetail, DisclosureState } from './components/d
 export { Switch } from './components/switch/react/switch';
 export type { SwitchProps, SwitchStateText } from './components/switch/react/switch';
 
-export { CheckboxGroup } from './components/checkbox-group/react/checkbox-group';
-export type { CheckboxGroupOptionProps, CheckboxGroupProps } from './components/checkbox-group/react/checkbox-group';
-
-export { RadioGroup } from './components/radio-group/react/radio-group';
-export type { RadioGroupOptionProps, RadioGroupProps } from './components/radio-group/react/radio-group';
-export type { ArtuiRadioGroupElement, RadioGroupChangeDetail } from './components/radio-group/radio-group-element';
+export { OptionGroup } from './components/option-group/react/option-group';
+export type { OptionGroupOptionProps, OptionGroupProps } from './components/option-group/react/option-group';
+export type { ArtuiOptionGroupElement, OptionGroupChangeDetail } from './components/option-group/option-group-element';
 
 export { Field } from './components/field/react/field';
 export type { FieldControlProps, FieldProps } from './components/field/react/field';

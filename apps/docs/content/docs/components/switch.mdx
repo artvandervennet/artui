@@ -432,41 +432,7 @@ Only Safari knows the `switch` attribute; Chrome, Edge and Firefox call this a c
 
 ## API
 
-### Switch
-
-Vue: kebab-case props, `v-model` for `checked` and `onCheckedChange`, `class` for `className`. Every prop not listed goes to the `<input>`; the component sets `type` and `role` itself.
-
-<RegistryPropsTable component="Switch" />
-
-### Switch element
-
-Attributes of `<artui-switch>` and the input it looks for among its direct children.
-
-<PropsTable
-  rows={[
-    {
-      name: '<input type="checkbox" role="switch">',
-      type: 'element',
-      required: true,
-      description: 'One, with a name from a <label>, aria-label or aria-labelledby. aria-busy="true" on it marks a save in progress.',
-    },
-    {
-      name: 'state-text',
-      type: 'boolean',
-      description: 'Shows the state in words after the track. Screen readers skip them.',
-    },
-    {
-      name: 'text-on',
-      type: 'string',
-      description: 'The word for on, with state-text. Default "On".',
-    },
-    {
-      name: 'text-off',
-      type: 'string',
-      description: 'The word for off, with state-text. Default "Off".',
-    },
-  ]}
-/>
+<RegistryApi component="Switch" />
 
 ### Events
 

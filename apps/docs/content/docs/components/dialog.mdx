@@ -518,63 +518,7 @@ const cancelRef = useRef<HTMLButtonElement>(null);
 
 ## API
 
-### Dialog
-
-Vue: kebab-case props, `@close` for `onClose`, slots for `children`, `class` for `className`.
-
-<RegistryPropsTable component="Dialog" />
-
-### DialogTrigger
-
-Renders a `<button>` and sets `type`, `commandfor`, `command`, `aria-haspopup`, `aria-expanded` and `aria-controls` itself; do not pass them.
-
-<RegistryPropsTable component="Dialog" sub="DialogTrigger" />
-
-### Dialog element
-
-Attributes of `<artui-dialog>` and the parts it looks for in the one `<dialog>` it holds as its direct child.
-
-<PropsTable
-  rows={[
-    {
-      name: 'open',
-      type: 'boolean attribute',
-      description: 'Presence opens it, even open="false"; remove it on close, or code cannot reopen it.',
-    },
-    {
-      name: 'close-on-backdrop',
-      type: '"false"',
-      description: '"false" keeps the dialog open on a backdrop press.',
-    },
-    {
-      name: '<dialog id>',
-      type: 'element',
-      required: true,
-      description: 'Triggers and the close button point at its id.',
-    },
-    {
-      name: 'heading',
-      type: '<h1> to <h6>, or role="heading"',
-      description: 'The first one names the dialog; required without aria-labelledby.',
-    },
-    {
-      name: 'data-artui-description',
-      type: 'boolean attribute',
-      description: 'Marks the description, for aria-describedby.',
-    },
-    {
-      name: 'close button',
-      type: '<button commandfor command="close">',
-      required: true,
-      description: 'Points at the dialog id; a <form method="dialog"> button also counts.',
-    },
-    {
-      name: 'trigger',
-      type: '<button commandfor command="show-modal">',
-      description: 'Gets aria-haspopup and aria-expanded; focus returns to it.',
-    },
-  ]}
-/>
+<RegistryApi component="Dialog" />
 
 ### Events
 

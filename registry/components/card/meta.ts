@@ -30,7 +30,7 @@ export const meta: ComponentMeta = {
       name: 'className',
       type: 'string',
       required: false,
-      description: 'Class on the <artui-card> element. Other HTML attributes go there too, except role and tabIndex.',
+      description: 'Class on <artui-card>; other attributes go there too, except role and tabIndex.',
     },
     {
       name: 'Card.Link.href',
@@ -40,23 +40,56 @@ export const meta: ComponentMeta = {
     },
     {
       name: 'Card.Link.children',
-      type: 'string',
+      type: 'CardLinkText',
       required: false,
-      description: 'The link text and name; exactly one of children, aria-label or aria-labelledby. The element warns about a vague text such as "Read more".',
+      oneOf: 'name',
+      description: 'The link text; the element warns about vague text such as "Read more".',
     },
     {
       name: 'Card.Link.aria-label',
       type: 'CardLinkText',
       required: false,
-      description: 'Name for a link without text; an empty, placeholder or vague value is a type error.',
+      oneOf: 'name',
+      description: 'Name for a link without text; not empty, a placeholder or vague.',
     },
     {
       name: 'Card.Link.aria-labelledby',
       type: 'string',
       required: false,
+      oneOf: 'name',
       description: 'Id of the element that names the link, such as the card heading.',
     },
   ],
+  parts: [
+    { key: 'Card', react: 'Card', vue: 'Card' },
+    {
+      key: 'Card.Link',
+      react: 'Card.Link',
+      vue: 'CardLink',
+      in: ['Card'],
+      description: 'The <a href data-card-link> the whole card follows; other <a> attributes go on it, except tabIndex and role.',
+    },
+  ],
+  element: {
+    tag: 'artui-card',
+    attributes: [],
+    markup: [
+      {
+        element: '<a href>',
+        placement: 'in a heading, or anywhere with data-card-link',
+        required: true,
+        needs: ['href'],
+        needsOneOf: ['text', 'aria-label', 'aria-labelledby'],
+        description: 'The one link the card follows; data-card-link marks it and wins over a heading link.',
+      },
+      {
+        element: '[data-card-lift]',
+        placement: 'any depth',
+        required: false,
+        description: 'Lifts an element above the overlay, such as text to select; presses on it no longer follow the link.',
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: '2.1.1',

@@ -430,44 +430,7 @@ The input is named twice. Pass the field's control props instead. In development
 
 ## API
 
-### Field
-
-Vue: kebab-case props, `class` for `className`, the control in the default slot, which passes `control` to `v-bind` on it. `hint` is a string in Vue.
-
-<RegistryPropsTable component="Field" />
-
-### Field element
-
-Attributes of `<artui-field>` and the parts it looks for. The label, hint and error message are direct children; the control can sit deeper, such as inside `<artui-password>` or next to a button.
-
-<PropsTable
-  rows={[
-    { name: '<label>', type: 'element', required: true, description: 'One, a direct child. The element sets its for when missing.' },
-    {
-      name: 'control',
-      type: 'element',
-      required: true,
-      description: 'One <input>, <select> or <textarea>, at any depth. Hidden inputs and buttons do not count.',
-    },
-    { name: '[data-artui-hint]', type: 'element', description: 'Help text, listed in the control\'s aria-describedby.' },
-    {
-      name: '[data-artui-error-message]',
-      type: 'element',
-      description: 'Where errors show, between the hint and the control. Added there when missing. Text you write in it counts as an error from the app.',
-    },
-    { name: 'validation', type: 'boolean', description: 'Show the control\'s own validation messages. Not validate: frameworks would set the element\'s validate method instead.' },
-    { name: 'error', type: 'string', description: 'An error from the app. Wins over a validation message.' },
-    {
-      name: 'value-missing-message, type-mismatch-message, pattern-mismatch-message, too-short-message, too-long-message, range-underflow-message, range-overflow-message, step-mismatch-message, bad-input-message',
-      type: 'string',
-      description: 'The message for each failed check. Without one, the browser\'s message.',
-    },
-    { name: 'marker', type: '"required" | "optional" | "none"', description: 'Which fields carry a mark. Default required.' },
-    { name: 'counter', type: 'boolean', description: 'Show a count against the control\'s maxlength.' },
-    { name: 'counter-text', type: 'string', description: 'The visible count, with {count}, {max} and {remaining}. Default "{count}/{max}".' },
-    { name: 'counter-message', type: 'string', description: 'The announcement near and at the limit. Default "{remaining} characters left".' },
-  ]}
-/>
+<RegistryApi component="Field" />
 
 ### Styling
 
