@@ -28,17 +28,6 @@ export function ErrorSummaryUsageDemo() {
       >
         <input name="name" autoComplete="name" required />
       </Field>
-      <Field
-        className="justify-self-stretch"
-        label="Email address"
-        validate
-        messages={{
-          valueMissing: 'Enter your email address',
-          typeMismatch: 'Enter an email address like name@example.com',
-        }}
-      >
-        <input type="email" name="email" autoComplete="email" required />
-      </Field>
       <OptionGroup legend="Contact preference" required>
         <OptionGroup.Option value="email">Email</OptionGroup.Option>
         <OptionGroup.Option value="phone">Phone</OptionGroup.Option>
