@@ -60,6 +60,7 @@ export class ArtuiSliderElement extends ArtuiElement {
   #values: number[] = [];
   #draggedInput: HTMLInputElement | null = null;
   #handover: { from: HTMLInputElement; meetingPoint: number } | null = null;
+  #isPointerDriven = false;
   #inputsDisabledByHost = new WeakSet<HTMLInputElement>();
 
   protected sync(): void {
@@ -92,6 +93,7 @@ export class ArtuiSliderElement extends ArtuiElement {
     this.addEventListener('input', (event) => this.#handleInput(event), { capture: true, signal });
     this.addEventListener('keydown', (event) => this.#handleKeydown(event), { signal });
     this.addEventListener('pointerdown', (event) => this.#handlePointerDown(event), { signal });
+    window.addEventListener('pointermove', (event) => this.#handlePointerMove(event), { signal });
     window.addEventListener('pointerup', () => this.#endDrag(), { signal });
     window.addEventListener('pointercancel', () => this.#endDrag(), { signal });
   }
@@ -135,16 +137,43 @@ export class ArtuiSliderElement extends ArtuiElement {
     input.value = String(meetingPoint);
     if (other.disabled) return;
 
+    const previous = other.value;
     other.value = String(value);
-    if (this.#draggedInput === input) this.#handover = { from: input, meetingPoint };
+    if (this.#draggedInput === input) {
+      this.#handover = { from: input, meetingPoint };
+      this.#isPointerDriven = true;
+    }
     other.focus();
-    other.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    // The pointer and the browser's own drag can both report one move.
+    if (other.value !== previous) other.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }
+
+  // Firefox ends its own drag the moment a script sets the dragged input's
+  // value, which a hand-over does. From the first hand-over to the release the
+  // pointer moves the dragged input here; where the browser's drag lives on,
+  // both arrive at the same value.
+  #handlePointerMove(event: PointerEvent): void {
+    const input = this.#draggedInput;
+    const rail = this.#parts?.rail;
+    if (!input || !rail || !this.#isPointerDriven) return;
+    const value = this.#getPointerValue(event, input, rail);
+    if (value === null) return;
+
+    const previous = input.value;
+    // As the browser's drag does, the middle of the thumb goes to the pointer.
+    // The input itself clamps to min and max and snaps to its step.
+    input.value = String(value);
+    const isHeldAtMeetingPoint = this.#handover?.from === input;
+    if (input.value !== previous || isHeldAtMeetingPoint) {
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    }
   }
 
   #endDrag(): void {
     const handover = this.#handover;
     this.#draggedInput = null;
     this.#handover = null;
+    this.#isPointerDriven = false;
     if (!handover) return;
 
     const other = this.#getInputs().find((candidate) => candidate !== handover.from);
@@ -178,10 +207,8 @@ export class ArtuiSliderElement extends ArtuiElement {
       return;
     }
 
-    const ratio = this.#getPointerRatio(event, parts.rail);
-    if (ratio === null) return;
-    const { min, max } = getBounds(first);
-    const value = min + ratio * (max - min);
+    const value = this.#getPointerValue(event, first, parts.rail);
+    if (value === null) return;
     const target = getNearestInput(first, second, value);
 
     event.preventDefault();
@@ -250,6 +277,13 @@ export class ArtuiSliderElement extends ArtuiElement {
     maxLabel.hidden = !isShown;
     startValue.hidden = !isShown || !startInput;
     endValue.hidden = !isShown;
+  }
+
+  #getPointerValue(event: PointerEvent, input: HTMLInputElement, rail: HTMLElement): number | null {
+    const ratio = this.#getPointerRatio(event, rail);
+    if (ratio === null) return null;
+    const { min, max } = getBounds(input);
+    return min + ratio * (max - min);
   }
 
   #getPointerRatio(event: PointerEvent, rail: HTMLElement): number | null {

@@ -35,6 +35,18 @@ function startDrag(input: HTMLInputElement): void {
   input.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, button: 0 }));
 }
 
+/** A press on a thumb at `clientX`, on a rail that is 100px long from 0. */
+function startDragAt(host: HTMLElement, input: HTMLInputElement, clientX: number): void {
+  vi.spyOn(getPart(host, 'rail'), 'getBoundingClientRect').mockReturnValue(
+    { left: 0, right: 100, top: 0, bottom: 6, width: 100, height: 6 } as DOMRect,
+  );
+  input.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, clientX, button: 0 }));
+}
+
+function movePointer(clientX: number): void {
+  window.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX }));
+}
+
 function endDrag(): void {
   window.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
 }
@@ -272,6 +284,59 @@ describe('<artui-slider>', () => {
       endDrag();
 
       expect(getInput(host, 1)).toHaveFocus();
+    });
+
+    // Firefox ends its own drag the moment a script sets the dragged input's
+    // value, which the hand-over does: the pointer has to carry the move on.
+    it('follows the pointer after a hand-over when the browser has ended its drag', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+
+      movePointer(95);
+
+      expect(getInput(host, 1)).toHaveValue('95');
+    });
+
+    it('follows the pointer back past the meeting point when the browser has ended its drag', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+
+      movePointer(60);
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['60', '80']);
+    });
+
+    it('follows the pointer through the meeting point a second time', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+      movePointer(60);
+
+      movePointer(95);
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['80', '95']);
+    });
+
+    it('leaves a drag that has not crossed the other thumb to the browser', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+
+      movePointer(50);
+
+      expect(getInput(host, 0)).toHaveValue('20');
+    });
+
+    it('stops following the pointer when the drag ends', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+      endDrag();
+
+      movePointer(95);
+
+      expect(getInput(host, 1)).toHaveValue('90');
     });
 
     it('stops at a disabled thumb instead of handing over', async () => {
