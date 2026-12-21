@@ -43,4 +43,12 @@ A pass over every component's default look, in light, dark and forced colours. C
 
 **Nav**: the link row keeps 4px of room for focus rings (`--artui-nav-ring-room`), and a focused item in an overflowing row scrolls into view.
 
-Hover styles on disclosure, tabs, nav, radio-group, checkbox-group, scheme, combobox and password apply only where the device can hover.
+**Dialog**: children of the React and Vue body are 12px apart and buttons side by side 8px. A dialog without a title starts its content beside the close button, not under it.
+
+**Popover**: the close button takes 24px of row height, and the panel keeps 4px from the viewport edge.
+
+**Dropdown-menu**: the focused item and an open submenu's trigger use the system highlight in forced colours.
+
+**Toast**: icon, title, action and close line up on the title's line. The focus ring also shows after Alt+T. The action has a border in forced colours.
+
+Hover styles on disclosure, tabs, nav, radio-group, checkbox-group, scheme, combobox, password, popover and share apply only where the device can hover.
