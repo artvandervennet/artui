@@ -3,10 +3,8 @@
   /* The thicker edge at the start, with the mark before the heading, sets
      the box apart without relying on its colour alone (WCAG 1.4.1). */
   --artui-error-summary-accent-width: 3px;
-  --artui-error-summary-padding: 12px 16px;
-  --artui-error-summary-gap: 4px;
-  /* How much of the error colour tints the box. */
-  --artui-error-summary-tint: 6%;
+  --artui-error-summary-padding: 14px 16px;
+  --artui-error-summary-gap: 6px;
   --artui-error-summary-radius: var(--artui-radius-sm);
   /* --artui-error-summary-color is unset on purpose: unset, it follows
      --artui-color-error wherever that is set, not only on :root. */
@@ -26,15 +24,14 @@ artui-error-summary {
   display: grid;
   gap: var(--artui-error-summary-gap);
   padding: var(--artui-error-summary-padding);
-  border: var(--artui-error-summary-border-width) solid var(--artui-error-summary-color, var(--artui-color-error));
-  border-inline-start-width: var(--artui-error-summary-accent-width);
+  /* A quiet box: only the edge at the start and the mark carry the error
+     colour, so a long list of links stays easy to read. */
+  border: var(--artui-error-summary-border-width) solid var(--artui-border);
+  border-inline-start: var(--artui-error-summary-accent-width) solid
+    var(--artui-error-summary-color, var(--artui-color-error));
   border-radius: var(--artui-error-summary-radius);
   color: var(--artui-fg);
-  background: color-mix(
-    in oklch,
-    var(--artui-error-summary-color, var(--artui-color-error)) var(--artui-error-summary-tint),
-    var(--artui-bg)
-  );
+  background: var(--artui-bg);
 }
 
 /* Nothing to say while the list is empty. CSS, not script, so a server-
@@ -86,8 +83,9 @@ artui-error-summary > ul a {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--artui-error-summary-target-size);
-  color: var(--artui-error-summary-color, var(--artui-color-error));
+  color: inherit;
   text-decoration: underline;
+  text-decoration-color: var(--artui-error-summary-color, var(--artui-color-error));
   text-underline-offset: 0.2em;
 
   &:focus-visible {

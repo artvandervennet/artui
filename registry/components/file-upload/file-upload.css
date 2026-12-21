@@ -3,7 +3,10 @@
   --artui-file-upload-gap: 4px;
   --artui-file-upload-button-size: 44px;
   --artui-file-upload-hover-bg: var(--artui-hover-bg);
-  --artui-file-upload-drop-padding: 16px;
+  --artui-file-upload-drop-padding: 20px;
+  /* The button's text size in the drop area. A length, not an em: there the
+     input's own font size is 0, to hide the browser's "No file chosen". */
+  --artui-file-upload-drop-font-size: 1rem;
   --artui-file-upload-dragging-bg: var(--artui-selected-bg);
   /* Strings, so a page can translate them. */
   --artui-file-upload-error-label: "Error:";
@@ -200,13 +203,23 @@ artui-file-upload[drop-area]:not([drop-area="false"]):defined {
     grid-row: 1 / 3;
     grid-column: 1;
     background: var(--artui-bg);
-    border: 2px dashed var(--artui-control-border);
+    border: 1px dashed var(--artui-control-border);
     border-radius: var(--artui-radius);
   }
 
+  /* Centred, with only the button showing: the file list below says what
+     was chosen, so the browser's "No file chosen" next to the button would
+     say it twice and push the button off centre. */
   & > input {
+    justify-self: center;
     max-inline-size: calc(100% - 2 * var(--artui-file-upload-drop-padding));
     margin: var(--artui-file-upload-drop-padding) var(--artui-file-upload-drop-padding) 0;
+    font-size: 0;
+
+    &::file-selector-button {
+      margin-inline-end: 0;
+      font-size: var(--artui-file-upload-drop-font-size);
+    }
   }
 
   /* For pointer users only, so screen readers skip it: the input does the same. */
@@ -215,6 +228,7 @@ artui-file-upload[drop-area]:not([drop-area="false"]):defined {
     grid-row: 2;
     grid-column: 1;
     padding: 8px var(--artui-file-upload-drop-padding) var(--artui-file-upload-drop-padding);
+    text-align: center;
     color: var(--artui-fg-muted);
     font-size: 0.875em;
     line-height: 1.5;
