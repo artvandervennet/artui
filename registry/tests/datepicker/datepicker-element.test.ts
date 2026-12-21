@@ -21,8 +21,8 @@ const TODAY = new Date(2026, 4, 20);
 function field(inputAttributes = 'value="2026-03-15"', hostAttributes = 'locale="en-US"'): string {
   return `<artui-datepicker ${hostAttributes}>
     <label for="dob">Date of birth</label>
-    <input id="dob" type="date" ${inputAttributes} aria-describedby="dob-error">
     <p data-artui-error-message id="dob-error"></p>
+    <input id="dob" type="date" ${inputAttributes} aria-describedby="dob-error">
   </artui-datepicker>`;
 }
 
@@ -893,6 +893,27 @@ describe('<artui-datepicker>', () => {
       );
 
       expect(host).toHaveAttribute(ERROR, 'The error message needs an id that the date input lists in aria-describedby.');
+    });
+
+    it('warns about an error message written after the input', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      onTestFinished(() => warnSpy.mockRestore());
+
+      await mount(
+        '<artui-datepicker><input type="date" aria-label="Date of birth" aria-describedby="dob-error"><p data-artui-error-message id="dob-error"></p></artui-datepicker>',
+        'artui-datepicker',
+      );
+
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('[WCAG 1.3.2]'));
+    });
+
+    it('does not warn about an error message written before the input', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      onTestFinished(() => warnSpy.mockRestore());
+
+      await mountField();
+
+      expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('reports a locale that is not a BCP-47 tag', async () => {

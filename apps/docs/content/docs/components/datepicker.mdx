@@ -350,8 +350,8 @@ While the message has text, the input has `aria-invalid="true"` and the element 
 ```html
 <artui-datepicker>
   <label for="birth-date">Birth date</label>
-  <input id="birth-date" type="date" name="birth-date" aria-describedby="birth-date-error">
   <p id="birth-date-error" data-artui-error-message>This date is already booked.</p>
+  <input id="birth-date" type="date" name="birth-date" aria-describedby="birth-date-error">
 </artui-datepicker>
 ```
 </Only>
@@ -407,46 +407,7 @@ While the message has text, the input has `aria-invalid="true"` and the element 
 
 ## API
 
-### Datepicker element
-
-Attributes and children of `<artui-datepicker>`, the same in every framework.
-
-<PropsTable
-  rows={[
-    {
-      name: 'locale',
-      type: 'string',
-      default: 'browser language',
-      description: 'Calendar language and first weekday, not the typed format; leaving it off is recommended.',
-    },
-    {
-      name: 'week-start',
-      type: "'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'",
-      default: "the locale's first day",
-      description: "Lowercase day name that overrides the locale's first day; other values are reported.",
-    },
-    {
-      name: 'value',
-      type: 'string (YYYY-MM-DD)',
-      description: 'A change is written to the input; put the starting date on the input.',
-    },
-    {
-      name: 'disabled-dates',
-      type: 'string',
-      description: 'Space-separated YYYY-MM-DD days the calendar disables; set it in artui-month-change.',
-    },
-    {
-      name: '<input type="date">',
-      type: 'one child',
-      description: 'Keeps min, max, required, disabled and readonly; needs exactly one label source.',
-    },
-    {
-      name: 'data-artui-error-message',
-      type: 'optional child element',
-      description: "Receives validation messages; its id must be in the input's aria-describedby.",
-    },
-  ]}
-/>
+<RegistryApi component="Datepicker" />
 
 ### Events
 
@@ -455,16 +416,6 @@ Attributes and children of `<artui-datepicker>`, the same in every framework.
 | `input` | the input | None. Fired while the user types, and after a pick. |
 | `change` | the input | None. Fired when the user changes the date, and after a pick. |
 | `artui-month-change` | `<artui-datepicker>`, bubbles | `{ start: string, end: string }` (`MonthChangeDetail`): the first and last visible day, before a month is drawn. |
-
-### Datepicker
-
-<RegistryPropsTable component="Datepicker" />
-
-<Only framework="vue">
-
-In Vue, bind with `v-model` instead of `value` and `onChange`; a `value` attribute is a type error.
-
-</Only>
 
 ### Styling
 
@@ -487,6 +438,7 @@ The label, the date input and the error message are page markup: style them dire
 | `--artui-dp-hover-bg` | unset: the text colour at 6% (buttons) and 8% (days) | Hover colour of the calendar button, the month buttons, the close button and the days |
 | `--artui-dp-today-shadow` | `inset 0 0 0 2px currentColor` | The ring around today |
 | `--artui-dp-heading-font-weight` | `600` | Weight of the month name |
+| `--artui-dp-error-label` | `"Error:"` | What a screen reader says for the "!" mark before an error, as a CSS string |
 | `--artui-dp-weekday-font-weight` | `600` | Weight of the weekday headers |
 | `--artui-dp-transition-duration` | `150ms` | Duration of the day hover fade |
 | `--artui-dp-transition-easing` | `ease-out` | Easing of the day hover fade |

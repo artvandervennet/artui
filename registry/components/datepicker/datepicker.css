@@ -26,7 +26,7 @@ artui-datepicker {
   position: relative;
   display: inline-grid;
   /* The trigger shares the field area with the input and sits over its end. */
-  grid-template-areas: "label" "field" "error";
+  grid-template-areas: "label" "error" "field";
   font-family: inherit;
   font-size: inherit;
 
@@ -57,10 +57,13 @@ artui-datepicker {
       outline-offset: 2px;
     }
 
-    /* Twice as thick as well as red: not colour alone. */
+    /* Twice as thick as well as red: not colour alone. A real border, with
+       1px less padding: Firefox paints its own picker button over an inset
+       shadow. */
     &[aria-invalid="true"] {
-      border-color: var(--artui-color-error);
-      box-shadow: inset 0 0 0 1px var(--artui-color-error);
+      padding-block: 7px;
+      padding-inline-start: 11px;
+      border: 2px solid var(--artui-color-error);
     }
 
     /* Filled, so a value that can't be changed doesn't look like one that can. */
@@ -76,11 +79,36 @@ artui-datepicker {
 
   & > [data-artui-error-message] {
     grid-area: error;
-    min-block-size: 1.2em;
-    margin-block: 4px 0;
+    margin-block: 0 4px;
     margin-inline: 0;
+    /* The mark hangs before the first line, so a message that wraps lines up
+       under its first word: 1.25em of mark and 0.4em of space at its 0.85em. */
+    padding-inline-start: calc(0.85 * 1.65em);
+    text-indent: calc(-0.85 * 1.65em);
     color: var(--artui-color-error);
     font-size: 0.875em;
+    font-weight: 500;
+  }
+
+  /* Always in the page, out of sight while empty. */
+  & > [data-artui-error-message]:empty {
+    display: none;
+  }
+
+  /* Not colour alone: a mark before every error, read as "Error:". */
+  & > [data-artui-error-message]:not(:empty)::before {
+    content: "!" / var(--artui-dp-error-label, "Error:");
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-inline-end: 0.4em;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.85em;
+    line-height: 1;
+    text-indent: 0;
   }
 
   &::part(trigger) {
@@ -294,6 +322,10 @@ artui-datepicker {
 artui-datepicker:defined > input[type="date"] {
   padding-inline-end: 44px;
 
+  &[aria-invalid="true"] {
+    padding-inline-end: 43px;
+  }
+
   &::-webkit-calendar-picker-indicator {
     display: none;
   }
@@ -306,6 +338,10 @@ artui-datepicker:defined > input[type="date"] {
     /* Enough to keep the year clear of the trigger, little enough to keep
        Firefox's button under it. */
     padding-inline-end: 16px;
+
+    &[aria-invalid="true"] {
+      padding-inline-end: 15px;
+    }
   }
 
   artui-datepicker::part(trigger) {
@@ -314,6 +350,13 @@ artui-datepicker:defined > input[type="date"] {
     min-block-size: 42px;
     background: var(--artui-bg);
     border-width: 0;
+  }
+
+  /* An invalid input's edge is 2px: stay clear of it. */
+  artui-datepicker:has(> input[aria-invalid="true"])::part(trigger) {
+    margin: 2px;
+    inline-size: 40px;
+    min-block-size: 40px;
   }
 }
 
@@ -397,9 +440,5 @@ artui-datepicker:defined > input[type="date"] {
   artui-datepicker::part(today):focus,
   artui-datepicker::part(today):focus-visible {
     box-shadow: inset 0 0 0 2px CanvasText, 0 0 0 2px Canvas;
-  }
-
-  artui-datepicker > input[type="date"][aria-invalid="true"] {
-    border-width: 2px;
   }
 }

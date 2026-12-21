@@ -77,6 +77,8 @@ const labelProps = props as { ariaLabel?: string; ariaLabelledby?: string };
 const isoValue = computed(() => (props.modelValue ? toIsoDate(props.modelValue) : ''));
 // NOTE: bound as an object because vue-tsc's strictTemplates rejects data-*
 // attributes, and a consumer's vue-tsc checks this file with their options.
+// The error is rendered before the input, so it is read on the way to the
+// field, not after it.
 const ERROR_MARK = { 'data-artui-error-message': '' };
 
 function handleChange(event: Event): void {
@@ -103,6 +105,7 @@ function handleMonthChange(event: Event): void {
     @artui-month-change="handleMonthChange"
   >
     <label v-if="props.label" :for="inputId">{{ props.label }}</label>
+    <p :id="errorId" v-bind="ERROR_MARK">{{ props.error }}</p>
     <input
       :id="inputId"
       type="date"
@@ -117,6 +120,5 @@ function handleMonthChange(event: Event): void {
       :aria-invalid="props.error?.trim() ? 'true' : 'false'"
       @change="handleChange"
     />
-    <p :id="errorId" v-bind="ERROR_MARK">{{ props.error }}</p>
   </component>
 </template>

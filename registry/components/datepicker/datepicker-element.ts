@@ -8,9 +8,10 @@ import {
   setAttribute,
   setText,
 } from '../../lib/dom';
+import { reportWarning } from '../../lib/dev-report';
 import { createLiveRegion } from '../../lib/live-region';
 import { attachSlottedShadow } from '../../lib/shadow';
-import { WCAG_ERROR_IDENTIFICATION } from '../../lib/wcag';
+import { WCAG_ERROR_IDENTIFICATION, WCAG_MEANINGFUL_SEQUENCE } from '../../lib/wcag';
 
 import { DatepickerCalendar } from './datepicker-calendar';
 import {
@@ -63,8 +64,8 @@ const CALENDAR_ICON =
  * Before a month is drawn the host fires `artui-month-change` with the visible
  * range, so a listener can fill `disabled-dates` for it.
  *
- * An optional `[data-artui-error-message]` element that the input lists in
- * `aria-describedby` shows the validation message once the user has changed
+ * An optional `[data-artui-error-message]` element before the input, which the
+ * input lists in `aria-describedby`, shows the validation message once the user has changed
  * the date; text an author put there is left alone.
  */
 export class ArtuiDatepickerElement extends ArtuiElement {
@@ -104,6 +105,7 @@ export class ArtuiDatepickerElement extends ArtuiElement {
     this.#syncValue(input);
     setAttribute(this.#trigger, 'disabled', input.disabled || input.readOnly);
     this.#syncError(input);
+    reportWarning(this, getOrderWarning(input, this.querySelector(ERROR_MESSAGE_SELECTOR)));
     if (this.#calendar.isOpen) this.#calendar.refresh();
   }
 
@@ -275,6 +277,17 @@ function createTrigger(): HTMLButtonElement {
   button.style.setProperty('anchor-name', ANCHOR_NAME);
   button.append(cloneTemplate(CALENDAR_ICON));
   return button;
+}
+
+// A warning, not a reported problem: the message still shows and is still
+// read, but only after the field.
+function getOrderWarning(input: HTMLInputElement, errorMessage: Element | null): Problem | null {
+  if (!errorMessage || (input.compareDocumentPosition(errorMessage) & Node.DOCUMENT_POSITION_FOLLOWING) === 0) return null;
+  return {
+    wcag: WCAG_MEANINGFUL_SEQUENCE,
+    message:
+      'The error message comes after the date input, so a screen reader reaches it only after leaving the field. Put it between the label and the input.',
+  };
 }
 
 function getErrorMessageProblem(input: HTMLInputElement, errorMessage: Element | null): string | null {

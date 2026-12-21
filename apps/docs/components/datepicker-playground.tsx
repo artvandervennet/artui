@@ -252,8 +252,8 @@ function getHtmlCode(setup: DatepickerSetup): string {
   const lines = [
     `<artui-datepicker${hasRule ? ' id="appointment-picker"' : ''}${getHostAttributes(setup)}>`,
     '  <label for="appointment">Appointment date</label>',
-    `  <input ${getInputAttributes(setup).join(' ')}>`,
     `  ${getErrorLine(setup)}`,
+    `  <input ${getInputAttributes(setup).join(' ')}>`,
     '</artui-datepicker>',
   ];
   if (setup.disabledRule !== 'none') {
@@ -351,11 +351,11 @@ function getSvelteCode(setup: DatepickerSetup): string {
     '',
     `<artui-datepicker value={date}${getHostAttributes(setup)}${hasRule ? ' onartui-month-change={handleMonthChange}' : ''}>`,
     '  <label for="appointment">Appointment date</label>',
+    `  ${getErrorLine(setup)}`,
     '  <input',
     ...getInputAttributes(setup).map((attribute) => `    ${attribute}`),
     '    onchange={(event) => (date = event.currentTarget.value)}',
     '  >',
-    `  ${getErrorLine(setup)}`,
     '</artui-datepicker>',
   );
   return lines.join('\n');
@@ -367,11 +367,11 @@ function getAngularCode(setup: DatepickerSetup): string {
   const markup = [
     host,
     '  <label for="appointment">Appointment date</label>',
+    `  ${getErrorLine(setup)}`,
     '  <input',
     ...getInputAttributes(setup).map((attribute) => `    ${attribute}`),
     '    (change)="handleChange($event)"',
     '  >',
-    `  ${getErrorLine(setup)}`,
     '</artui-datepicker>',
   ];
   const lines = ["import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';", ''];

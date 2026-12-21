@@ -13,85 +13,90 @@ export const meta: ComponentMeta = {
   registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/light-dismiss.ts", "lib/live-region.ts", "lib/shadow.ts", "lib/visually-hidden.ts", "lib/wcag.ts"],
   props: [
     {
-      name: "label",
-      type: "AccessibleText",
-      required: false,
-      description:
-        "Visible label; exactly one of label, aria-label or aria-labelledby, or a compile error.",
-    },
-    {
-      name: "aria-label",
-      type: "AccessibleText",
-      required: false,
-      description: "Name without a visible label; excludes label and aria-labelledby.",
-    },
-    {
-      name: "aria-labelledby",
-      type: "string",
-      required: false,
-      description:
-        "Id of an existing element that labels the input; excludes label and aria-label.",
-    },
-    {
       name: "value",
       type: "Date | null",
       required: true,
-      description: "React: the date, or null; a date the user enters stays until value changes.",
+      description: "The date, or null; a date the user types stays until value changes.",
+      vue: "v-model",
     },
     {
       name: "onChange",
       type: "(next: Date | null) => void",
       required: true,
-      description: "React: called on change with the date, or null when empty or incomplete.",
+      description: "Called with the date, or null when empty or incomplete.",
+      only: "react",
+    },
+    {
+      name: "@update:model-value",
+      type: "(next: Date | null) => void",
+      required: false,
+      description: "Called with the date, or null; v-model listens for you.",
+      only: "vue",
+    },
+    {
+      name: "label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      description: "Visible label, rendered as a <label> above the input.",
+    },
+    {
+      name: "aria-label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      description: "Name without a visible label.",
+    },
+    {
+      name: "aria-labelledby",
+      type: "string",
+      required: false,
+      oneOf: "name",
+      description: "Id of the element that names the input.",
     },
     {
       name: "locale",
       type: "string",
       required: false,
       defaultValue: "navigator.language",
-      description:
-        "Calendar language and first weekday, not the typed format; leaving it off is recommended.",
+      description: "Calendar language and first weekday, not the typed format; best left off.",
     },
     {
       name: "weekStart",
       type: "WeekdayName",
       required: false,
       defaultValue: "the locale's first day",
-      description:
-        "Lowercase day name that overrides the locale's first day; other values are type errors.",
+      description: "Lowercase day name the week starts on.",
     },
     {
       name: "min",
       type: "Date",
       required: false,
-      description:
-        "Earliest valid date; typed dates before it are invalid, and the calendar disables them.",
+      description: "Earliest valid date.",
     },
     {
       name: "max",
       type: "Date",
       required: false,
-      description:
-        "Latest valid date; typed dates after it are invalid, and the calendar disables them.",
+      description: "Latest valid date.",
     },
     {
       name: "isDateDisabled",
       type: "(date: Date) => boolean",
       required: false,
-      description:
-        "Disables days in the calendar only; check typed dates again on change or submit.",
+      description: "Disables days in the calendar only; check typed dates yourself.",
     },
     {
       name: "error",
       type: "string",
       required: false,
-      description: "Error under the input; sets aria-invalid, and the element never replaces it.",
+      description: "Error under the input; the element never replaces it.",
     },
     {
       name: "required",
       type: "boolean",
       required: false,
-      description: "Native required; after a change or failed submit, empty shows \"Enter a date.\"",
+      description: "Native required; empty shows \"Enter a date.\" after a change or submit.",
     },
     {
       name: "name",
@@ -100,6 +105,58 @@ export const meta: ComponentMeta = {
       description: "Form field name; the date submits as YYYY-MM-DD.",
     },
   ],
+  element: {
+    tag: "artui-datepicker",
+    attributes: [
+      {
+        name: "locale",
+        type: "string",
+        required: false,
+        defaultValue: "browser language",
+        description: "Calendar language and first weekday, not the typed format; best left off.",
+      },
+      {
+        name: "week-start",
+        type: "\"sunday\" | \"monday\" | \"tuesday\" | \"wednesday\" | \"thursday\" | \"friday\" | \"saturday\"",
+        required: false,
+        defaultValue: "the locale's first day",
+        description: "Day the week starts on.",
+      },
+      {
+        name: "value",
+        type: "YYYY-MM-DD",
+        required: false,
+        description: "A change is written to the input; put the starting date on the input.",
+      },
+      {
+        name: "disabled-dates",
+        type: "string",
+        required: false,
+        description: "Space-separated YYYY-MM-DD days the calendar disables; set it in artui-month-change.",
+      },
+    ],
+    markup: [
+      {
+        element: "<input type=\"date\">",
+        placement: "inside",
+        required: true,
+        needsOneOf: ["<label for>", "aria-label", "aria-labelledby"],
+        description: "The one date input; keeps min, max, required, disabled and readonly.",
+      },
+      {
+        element: "<label for>",
+        placement: "inside",
+        required: false,
+        description: "Visible label.",
+      },
+      {
+        element: "[data-artui-error-message]",
+        placement: "inside",
+        required: false,
+        description: "Receives validation messages; list its id in the input's aria-describedby.",
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: "1.3.1",

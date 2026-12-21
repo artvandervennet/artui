@@ -27,7 +27,7 @@ type DatepickerBaseProps = {
   min?: Date;
   max?: Date;
   isDateDisabled?: (date: Date) => boolean;
-  /** External validation error shown below the input and wired via aria-describedby. */
+  /** External validation error shown above the input and wired via aria-describedby. */
   error?: string;
   required?: boolean;
   /** Form field name the date is submitted under, as `YYYY-MM-DD`. */
@@ -89,6 +89,10 @@ export function Datepicker(props: DatepickerProps): ReactElement {
     'artui-datepicker',
     { ref: hostRef, value: isoValue, locale, 'week-start': weekStart },
     label ? <label htmlFor={inputId}>{label}</label> : null,
+    // Before the input, so it is read on the way to the field, not after it.
+    <p id={errorId} data-artui-error-message="">
+      {error}
+    </p>,
     <input
       ref={inputRef}
       id={inputId}
@@ -103,8 +107,5 @@ export function Datepicker(props: DatepickerProps): ReactElement {
       aria-describedby={errorId}
       aria-invalid={error?.trim() ? 'true' : 'false'}
     />,
-    <p id={errorId} data-artui-error-message="">
-      {error}
-    </p>,
   );
 }
