@@ -19,6 +19,10 @@
  *     </DropdownMenuContent>
  *   </DropdownMenu>
  *
+ * DropdownMenuContextTrigger in place of DropdownMenuTrigger makes it a
+ * context menu that opens on a right click in its slot; DropdownMenuBar
+ * around several DropdownMenus makes them one menubar (`<artui-menubar>`).
+ *
  * vue-tsc enforces what it can of the React layer's rules: every
  * DropdownMenuItem needs `@select`, and a trigger takes `aria-label` or
  * `aria-labelledby`, never both. A slot cannot be required, so a trigger
@@ -37,13 +41,17 @@ export interface DropdownMenuContext {
   triggerId: string;
   menuId: string;
   isOpen: Readonly<Ref<boolean>>;
+  isInBar: boolean;
 }
 
 export const DROPDOWN_MENU_CONTEXT: InjectionKey<DropdownMenuContext> = Symbol('artui-dropdown-menu');
+
+/** Given by DropdownMenuBar, so the DropdownMenus in it render no host of their own. */
+export const DROPDOWN_MENU_BAR_CONTEXT: InjectionKey<true> = Symbol('artui-dropdown-menu-bar');
 </script>
 
 <script setup lang="ts">
-import { provide, toRef, useId } from 'vue';
+import { inject, provide, toRef, useId } from 'vue';
 
 import '../dropdown-menu-element';
 
@@ -60,11 +68,17 @@ import type { MenuOpenChangeDetail } from '../dropdown-menu-element';
 const props = withDefaults(defineProps<DropdownMenuProps>(), { open: undefined });
 const emit = defineEmits<{ 'update:open': [open: boolean] }>();
 
+const isInBar = inject(DROPDOWN_MENU_BAR_CONTEXT, false);
+if (isInBar && props.open !== undefined) {
+  throw new Error('[artui] A <DropdownMenu> inside <DropdownMenuBar> takes no open: the bar opens its menus.');
+}
+
 const uid = useId();
 provide(DROPDOWN_MENU_CONTEXT, {
   triggerId: `${uid}-trigger`,
   menuId: `${uid}-menu`,
   isOpen: toRef(() => props.open === true),
+  isInBar,
 });
 
 function handleOpenChange(event: CustomEvent<MenuOpenChangeDetail>): void {
@@ -72,8 +86,10 @@ function handleOpenChange(event: CustomEvent<MenuOpenChangeDetail>): void {
 }
 </script>
 
+<!-- In a bar the trigger and menu sit directly in <artui-menubar>, which owns them. -->
 <template>
-  <component :is="'artui-menu'" :open="props.open" @artui-open-change="handleOpenChange">
+  <slot v-if="isInBar" />
+  <component v-else :is="'artui-menu'" :open="props.open" @artui-open-change="handleOpenChange">
     <slot />
   </component>
 </template>

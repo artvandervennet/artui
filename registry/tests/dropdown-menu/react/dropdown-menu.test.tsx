@@ -639,4 +639,206 @@ describe("DropdownMenu", () => {
 
     expect(errorSpy).not.toHaveBeenCalled();
   });
+
+  // -------------------------------------------------------------------------
+  // Context menu
+  // -------------------------------------------------------------------------
+
+  describe("ContextTrigger", () => {
+    function FileContextMenu({ onRename = vi.fn() }: { onRename?: () => void }) {
+      return (
+        <DropdownMenu>
+          <DropdownMenu.ContextTrigger menuLabel="File actions">
+            <button type="button">report.pdf</button>
+          </DropdownMenu.ContextTrigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item onSelect={onRename}>Rename</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={vi.fn()}>Delete</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
+      );
+    }
+
+    function rightClick(target: Element): void {
+      target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 300, clientY: 200 }));
+    }
+
+    it("opens the menu on a right click in its children", async () => {
+      render(<FileContextMenu />);
+      await flush();
+
+      rightClick(screen.getByRole("button", { name: "report.pdf" }));
+
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+    });
+
+    it("names the menu with menuLabel", async () => {
+      render(<FileContextMenu />);
+      await flush();
+
+      rightClick(screen.getByRole("button", { name: "report.pdf" }));
+
+      expect(screen.getByRole("menu", { name: "File actions" })).toBeInTheDocument();
+    });
+
+    it("calls onSelect when an item is clicked", async () => {
+      const user = userEvent.setup();
+      const onRename = vi.fn();
+      render(<FileContextMenu onRename={onRename} />);
+      await flush();
+      rightClick(screen.getByRole("button", { name: "report.pdf" }));
+
+      await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+
+      expect(onRename).toHaveBeenCalledOnce();
+    });
+
+    it("returns focus to the focused element on Escape", async () => {
+      const user = userEvent.setup();
+      render(<FileContextMenu />);
+      await flush();
+      const file = screen.getByRole("button", { name: "report.pdf" });
+      file.focus();
+      rightClick(file);
+
+      await user.keyboard("{Escape}");
+
+      expect(document.activeElement).toBe(file);
+    });
+
+    it("renders the area and its children into the server HTML", () => {
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(<FileContextMenu />);
+
+      expect(container.querySelector("artui-menu > [data-artui-context-trigger] + [popover]")).not.toBeNull();
+    });
+
+    it("hydrates server HTML without changing any server-rendered attribute", async () => {
+      await hydrate(<FileContextMenu />);
+
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
+
+    it("cannot be used in a Bar", () => {
+      expect(() =>
+        renderToString(
+          <DropdownMenu.Bar aria-label="Document">
+            <DropdownMenu>
+              <DropdownMenu.ContextTrigger menuLabel="File actions">
+                <button type="button">report.pdf</button>
+              </DropdownMenu.ContextTrigger>
+            </DropdownMenu>
+          </DropdownMenu.Bar>,
+        ),
+      ).toThrow(
+        "[artui] <DropdownMenu.ContextTrigger> cannot be used in <DropdownMenu.Bar>: a menubar opens its menus from Trigger buttons.",
+      );
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Menubar
+  // -------------------------------------------------------------------------
+
+  describe("Bar", () => {
+    function DocumentBar({ onUndo = vi.fn() }: { onUndo?: () => void }) {
+      return (
+        <DropdownMenu.Bar aria-label="Document">
+          <DropdownMenu>
+            <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item onSelect={vi.fn()}>New</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenu.Trigger>Edit</DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item onSelect={onUndo}>Undo</DropdownMenu.Item>
+              <DropdownMenu.Item onSelect={vi.fn()}>Redo</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+        </DropdownMenu.Bar>
+      );
+    }
+
+    it("renders a menubar with the name it is given", () => {
+      render(<DocumentBar />);
+
+      expect(screen.getByRole("menubar", { name: "Document" })).toBeInTheDocument();
+    });
+
+    it("renders each trigger as an item of the menubar", () => {
+      render(<DocumentBar />);
+
+      expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveAttribute("aria-haspopup", "menu");
+    });
+
+    it("puts the triggers directly in the menubar", () => {
+      render(<DocumentBar />);
+
+      expect(document.querySelector("artui-menu")).toBeNull();
+    });
+
+    it("moves to the next trigger with ArrowRight", async () => {
+      const user = userEvent.setup();
+      render(<DocumentBar />);
+      await flush();
+      screen.getByRole("menuitem", { name: "File" }).focus();
+
+      await user.keyboard("{ArrowRight}");
+
+      expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Edit" }));
+    });
+
+    it("opens a menu on its last item with ArrowUp", async () => {
+      const user = userEvent.setup();
+      render(<DocumentBar />);
+      await flush();
+      screen.getByRole("menuitem", { name: "Edit" }).focus();
+
+      await user.keyboard("{ArrowUp}");
+
+      expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Redo" }));
+    });
+
+    it("calls onSelect of an item in a menubar menu", async () => {
+      const user = userEvent.setup();
+      const onUndo = vi.fn();
+      render(<DocumentBar onUndo={onUndo} />);
+      await flush();
+      await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+
+      await user.click(screen.getByRole("menuitem", { name: "Undo" }));
+
+      expect(onUndo).toHaveBeenCalledOnce();
+    });
+
+    it("rejects open on a DropdownMenu in a Bar", () => {
+      expect(() =>
+        renderToString(
+          <DropdownMenu.Bar aria-label="Document">
+            <DropdownMenu open={false}>
+              <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
+            </DropdownMenu>
+          </DropdownMenu.Bar>,
+        ),
+      ).toThrow(
+        "[artui] A <DropdownMenu> inside <DropdownMenu.Bar> takes no open or onOpenChange: the bar opens its menus.",
+      );
+    });
+
+    it("hydrates server HTML without a recoverable error", async () => {
+      const onRecoverableError = vi.fn();
+
+      await hydrate(<DocumentBar />, { onRecoverableError });
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    });
+
+    it("hydrates server HTML without changing any server-rendered attribute", async () => {
+      await hydrate(<DocumentBar />);
+
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
+  });
 });

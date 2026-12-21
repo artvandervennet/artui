@@ -1,7 +1,8 @@
 /* Selectors follow the markup, not class names or roles, so a plain-HTML
    menu is styled too, whether or not the browser has focusgroup. `:where()`
    keeps them at zero specificity: any class a consumer adds wins. The menus
-   are popovers in the top layer, so they need no z-index. */
+   are popovers in the top layer, so they need no z-index. A context menu's
+   area keeps the look its content gives it. */
 
 :root {
   --artui-dropdown-item-padding: 8px 12px;
@@ -47,12 +48,59 @@
   }
 }
 
+/* A menubar is one strip, one Tab stop: its buttons share one edge, with
+   no gaps or borders between them. */
+:where(artui-menubar) {
+  display: flex;
+  flex-wrap: wrap;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: var(--artui-dropdown-content-padding);
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius-lg);
+}
+
+:where(artui-menubar > button[commandfor]) {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: var(--artui-dropdown-item-padding);
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: var(--artui-radius-sm);
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* The open or shown menu's button stays marked while focus is in the menu. */
+  &[aria-expanded='true'] {
+    background: var(--artui-hover-bg);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--artui-hover-bg);
+    }
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
+    cursor: not-allowed;
+  }
+}
+
 /* The popover of a root menu or a submenu. Never set `display` here: a
    closed popover must keep the browser's `display: none`. The element writes
    `top`, `left` and the trigger's width when the menu opens and as the page
    scrolls, and a `max-height` when the menu fits on neither side of its
    trigger; the browser's own `overflow: auto` on popovers then scrolls it. */
-:where(artui-menu [popover]) {
+:where(:is(artui-menu, artui-menubar) [popover]) {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -66,7 +114,7 @@
   font: inherit;
 }
 
-:where(artui-menu [focusgroup~='menu'] > button) {
+:where(:is(artui-menu, artui-menubar) [focusgroup~='menu'] > button) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -109,7 +157,7 @@
 
 /* Submenu indicator. Drawn in CSS so it never becomes part of the item's
    text or accessible name; the empty alt text keeps it silent. */
-:where(artui-menu [focusgroup~='menu'] > button[commandfor])::after {
+:where(:is(artui-menu, artui-menubar) [focusgroup~='menu'] > button[commandfor])::after {
   content: '›' / '';
   margin-inline-start: auto;
   color: var(--artui-fg-muted);
@@ -117,7 +165,7 @@
   line-height: 1;
 }
 
-:where(artui-menu [focusgroup~='menu'] > hr) {
+:where(:is(artui-menu, artui-menubar) [focusgroup~='menu'] > hr) {
   block-size: 1px;
   margin: 4px 0;
   background: var(--artui-border);
@@ -127,7 +175,7 @@
 /* System colours drop the background that marks the focused item and the
    trigger of the open submenu; the system's highlight takes its place. */
 @media (forced-colors: active) {
-  :where(artui-menu [focusgroup~='menu'] > button:not([aria-disabled='true'])):is(:focus, [aria-expanded='true']) {
+  :where(:is(artui-menu, artui-menubar) [focusgroup~='menu'] > button:not([aria-disabled='true'])):is(:focus, [aria-expanded='true']) {
     /* Without this the browser draws a Canvas backplate behind the text. */
     forced-color-adjust: none;
     background: Highlight;
@@ -138,15 +186,22 @@
     }
   }
 
-  :where(artui-menu [focusgroup~='menu'] > button)[aria-disabled='true'] {
+  :where(:is(artui-menu, artui-menubar) [focusgroup~='menu'] > button)[aria-disabled='true'] {
     color: GrayText;
+  }
+
+  /* As specific as the expanded rule above, which it must override. */
+  :where(artui-menubar > button[commandfor])[aria-expanded='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Closing: in effect once :popover-open is gone. `display` and `overlay`
      keep the menu rendered and in the top layer until the fade ends. */
-  :where(artui-menu [popover]) {
+  :where(:is(artui-menu, artui-menubar) [popover]) {
     opacity: 0;
     translate: 0 -4px;
     transition-property: opacity, translate, display, overlay;
@@ -157,7 +212,7 @@
 
   /* Opening: faster. A closed popover is not rendered, so the start values
      come from @starting-style. */
-  :where(artui-menu [popover]:popover-open) {
+  :where(:is(artui-menu, artui-menubar) [popover]:popover-open) {
     opacity: 1;
     translate: 0 0;
     transition-duration: 100ms;
@@ -166,5 +221,11 @@
       opacity: 0;
       translate: 0 -4px;
     }
+  }
+
+  /* Switching from one open menubar menu to the next is instant, as in a
+     desktop menubar. */
+  :where(artui-menubar:has(> [popover]:popover-open) > [popover]) {
+    transition: none;
   }
 }

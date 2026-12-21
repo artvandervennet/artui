@@ -3,14 +3,16 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "DropdownMenu",
   description:
-    "The <artui-menu> custom element turns a <button commandfor command=\"toggle-popover\"> and the popover it opens into a menu button. The invoker buttons open and close the popovers without script. The element adds ARIA state, focus on keyboard opens, typeahead, submenu preview and keys, closing on activation and focus return. Where the browser has no focusgroup, it also sets the menu roles and handles the arrow keys, Home and End. In React a trigger without an accessible name and an item without onSelect are type errors, and in Vue an item without @select is one; in development the element reports missing names, missing items and broken wiring in every framework.",
+    "The <artui-menu> custom element turns a <button commandfor command=\"toggle-popover\"> and the popover it opens into a menu button. The invoker buttons open and close the popovers without script. The element adds ARIA state, focus on keyboard opens, typeahead, submenu preview and keys, closing on activation and focus return. Where the browser has no focusgroup, it also sets the menu roles and handles the arrow keys, Home and End. The same menu opens as a context menu from a [data-artui-context-trigger] area on a right click, and <artui-menubar> joins several menus into one menubar for application menus. In React a trigger without an accessible name and an item without onSelect are type errors, and in Vue an item without @select is one; in development the element reports missing names, missing items and broken wiring in every framework.",
   status: "stable",
-  files: ["dropdown-menu-element.ts", "dropdown-menu.css"],
+  files: ["dropdown-menu-element.ts", "menubar-element.ts", "dropdown-menu.css"],
   frameworks: {
     react: { files: ["react/dropdown-menu.tsx"], registryDependencies: ["lib/class-name.ts", "lib/use-element-event.ts", "lib/use-required-context.ts"] },
     vue: {
       files: [
+        "vue/dropdown-menu-bar.vue",
         "vue/dropdown-menu-content.vue",
+        "vue/dropdown-menu-context-trigger.vue",
         "vue/dropdown-menu-item.vue",
         "vue/dropdown-menu-separator.vue",
         "vue/dropdown-menu-sub-content.vue",
@@ -28,20 +30,20 @@ export const meta: ComponentMeta = {
       name: "children",
       type: "ReactNode",
       required: true,
-      description: "One Trigger and one Content.",
+      description: "One Trigger or ContextTrigger, and one Content.",
     },
     {
       name: "open",
       type: "boolean",
       required: false,
-      description: "Whether the menu is open, controlled; left out, the element owns it.",
+      description: "Whether the menu is open, controlled; left out, the element owns it. Not in a Bar.",
       vue: "v-model:open",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
       required: false,
-      description: "Called when the user opens or closes the menu.",
+      description: "Called when the user opens or closes the menu. Not in a Bar.",
       vue: "@update:open",
     },
     {
@@ -76,6 +78,52 @@ export const meta: ComponentMeta = {
       type: "string",
       required: false,
       description: "Class on the button.",
+    },
+    {
+      name: "ContextTrigger.children",
+      type: "ReactNode",
+      required: true,
+      description: "The area a right click opens the menu in. It must hold something that takes focus.",
+      vue: "default slot",
+    },
+    {
+      name: "ContextTrigger.menuLabel",
+      type: "AccessibleText",
+      required: true,
+      description: "The menu's accessible name, such as \"File actions\".",
+    },
+    {
+      name: "ContextTrigger.className",
+      type: "string",
+      required: false,
+      description: "Class on the area's <div>.",
+    },
+    {
+      name: "Bar.children",
+      type: "ReactNode",
+      required: true,
+      description: "One DropdownMenu per menu, each with a Trigger.",
+      vue: "default slot",
+    },
+    {
+      name: "Bar.aria-label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      description: "Names the menubar, such as \"Document\".",
+    },
+    {
+      name: "Bar.aria-labelledby",
+      type: "string",
+      required: false,
+      oneOf: "name",
+      description: "Id of the element that names the menubar.",
+    },
+    {
+      name: "Bar.className",
+      type: "string",
+      required: false,
+      description: "Class on <artui-menubar>.",
     },
     {
       name: "Content.children",
@@ -172,6 +220,13 @@ export const meta: ComponentMeta = {
     },
   ],
   parts: [
+    {
+      key: "Bar",
+      react: "DropdownMenu.Bar",
+      vue: "DropdownMenuBar",
+      when: "menubar",
+      description: "Goes around several DropdownMenus and makes them one menubar: one tab stop, arrow keys between the menus.",
+    },
     { key: "DropdownMenu", react: "DropdownMenu", vue: "DropdownMenu" },
     {
       key: "Trigger",
@@ -179,6 +234,14 @@ export const meta: ComponentMeta = {
       vue: "DropdownMenuTrigger",
       in: ["DropdownMenu"],
       description: "The <button> that opens the menu. It sets type, command, commandfor and the aria-* state itself.",
+    },
+    {
+      key: "ContextTrigger",
+      react: "DropdownMenu.ContextTrigger",
+      vue: "DropdownMenuContextTrigger",
+      in: ["DropdownMenu"],
+      when: "context menu",
+      description: "In place of Trigger: a right click in it, or the context-menu key while focus is in it, opens the menu there.",
     },
     { key: "Content", react: "DropdownMenu.Content", vue: "DropdownMenuContent", in: ["DropdownMenu"] },
     { key: "Item", react: "DropdownMenu.Item", vue: "DropdownMenuItem", in: ["Content", "SubContent"] },
@@ -205,6 +268,21 @@ export const meta: ComponentMeta = {
         needs: ["commandfor", "command"],
         needsOneOf: ["text", "aria-label", "aria-labelledby"],
         description: "The trigger: commandfor is the id of the menu it opens, command=\"toggle-popover\".",
+      },
+      {
+        element: "[data-artui-context-trigger]",
+        placement: "direct child, in place of the trigger",
+        required: true,
+        when: "context menu",
+        description: "The area a right click opens the menu in. It must hold something that takes focus; name the menu with aria-label on its focusgroup <div>.",
+      },
+      {
+        element: "<artui-menubar>",
+        placement: "in place of <artui-menu>",
+        required: true,
+        needsOneOf: ["aria-label", "aria-labelledby"],
+        when: "menubar",
+        description: "Holds each menu's trigger and popover as direct children; import menubar-element.ts. The element sets role=\"menubar\" and role=\"menuitem\".",
       },
       {
         element: "<div popover>",
@@ -248,7 +326,7 @@ export const meta: ComponentMeta = {
         element: "aria-label",
         placement: "on a focusgroup <div>",
         required: false,
-        description: "Names the menu.",
+        description: "Names the menu. Required for a context menu, which has no trigger to take the name from.",
       },
     ],
   },
@@ -261,12 +339,12 @@ export const meta: ComponentMeta = {
     {
       wcag: "2.1.1",
       description:
-        "Arrow keys, Home, End and typeahead move between items. Enter and Space activate; Escape closes one level.",
+        "Arrow keys, Home, End and typeahead move between items. Enter and Space activate; Escape closes one level. A context menu also opens from the keyboard, so its area must hold something that takes focus; the element reports one that does not. A menubar is one tab stop, with Left and Right between its menus.",
     },
     {
       wcag: "2.4.3",
       description:
-        "A keyboard open focuses the first item; a click leaves focus on the trigger. Escape and activating an item return focus to the trigger.",
+        "A keyboard open focuses the first item; a click leaves focus on the trigger. Escape and activating an item return focus to the trigger, or for a context menu to where focus was before it opened.",
     },
     {
       wcag: "2.4.7",
@@ -286,7 +364,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "4.1.2",
       description:
-        "Triggers get aria-haspopup, aria-controls and aria-expanded. Each menu is named after its trigger.",
+        "Triggers get aria-haspopup, aria-controls and aria-expanded. Each menu is named after its trigger. A context menu needs its own name, and a menubar needs one too: both are type errors without.",
     },
   ],
   examples: [
@@ -319,6 +397,37 @@ export const meta: ComponentMeta = {
     </DropdownMenu.Sub>
   </DropdownMenu.Content>
 </DropdownMenu>`,
+    },
+    {
+      name: "Context menu",
+      description: "A right click in the area, or the context-menu key while focus is in it, opens the menu at that spot. Shift with a right click keeps the browser's own menu. Offer every action somewhere else too.",
+      code: `<DropdownMenu>
+  <DropdownMenu.ContextTrigger menuLabel="File actions">
+    <button type="button" onClick={openFile}>report.pdf</button>
+  </DropdownMenu.ContextTrigger>
+  <DropdownMenu.Content>
+    <DropdownMenu.Item onSelect={rename}>Rename</DropdownMenu.Item>
+    <DropdownMenu.Item onSelect={remove}>Delete</DropdownMenu.Item>
+  </DropdownMenu.Content>
+</DropdownMenu>`,
+    },
+    {
+      name: "Menubar",
+      description: "Application menus such as File and Edit in one row: one tab stop, Left and Right between the menus. Not for site navigation.",
+      code: `<DropdownMenu.Bar aria-label="Document">
+  <DropdownMenu>
+    <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
+    <DropdownMenu.Content>
+      <DropdownMenu.Item onSelect={save}>Save</DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu>
+  <DropdownMenu>
+    <DropdownMenu.Trigger>Edit</DropdownMenu.Trigger>
+    <DropdownMenu.Content>
+      <DropdownMenu.Item onSelect={undo}>Undo</DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu>
+</DropdownMenu.Bar>`,
     },
     {
       name: "Controlled",
@@ -357,7 +466,7 @@ export const meta: ComponentMeta = {
     {
       name: "Vue",
       description:
-        "Import the parts from the Vue layer files the CLI writes (dropdown-menu.vue, dropdown-menu-trigger.vue, dropdown-menu-content.vue, dropdown-menu-item.vue, dropdown-menu-separator.vue, and dropdown-menu-sub.vue, dropdown-menu-sub-trigger.vue and dropdown-menu-sub-content.vue for submenus). v-model:open holds the open state; leave it out and the element owns it. @select is required on every DropdownMenuItem. The slot of a trigger is its name. vue-tsc rejects an item without @select and a trigger with both aria-label and aria-labelledby; a trigger with no name, or with text and aria-label, compiles and is reported in development. No isCustomElement setting is needed.",
+        "Import the parts from the Vue layer files the CLI writes (dropdown-menu.vue, dropdown-menu-trigger.vue or dropdown-menu-context-trigger.vue, dropdown-menu-content.vue, dropdown-menu-item.vue, dropdown-menu-separator.vue, and dropdown-menu-sub.vue, dropdown-menu-sub-trigger.vue and dropdown-menu-sub-content.vue for submenus, dropdown-menu-bar.vue for a menubar). v-model:open holds the open state; leave it out and the element owns it. @select is required on every DropdownMenuItem. The slot of a trigger is its name. vue-tsc rejects an item without @select and a trigger with both aria-label and aria-labelledby; a trigger with no name, or with text and aria-label, compiles and is reported in development. No isCustomElement setting is needed.",
       code: `<script setup lang="ts">
 import { ref } from 'vue';
 
@@ -392,7 +501,7 @@ function printPage() {
     {
       name: "Plain HTML",
       description:
-        "Write the trigger and the popover yourself and import dropdown-menu-element.ts once in your bundle. The same markup works in Svelte and Angular templates; for svelte-check, declare focusgroup?: string on HTMLAttributes in a module that augments svelte/elements. The invoker button opens and closes the popover without script. Host attribute: open (\"true\" or \"false\") opens and closes the menu from outside. Event: artui-open-change on the host, detail { open: boolean }, when the user opens or closes the menu. Handle an item with its native click event; mark an unavailable item with aria-disabled=\"true\". A submenu is a <button commandfor command=\"toggle-popover\"> in the menu, followed directly by its own popover. Write no menu roles: focusgroup infers them, and the element sets them where the browser has no focusgroup.",
+        "Write the trigger and the popover yourself and import dropdown-menu-element.ts once in your bundle. The same markup works in Svelte and Angular templates; for svelte-check, declare focusgroup?: string on HTMLAttributes in a module that augments svelte/elements. The invoker button opens and closes the popover without script. Host attribute: open (\"true\" or \"false\") opens and closes the menu from outside. Event: artui-open-change on the host, detail { open: boolean }, when the user opens or closes the menu. Handle an item with its native click event; mark an unavailable item with aria-disabled=\"true\". A submenu is a <button commandfor command=\"toggle-popover\"> in the menu, followed directly by its own popover. Write no menu roles: focusgroup infers them, and the element sets them where the browser has no focusgroup. For a context menu, put a <div data-artui-context-trigger> in place of the trigger and aria-label on the focusgroup. For a menubar, use <artui-menubar aria-label> in place of <artui-menu>, with each trigger and its popover directly in it, and import menubar-element.ts.",
       code: `<artui-menu>
   <button type="button" commandfor="account" command="toggle-popover">Account</button>
   <div id="account" popover>
@@ -413,7 +522,7 @@ function printPage() {
 </artui-menu>`,
     },
   ],
-  related: ["Dialog"],
+  related: ["Dialog", "Nav"],
   donts: [
     {
       code: `<DropdownMenu.Trigger />`,
@@ -443,6 +552,21 @@ function printPage() {
 </div>`,
       reason:
         "Menu items must be <button> elements, so Enter and Space activate them without script. The element reports any element in the menu other than a <button>, an <hr> or a submenu popover in development (WCAG 2.1.1).",
+    },
+    {
+      code: `<DropdownMenu.Bar aria-label="Site">
+  <a href="/docs">Docs</a>
+  <a href="/blog">Blog</a>
+</DropdownMenu.Bar>`,
+      reason:
+        "A menubar is for application commands such as File and Edit. Screen readers announce it as an application menu, so a row of site links in one is misleading: use Nav. In development the element reports a menubar of links (WCAG 1.3.1).",
+    },
+    {
+      code: `<DropdownMenu.ContextTrigger menuLabel="Row actions">
+  <div>Invoice 2041</div>
+</DropdownMenu.ContextTrigger>`,
+      reason:
+        "Nothing in the area takes focus, so keyboard users cannot open the menu. In development the element reports it (WCAG 2.1.1). And even then, a context menu is never the only way to an action: put each one in a visible button or menu too.",
     },
   ],
 };

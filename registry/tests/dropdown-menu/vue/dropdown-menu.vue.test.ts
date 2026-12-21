@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import DropdownMenu from '../../../components/dropdown-menu/vue/dropdown-menu.vue';
+import DropdownMenuBar from '../../../components/dropdown-menu/vue/dropdown-menu-bar.vue';
+import DropdownMenuContextTrigger from '../../../components/dropdown-menu/vue/dropdown-menu-context-trigger.vue';
 import DropdownMenuContent from '../../../components/dropdown-menu/vue/dropdown-menu-content.vue';
 import DropdownMenuItem from '../../../components/dropdown-menu/vue/dropdown-menu-item.vue';
 import DropdownMenuSeparator from '../../../components/dropdown-menu/vue/dropdown-menu-separator.vue';
@@ -74,6 +76,36 @@ function everyPart(open?: boolean): VNode {
       ]),
     ]),
   ]);
+}
+
+function contextMenu(onRename: () => void = noop): VNode {
+  return h(DropdownMenu, null, () => [
+    h(DropdownMenuContextTrigger, { menuLabel: 'File actions' }, () => [h('button', { type: 'button' }, 'report.pdf')]),
+    h(DropdownMenuContent, null, () => [
+      h(DropdownMenuItem, { onSelect: onRename }, () => 'Rename'),
+      h(DropdownMenuItem, { onSelect: noop }, () => 'Delete'),
+    ]),
+  ]);
+}
+
+function documentBar(onUndo: () => void = noop): VNode {
+  return h(DropdownMenuBar, { 'aria-label': 'Document' }, () => [
+    h(DropdownMenu, null, () => [
+      h(DropdownMenuTrigger, null, () => 'File'),
+      h(DropdownMenuContent, null, () => [h(DropdownMenuItem, { onSelect: noop }, () => 'New')]),
+    ]),
+    h(DropdownMenu, null, () => [
+      h(DropdownMenuTrigger, null, () => 'Edit'),
+      h(DropdownMenuContent, null, () => [
+        h(DropdownMenuItem, { onSelect: onUndo }, () => 'Undo'),
+        h(DropdownMenuItem, { onSelect: noop }, () => 'Redo'),
+      ]),
+    ]),
+  ]);
+}
+
+function rightClick(target: Element): void {
+  target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 200 }));
 }
 
 // Enter on the focused trigger. A click is a pointer open, which leaves focus
@@ -967,5 +999,155 @@ describe('server rendering (Vue)', () => {
     await flush();
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});
+
+describe('DropdownMenuContextTrigger (Vue)', () => {
+  beforeEach(() => {
+    installPlatformShims();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(TRIGGER_RECT);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('opens the menu on a right click in its slot', async () => {
+    await mountVue(() => contextMenu());
+
+    rightClick(screen.getByRole('button', { name: 'report.pdf' }));
+
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('names the menu with menuLabel', async () => {
+    await mountVue(() => contextMenu());
+
+    rightClick(screen.getByRole('button', { name: 'report.pdf' }));
+
+    expect(screen.getByRole('menu', { name: 'File actions' })).toBeInTheDocument();
+  });
+
+  it('calls the select listener when an item is clicked', async () => {
+    const user = userEvent.setup();
+    const handleRename = vi.fn();
+    await mountVue(() => contextMenu(handleRename));
+    rightClick(screen.getByRole('button', { name: 'report.pdf' }));
+
+    await user.click(screen.getByRole('menuitem', { name: 'Rename' }));
+
+    expect(handleRename).toHaveBeenCalledOnce();
+  });
+
+  it('renders the area and the popover after it into the server HTML', async () => {
+    const html = await renderVueToString(() => contextMenu());
+
+    expect(parse(html).querySelector('artui-menu > [data-artui-context-trigger] + [popover]')).not.toBeNull();
+  });
+
+  it('hydrates server HTML without a mismatch', async () => {
+    const { warnings } = await hydrateVue(() => contextMenu());
+
+    expect(warnings).toEqual([]);
+  });
+
+  it('cannot be used in a DropdownMenuBar', async () => {
+    await expect(
+      renderVueToString(() =>
+        h(DropdownMenuBar, { 'aria-label': 'Document' }, () => [
+          h(DropdownMenu, null, () => [
+            h(DropdownMenuContextTrigger, { menuLabel: 'File actions' }, () => [h('button', { type: 'button' }, 'report.pdf')]),
+          ]),
+        ]),
+      ),
+    ).rejects.toThrow(
+      '[artui] <DropdownMenuContextTrigger> cannot be used in <DropdownMenuBar>: a menubar opens its menus from trigger buttons.',
+    );
+  });
+});
+
+describe('DropdownMenuBar (Vue)', () => {
+  beforeEach(() => {
+    installPlatformShims();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(TRIGGER_RECT);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('renders a menubar with the name it is given', async () => {
+    await mountVue(() => documentBar());
+
+    expect(screen.getByRole('menubar', { name: 'Document' })).toBeInTheDocument();
+  });
+
+  it('renders each trigger as an item of the menubar', async () => {
+    await mountVue(() => documentBar());
+
+    expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveAttribute('aria-haspopup', 'menu');
+  });
+
+  it('puts the triggers directly in the menubar', async () => {
+    await mountVue(() => documentBar());
+
+    expect(document.querySelector('artui-menu')).toBeNull();
+  });
+
+  it('moves to the next trigger with ArrowRight', async () => {
+    const user = userEvent.setup();
+    await mountVue(() => documentBar());
+    screen.getByRole('menuitem', { name: 'File' }).focus();
+
+    await user.keyboard('{ArrowRight}');
+
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Edit' }));
+  });
+
+  it('opens a menu on its last item with ArrowUp', async () => {
+    const user = userEvent.setup();
+    await mountVue(() => documentBar());
+    screen.getByRole('menuitem', { name: 'Edit' }).focus();
+
+    await user.keyboard('{ArrowUp}');
+
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Redo' }));
+  });
+
+  it('calls the select listener of an item in a menubar menu', async () => {
+    const user = userEvent.setup();
+    const handleUndo = vi.fn();
+    await mountVue(() => documentBar(handleUndo));
+    await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+
+    await user.click(screen.getByRole('menuitem', { name: 'Undo' }));
+
+    expect(handleUndo).toHaveBeenCalledOnce();
+  });
+
+  it('rejects open on a DropdownMenu in a DropdownMenuBar', async () => {
+    await expect(
+      renderVueToString(() =>
+        h(DropdownMenuBar, { 'aria-label': 'Document' }, () => [
+          h(DropdownMenu, { open: false }, () => [h(DropdownMenuTrigger, null, () => 'File')]),
+        ]),
+      ),
+    ).rejects.toThrow('[artui] A <DropdownMenu> inside <DropdownMenuBar> takes no open: the bar opens its menus.');
+  });
+
+  it('hydrates server HTML without a mismatch', async () => {
+    const { warnings } = await hydrateVue(() => documentBar());
+
+    expect(warnings).toEqual([]);
+  });
+
+  it('keeps the tab stops the element set before hydration', async () => {
+    await hydrateVue(() => documentBar());
+
+    expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveAttribute('tabindex', '-1');
   });
 });
