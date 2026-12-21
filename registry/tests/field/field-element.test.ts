@@ -490,6 +490,25 @@ describe('<artui-field>', () => {
       expect(getInput('name')).toHaveFocus();
     });
 
+    it('leaves focus to an error summary inside the form', async () => {
+      await mount(form(`<artui-error-summary></artui-error-summary>${fieldFor('name', 'validation')}`), 'artui-field');
+
+      await submit(document.querySelector('form') as HTMLFormElement);
+
+      expect(getInput('name')).not.toHaveFocus();
+    });
+
+    it('leaves focus to an error summary that names the form', async () => {
+      await mount(
+        `<artui-error-summary for="signup"></artui-error-summary>${form(fieldFor('name', 'validation'), 'id="signup"')}`,
+        'artui-field',
+      );
+
+      await submit(document.querySelector('form') as HTMLFormElement);
+
+      expect(getInput('name')).not.toHaveFocus();
+    });
+
     it('focuses the first invalid control, not an earlier valid one', async () => {
       await mount(form(`${fieldFor('name', 'validation')}${fieldFor('city', 'validation')}`), 'artui-field');
       getInput('name').value = 'Ada';

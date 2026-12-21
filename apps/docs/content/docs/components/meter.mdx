@@ -1,0 +1,284 @@
+---
+title: Meter
+description: A native meter for a measurement within a known range, whose worse values are said in words as well as in colour.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<MeterPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add meter
+```
+
+Use Meter for a measurement, [Progress](/docs/components/progress) for a task. `low`, `high` and `optimum` tell the browser which values are worse, and it colours them differently; then a value text must say it too.
+
+<Only framework="html">
+
+Import `meter-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`. A `[data-artui-value]` child says the value in words.
+
+</Only>
+
+<Only framework="react">
+
+Pass `Meter` a name (`label`, `aria-label` or `aria-labelledby`) and `value`. With `low`, `high` or `optimum`, `valueText` is required. Every other prop goes to the `<meter>`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Meter` from `meter.vue` and pass a name and `value`. With `low`, `high` or `optimum`, `value-text` is required.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `meter-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one labelled `<meter>` in `<artui-meter>`.
+
+</Only>
+
+<Example title="Disk space" demo={<MeterUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<label for="videos">Videos</label>
+<artui-meter>
+  <meter id="videos" max="100" low="70" high="90" optimum="20" value="80"></meter>
+  <span data-artui-value>80 of 100 GB, almost full</span>
+</artui-meter>
+```
+</Only>
+<Only framework="react">
+```tsx title="storage.tsx"
+import { Meter } from '@/components/ui/react/meter';
+
+export function Storage({ used }: { used: number }) {
+  return (
+    <Meter
+      label="Videos"
+      value={used}
+      max={100}
+      low={70}
+      high={90}
+      optimum={20}
+      valueText={`${used} of 100 GB${used > 90 ? ', full' : used > 70 ? ', almost full' : ''}`}
+    />
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Storage.vue"
+<script setup lang="ts">
+import Meter from '@/components/ui/vue/meter.vue';
+
+defineProps<{ used: number }>();
+</script>
+
+<template>
+  <Meter
+    label="Videos"
+    :value="used"
+    :max="100"
+    :low="70"
+    :high="90"
+    :optimum="20"
+    :value-text="`${used} of 100 GB${used > 90 ? ', full' : used > 70 ? ', almost full' : ''}`"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Storage.svelte"
+<script lang="ts">
+  let { used }: { used: number } = $props();
+</script>
+
+<label for="videos">Videos</label>
+<artui-meter>
+  <meter id="videos" max="100" low="70" high="90" optimum="20" value={used}></meter>
+  <span data-artui-value>{used} of 100 GB{used > 90 ? ', full' : used > 70 ? ', almost full' : ''}</span>
+</artui-meter>
+```
+</Only>
+<Only framework="angular">
+```ts title="storage.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+
+@Component({
+  selector: 'app-storage',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <label for="videos">Videos</label>
+    <artui-meter>
+      <meter id="videos" max="100" low="70" high="90" optimum="20" [value]="used()"></meter>
+      <span data-artui-value>{{ used() }} of 100 GB{{ used() > 90 ? ', full' : used() > 70 ? ', almost full' : '' }}</span>
+    </artui-meter>
+  `,
+})
+export class Storage {
+  used = input.required<number>();
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Higher is better
+
+`optimum` says which end is good: near `max` here, so a low value is the worse one.
+
+<Example title="Higher is better" demo={<MeterStrengthDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="strength">Password strength</label>
+<artui-meter>
+  <meter id="strength" max="4" low="2" high="3" optimum="4" value="1"></meter>
+  <span data-artui-value>Weak</span>
+</artui-meter>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Meter label="Password strength" value={1} max={4} low={2} high={3} optimum={4} valueText="Weak" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Meter label="Password strength" :value="1" :max="4" :low="2" :high="3" :optimum="4" value-text="Weak" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Say a worse value in words">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="battery">Battery</label>
+<artui-meter>
+  <meter id="battery" low="0.2" optimum="1" value="0.1"></meter>
+  <span data-artui-value>10%, charge soon</span>
+</artui-meter>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Meter label="Battery" value={0.1} low={0.2} optimum={1} valueText="10%, charge soon" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Meter label="Battery" :value="0.1" :low="0.2" :optimum="1" value-text="10%, charge soon" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Show task progress as a meter">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="upload">Uploading files</label>
+<artui-meter>
+  <meter id="upload" max="8" value="3"></meter>
+</artui-meter>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Meter label="Uploading files" value={3} max={8} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Meter label="Uploading files" :value="3" :max="8" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+An upload finishes; screen readers call this a meter. Use [Progress](/docs/components/progress). The element cannot tell the two apart.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Meter" />
+
+### Events
+
+The element fires no events.
+
+### Styling
+
+The `<meter>` is the track. Chrome and Safari draw the fill as `::-webkit-meter-optimum-value`, `::-webkit-meter-suboptimum-value` or `::-webkit-meter-even-less-good-value`; Firefox as `::-moz-meter-bar`. Set the tokens rather than styling the fills: each engine needs its own rules.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-meter` | A grid: the label and the value text in one row, the meter under them. |
+| `.artui-meter-label` | The label the React and Vue layers render. |
+| `artui-meter > meter` | The track. |
+| `artui-meter > [data-artui-value]` | The value text. |
+| `--artui-meter-height`, `--artui-meter-radius`, `--artui-meter-border-width` | Size, roundness and edge of the track. |
+| `--artui-meter-track-bg`, `--artui-meter-track-border` | Track colours. |
+| `--artui-meter-optimum-bg`, `--artui-meter-suboptimum-bg`, `--artui-meter-even-less-good-bg` | The fill in the good, worse and worst range. |
+| `--artui-meter-gap` | Space between the parts. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The native `<meter>` follows the [meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/): screen readers say its name and value, as a percentage or as the value text. The colour of a worse range reaches no screen reader and not everyone sees it, so the value text says it.
+
+### Keyboard
+
+The meter is not focusable and has nothing to operate.
+
+### WCAG
+
+<RegistryAccessibility component="Meter" />
+
+### Without JavaScript
+
+The `<meter>` with its label is a working meter, coloured by range. The value text is read as plain text after it.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <meter> directly inside <artui-meter>.` | 4.1.2 | No `<meter>` child. |
+| `It wraps one meter. …` | 4.1.2 | More than one. |
+| `Remove aria-valuenow. …` | 4.1.2 | `aria-valuenow`, `aria-valuemin` or `aria-valuemax` on the meter. |
+| `The meter has min="10" and max="10". …` | 4.1.2 | `min` not below `max`, also a `min` above the default `max` of 1. |
+| `The meter has no value. …` | 4.1.2 | No `value`. |
+| `The meter has value="120", outside 0 to 100. …` | 4.1.2 | `value`, `low`, `high` or `optimum` outside `min` to `max`. |
+| `The meter has low="80" above high="60". …` | 4.1.2 | `low` above `high`. |
+| `The meter has no accessible name. …` | 4.1.2 | No name, an empty one or a placeholder. |
+| `The meter has both a <label> and aria-label. …` | 2.5.3 | A visible label hidden by an aria name. |
+| `The value is in a range the meter marks as worse, …` | 1.4.1 | A value in a worse range without a value text. |
+
+</PageTab>
+</PageTabs>

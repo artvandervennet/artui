@@ -219,9 +219,18 @@ interface PlaygroundProps {
   previewClass?: string;
   /** Optional note rendered below the code block in the Code tab */
   codeNote?: ReactNode;
+  /** Puts the preview above the controls at every width, for a component that needs the full width. */
+  isStacked?: boolean;
 }
 
-export function Playground({ preview, code, controls, previewClass, codeNote }: PlaygroundProps) {
+export function Playground({
+  preview,
+  code,
+  controls,
+  previewClass,
+  codeNote,
+  isStacked = false,
+}: PlaygroundProps) {
   const [tab, setTab] = useState<'controls' | 'code'>('controls');
 
   // No overflow-hidden on the shell: preview content (e.g. slider value bubbles)
@@ -229,23 +238,27 @@ export function Playground({ preview, code, controls, previewClass, codeNote }: 
   // by rounding each inner panel's outer corners to match the shell radius.
   return (
     <div className="not-prose rounded-xl border border-fd-border">
-      <div className="flex flex-col md:flex-row">
+      <div className={isStacked ? 'flex flex-col' : 'flex flex-col md:flex-row'}>
         {/* Preview: always visible, grows to fill its half.
          * Stacked (mobile) → top corners; side-by-side (desktop) → left corners. */}
         <div
           // demo-stage: the docs site is repainted, the components are not. See global.css.
-          className={`demo-stage rounded-t-xl md:rounded-t-none md:rounded-l-xl md:flex-1 ${previewClass ?? 'bg-fd-card p-8 min-h-[200px] flex items-center justify-center'}`}
+          className={`demo-stage rounded-t-xl ${isStacked ? '' : 'md:rounded-t-none md:rounded-l-xl md:flex-1'} ${previewClass ?? 'bg-fd-card p-8 min-h-[200px] flex items-center justify-center'}`}
         >
           {preview}
         </div>
 
         {/* Controls / Code panel.
          * Stacked (mobile) → bottom corners; side-by-side (desktop) → right corners. */}
-        <div className="rounded-b-xl md:rounded-b-none md:rounded-r-xl border-t md:border-t-0 md:border-l md:flex-1 md:min-w-0 bg-fd-muted/50 flex flex-col">
+        <div
+          className={`rounded-b-xl border-t bg-fd-muted/50 flex flex-col ${isStacked ? '' : 'md:rounded-b-none md:rounded-r-xl md:border-t-0 md:border-l md:flex-1 md:min-w-0'}`}
+        >
           {/* Tab bar: bg-fd-card header, visually distinct from the control rows below.
            * Without shell clipping, round the bar's top-right corner on desktop so
            * its background doesn't bleed past the panel's rounded outer corner. */}
-          <div className="flex shrink-0 items-center bg-fd-card border-b border-fd-border px-4 gap-2 md:rounded-tr-xl">
+          <div
+            className={`flex shrink-0 items-center bg-fd-card border-b border-fd-border px-4 gap-2 ${isStacked ? '' : 'md:rounded-tr-xl'}`}
+          >
             {(['controls', 'code'] as const).map((t) => (
               <button
                 key={t}

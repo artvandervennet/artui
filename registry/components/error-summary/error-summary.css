@@ -1,0 +1,92 @@
+:root {
+  /* The box's edge: 4px, so the box stands out without relying on its colour
+     alone; the heading says what it is (WCAG 1.4.1). */
+  --artui-error-summary-border-width: 4px;
+  --artui-error-summary-padding: 16px 20px;
+  --artui-error-summary-gap: 8px;
+  --artui-error-summary-radius: var(--artui-radius-sm);
+  /* --artui-error-summary-color is unset on purpose: unset, it follows
+     --artui-color-error wherever that is set, not only on :root. */
+  /* Smallest height of a link: 24px everywhere (WCAG 2.5.8), 44px for fingers. */
+  --artui-error-summary-target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --artui-error-summary-target-size: 44px;
+  }
+}
+
+/* <artui-error-summary>: the author's heading and list, in a bordered box.
+   Styled by structure, so hand-written markup looks the same. */
+artui-error-summary {
+  display: grid;
+  gap: var(--artui-error-summary-gap);
+  padding: var(--artui-error-summary-padding);
+  border: var(--artui-error-summary-border-width) solid var(--artui-error-summary-color, var(--artui-color-error));
+  border-radius: var(--artui-error-summary-radius);
+  color: var(--artui-fg);
+  background: var(--artui-bg);
+}
+
+/* Nothing to say while the list is empty. CSS, not script, so a server-
+   rendered page shows or hides it before any script runs. */
+artui-error-summary:not(:has(> ul > li)),
+artui-error-summary[hidden] {
+  display: none;
+}
+
+/* It takes focus after a failed submit; the ring shows where focus went,
+   also after a press on the submit button. */
+artui-error-summary:focus {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+artui-error-summary > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+artui-error-summary > ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+artui-error-summary > ul a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--artui-error-summary-target-size);
+  color: var(--artui-error-summary-color, var(--artui-color-error));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (hover: hover) {
+  artui-error-summary > ul a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Forced colours paint links in LinkText; the edge keeps its system colour. */
+@media (forced-colors: active) {
+  artui-error-summary {
+    border-color: CanvasText;
+  }
+
+  artui-error-summary:focus,
+  artui-error-summary > ul a:focus-visible {
+    outline-color: CanvasText;
+  }
+}

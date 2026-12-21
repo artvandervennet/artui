@@ -1,0 +1,277 @@
+---
+title: Progress
+description: A native progress bar for how far a task is, with a value text, a busy region and an announcement when it completes.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<ProgressPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add progress
+```
+
+Use Progress for a task, [Meter](/docs/components/meter) for a measurement. Leave `value` out while the size of the task is unknown: the fill then moves.
+
+<Only framework="html">
+
+Import `progress-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<progress>` in `<artui-progress>`. A `[data-artui-value]` child says the value in words.
+
+</Only>
+
+<Only framework="react">
+
+Pass `Progress` a name (`label`, `aria-label` or `aria-labelledby`), `value` and `max`. Every other prop goes to the `<progress>`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Progress` from `progress.vue` and pass a name, `value` and `max`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `progress-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one labelled `<progress>` in `<artui-progress>`.
+
+</Only>
+
+<Example title="Upload" demo={<ProgressUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<label for="upload">Uploading files</label>
+<artui-progress>
+  <progress id="upload" max="8" value="0"></progress>
+  <span data-artui-value>0 of 8 files</span>
+</artui-progress>
+
+<script type="module">
+  const bar = document.getElementById('upload');
+  const text = bar.nextElementSibling;
+  uploader.addEventListener('file', (event) => {
+    bar.value = event.detail.done;
+    text.textContent = `${event.detail.done} of 8 files`;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="upload-progress.tsx"
+import { Progress } from '@/components/ui/react/progress';
+
+export function UploadProgress({ done }: { done: number }) {
+  return <Progress label="Uploading files" value={done} max={8} valueText={`${done} of 8 files`} />;
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="UploadProgress.vue"
+<script setup lang="ts">
+import Progress from '@/components/ui/vue/progress.vue';
+
+defineProps<{ done: number }>();
+</script>
+
+<template>
+  <Progress label="Uploading files" :value="done" :max="8" :value-text="`${done} of 8 files`" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="UploadProgress.svelte"
+<script lang="ts">
+  let { done }: { done: number } = $props();
+</script>
+
+<label for="upload">Uploading files</label>
+<artui-progress>
+  <progress id="upload" max="8" value={done}></progress>
+  <span data-artui-value>{done} of 8 files</span>
+</artui-progress>
+```
+</Only>
+<Only framework="angular">
+```ts title="upload-progress.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+
+@Component({
+  selector: 'app-upload-progress',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <label for="upload">Uploading files</label>
+    <artui-progress>
+      <progress id="upload" max="8" [value]="done()"></progress>
+      <span data-artui-value>{{ done() }} of 8 files</span>
+    </artui-progress>
+  `,
+})
+export class UploadProgress {
+  done = input.required<number>();
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Loading part of the page
+
+`region` takes the id of what the progress loads. While the bar runs, that region has `aria-busy="true"` and is described by the bar; both go when it completes. Make the region a named landmark, such as `<section aria-label>`: screen readers ignore both attributes on a plain `<div>`. Keep the bar on the page when it completes, or its announcement goes with it.
+
+<Example title="Loading part of the page" demo={<ProgressRegionDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="loading">Loading results</label>
+<artui-progress region="results">
+  <progress id="loading" max="4"></progress>
+</artui-progress>
+<section id="results" aria-label="Results">…</section>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Progress label="Loading results" value={loaded} max={total} region="results" />
+<section id="results" aria-label="Results">…</section>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Progress label="Loading results" :value="loaded" :max="total" region="results" />
+  <section id="results" aria-label="Results">…</section>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Say the value in the units of the task">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="upload">Uploading files</label>
+<artui-progress>
+  <progress id="upload" max="8" value="3"></progress>
+  <span data-artui-value>3 of 8 files</span>
+</artui-progress>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Progress label="Uploading files" value={3} max={8} valueText="3 of 8 files" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Progress label="Uploading files" :value="3" :max="8" value-text="3 of 8 files" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Show a measurement as progress">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="disk">Disk used</label>
+<artui-progress>
+  <progress id="disk" max="100" value="80"></progress>
+</artui-progress>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Progress label="Disk used" value={80} max={100} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Progress label="Disk used" :value="80" :max="100" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Disk space does not finish. Screen readers call this a progress bar; use [Meter](/docs/components/meter). The element cannot tell the two apart.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Progress" />
+
+### Events
+
+The element fires no events. Read the task's state from your own code.
+
+### Styling
+
+The `<progress>` is the track and its fill is `::-webkit-progress-value` in Chrome and Safari, `::-moz-progress-bar` in Firefox. Set the tokens rather than styling the fills: each engine needs its own rule.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-progress` | A grid: the label and the value text in one row, the bar under them. |
+| `.artui-progress-label` | The label the React and Vue layers render. |
+| `artui-progress > progress` | The track. `:indeterminate` while the value is unknown. |
+| `artui-progress > [data-artui-value]` | The value text. |
+| `--artui-progress-height`, `--artui-progress-radius`, `--artui-progress-border-width` | Size, roundness and edge of the track. |
+| `--artui-progress-track-bg`, `--artui-progress-track-border`, `--artui-progress-fill-bg` | Colours. |
+| `--artui-progress-indeterminate-size`, `--artui-progress-indeterminate-duration` | Length of the moving fill and one pass, `30%` and `1.5s`. |
+| `--artui-progress-indeterminate-reduced-duration` | One pass with reduced motion, `10s`. |
+| `--artui-progress-gap`, `--artui-progress-duration` | Space between the parts, how long a step of the fill takes. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The native `<progress>` is a [progress bar](https://www.w3.org/TR/wai-aria-1.2/#progressbar): screen readers say its name and value, as a percentage or as the value text. Steps are not announced, so a long task does not talk over the page; completion is announced once, as "Uploading files: complete" or your `complete-message`.
+
+### Keyboard
+
+The bar is not focusable and has nothing to operate.
+
+### WCAG
+
+<RegistryAccessibility component="Progress" />
+
+### Without JavaScript
+
+The `<progress>` with its label is a working progress bar. The value text is read as plain text after it, the region is not marked busy and completion is not announced.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <progress> directly inside <artui-progress>.` | 4.1.2 | No `<progress>` child. |
+| `It wraps one progress bar. …` | 4.1.2 | More than one. |
+| `Remove aria-valuenow. …` | 4.1.2 | `aria-valuenow`, `aria-valuemin` or `aria-valuemax` on the bar. |
+| `The progress bar has max="0". …` | 4.1.2 | `max` of 0 or less, or not a number. |
+| `The progress bar has value="12", outside 0 to 8. …` | 4.1.2 | `value` below 0 or above `max`, also a percentage without `max`. |
+| `The progress bar has no accessible name. …` | 4.1.2 | No name, an empty one or a placeholder. |
+| `The progress bar has both a <label> and aria-label. …` | 2.5.3 | A visible label hidden by an aria name. |
+| `It has region="results", but no element has that id. …` | 1.3.1 | `region` points nowhere. |
+| `The region "results" is a <div> without a role, …` (a warning, no overlay) | 1.3.1 | The region is a `<div>` or `<span>` without a role. |
+
+</PageTab>
+</PageTabs>

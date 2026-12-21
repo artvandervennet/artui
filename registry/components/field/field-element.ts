@@ -374,7 +374,7 @@ export class ArtuiFieldElement extends ArtuiElement {
   #showErrorOnSubmit(control: Control): void {
     this.#isNativeErrorShown = true;
     this.#updateQuietly();
-    if (getFirstInvalidControl(control) === control) control.focus();
+    if (!hasErrorSummary(control.form) && getFirstInvalidControl(control) === control) control.focus();
   }
 
   // The form resets its controls after this event, without firing input.
@@ -436,6 +436,14 @@ function isInDatepicker(control: Control): boolean {
 }
 
 /** The first control of the form, in tree order, that a validating field shows as invalid. */
+// <artui-error-summary> takes focus after a failed submit and links to each
+// field; focusing the first field as well would pull focus away from it.
+function hasErrorSummary(form: HTMLFormElement | null): boolean {
+  if (!form) return false;
+  if (form.querySelector('artui-error-summary:not([for])')) return true;
+  return form.id !== '' && document.querySelector(`artui-error-summary[for="${CSS.escape(form.id)}"]`) !== null;
+}
+
 function getFirstInvalidControl(control: Control): Element | undefined {
   const candidates = control.form ? [...control.form.elements] : [control];
   return candidates.find(

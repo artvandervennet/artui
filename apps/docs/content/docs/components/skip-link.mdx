@@ -1,0 +1,185 @@
+---
+title: Skip link
+description: The first link on the page, shown only while it has focus, that takes keyboard users past the header to the main content.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<SkipLinkPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add skip-link
+```
+
+Put it first in `<body>`, before the header, and point it at the element where the main content starts. Several skip links, such as "Skip to search", follow each other there, each in its own `<artui-skip-link>`.
+
+<Only framework="html">
+
+Import `skip-link-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="react">
+
+Render `SkipLink` first in your root layout. `href` is `#` and the target's id. In the Next.js App Router, add `'use client'` to the copied file, as [framework setup](/docs/how-to/framework-setup) shows.
+
+</Only>
+
+<Only framework="vue">
+
+Import `SkipLink` from `skip-link.vue` and render it first in your root layout. The text is its `label`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `skip-link-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the link first in your root template.
+
+</Only>
+
+<Example title="Usage" demo={<SkipLinkUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte">
+```html title="index.html"
+<body>
+  <artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
+  <header>…</header>
+  <main id="main">…</main>
+</body>
+```
+</Only>
+<Only framework="react">
+```tsx title="layout.tsx"
+import { SkipLink } from '@/components/ui/react/skip-link';
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <body>
+      <SkipLink href="#main">Skip to main content</SkipLink>
+      <header>…</header>
+      <main id="main">{children}</main>
+    </body>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="App.vue"
+<script setup lang="ts">
+import SkipLink from '@/components/ui/vue/skip-link.vue';
+</script>
+
+<template>
+  <SkipLink href="#main" label="Skip to main content" />
+  <header>…</header>
+  <main id="main"><RouterView /></main>
+</template>
+```
+</Only>
+<Only framework="angular">
+```ts title="app.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
+    <header>…</header>
+    <main id="main"><router-outlet /></main>
+  `,
+})
+export class App {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Dont title="Put something before it">
+```html
+<header>
+  <a href="/">Logo</a>
+  <artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
+</header>
+```
+
+A keyboard user tabs through the logo before they can skip. In development the element warns.
+</Dont>
+
+<Dont title='Say only "Skip"'>
+```html
+<artui-skip-link><a href="#main">Skip</a></artui-skip-link>
+```
+
+Skip to where? Name the place. Vue's `label` rejects it at compile time; everywhere else the element reports it in development.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="SkipLink" />
+
+### Events
+
+None: listen for the link's `click`.
+
+### Styling
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-skip-link > a` | The link; `:focus` shows it. |
+| `--artui-skip-link-bg`, `--artui-skip-link-fg`, `--artui-skip-link-border` | Colours while shown. |
+| `--artui-skip-link-inset` | Distance from the top and start of the viewport: `8px`. |
+| `--artui-skip-link-padding` | Space inside the shown link. |
+| `--artui-skip-link-z-index` | The layer it shows on: `1000`. Raise it above a sticky header that sits higher. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+A skip link meets WCAG 2.4.1 Bypass Blocks: the first Tab reaches it, Enter moves past the header. Browsers move focus to the target only when the target can take focus, so the element gives a `<main>` `tabindex="-1"` for the move and takes it back when focus leaves.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'From the top of the page: show the skip link' },
+    { keys: ['Enter'], action: 'Move focus to the main content; the next Tab goes on from there' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="SkipLink" />
+
+### Without JavaScript
+
+A plain in-page link: Chrome, Safari and Firefox scroll to the target and the next Tab goes on from there, but focus drops to the page body, so a screen reader or magnifier may stay at the top.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <a href="#main"> directly inside <artui-skip-link>, …` | 2.4.1 | No link. |
+| `It wraps one link. Give each skip link its own <artui-skip-link>, …` | | Two links in one host. |
+| `The link has href="/main". A skip link leads to a part of this page: …` | 2.4.1 | An `href` that is not `#` and an id. |
+| `The link points at #content, but no element on the page has that id. …` | 2.4.1 | No target. Checked again when the link takes focus. |
+| `The skip link has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | No text. |
+| `The skip link says "Skip", which does not say where it leads. …` | 2.4.1 | "Skip", "Skip link", "Click here", "Here" or "Link". |
+| `Tab reaches the <a> "Logo" before the skip link. …` (a warning, no overlay) | 2.4.1 | Something before it in the Tab order, a positive `tabindex` included. |
+| `Tab never reaches the skip link. …` (a warning, no overlay) | 2.4.1 | The link has `tabindex="-1"`, is hidden or inert. |
+
+</PageTab>
+</PageTabs>

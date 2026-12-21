@@ -122,13 +122,13 @@ Each of these opens something from a button. Pick by what the panel holds and wh
 | A list of actions or choices: Rename, Move, Delete | [DropdownMenu](/docs/components/dropdown-menu) | A menu has its own roles and keys: arrow keys move between items, typing jumps to one. Screen readers announce it as a menu. |
 | A task that must be finished or cancelled before anything else: confirm a delete, fill in a long form | [Dialog](/docs/components/dialog) | A modal dialog makes the rest of the page inert, so focus and screen readers stay in it until it closes. |
 | Extra details, a short note, a small form, a picker, a few related controls next to their button | Popover | The page stays usable. The panel closes on Escape, on a click elsewhere and when focus moves on. |
-| A short label shown on hover or focus | None: a visible label | See below. |
+| A short name or hint for one control, shown on hover or focus | [Tooltip](/docs/components/tooltip) | Plain text that names an icon button or adds to a name. It never opens on touch, so it must not carry anything the user needs. |
 
 Popover with `role="dialog"` is a non-modal dialog: it takes focus, has a close button, and the page behind it stays live. Use it for a small form that belongs to one button. When the task needs the user's full attention, or the form is longer than a few fields, use Dialog.
 
 A panel of menu items (`role="menu"`, `role="menuitem"`) inside a popover gets a development error that points to DropdownMenu: the menu roles promise arrow keys and typeahead that a popover does not give.
 
-Popover does not offer tooltips. The platform's tooltip pieces, `popover="hint"` and `interestfor`, open on hover and focus, but `interestfor` is missing in Firefox and Safari, `popover="hint"` is missing in browsers artui still supports, and touch screens have no hover. A label that only shows on hover is hidden from many users; give the control visible text instead. For a short explanation behind an "i" button, use a popover of text: it opens on press, everywhere, and focus stays on the button, so a screen reader reads on into it.
+A panel with `popover="hint"` gets a development error that points to Tooltip. For a longer explanation behind an "i" button, use a popover of text: it opens on press, also on touch screens, and focus stays on the button, so a screen reader reads on into it.
 
 ## Examples
 
@@ -399,6 +399,8 @@ The element places the panel with CSS anchor positioning. Where the browser lack
 ```html
 <div id="tip" popover="hint">Copies the link</div>
 ```
+
+Use [Tooltip](/docs/components/tooltip) for text that shows on hover and focus.
 </Dont>
 
 <Only framework="react vue">
@@ -513,7 +515,7 @@ Triggers carry `aria-expanded`, kept in step with the panel. A trigger of a dial
 | `Put one panel in each <artui-popover>.` | None | Several panels. |
 | `placement="left" is not a placement. Use one of: bottom-start, bottom, …` | None | Another `placement`. |
 | `offset="8px" is not a number. Give the gap in CSS pixels, such as offset="8".` | None | Another `offset`. |
-| `popover="hint" makes a tooltip, which <artui-popover> does not offer: …` | None | A hint panel. |
+| `popover="hint" makes a tooltip. Use <artui-tooltip> for text that shows on hover and focus, …` | None | A hint panel. |
 | `Give the panel an id, and point a <button popovertarget="panel-id"> at it.` | 4.1.2 | A panel without `id`. |
 | `A <a> with popovertarget or commandfor does nothing: only a <button> opens a popover. …` | 2.1.1 | A trigger that is not a `<button>`. |
 | `The button with commandfor="delivery" needs command="toggle-popover", so it opens and closes the popover.` | 4.1.2 | Another command. |

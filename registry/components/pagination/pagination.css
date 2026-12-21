@@ -1,0 +1,227 @@
+:root {
+  --artui-pagination-gap: 4px;
+  /* 44px targets (WCAG 2.5.8): at least this tall and wide. */
+  --artui-pagination-target-size: 44px;
+  --artui-pagination-padding-inline: 12px;
+  /* Digits a slot has room for when data-digits is missing: two fit the 44px target. */
+  --artui-pagination-digits: 2;
+  --artui-pagination-current-bg: var(--artui-selected-bg);
+  --artui-pagination-current-border: var(--artui-accent);
+  --artui-pagination-icon-size: 1.25em;
+  /* Room around the numbers for the focus ring, inside the list's clip. */
+  --artui-pagination-focus-room: 4px;
+  /* A chevron pointing back. Next draws it mirrored. Swap the image for your
+     own icon: it is a mask, so it takes the text colour. */
+  --artui-pagination-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 18 9 12 15 6'/%3E%3C/svg%3E");
+}
+
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too. They hold only element names and attributes, so any class of yours
+ * still wins. */
+
+/* As wide as its parent, so the element can tell how much room the row has. */
+artui-pagination {
+  display: block;
+  inline-size: 100%;
+}
+
+/* One row, always: Previous, the numbers, Next, in three columns. The arrow
+ * columns keep their width when an arrow is left out, and the list shows as
+ * many items on every page, so nothing moves as the reader pages. When the
+ * row does not fit, the element shows fewer numbers (data-fit below). */
+artui-pagination > nav {
+  /* Every slot is as wide as the last page's number needs, so "9" and "10"
+     take the same room. */
+  --artui-pagination-slot-size: max(
+    var(--artui-pagination-target-size),
+    calc(var(--artui-pagination-digits) * 1ch + 2 * var(--artui-pagination-padding-inline))
+  );
+
+  display: grid;
+  grid-template-columns: var(--artui-pagination-slot-size) minmax(0, max-content) var(--artui-pagination-slot-size);
+  align-items: center;
+  gap: var(--artui-pagination-gap);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+artui-pagination[data-digits="3"] {
+  --artui-pagination-digits: 3;
+}
+
+artui-pagination[data-digits="4"] {
+  --artui-pagination-digits: 4;
+}
+
+artui-pagination[data-digits="5"] {
+  --artui-pagination-digits: 5;
+}
+
+artui-pagination[data-digits="6"] {
+  --artui-pagination-digits: 6;
+}
+
+/* Never a second line. Before the script has measured, numbers that do not
+ * fit are cut off between the arrows. hidden, not clip: the element reads
+ * the overflow from scrollWidth, which clip does not report. The padding
+ * keeps focus rings inside; the margin takes it back. */
+artui-pagination > nav > :is(ul, ol) {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--artui-pagination-gap);
+  overflow: hidden;
+  margin: calc(-1 * var(--artui-pagination-focus-room));
+  padding: var(--artui-pagination-focus-room);
+  list-style: none;
+}
+
+/* compact: the pages around the current one give way; one item of each run
+ * of them shows "…". minimal: the current page alone. Hidden for everyone,
+ * screen readers included, as the row shows them. */
+artui-pagination[data-fit="compact"] > nav > :is(ul, ol) > li[data-drop="compact"],
+artui-pagination[data-fit="minimal"] > nav > :is(ul, ol) > li[data-drop] {
+  display: none;
+}
+
+artui-pagination[data-fit="compact"] > nav > :is(ul, ol) > li[data-gap] {
+  color: var(--artui-fg-muted);
+
+  & > * {
+    display: none;
+  }
+
+  &::before {
+    content: "…";
+  }
+}
+
+/* Previous is whatever comes before the list, Next whatever comes after it:
+ * a link, a button, or the empty span that holds the place at an end. */
+artui-pagination > nav > :not(ul, ol):has(~ :is(ul, ol)) {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+artui-pagination > nav > :is(ul, ol) ~ * {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+artui-pagination > nav > :is(ul, ol) > li,
+artui-pagination > nav > :is(a, button, span),
+artui-pagination > nav > :is(ul, ol) > li > :is(a, button) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--artui-pagination-slot-size);
+  min-block-size: var(--artui-pagination-target-size);
+}
+
+/* A gap: plain text, read as "…" so the reader knows pages are left out. */
+artui-pagination > nav > :is(ul, ol) > li:not(:has(> a, > button)) {
+  color: var(--artui-fg-muted);
+}
+
+artui-pagination > nav :is(a, button) {
+  padding: 0 var(--artui-pagination-padding-inline);
+  border: 1px solid transparent;
+  border-radius: var(--artui-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:not([aria-current="page"], [aria-disabled="true"]):hover {
+      background: var(--artui-hover-bg);
+      text-decoration: underline;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* A border and weight as well as a background, not colour alone (WCAG 1.4.1). */
+  &[aria-current="page"] {
+    border-color: var(--artui-pagination-current-border);
+    box-shadow: inset 0 0 0 1px var(--artui-pagination-current-border);
+    background: var(--artui-pagination-current-bg);
+    font-weight: 700;
+    cursor: default;
+  }
+
+  /* Still focusable, so dim its icon, not the whole box: opacity would fade
+     the focus ring too. */
+  &[aria-disabled="true"] {
+    color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
+    cursor: not-allowed;
+  }
+}
+
+/* The place of Previous on the first page of links, or of Next on the last:
+ * the arrow drawn dimmed, not a link. */
+artui-pagination > nav > span {
+  color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
+}
+
+/* Previous and Next are icons. Their name is the control's aria-label. */
+artui-pagination > nav > :not(ul, ol)::before {
+  content: "";
+  inline-size: var(--artui-pagination-icon-size);
+  block-size: var(--artui-pagination-icon-size);
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--artui-pagination-icon) no-repeat center / contain;
+}
+
+/* Next points forward: the other way from Previous, and both turn round
+ * where the text runs right to left. */
+artui-pagination > nav > :is(ul, ol) ~ ::before,
+artui-pagination:dir(rtl) > nav > :not(ul, ol):has(~ :is(ul, ol))::before {
+  scale: -1 1;
+}
+
+artui-pagination:dir(rtl) > nav > :is(ul, ol) ~ ::before {
+  scale: 1;
+}
+
+@media (forced-colors: active) {
+  /* Forced colours paint a transparent border; only the current page has one. */
+  artui-pagination > nav :is(a, button) {
+    border-color: Canvas;
+  }
+
+  artui-pagination > nav :is(a, button)[aria-current="page"] {
+    border: 2px solid CanvasText;
+  }
+
+  artui-pagination > nav :is(a, button)[aria-disabled="true"],
+  artui-pagination > nav > span {
+    color: GrayText;
+  }
+
+  /* Forced colours replace background-color, which would hide the masked icon. */
+  artui-pagination > nav > :not(ul, ol)::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  artui-pagination > nav > :is([aria-disabled="true"], span)::before {
+    background-color: GrayText;
+  }
+
+  artui-pagination > nav :is(a, button):focus-visible {
+    outline-color: CanvasText;
+  }
+}

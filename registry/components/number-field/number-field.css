@@ -1,0 +1,261 @@
+:root {
+  --artui-number-field-button-size: 44px;
+  --artui-number-field-icon-size: 16px;
+  /* Between the texts above the field; the field sits twice as far below them. */
+  --artui-number-field-gap: 4px;
+  --artui-number-field-hover-bg: var(--artui-hover-bg);
+  --artui-number-field-unit-color: var(--artui-fg-muted);
+  /* Strings, so a page can translate them. */
+  --artui-number-field-required-mark: "*";
+  --artui-number-field-error-label: "Error:";
+}
+
+/* <artui-number-field>: every part is page markup, styled by structure so
+   hand-written markup looks like the React and Vue layers. The texts stack
+   above one row that holds the decrease button, the input, the unit and the
+   increase button, in source order. A pseudo-element draws one box around
+   that row; the input inside it has no box of its own. */
+artui-number-field {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto auto auto;
+  max-inline-size: 100%;
+  vertical-align: top;
+
+  & > label,
+  & > [data-artui-hint],
+  & > [data-artui-error-message] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-block: 0 var(--artui-number-field-gap);
+    margin-inline: 0;
+    line-height: 1.5;
+  }
+
+  & > label {
+    grid-row: 1;
+    font-weight: 500;
+  }
+
+  & > [data-artui-hint] {
+    grid-row: 2;
+    color: var(--artui-fg-muted);
+    font-size: 0.875em;
+  }
+
+  & > [data-artui-error-message] {
+    grid-row: 3;
+    /* The mark hangs before the first line, so a message that wraps lines up
+       under its first word: 1.25em of mark and 0.4em of space at its 0.85em. */
+    padding-inline-start: calc(0.85 * 1.65em);
+    text-indent: calc(-0.85 * 1.65em);
+    color: var(--artui-color-error);
+    font-size: 0.875em;
+    font-weight: 500;
+  }
+
+  /* Always in the page, out of sight while empty. */
+  & > [data-artui-error-message]:empty {
+    display: none;
+  }
+
+  /* Not colour alone: a mark before every error, read as "Error:". */
+  & > [data-artui-error-message]:not(:empty)::before {
+    content: "!" / var(--artui-number-field-error-label);
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-inline-end: 0.4em;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.85em;
+    line-height: 1;
+    text-indent: 0;
+  }
+
+  /* The box. Room above it for the focus ring. */
+  &::before {
+    content: "";
+    grid-row: 4;
+    grid-column: 1 / -1;
+    margin-block-start: var(--artui-number-field-gap);
+    background: var(--artui-bg);
+    border: 1px solid var(--artui-control-border);
+    border-radius: var(--artui-radius-sm);
+  }
+
+  & > input,
+  & > [data-artui-unit],
+  & > button {
+    grid-row: 4;
+    margin-block-start: var(--artui-number-field-gap);
+  }
+
+  & > input {
+    grid-column: 2;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--artui-number-field-button-size);
+    padding-block: 8px;
+    padding-inline: 12px;
+    background: transparent;
+    color: var(--artui-fg);
+    border: 1px solid transparent;
+    border-radius: var(--artui-radius-sm);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+
+    /* The box draws the ring around the whole row. With :focus-visible, so
+       a page's own ring for every focused element does not add a second. */
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  & > [data-artui-unit] {
+    grid-column: 3;
+    align-self: center;
+    padding-inline-end: 12px;
+    color: var(--artui-number-field-unit-color);
+    white-space: nowrap;
+  }
+
+  & > button {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--artui-number-field-button-size);
+    min-block-size: var(--artui-number-field-button-size);
+    padding: 0;
+    background: transparent;
+    color: var(--artui-fg);
+    /* Clear on the outer sides, so the hover tint stays inside the box's edge. */
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+
+    & > svg {
+      inline-size: var(--artui-number-field-icon-size);
+      block-size: var(--artui-number-field-icon-size);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      color: color-mix(in srgb, currentColor 45%, transparent);
+    }
+
+    &:focus-visible {
+      outline: var(--artui-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  & > button[data-artui-decrement] {
+    grid-column: 1;
+    border-inline-end-color: var(--artui-control-border);
+    border-start-start-radius: var(--artui-radius-sm);
+    border-end-start-radius: var(--artui-radius-sm);
+  }
+
+  & > button[data-artui-increment] {
+    grid-column: 4;
+    border-inline-start-color: var(--artui-control-border);
+    border-start-end-radius: var(--artui-radius-sm);
+    border-end-end-radius: var(--artui-radius-sm);
+  }
+
+  @media (hover: hover) {
+    & > button:hover:not(:disabled) {
+      background-color: var(--artui-number-field-hover-bg);
+    }
+  }
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-number-field[hidden] {
+  display: none;
+}
+
+/* The asterisk has empty alternative text: the input's `required` already
+   makes screen readers say "required". Works before the element runs. */
+artui-number-field:has(> input:required) > label::after {
+  content: " " var(--artui-number-field-required-mark) / "";
+}
+
+artui-number-field:has(> input:focus-visible)::before {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Twice as thick as well as red: not colour alone. */
+artui-number-field:has(> input[aria-invalid="true"])::before {
+  border-color: var(--artui-color-error);
+  box-shadow: inset 0 0 0 1px var(--artui-color-error);
+}
+
+/* Filled, so a value that can't be changed doesn't look like one that can. */
+artui-number-field:has(> input[readonly])::before {
+  background: var(--artui-surface-2);
+}
+
+/* Only the field fades: the label and hint stay readable, and the hint often
+   says why the field can't be changed. */
+artui-number-field:has(> input:disabled) {
+  &::before,
+  & > input,
+  & > [data-artui-unit],
+  & > button {
+    opacity: var(--artui-disabled-opacity);
+  }
+
+  & > input {
+    cursor: not-allowed;
+  }
+}
+
+/* Until the element runs the buttons do nothing: keep them out of sight and
+   out of the tab order. */
+artui-number-field:not(:defined) > button {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  artui-number-field > [data-artui-error-message] {
+    color: CanvasText;
+  }
+
+  artui-number-field > button {
+    color: ButtonText;
+  }
+
+  artui-number-field > button:disabled {
+    color: GrayText;
+  }
+
+  /* Forced colours paint the clear borders that keep the parts inside the
+     box; the box's own border is the only edge. */
+  artui-number-field > input {
+    border-color: Canvas;
+  }
+
+  artui-number-field > button {
+    border-block-color: Canvas;
+  }
+
+  artui-number-field > button[data-artui-decrement] {
+    border-inline-start-color: Canvas;
+  }
+
+  artui-number-field > button[data-artui-increment] {
+    border-inline-end-color: Canvas;
+  }
+
+  /* Forced colours drop the shadow that thickens the edge. */
+  artui-number-field:has(> input[aria-invalid="true"])::before {
+    border-width: 2px;
+  }
+}

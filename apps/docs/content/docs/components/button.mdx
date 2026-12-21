@@ -1,0 +1,380 @@
+---
+title: Button
+description: A native button that cannot go without a name, stays focusable while it is busy or disabled, and never submits a form by accident.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<ButtonPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add button
+```
+
+The button is the browser's own `<button>`. The element adds `type="button"` when `type` is left out, so a button in a form only submits with `type="submit"`. For a pressed state use [Toggle](/docs/components/toggle); for a link that should look like a button, style the `<a>`.
+
+<Only framework="html svelte angular">
+
+Import `button-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap each `<button>` in `<artui-button>`.
+
+</Only>
+
+<Only framework="react">
+
+Name `Button` with its text, or with `aria-label` and an `icon`; every other prop goes to the `<button>`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Button` from `button.vue` and name it with `label`, or with `aria-label` and the `icon` slot. `@click` and other attributes go to the `<button>`.
+
+</Only>
+
+<Example title="Usage" demo={<ButtonUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-button>
+  <button type="button" id="add">Add to basket</button>
+</artui-button>
+
+<script type="module">
+  document.getElementById('add').addEventListener('click', addToBasket);
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="add-to-basket.tsx"
+import { Button } from '@/components/ui/react/button';
+
+export function AddToBasket() {
+  return <Button onClick={addToBasket}>Add to basket</Button>;
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="AddToBasket.vue"
+<script setup lang="ts">
+import Button from '@/components/ui/vue/button.vue';
+</script>
+
+<template>
+  <Button label="Add to basket" @click="addToBasket" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="AddToBasket.svelte"
+<artui-button>
+  <button type="button" onclick={addToBasket}>Add to basket</button>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts title="add-to-basket.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-add-to-basket',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-button>
+      <button type="button" (click)="addToBasket()">Add to basket</button>
+    </artui-button>
+  `,
+})
+export class AddToBasket {
+  addToBasket() {}
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Icon button
+
+Without text, `aria-label` names the button. The element hides the icon from screen readers, so an SVG `<title>` does not count as a name.
+
+<Example title="Icon button" demo={<ButtonIconDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-label="Delete list"><svg viewBox="0 0 24 24">…</svg></button>
+</artui-button>
+<artui-button>
+  <button type="button"><svg viewBox="0 0 24 24">…</svg>Download</button>
+</artui-button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button aria-label="Delete list" icon={<TrashIcon />} onClick={deleteList} />
+<Button icon={<DownloadIcon />} onClick={download}>Download</Button>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button aria-label="Delete list" @click="deleteList">
+    <template #icon><TrashIcon /></template>
+  </Button>
+  <Button label="Download" @click="download">
+    <template #icon><DownloadIcon /></template>
+  </Button>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+To show the name on hover and focus as well, put a [Tooltip](/docs/components/tooltip) with `kind="label"` around the button. In React and Vue, give the tooltip an `id` and point `aria-labelledby` at it: the button then has its name at compile time.
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tooltip kind="label">
+  <artui-button>
+    <button type="button"><svg viewBox="0 0 24 24">…</svg></button>
+  </artui-button>
+  <span role="tooltip" popover="manual">Delete list</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Tooltip kind="label" text="Delete list" id="delete-tip">
+  <Button aria-labelledby="delete-tip" icon={<TrashIcon />} onClick={deleteList} />
+</Tooltip>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Tooltip kind="label" text="Delete list" id="delete-tip">
+    <Button aria-labelledby="delete-tip" @click="deleteList">
+      <template #icon><TrashIcon /></template>
+    </Button>
+  </Tooltip>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+### Pending
+
+While the app works on a press, set `pending`. The button keeps focus and its size, shows a spinner and ignores presses. Set `pendingLabel` only when the wait is worth saying, such as "Saving changes": it is said once when pending begins, and without it nothing is. Say how it ended in your own status message.
+
+<Example title="Pending" demo={<ButtonPendingDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button pending-label="Saving changes">
+  <button type="button" id="save">Save changes</button>
+</artui-button>
+<p id="save-status" role="status"></p>
+
+<script type="module">
+  const host = document.querySelector('artui-button');
+  document.getElementById('save').addEventListener('click', async () => {
+    host.pending = true;
+    await save();
+    host.pending = false;
+    document.getElementById('save-status').textContent = 'Saved';
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button pending={isSaving} pendingLabel="Saving changes" onClick={handleSave}>Save changes</Button>
+<p role="status">{message}</p>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button label="Save changes" :pending="isSaving" pending-label="Saving changes" @click="handleSave" />
+  <p role="status">{{ message }}</p>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Disabled but focusable
+
+`disabled` takes the button out of the tab order, so nobody using a keyboard or screen reader finds it. Where the reason it is disabled matters, add `focusableWhenDisabled`: the button gets `aria-disabled="true"`, stays reachable, ignores presses and can point at the reason with `aria-describedby`.
+
+<Example title="Disabled but focusable" demo={<ButtonDisabledDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-disabled="true" aria-describedby="publish-why">Publish</button>
+</artui-button>
+<p id="publish-why">Add a title before you publish.</p>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button disabled focusableWhenDisabled aria-describedby="publish-why">Publish</Button>
+<p id="publish-why">Add a title before you publish.</p>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button label="Publish" disabled focusable-when-disabled aria-describedby="publish-why" />
+  <p id="publish-why">Add a title before you publish.</p>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Name the button after what it does">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-label="Delete list"><svg viewBox="0 0 24 24">…</svg></button>
+</artui-button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button aria-label="Delete list" icon={<TrashIcon />} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button aria-label="Delete list"><template #icon><TrashIcon /></template></Button>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Wrap a link to make it look like a button">
+```html
+<artui-button>
+  <a href="/lists/new">New list</a>
+</artui-button>
+```
+
+A link goes somewhere; a button does something on the page. A link that should look like a button is a matter of styling: give the `<a>` your button class. In development the element reports it.
+</Dont>
+
+<Dont title="Give a button a pressed state">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-pressed="false">Bold</button>
+</artui-button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button aria-pressed={isBold}>Bold</Button>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button label="Bold" :aria-pressed="isBold" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+That is a toggle button: use [Toggle](/docs/components/toggle), which keeps `aria-pressed` in step with every press. A compile error in React and Vue, a warning in development.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Button" />
+
+### Events
+
+None of its own: listen for the button's `click`. While pending or `aria-disabled="true"`, the element stops the click before any handler, and a submit button does not submit.
+
+### Styling
+
+There is one look. Set the tokens on a class of yours, such as `.primary { --artui-button-bg: var(--artui-accent); --artui-button-fg: var(--artui-accent-fg); }`, for others.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-button > button` | The button. `:disabled`, `[aria-disabled="true"]` and `:focus-visible` for its states. |
+| `artui-button[pending] > button` | The pending button; its `::after` is the spinner. |
+| `[data-artui-icon]`, `svg` in the button | The icon. |
+| `--artui-button-bg`, `--artui-button-fg`, `--artui-button-border`, `--artui-button-hover-bg` | Colours. The spinner takes `--artui-button-fg`. |
+| `--artui-button-padding`, `--artui-button-gap`, `--artui-button-radius` | Shape and spacing. |
+| `--artui-button-min-size` | Smallest width and height: `44px`. |
+| `--artui-button-icon-size`, `--artui-button-spinner-size`, `--artui-button-spinner-duration` | Icon and spinner size, and how long one turn takes. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The button follows the [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/): a native `<button>`, named by its text or, without text, by `aria-label` or `aria-labelledby`. Pending and focusable-when-disabled buttons say `aria-disabled="true"` and keep their place in the tab order.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move focus to the button, also while it is pending or disabled but focusable' },
+    { keys: ['Enter'], action: 'Press it; nothing while it is pending or disabled' },
+    { keys: ['Space'], action: 'Press it; nothing while it is pending or disabled' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Button" />
+
+### Without JavaScript
+
+The button presses, submits and takes focus as any button does. A button with `type` left out submits its form until the script adds `type="button"`, and a pending or `aria-disabled` button still responds to presses: render `disabled` instead where a press before the script runs would do harm.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <button> directly inside <artui-button>, such as <button type="button">Save</button>.` | 4.1.2 | No `<button>`, or a `<div>` in its place. |
+| `Put <artui-tooltip> around <artui-button>, not inside it: …` | 4.1.2 | An `<artui-tooltip>` inside `<artui-button>` or inside its button. |
+| `A link that looks like a button is a matter of styling: …` | 4.1.2 | An `<a href>` in place of the button. |
+| `A <div> has role="button". Use a real <button>: …` | 4.1.2 | `role="button"` on any element inside. |
+| `<artui-button> wraps one <button> and nothing else. …` | 4.1.2 | A second button or any other element next to it. |
+| `A <a> is inside the button. A button cannot hold another control: …` | 4.1.2 | A link, input, button or focusable element inside the button. |
+| `The button has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | No name, also when an icon's `<title>` was the only one. |
+| `The button is named "Click here", which says nothing. …` | 4.1.2 | An empty or placeholder name: "button", "click here", "icon", "image" and the like. |
+| `The button has both text and aria-label. …` | 2.5.3 | Visible text hidden by an aria name. |
+| `The button has aria-pressed, which makes it a toggle button. Use <artui-toggle>: …` (a warning, no overlay) | 4.1.2 | `aria-pressed` on the button. |
+
+</PageTab>
+</PageTabs>

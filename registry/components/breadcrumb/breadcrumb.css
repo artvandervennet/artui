@@ -1,0 +1,87 @@
+:root {
+  /* The character between two steps. Screen readers skip it. */
+  --artui-breadcrumb-separator: "/";
+  /* The arrow before the parent link of a collapsed trail. */
+  --artui-breadcrumb-back: "←";
+  --artui-breadcrumb-gap: 4px;
+  --artui-breadcrumb-link-padding: 0 4px;
+}
+
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too. They hold only element names and attributes, so any class of yours
+ * still wins. */
+
+artui-breadcrumb {
+  display: block;
+}
+
+artui-breadcrumb > nav > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artui-breadcrumb-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+artui-breadcrumb > nav > ol > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--artui-breadcrumb-gap);
+}
+
+/* The empty alternative text keeps the separator out of what screen readers
+ * read: only the order of the list says it is a path (WCAG 1.3.1). */
+artui-breadcrumb > nav > ol > li + li::before {
+  content: var(--artui-breadcrumb-separator) / "";
+  color: var(--artui-fg-muted);
+}
+
+/* A slash or chevron leans the reading way. */
+artui-breadcrumb:dir(rtl) > nav > ol > li::before {
+  scale: -1 1;
+}
+
+artui-breadcrumb > nav > ol > li > a {
+  display: inline-flex;
+  align-items: center;
+  /* 44px minimum touch target (WCAG 2.5.8). */
+  min-block-size: 44px;
+  padding: var(--artui-breadcrumb-link-padding);
+  border-radius: var(--artui-radius-sm);
+  color: inherit;
+  /* Underlined at rest, so the links do not rest on colour (WCAG 1.4.1). */
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* The page the reader is on: bold and not underlined, so it reads as the
+   * end of the trail rather than a way on. */
+  &[aria-current="page"] {
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+/* collapse: on a narrow screen only the parent page's link shows, after an
+ * arrow back. display: none hides the other steps from everyone alike. */
+@media (width < 40rem) {
+  artui-breadcrumb[collapse] > nav > ol > li:not(:nth-last-child(2)) {
+    display: none;
+  }
+
+  artui-breadcrumb[collapse] > nav > ol > li:nth-last-child(2)::before {
+    content: var(--artui-breadcrumb-back) / "";
+  }
+}

@@ -1,0 +1,358 @@
+---
+title: Pagination
+description: Links to the pages of a long list, between Previous and Next arrows that never move.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<PaginationPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add pagination
+```
+
+<Only framework="html">
+
+Import `pagination-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Write each page as a link named `aria-label="Page 4"`, mark the page shown with `aria-current="page"`, and put Previous before the list and Next after it. They stay empty: the CSS draws a chevron, and `aria-label` names them. On the first page an empty `<span aria-hidden="true">` holds Previous's place, and on the last Next's.
+
+</Only>
+
+<Only framework="react">
+
+Pass a name, `page`, `pageCount` and either `getHref` for links or `onPageChange` for buttons. The component works out which pages to show.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Pagination` from `pagination.vue` and pass a name, `page`, `page-count` and either `get-href` for links or a `@page-change` listener for buttons.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `pagination-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the markup below in your template.
+
+</Only>
+
+<Example title="Usage" demo={<PaginationUsageDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte">
+```html title="index.html"
+<artui-pagination page-count="12">
+  <nav aria-label="Pagination">
+    <a href="?page=3" rel="prev" aria-label="Previous page"></a>
+    <ul>
+      <li><a href="?page=1" aria-label="Page 1">1</a></li>
+      <li>…</li>
+      <li><a href="?page=3" aria-label="Page 3">3</a></li>
+      <li><a href="?page=4" aria-label="Page 4" aria-current="page">4</a></li>
+      <li><a href="?page=5" aria-label="Page 5">5</a></li>
+      <li>…</li>
+      <li><a href="?page=12" aria-label="Page 12">12</a></li>
+    </ul>
+    <a href="?page=5" rel="next" aria-label="Next page"></a>
+  </nav>
+</artui-pagination>
+```
+</Only>
+<Only framework="react">
+```tsx title="results-pages.tsx"
+import { Pagination } from '@/components/ui/react/pagination';
+
+export function ResultsPages({ page }: { page: number }) {
+  return <Pagination aria-label="Pagination" page={page} pageCount={12} getHref={(target) => `?page=${target}`} />;
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="ResultsPages.vue"
+<script setup lang="ts">
+import Pagination from '@/components/ui/vue/pagination.vue';
+
+defineProps<{ page: number }>();
+</script>
+
+<template>
+  <Pagination aria-label="Pagination" :page="page" :page-count="12" :get-href="(target) => `?page=${target}`" />
+</template>
+```
+</Only>
+<Only framework="angular">
+```ts title="results-pages.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+
+@Component({
+  selector: 'app-results-pages',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-pagination page-count="12">
+      <nav aria-label="Pagination">
+        @if (page() > 1) {
+          <a [href]="'?page=' + (page() - 1)" rel="prev" aria-label="Previous page"></a>
+        } @else {
+          <span aria-hidden="true"></span>
+        }
+        <ul>
+          @for (item of items(); track $index) {
+            @if (item === 'gap') {
+              <li>…</li>
+            } @else {
+              <li>
+                <a [href]="'?page=' + item" [attr.aria-label]="'Page ' + item" [attr.aria-current]="item === page() ? 'page' : null">{{ item }}</a>
+              </li>
+            }
+          }
+        </ul>
+        @if (page() < 12) {
+          <a [href]="'?page=' + (page() + 1)" rel="next" aria-label="Next page"></a>
+        } @else {
+          <span aria-hidden="true"></span>
+        }
+      </nav>
+    </artui-pagination>
+  `,
+})
+export class ResultsPages {
+  readonly page = input.required<number>();
+  /** The pages to show, with 'gap' for the ones left out: [1, 'gap', 3, 4, 5, 'gap', 12]. */
+  readonly items = input.required<(number | 'gap')[]>();
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Buttons that update the list in place
+
+Use buttons only when the pages have no URL of their own. Pass `results` the id of the results' heading: once the results change, the element moves focus there, so the reader starts at the top of the new results, as on a new page. Without `results`, move focus or announce the new results yourself.
+
+<Example title="Buttons" demo={<PaginationButtonsDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<h2 id="results">Painters, page 1 of 4</h2>
+…
+<artui-pagination results="results">
+  <nav aria-label="Pagination">
+    <button type="button" aria-label="Previous page" aria-disabled="true"></button>
+    <ul>
+      <li><button type="button" aria-label="Page 1" aria-current="page">1</button></li>
+      <li><button type="button" aria-label="Page 2">2</button></li>
+      <li><button type="button" aria-label="Page 3">3</button></li>
+      <li><button type="button" aria-label="Page 4">4</button></li>
+    </ul>
+    <button type="button" aria-label="Next page"></button>
+  </nav>
+</artui-pagination>
+
+<script type="module">
+  document.querySelector('artui-pagination').addEventListener('artui-page-change', (event) => {
+    showPage(event.detail.page); // re-render the results and the list
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+const [page, setPage] = useState(1);
+
+<h2 id="results">Painters, page {page} of 4</h2>
+…
+<Pagination aria-label="Pagination" page={page} pageCount={4} onPageChange={setPage} results="results" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <h2 id="results">Painters, page {{ page }} of 4</h2>
+  …
+  <Pagination aria-label="Pagination" :page="page" :page-count="4" results="results" @page-change="page = $event" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Translated
+
+<Example title="Translated" demo={<PaginationTranslatedDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-pagination page-label="Pagina {page}">
+  <nav aria-label="Paginering">
+    <a href="?pagina=6" rel="prev" aria-label="Vorige pagina"></a>
+    <ul>
+      <li><a href="?pagina=1" aria-label="Pagina 1">1</a></li>
+      …
+    </ul>
+    <a href="?pagina=8" rel="next" aria-label="Volgende pagina"></a>
+  </nav>
+</artui-pagination>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Pagination
+  aria-label="Paginering"
+  page={7}
+  pageCount={12}
+  getHref={(page) => `?pagina=${page}`}
+  previousLabel="Vorige pagina"
+  nextLabel="Volgende pagina"
+  pageLabel="Pagina {page}"
+/>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Pagination
+    aria-label="Paginering"
+    :page="7"
+    :page-count="12"
+    :get-href="(page) => `?pagina=${page}`"
+    previous-label="Vorige pagina"
+    next-label="Volgende pagina"
+    page-label="Pagina {page}"
+  />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Narrow screens
+
+On a narrow container it shows fewer numbers; it never wraps.
+
+## Do and don't
+
+<Do title="Give each page its own URL">
+```html
+<li><a href="?page=4" aria-label="Page 4" aria-current="page">4</a></li>
+```
+Links work without script, and the reader can bookmark, share and go back to a page.
+</Do>
+
+<Dont title="Disable Previous on the first page">
+```html
+<a aria-disabled="true" aria-label="Previous page"></a>
+```
+A link cannot be disabled: it still takes focus. Put an empty `<span aria-hidden="true"></span>` in its place, which keeps the arrow where it was. The element reports it in development.
+</Dont>
+
+<Dont title="Leave the chevron unnamed">
+```html
+<a href="?page=5" rel="next"></a>
+```
+Screen readers say "link" and nothing more. Write `aria-label="Next page"`. The element reports it in development.
+</Dont>
+
+<Dont title="Name a page by its number alone">
+```html
+<li><a href="?page=4">4</a></li>
+```
+Screen readers say "link, 4". Write `aria-label="Page 4"` in the server HTML; the element adds it when missing, and reports a name without the number.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Pagination" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-page-change` | `<artui-pagination>`, when a page button is pressed. Not for links, the current page or a button marked `aria-disabled`. Bubbles. | `{ page: number }`. Type: `PaginationPageChangeDetail`. |
+
+### Styling
+
+| Hook | What it is |
+| --- | --- |
+| `artui-pagination > nav > :is(ul, ol) > li > :is(a, button)` | A page. |
+| `artui-pagination > nav > :not(ul, ol)` | Previous (before the list) or Next (after it); its `::before` is the chevron. A `span` holds the place at an end. |
+| `[aria-current="page"]` | The current page: border and bold. |
+| `[aria-disabled="true"]` | Previous or Next at the ends, with buttons. |
+| `artui-pagination[data-digits]` | Digits of the last page; every slot is wide enough for them. |
+| `artui-pagination[data-fit]` | `compact` when the full row does not fit: the pages around the current one give way. `minimal`: the current page alone. Absent when everything fits. |
+| `li[data-drop]`, `li[data-gap]` | `data-drop="compact"` items hide in a compact row, `data-drop="minimal"` ones only in a minimal row; a `data-gap` item shows "…" in a compact row. |
+| `li[data-page]` | The item of a page; the element writes the number. |
+| `li:not(:has(> a, > button))` | A gap. |
+| `--artui-pagination-gap`, `--artui-pagination-target-size`, `--artui-pagination-padding-inline` | Spacing and the 44px target. |
+| `--artui-pagination-slot-size` | Width of every slot, set on the `<nav>` from the target size and `data-digits`. |
+| `--artui-pagination-focus-room` | Room for the focus ring inside the list's clip. |
+| `--artui-pagination-current-bg`, `--artui-pagination-current-border` | The current page. |
+| `--artui-pagination-icon`, `--artui-pagination-icon-size` | The chevron: a mask image pointing back, mirrored for Next and in right-to-left text. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+There is no APG pattern for pagination. artui follows the [GOV.UK pagination](https://design-system.service.gov.uk/components/pagination/): a named `<nav>` with Previous and Next outside the list, "Page 4" names, `aria-current="page"`, no link at the ends, and the gap read as "…".
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move to the next page link or button' },
+    { keys: ['Enter'], action: 'Follow the link, or press the button' },
+    { keys: ['Space'], action: 'Press the button' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Pagination" />
+
+### Without JavaScript
+
+Links work as they are, chevrons included, on one row; numbers that do not fit are cut off between the arrows until the script shows fewer. In hand-written HTML, write `aria-label="Page 4"` yourself. Buttons do nothing until the script runs.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <nav> directly inside <artui-pagination>, …` | 1.3.1 | No `<nav>` child. |
+| `The <nav> has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | The landmark is unnamed. |
+| `The <nav> is named "Navigation", which screen readers already say as its role. …` | | The name repeats the role. |
+| `The pages are not in a list. …` | 1.3.1 | No `<ul>` or `<ol>` directly in the nav. |
+| `The list mixes links and buttons. …` | | Links and buttons in one list. |
+| `A page link has no href, …` | 2.1.1 | `<a>` without `href`. |
+| `A link cannot be disabled: …` | 4.1.2 | `aria-disabled` on a link. |
+| `A page button has no type="button". …` | | The button could submit a form. |
+| `Next has no accessible name: …` | 4.1.2 | Previous or Next without `aria-label` or text. |
+| `page-label="Go to page" has no {page}, …` | 4.1.2 | A pattern without `{page}`. |
+| `No page is marked as current. …` | 1.3.1 | No `aria-current`. |
+| `2 pages are marked as current. …` | 1.3.1 | More than one. |
+| `The current page has aria-current="true". …` | 4.1.2 | Another value than `page`. |
+| `The current item "Next" is not a page number. …` | 1.3.1 | `aria-current` on Previous or Next. |
+| `page-count is 0. …` | | `page-count` below 1. |
+| `Page 15 is current, but there are 12 pages.` | | A page outside 1 to `page-count`. |
+| `The link to page 4 is named "Go", which leaves out the 4 it shows. …` | 2.5.3 | A name without the number, or the bare number. |
+| `Replace the Previous link on the first page with an empty <span aria-hidden="true"></span>: …` | | A Previous link on page 1, or Next on the last. |
+| `The link "Next page" in the list shows no page number. …` | | Previous or Next inside the `<ul>`. |
+| `Mark Previous aria-disabled="true" on the first page, …` | 4.1.2 | A live Previous button on page 1, or Next on the last. |
+| `results="x" points at no element. …` | | `results` with an unknown id. |
+| `Another navigation on this page is also named "Pagination". …` (a `console.warn`) | | Two navs share a name. |
+
+</PageTab>
+</PageTabs>
