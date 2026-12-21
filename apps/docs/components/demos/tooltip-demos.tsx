@@ -1,6 +1,6 @@
 'use client';
 
-import { Toggle, Tooltip } from '@artui/registry';
+import { Button, Tooltip } from '@artui/registry';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
@@ -117,7 +117,7 @@ export function TooltipToggleDemo() {
   return (
     <div className="flex gap-1">
       <Tooltip kind="label" text="Bold" id="demo-bold-tip">
-        <Toggle
+        <Button
           aria-labelledby="demo-bold-tip"
           icon={<BoldIcon />}
           pressed={styles.bold}
@@ -125,7 +125,7 @@ export function TooltipToggleDemo() {
         />
       </Tooltip>
       <Tooltip kind="label" text="Italic" id="demo-italic-tip">
-        <Toggle
+        <Button
           aria-labelledby="demo-italic-tip"
           icon={<ItalicIcon />}
           pressed={styles.italic}
@@ -133,7 +133,7 @@ export function TooltipToggleDemo() {
         />
       </Tooltip>
       <Tooltip kind="label" text="Underline" id="demo-underline-tip">
-        <Toggle
+        <Button
           aria-labelledby="demo-underline-tip"
           icon={<UnderlineIcon />}
           pressed={styles.underline}

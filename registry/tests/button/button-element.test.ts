@@ -409,16 +409,33 @@ describe('<artui-button>', () => {
       expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('[WCAG 4.1.2]'));
     });
 
-    it('warns about aria-pressed, which is the toggle component', async () => {
-      await mount(page('', '<button aria-pressed="false">Bold</button>'), 'artui-button');
+    it('warns about nothing on correct markup', async () => {
+      await mount(page(), 'artui-button');
 
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('<artui-toggle>'));
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a plain button', () => {
+    it('gets no aria-pressed', async () => {
+      await mount(page(), 'artui-button');
+
+      expect(getButton()).not.toHaveAttribute('aria-pressed');
     });
 
-    it('marks aria-pressed with a warning only, without the overlay', async () => {
-      const host = await mount(page('', '<button aria-pressed="false">Bold</button>'), 'artui-button');
+    it('stays a plain button after a press', async () => {
+      await mount(page(), 'artui-button');
 
-      expect(host).not.toHaveAttribute(ERROR);
+      getButton().click();
+      await flush();
+
+      expect(getButton()).not.toHaveAttribute('aria-pressed');
+    });
+
+    it('gets no aria-busy while pending', async () => {
+      await mount(page('pending'), 'artui-button');
+
+      expect(getButton()).not.toHaveAttribute('aria-busy');
     });
   });
 });

@@ -25,6 +25,7 @@ type Type = (typeof TYPE_OPTIONS)[number];
 interface Settings {
   name: string;
   content: Content;
+  isToggle: boolean;
   type: Type;
   pending: boolean;
   pendingLabel: string;
@@ -34,17 +35,22 @@ interface Settings {
 export function ButtonPlayground() {
   const [name, setName] = useState('Save changes');
   const [content, setContent] = useState<Content>('text');
+  const [isToggle, setIsToggle] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
   const [type, setType] = useState<Type>('button');
   const [pending, setPending] = useState(false);
   const [pendingLabel, setPendingLabel] = useState('');
   const [disabled, setDisabled] = useState<Disabled>('false');
 
+  // A toggle button never submits and keeps its state while pending, so
+  // type and pendingLabel do not apply to it.
   const settings: Settings = {
     name,
     content,
-    type,
+    isToggle,
+    type: isToggle ? 'button' : type,
     pending,
-    pendingLabel: pendingLabel.trim(),
+    pendingLabel: isToggle ? '' : pendingLabel.trim(),
     disabled,
   };
   const trimmed = name.trim();
@@ -58,23 +64,17 @@ export function ButtonPlayground() {
     angular: getAngularCode(markup),
   };
   const shared = {
-    type,
     pending,
-    pendingLabel: pendingLabel.trim() || undefined,
     disabled: disabled !== 'false',
     focusableWhenDisabled: disabled === 'focusable',
   };
+  const plain = { type, pendingLabel: pendingLabel.trim() || undefined };
+  const toggle = { pressed: isPressed, onPressedChange: setIsPressed };
 
   return (
     <Playground
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
-      preview={
-        content === 'icon only' ? (
-          <Button {...shared} aria-label={name} icon={<TrashIcon />} />
-        ) : (
-          <Button {...shared}>{name}</Button>
-        )
-      }
+      preview={getPreview()}
       code={code}
       controls={
         <>
@@ -98,19 +98,29 @@ export function ButtonPlayground() {
             value={content}
             onChange={setContent}
           />
-          <PlaygroundToggle label="type" options={TYPE_OPTIONS} value={type} onChange={setType} />
+          <PlaygroundToggle
+            label="toggle button"
+            options={BOOLEAN_OPTIONS}
+            value={isToggle ? 'true' : 'false'}
+            onChange={(value) => setIsToggle(value === 'true')}
+          />
+          {isToggle ? null : (
+            <PlaygroundToggle label="type" options={TYPE_OPTIONS} value={type} onChange={setType} />
+          )}
           <PlaygroundToggle
             label="pending"
             options={BOOLEAN_OPTIONS}
             value={pending ? 'true' : 'false'}
             onChange={(value) => setPending(value === 'true')}
           />
-          <PlaygroundTextField
-            label="pendingLabel"
-            value={pendingLabel}
-            onChange={setPendingLabel}
-            placeholder="Said once when pending begins…"
-          />
+          {isToggle ? null : (
+            <PlaygroundTextField
+              label="pendingLabel"
+              value={pendingLabel}
+              onChange={setPendingLabel}
+              placeholder="Said once when pending begins…"
+            />
+          )}
           <PlaygroundToggle
             label="disabled"
             options={DISABLED_OPTIONS}
@@ -121,6 +131,25 @@ export function ButtonPlayground() {
       }
     />
   );
+
+  function getPreview() {
+    if (content === 'icon only') {
+      return isToggle ? (
+        <Button {...shared} {...toggle} aria-label={name} icon={<TrashIcon />} />
+      ) : (
+        <Button {...shared} {...plain} aria-label={name} icon={<TrashIcon />} />
+      );
+    }
+    return isToggle ? (
+      <Button {...shared} {...toggle}>
+        {name}
+      </Button>
+    ) : (
+      <Button {...shared} {...plain}>
+        {name}
+      </Button>
+    );
+  }
 }
 
 function getReactCode(settings: Settings): string {
@@ -128,6 +157,7 @@ function getReactCode(settings: Settings): string {
   const attributes = [
     ...(settings.type === 'submit' ? ['type="submit"'] : []),
     ...(isIcon ? [`aria-label="${settings.name}"`, 'icon={<TrashIcon />}'] : []),
+    ...(settings.isToggle ? ['pressed={isPressed}', 'onPressedChange={setIsPressed}'] : []),
     ...(settings.pending ? ['pending={isSaving}'] : []),
     ...(settings.pendingLabel ? [`pendingLabel="${settings.pendingLabel}"`] : []),
     ...(settings.disabled !== 'false' ? ['disabled'] : []),
@@ -140,6 +170,7 @@ function getReactCode(settings: Settings): string {
 function getVueCode(settings: Settings): string {
   const isIcon = settings.content === 'icon only';
   const attributes = [
+    ...(settings.isToggle ? ['v-model:pressed="isPressed"'] : []),
     isIcon ? `aria-label="${settings.name}"` : `label="${settings.name}"`,
     ...(settings.type === 'submit' ? ['type="submit"'] : []),
     ...(settings.pending ? [':pending="isSaving"'] : []),
@@ -167,6 +198,7 @@ function getMarkup(settings: Settings): string {
   const isIcon = settings.content === 'icon only';
   const attributes = [
     `type="${settings.type}"`,
+    ...(settings.isToggle ? ['aria-pressed="false"'] : []),
     ...(isIcon ? [`aria-label="${settings.name}"`] : []),
     ...(settings.disabled === 'true' ? ['disabled'] : []),
     ...(settings.disabled === 'focusable' ? ['aria-disabled="true"'] : []),

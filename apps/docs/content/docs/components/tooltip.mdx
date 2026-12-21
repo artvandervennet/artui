@@ -16,7 +16,7 @@ description: Short text that names or describes one control, shown when the poin
 npx @artui/cli@latest add tooltip
 ```
 
-A tooltip never opens on touch screens, and some screen readers skip descriptions, so it must not hold anything people need to act. Put that next to the control, or behind a button that opens a [Popover](/docs/components/popover).
+Use Tooltip for a short hint on hover and focus, [Popover](/docs/components/popover) for anything people need to act: a tooltip never opens on touch screens, and some screen readers skip descriptions. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
 
 `kind` says what the text is to the control:
 
@@ -152,19 +152,19 @@ export class CopyLink {
 
 </Example>
 
-### Name a toggle in a toolbar
+### Name a toggle button
 
-The control can be an artui component that renders one, such as [Toggle](/docs/components/toggle). Toggle requires a name, so give the tooltip an `id` and pass it to the toggle's `aria-labelledby`.
+The control can be an artui component that renders one, such as a [toggle button](/docs/components/button#toggle-button). In React and Vue it requires a name, so give the tooltip an `id` and pass it to the button's `aria-labelledby`.
 
-<Example title="Name a toggle in a toolbar" demo={<TooltipToggleDemo />}>
+<Example title="Name a toggle button" demo={<TooltipToggleDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
 <artui-tooltip kind="label">
-  <artui-toggle>
-    <button type="button" aria-labelledby="bold-tip"><svg aria-hidden="true">…</svg></button>
-  </artui-toggle>
+  <artui-button>
+    <button type="button" aria-pressed="false" aria-labelledby="bold-tip"><svg aria-hidden="true">…</svg></button>
+  </artui-button>
   <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
 </artui-tooltip>
 ```
@@ -172,7 +172,7 @@ The control can be an artui component that renders one, such as [Toggle](/docs/c
 <Only framework="react">
 ```tsx
 <Tooltip kind="label" text="Bold" id="bold-tip">
-  <Toggle aria-labelledby="bold-tip" icon={<BoldIcon />} pressed={isBold} onPressedChange={setIsBold} />
+  <Button aria-labelledby="bold-tip" icon={<BoldIcon />} pressed={isBold} onPressedChange={setIsBold} />
 </Tooltip>
 ```
 </Only>
@@ -180,9 +180,9 @@ The control can be an artui component that renders one, such as [Toggle](/docs/c
 ```vue
 <template>
   <Tooltip id="bold-tip" kind="label" text="Bold">
-    <Toggle v-model:pressed="isBold" aria-labelledby="bold-tip">
+    <Button v-model:pressed="isBold" aria-labelledby="bold-tip">
       <template #icon><BoldIcon /></template>
-    </Toggle>
+    </Button>
   </Tooltip>
 </template>
 ```

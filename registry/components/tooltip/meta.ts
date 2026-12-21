@@ -71,7 +71,7 @@ export const meta: ComponentMeta = {
         placement: "first child",
         required: true,
         needs: ["focusable", "not disabled"],
-        description: "A button, link or field, or an element with one inside, such as <artui-toggle>. aria-disabled instead of disabled.",
+        description: "A button, link or field, or an element with one inside, such as <artui-button>. aria-disabled instead of disabled.",
       },
       {
         element: "<span role=\"tooltip\">",
@@ -152,7 +152,7 @@ import Tooltip from '@/components/ui/vue/tooltip.vue';
 </artui-tooltip>`,
     },
   ],
-  related: ["Popover", "Toggle"],
+  related: ["Popover", "Button"],
   donts: [
     {
       code: `<Tooltip kind="description" text="Saves a draft">

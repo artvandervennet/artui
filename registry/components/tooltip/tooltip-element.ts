@@ -246,7 +246,7 @@ function getTriggers(host: HTMLElement): HTMLElement[] {
   );
 }
 
-/** The trigger when it is focusable, else the focusable elements inside it, as in <artui-toggle>. */
+/** The trigger when it is focusable, else the focusable elements inside it, as in <artui-button>. */
 function getControls(trigger: HTMLElement): HTMLElement[] {
   if (trigger.matches(FOCUSABLE)) return [trigger];
   return [...trigger.querySelectorAll<HTMLElement>(FOCUSABLE)];

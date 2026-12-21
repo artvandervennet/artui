@@ -31,6 +31,12 @@ describe('Button (Vue)', () => {
       expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
     });
 
+    it('renders no aria-pressed without pressed, so it stays a plain button', async () => {
+      await mountVue(() => h(Button, { label: 'Save' }));
+
+      expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed');
+    });
+
     it('renders type="button" by default', async () => {
       await mountVue(() => h(Button, { label: 'Save' }));
 

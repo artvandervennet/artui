@@ -4,7 +4,7 @@ import { createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Toggle, ToggleGroup, ToggleGroupItem } from '../../../components/toggle/react/toggle';
+import { Button, ButtonGroup } from '../../../components/button/react/button';
 import { flush, hydrate } from '../../helpers';
 
 import type { ReactElement } from 'react';
@@ -13,7 +13,7 @@ const HEART = <svg data-testid="heart" />;
 const FILLED_HEART = <svg data-testid="filled-heart" />;
 
 function getHost(): HTMLElement {
-  return document.querySelector('artui-toggle') as HTMLElement;
+  return document.querySelector('artui-button') as HTMLElement;
 }
 
 function getLiveRegion(): Element {
@@ -40,13 +40,13 @@ function FailingLike({ onSaving }: { onSaving: (fail: () => void) => void }): Re
     });
   }
   return (
-    <Toggle pressed={isLiked} onPressedChange={handlePressedChange} pending={isSaving} rollbackMessage="Like not saved">
+    <Button pressed={isLiked} onPressedChange={handlePressedChange} pending={isSaving} rollbackMessage="Like not saved">
       Like
-    </Toggle>
+    </Button>
   );
 }
 
-describe('Toggle', () => {
+describe('Button as a toggle button', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -60,73 +60,103 @@ describe('Toggle', () => {
 
   describe('the button', () => {
     it('renders a toggle button named by its text', async () => {
-      render(<Toggle>Like</Toggle>);
+      render(<Button defaultPressed={false}>Like</Button>);
       await flush();
 
       expect(screen.getByRole('button', { name: 'Like', pressed: false })).toBeInTheDocument();
     });
 
     it('renders type="button", so it never submits a form', async () => {
-      render(<Toggle>Like</Toggle>);
+      render(<Button defaultPressed={false}>Like</Button>);
       await flush();
 
       expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
     });
 
-    it('names an icon toggle with aria-label', async () => {
-      render(<Toggle aria-label="Like" icon={HEART} />);
+    it('names an icon toggle button with aria-label', async () => {
+      render(<Button aria-label="Like" icon={HEART} defaultPressed={false} />);
       await flush();
 
       expect(screen.getByRole('button', { name: 'Like' })).toBeInTheDocument();
     });
 
     it('hides the icon from screen readers', async () => {
-      render(<Toggle icon={HEART}>Like</Toggle>);
+      render(
+        <Button icon={HEART} defaultPressed={false}>
+          Like
+        </Button>,
+      );
       await flush();
 
       expect(screen.getByTestId('heart').parentElement).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('marks the pressed icon for the stylesheet', async () => {
-      render(<Toggle aria-label="Like" icon={HEART} pressedIcon={FILLED_HEART} />);
+      render(<Button aria-label="Like" icon={HEART} pressedIcon={FILLED_HEART} defaultPressed={false} />);
       await flush();
 
       expect(screen.getByTestId('filled-heart').parentElement).toHaveAttribute('data-artui-icon', 'pressed');
     });
 
-    it('puts className on the button', async () => {
-      render(<Toggle className="action">Like</Toggle>);
+    it('marks the other icon as the released one', async () => {
+      render(<Button aria-label="Like" icon={HEART} pressedIcon={FILLED_HEART} defaultPressed={false} />);
       await flush();
 
-      expect(screen.getByRole('button')).toHaveClass('artui-toggle-button', 'action');
+      expect(screen.getByTestId('heart').parentElement).toHaveAttribute('data-artui-icon', 'unpressed');
+    });
+
+    it('puts className on the button', async () => {
+      render(
+        <Button className="action" defaultPressed={false}>
+          Like
+        </Button>,
+      );
+      await flush();
+
+      expect(screen.getByRole('button')).toHaveClass('artui-button', 'action');
     });
 
     it('passes the ref to the button', async () => {
       const ref = createRef<HTMLButtonElement>();
-      render(<Toggle ref={ref}>Like</Toggle>);
+      render(
+        <Button ref={ref} defaultPressed={false}>
+          Like
+        </Button>,
+      );
       await flush();
 
       expect(ref.current).toBe(screen.getByRole('button'));
     });
 
     it('reports nothing on correct use', async () => {
-      render(<Toggle aria-label="Like" icon={HEART} count={12} countLabel="likes" />);
+      render(<Button aria-label="Like" icon={HEART} count={12} countLabel="likes" defaultPressed={false} />);
       await flush();
 
       expect(getHost()).not.toHaveAttribute('data-artui-error');
+    });
+
+    it('stays out of the tab order with disabled', async () => {
+      render(
+        <Button disabled defaultPressed={false}>
+          Like
+        </Button>,
+      );
+      await flush();
+
+      expect(screen.getByRole('button')).toBeDisabled();
     });
   });
 
   describe('uncontrolled', () => {
     it('starts pressed with defaultPressed', async () => {
-      render(<Toggle defaultPressed>Like</Toggle>);
+      render(<Button defaultPressed>Like</Button>);
       await flush();
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('presses on a click', async () => {
-      render(<Toggle>Like</Toggle>);
+      render(<Button defaultPressed={false}>Like</Button>);
       await flush();
 
       await userEvent.click(screen.getByRole('button'));
@@ -136,7 +166,11 @@ describe('Toggle', () => {
 
     it('reports the new state', async () => {
       const onPressedChange = vi.fn();
-      render(<Toggle onPressedChange={onPressedChange}>Like</Toggle>);
+      render(
+        <Button defaultPressed={false} onPressedChange={onPressedChange}>
+          Like
+        </Button>,
+      );
       await flush();
 
       await userEvent.click(screen.getByRole('button'));
@@ -149,9 +183,9 @@ describe('Toggle', () => {
     it('asks the app for the new state', async () => {
       const onPressedChange = vi.fn();
       render(
-        <Toggle pressed={false} onPressedChange={onPressedChange}>
+        <Button pressed={false} onPressedChange={onPressedChange}>
           Like
-        </Toggle>,
+        </Button>,
       );
       await flush();
 
@@ -162,9 +196,9 @@ describe('Toggle', () => {
 
     it('stays as it is when the app keeps the state', async () => {
       render(
-        <Toggle pressed={false} onPressedChange={() => {}}>
+        <Button pressed={false} onPressedChange={() => {}}>
           Like
-        </Toggle>,
+        </Button>,
       );
       await flush();
 
@@ -177,9 +211,9 @@ describe('Toggle', () => {
       function Like(): ReactElement {
         const [isLiked, setIsLiked] = useState(false);
         return (
-          <Toggle pressed={isLiked} onPressedChange={setIsLiked}>
+          <Button pressed={isLiked} onPressedChange={setIsLiked}>
             Like
-          </Toggle>
+          </Button>
         );
       }
       render(<Like />);
@@ -189,14 +223,28 @@ describe('Toggle', () => {
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
     });
+
+    it('runs onClick on a press too', async () => {
+      const onClick = vi.fn();
+      render(
+        <Button pressed={false} onPressedChange={() => {}} onClick={onClick}>
+          Like
+        </Button>,
+      );
+      await flush();
+
+      await userEvent.click(screen.getByRole('button'));
+
+      expect(onClick).toHaveBeenCalledOnce();
+    });
   });
 
   describe('the count', () => {
     it('describes the button with the count and its words', async () => {
       render(
-        <Toggle count={12} countLabel="likes">
+        <Button count={12} countLabel="likes" defaultPressed={false}>
           Like
-        </Toggle>,
+        </Button>,
       );
       await flush();
 
@@ -207,9 +255,9 @@ describe('Toggle', () => {
       render(
         <>
           <p id="hint">Only friends see it.</p>
-          <Toggle count={12} aria-describedby="hint">
+          <Button count={12} aria-describedby="hint" defaultPressed={false}>
             Like
-          </Toggle>
+          </Button>
         </>,
       );
       await flush();
@@ -218,7 +266,11 @@ describe('Toggle', () => {
     });
 
     it('keeps the count out of the name', async () => {
-      render(<Toggle count={12}>Like</Toggle>);
+      render(
+        <Button count={12} defaultPressed={false}>
+          Like
+        </Button>,
+      );
       await flush();
 
       expect(screen.getByRole('button')).toHaveAccessibleName('Like');
@@ -228,21 +280,32 @@ describe('Toggle', () => {
   describe('pending', () => {
     it('marks the button aria-busy', async () => {
       render(
-        <Toggle pressed onPressedChange={() => {}} pending>
+        <Button pressed onPressedChange={() => {}} pending>
           Like
-        </Toggle>,
+        </Button>,
       );
       await flush();
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true');
     });
 
+    it('leaves aria-disabled off', async () => {
+      render(
+        <Button pressed onPressedChange={() => {}} pending>
+          Like
+        </Button>,
+      );
+      await flush();
+
+      expect(screen.getByRole('button')).not.toHaveAttribute('aria-disabled');
+    });
+
     it('ignores a press', async () => {
       const onPressedChange = vi.fn();
       render(
-        <Toggle pressed onPressedChange={onPressedChange} pending>
+        <Button pressed onPressedChange={onPressedChange} pending>
           Like
-        </Toggle>,
+        </Button>,
       );
       await flush();
 
@@ -265,31 +328,37 @@ describe('Toggle', () => {
   });
 
   describe('on the server', () => {
-    it('renders the state on the host and the button', () => {
-      const container = renderServer(<Toggle defaultPressed>Like</Toggle>);
+    it('renders the state on the button', () => {
+      const container = renderServer(<Button defaultPressed>Like</Button>);
 
       expect(container.querySelector('button')).toHaveAttribute('aria-pressed', 'true');
     });
 
-    it('renders the host pressed', () => {
-      const container = renderServer(<Toggle defaultPressed>Like</Toggle>);
+    it('renders aria-pressed="false" on a released toggle button, so it reads as one before the script runs', () => {
+      const container = renderServer(<Button defaultPressed={false}>Like</Button>);
 
-      expect(container.querySelector('artui-toggle')).toHaveAttribute('pressed');
+      expect(container.querySelector('button')).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('leaves pressed off the host of a released toggle', () => {
-      const container = renderServer(<Toggle>Like</Toggle>);
+    it('renders the host pressed', () => {
+      const container = renderServer(<Button defaultPressed>Like</Button>);
 
-      expect(container.querySelector('artui-toggle')).not.toHaveAttribute('pressed');
+      expect(container.querySelector('artui-button')).toHaveAttribute('pressed');
+    });
+
+    it('leaves pressed off the host of a released toggle button', () => {
+      const container = renderServer(<Button defaultPressed={false}>Like</Button>);
+
+      expect(container.querySelector('artui-button')).not.toHaveAttribute('pressed');
     });
 
     it('hydrates without a mismatch', async () => {
       const onRecoverableError = vi.fn();
 
       await hydrate(
-        <Toggle defaultPressed count={12} countLabel="likes" icon={HEART} pending>
+        <Button defaultPressed count={12} countLabel="likes" icon={HEART} pending>
           Like
-        </Toggle>,
+        </Button>,
         { onRecoverableError },
       );
 
@@ -298,9 +367,9 @@ describe('Toggle', () => {
 
     it('logs no hydration warning', async () => {
       await hydrate(
-        <Toggle defaultPressed count={12} countLabel="likes" icon={HEART}>
+        <Button defaultPressed count={12} countLabel="likes" icon={HEART}>
           Like
-        </Toggle>,
+        </Button>,
       );
 
       expect(errorSpy).not.toHaveBeenCalled();
@@ -308,18 +377,18 @@ describe('Toggle', () => {
   });
 });
 
-describe('ToggleGroup', () => {
+describe('ButtonGroup', () => {
   afterEach(() => {
     document.body.innerHTML = '';
   });
 
   function Alignment(props: { onValueChange?: (value: string | null) => void }): ReactElement {
     return (
-      <ToggleGroup type="single" aria-label="Text alignment" defaultValue="center" onValueChange={props.onValueChange}>
-        <ToggleGroupItem value="left">Left</ToggleGroupItem>
-        <ToggleGroupItem value="center">Center</ToggleGroupItem>
-        <ToggleGroupItem value="right">Right</ToggleGroupItem>
-      </ToggleGroup>
+      <ButtonGroup type="single" aria-label="Text alignment" defaultValue="center" onValueChange={props.onValueChange}>
+        <ButtonGroup.Item value="left">Left</ButtonGroup.Item>
+        <ButtonGroup.Item value="center">Center</ButtonGroup.Item>
+        <ButtonGroup.Item value="right">Right</ButtonGroup.Item>
+      </ButtonGroup>
     );
   }
 
@@ -335,6 +404,13 @@ describe('ToggleGroup', () => {
     await flush();
 
     expect(screen.getByRole('button', { name: 'Center' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('renders every item as a toggle button', async () => {
+    render(<Alignment />);
+    await flush();
+
+    expect(screen.getByRole('button', { name: 'Left' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('releases the pressed item when another is pressed', async () => {
@@ -369,10 +445,10 @@ describe('ToggleGroup', () => {
   it('reports every pressed item of a multiple group', async () => {
     const onValueChange = vi.fn();
     render(
-      <ToggleGroup type="multiple" aria-label="Style" value={['bold']} onValueChange={onValueChange}>
-        <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
-        <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
-      </ToggleGroup>,
+      <ButtonGroup type="multiple" aria-label="Style" value={['bold']} onValueChange={onValueChange}>
+        <ButtonGroup.Item value="bold">Bold</ButtonGroup.Item>
+        <ButtonGroup.Item value="italic">Italic</ButtonGroup.Item>
+      </ButtonGroup>,
     );
     await flush();
 
@@ -385,12 +461,12 @@ describe('ToggleGroup', () => {
     render(<Alignment />);
     await flush();
 
-    expect(document.querySelector('artui-toggle-group')).not.toHaveAttribute('data-artui-error');
+    expect(document.querySelector('artui-button-group')).not.toHaveAttribute('data-artui-error');
   });
 
   it('refuses an item outside a group', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => render(<ToggleGroupItem value="left">Left</ToggleGroupItem>)).toThrow('inside a ToggleGroup');
+    expect(() => render(<ButtonGroup.Item value="left">Left</ButtonGroup.Item>)).toThrow('inside a ButtonGroup');
   });
 });

@@ -146,7 +146,7 @@ describe('<artui-tooltip>', () => {
       expect(getTrigger()).not.toHaveAttribute('aria-labelledby');
     });
 
-    it('wires the control inside a wrapper, such as <artui-toggle>', async () => {
+    it('wires the control inside a wrapper, such as <artui-button>', async () => {
       await mount(page({ trigger: `<span id="wrapper"><button type="button" id="trigger">${ICON}</button></span>` }), 'artui-tooltip');
 
       expect(getTrigger()).toHaveAccessibleName('Bold');

@@ -3,20 +3,20 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
-import Toggle from '../../../components/toggle/vue/toggle.vue';
-import ToggleGroup from '../../../components/toggle/vue/toggle-group.vue';
-import ToggleGroupItem from '../../../components/toggle/vue/toggle-group-item.vue';
+import ButtonGroupItem from '../../../components/button/vue/button-group-item.vue';
+import ButtonGroup from '../../../components/button/vue/button-group.vue';
+import Button from '../../../components/button/vue/button.vue';
 import { flush } from '../../helpers';
 import { hydrateVue, mountVue } from '../../vue-helpers';
 
 function getHost(): HTMLElement {
-  return document.querySelector('artui-toggle') as HTMLElement;
+  return document.querySelector('artui-button') as HTMLElement;
 }
 
 function alignment(model = ref<string | null>('center')) {
   return () =>
     h(
-      ToggleGroup,
+      ButtonGroup,
       {
         type: 'single',
         'aria-label': 'Text alignment',
@@ -24,14 +24,14 @@ function alignment(model = ref<string | null>('center')) {
         'onUpdate:modelValue': (value: string | string[] | null) => (model.value = value as string | null),
       },
       () => [
-        h(ToggleGroupItem, { value: 'left', label: 'Left' }),
-        h(ToggleGroupItem, { value: 'center', label: 'Center' }),
-        h(ToggleGroupItem, { value: 'right', label: 'Right' }),
+        h(ButtonGroupItem, { value: 'left', label: 'Left' }),
+        h(ButtonGroupItem, { value: 'center', label: 'Center' }),
+        h(ButtonGroupItem, { value: 'right', label: 'Right' }),
       ],
     );
 }
 
-describe('Toggle (Vue)', () => {
+describe('Button (Vue) as a toggle button', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -45,53 +45,65 @@ describe('Toggle (Vue)', () => {
 
   describe('the button', () => {
     it('renders a toggle button named by its label', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like' }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false }));
 
       expect(screen.getByRole('button', { name: 'Like', pressed: false })).toBeInTheDocument();
     });
 
     it('renders type="button", so it never submits a form', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like' }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false }));
 
       expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
     });
 
-    it('names an icon toggle with aria-label', async () => {
-      await mountVue(() => h(Toggle, { 'aria-label': 'Like' }, { icon: () => h('svg') }));
+    it('names an icon toggle button with aria-label', async () => {
+      await mountVue(() => h(Button, { 'aria-label': 'Like', pressed: false }, { icon: () => h('svg') }));
 
       expect(screen.getByRole('button', { name: 'Like' })).toBeInTheDocument();
     });
 
-    it('hides the icon slot from screen readers', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like' }, { icon: () => h('svg', { id: 'heart' }) }));
-
-      expect(document.getElementById('heart')?.parentElement).toHaveAttribute('aria-hidden', 'true');
-    });
-
     it('marks the pressed icon for the stylesheet', async () => {
       await mountVue(() =>
-        h(Toggle, { 'aria-label': 'Like' }, { icon: () => h('svg'), 'pressed-icon': () => h('svg', { id: 'filled' }) }),
+        h(
+          Button,
+          { 'aria-label': 'Like', pressed: false },
+          { icon: () => h('svg'), 'pressed-icon': () => h('svg', { id: 'filled' }) },
+        ),
       );
 
       expect(document.getElementById('filled')?.parentElement).toHaveAttribute('data-artui-icon', 'pressed');
     });
 
-    it('puts class on the button', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like', class: 'action' }));
+    it('marks the other icon as the released one', async () => {
+      await mountVue(() =>
+        h(
+          Button,
+          { 'aria-label': 'Like', pressed: false },
+          { icon: () => h('svg', { id: 'outline' }), 'pressed-icon': () => h('svg') },
+        ),
+      );
 
-      expect(screen.getByRole('button')).toHaveClass('artui-toggle-button', 'action');
+      expect(document.getElementById('outline')?.parentElement).toHaveAttribute('data-artui-icon', 'unpressed');
+    });
+
+    it('puts class on the button', async () => {
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, class: 'action' }));
+
+      expect(screen.getByRole('button')).toHaveClass('artui-button', 'action');
     });
 
     it('reports nothing on correct use', async () => {
-      await mountVue(() => h(Toggle, { 'aria-label': 'Like', count: 12, countLabel: 'likes' }, { icon: () => h('svg') }));
+      await mountVue(() =>
+        h(Button, { 'aria-label': 'Like', pressed: false, count: 12, countLabel: 'likes' }, { icon: () => h('svg') }),
+      );
 
       expect(getHost()).not.toHaveAttribute('data-artui-error');
     });
   });
 
   describe('state', () => {
-    it('presses on a click without v-model', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like' }));
+    it('presses on a click with :pressed and no v-model', async () => {
+      await mountVue(() => h(Button, { label: 'Like', pressed: false }));
 
       await userEvent.click(screen.getByRole('button'));
 
@@ -101,7 +113,7 @@ describe('Toggle (Vue)', () => {
     it('updates v-model:pressed', async () => {
       const liked = ref(false);
       await mountVue(() =>
-        h(Toggle, { label: 'Like', pressed: liked.value, 'onUpdate:pressed': (value: boolean) => (liked.value = value) }),
+        h(Button, { label: 'Like', pressed: liked.value, 'onUpdate:pressed': (value: boolean) => (liked.value = value) }),
       );
 
       await userEvent.click(screen.getByRole('button'));
@@ -110,7 +122,7 @@ describe('Toggle (Vue)', () => {
     });
 
     it('stays as it is when the parent keeps the state', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like', pressed: false, 'onUpdate:pressed': () => {} }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, 'onUpdate:pressed': () => {} }));
 
       await userEvent.click(screen.getByRole('button'));
       await flush();
@@ -121,7 +133,7 @@ describe('Toggle (Vue)', () => {
 
   describe('the count', () => {
     it('describes the button with the count and its words', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like', count: 12, countLabel: 'likes' }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, count: 12, countLabel: 'likes' }));
 
       expect(screen.getByRole('button')).toHaveAccessibleDescription('12 likes');
     });
@@ -129,7 +141,7 @@ describe('Toggle (Vue)', () => {
     it('keeps a description passed in', async () => {
       await mountVue(() => [
         h('p', { id: 'hint' }, 'Only friends see it.'),
-        h(Toggle, { label: 'Like', count: 12, 'aria-describedby': 'hint' }),
+        h(Button, { label: 'Like', pressed: false, count: 12, 'aria-describedby': 'hint' }),
       ]);
 
       expect(screen.getByRole('button')).toHaveAccessibleDescription('Only friends see it. 12');
@@ -138,14 +150,20 @@ describe('Toggle (Vue)', () => {
 
   describe('pending', () => {
     it('marks the button aria-busy', async () => {
-      await mountVue(() => h(Toggle, { label: 'Like', pending: true }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, pending: true }));
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true');
     });
 
+    it('leaves aria-disabled off', async () => {
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, pending: true }));
+
+      expect(screen.getByRole('button')).not.toHaveAttribute('aria-disabled');
+    });
+
     it('ignores a press', async () => {
       const onUpdate = vi.fn();
-      await mountVue(() => h(Toggle, { label: 'Like', pending: true, 'onUpdate:pressed': onUpdate }));
+      await mountVue(() => h(Button, { label: 'Like', pressed: false, pending: true, 'onUpdate:pressed': onUpdate }));
 
       await userEvent.click(screen.getByRole('button'));
 
@@ -156,27 +174,31 @@ describe('Toggle (Vue)', () => {
   describe('hydration', () => {
     it('hydrates without a warning', async () => {
       const { warnings } = await hydrateVue(() =>
-        h(Toggle, { 'aria-label': 'Like', pressed: true, count: 12, countLabel: 'likes', pending: true }, { icon: () => h('svg') }),
+        h(
+          Button,
+          { 'aria-label': 'Like', pressed: true, count: 12, countLabel: 'likes', pending: true },
+          { icon: () => h('svg') },
+        ),
       );
 
       expect(warnings).toEqual([]);
     });
 
     it('keeps the server state on the host after hydration', async () => {
-      await hydrateVue(() => h(Toggle, { label: 'Like', pressed: true }));
+      await hydrateVue(() => h(Button, { label: 'Like', pressed: true }));
 
       expect(getHost()).toHaveAttribute('pressed');
     });
 
     it('leaves a released host unpressed after hydration', async () => {
-      await hydrateVue(() => h(Toggle, { label: 'Like', pressed: false }));
+      await hydrateVue(() => h(Button, { label: 'Like', pressed: false }));
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
     });
   });
 });
 
-describe('ToggleGroup (Vue)', () => {
+describe('ButtonGroup (Vue)', () => {
   afterEach(() => {
     document.body.innerHTML = '';
   });
@@ -191,6 +213,12 @@ describe('ToggleGroup (Vue)', () => {
     await mountVue(alignment());
 
     expect(screen.getByRole('button', { name: 'Center' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('renders every item as a toggle button', async () => {
+    await mountVue(alignment());
+
+    expect(screen.getByRole('button', { name: 'Left' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('updates v-model to the pressed item', async () => {
@@ -223,20 +251,26 @@ describe('ToggleGroup (Vue)', () => {
     const model = ref<string[]>(['bold']);
     await mountVue(() =>
       h(
-        ToggleGroup,
+        ButtonGroup,
         {
           type: 'multiple',
           'aria-label': 'Style',
           modelValue: model.value,
           'onUpdate:modelValue': (value: string | string[] | null) => (model.value = value as string[]),
         },
-        () => [h(ToggleGroupItem, { value: 'bold', label: 'Bold' }), h(ToggleGroupItem, { value: 'italic', label: 'Italic' })],
+        () => [h(ButtonGroupItem, { value: 'bold', label: 'Bold' }), h(ButtonGroupItem, { value: 'italic', label: 'Italic' })],
       ),
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Italic' }));
 
     expect(model.value).toEqual(['bold', 'italic']);
+  });
+
+  it('reports nothing on correct use', async () => {
+    await mountVue(alignment());
+
+    expect(document.querySelector('artui-button-group')).not.toHaveAttribute('data-artui-error');
   });
 
   it('hydrates without a warning', async () => {
@@ -246,8 +280,8 @@ describe('ToggleGroup (Vue)', () => {
   });
 
   it('refuses an item outside a group', async () => {
-    await expect(mountVue(() => h(ToggleGroupItem, { value: 'left', label: 'Left' }))).rejects.toThrow(
-      'inside a ToggleGroup',
+    await expect(mountVue(() => h(ButtonGroupItem, { value: 'left', label: 'Left' }))).rejects.toThrow(
+      'inside a ButtonGroup',
     );
   });
 });
