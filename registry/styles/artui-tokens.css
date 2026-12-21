@@ -12,7 +12,9 @@
   --artui-hover-bg:         hsl(0 0% 95%);
   --artui-surface-2:        hsl(0 0% 93%);
 
-  --artui-accent:           oklch(0.58 0.13 200);
+  /* At least 4.5:1 as text on --artui-bg, --artui-hover-bg and
+     --artui-surface-2 (4.54:1 on the last), and under --artui-accent-fg. */
+  --artui-accent:           oklch(0.5 0.13 200);
   --artui-accent-fg:        hsl(0 0% 100%);
 
   /* These three are worked out here, from the --artui-accent of :root. A

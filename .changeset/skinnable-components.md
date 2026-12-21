@@ -13,5 +13,6 @@ The accordion, datepicker, dialog, dropdown menu, select, slider and toast are e
 - **Dropdown menu.** `--artui-dropdown-content-padding` and `--artui-dropdown-sub-offset` are read on the menu, so a section of the page can set them, in any length unit. A value of `0` now means 0.
 - **Datepicker tokens** are declared on `:root`, like every other component's, so they can be set on any ancestor. New: `--artui-dp-padding`.
 - **Slider value labels** are drawn in the text colour. They were in the accent colour, which reached 3.9:1 as text. `--artui-slider-value-color` sets another one.
+- **The default accent is darker** in light mode: `oklch(0.5 0.13 200)`, from `0.58`. White text on the old accent reached 3.9:1; it is now 5.3:1, and the accent as text is at least 4.5:1 on every default surface. The dark-mode accent is unchanged.
 - Hover colours only apply on devices that can hover, so a tap no longer leaves one behind.
 - The development misuse overlay is a fixed red that a theme can't recolour.
