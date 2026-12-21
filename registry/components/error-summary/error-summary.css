@@ -19,7 +19,12 @@
    Styled by structure, so hand-written markup looks the same. */
 artui-error-summary {
   display: grid;
-  gap: var(--artui-error-summary-gap);
+  /* The mark in its own column, so the list lines up under the heading's
+     text whatever size the page gives that heading. */
+  grid-template-columns: auto 1fr;
+  /* On the heading's first line when it wraps. */
+  align-items: first baseline;
+  gap: var(--artui-error-summary-gap) 0.5em;
   padding: var(--artui-error-summary-padding);
   /* The same edge an invalid field has. The mark before the heading says
      it without colour (WCAG 1.4.1). */
@@ -48,34 +53,33 @@ artui-error-summary:focus-visible {
   outline-offset: 2px;
 }
 
+/* The heading keeps the page's own heading style: only its margin goes. */
 artui-error-summary > :is(h1, h2, h3, h4, h5, h6) {
+  grid-column: 2;
   margin: 0;
-  font-size: 1em;
-  font-weight: 600;
-  line-height: 1.5;
 }
 
-/* The same mark a field's error has; decorative here, the heading says it. */
-artui-error-summary > :is(h1, h2, h3, h4, h5, h6)::before {
+/* The same mark a field's error has; decorative, the heading says it. */
+artui-error-summary::before {
   content: "!" / "";
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
   inline-size: 1.25em;
   block-size: 1.25em;
-  margin-inline-end: 0.5em;
   border: 1.5px solid currentColor;
   border-radius: 50%;
   color: var(--artui-error-summary-color, var(--artui-color-error));
   font-size: 0.85em;
+  font-weight: 600;
   line-height: 1;
 }
 
 artui-error-summary > ul {
   display: grid;
+  grid-column: 2;
   margin: 0;
-  /* Under the heading's text, past its mark. */
-  padding-inline-start: calc(0.85 * 1.75em);
+  padding: 0;
   list-style: none;
 }
 
