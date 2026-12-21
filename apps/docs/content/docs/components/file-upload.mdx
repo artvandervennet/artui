@@ -13,34 +13,34 @@ description: A native file input with checks on type, size and count, a list of 
 ## Usage
 
 ```bash
-npx @artui/cli@latest add file-upload
+npx @artui/cli@latest add field file-upload
 ```
 
-The field chooses files for a form; it does not upload them. The native `<input type="file">` stays the control, so the form submits the files as it always does. If your app uploads them itself, show the upload with [Progress](/docs/components/progress).
+The file upload chooses files for a form; it does not upload them. The native `<input type="file">` stays the control, so the form submits the files as it always does. If your app uploads them itself, show the upload with [Progress](/docs/components/progress).
 
-Say the accepted types and limits in the hint. The field checks every choice against them, also dropped files, which browsers do not check. A file that fails is not sent: it is listed with its reason until the person removes it or chooses again.
+A file upload always sits inside a [field](/docs/components/field). The field holds the label, the hint and the error. Say the accepted types and limits in the hint. The file upload checks every choice against them, also dropped files, which browsers do not check, and hands its error to the field. A file that fails is not sent: it is listed with its reason until the person removes it or chooses again.
 
 <Only framework="html">
 
-Import `file-upload-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the label, hint, an empty error message, the input and an empty list inside `<artui-file-upload>`. `accept`, `multiple` and `required` stay on the input; `max-size` and `max-files` go on the host.
+Import `field-element.ts` and `file-upload-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the input and an empty list inside `<artui-file-upload>`. `accept`, `multiple` and `required` stay on the input; `max-size` and `max-files` go on `<artui-file-upload>`.
 
 </Only>
 
 <Only framework="react">
 
-Pass `FileUpload` a name (`label`, `aria-label` or `aria-labelledby`). A file input is uncontrolled: read the files in `onFilesChange`, or from the form when it is submitted. Other props, `ref` included, go to the `<input>`.
+Pass the field's `control` to `FileUpload`. A file input is uncontrolled: read the files in `onFilesChange`, or from the form when it is submitted. Other props, `ref` included, go to the `<input>`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `FileUpload` from `file-upload.vue`, bind the files with `v-model` and pass a name. Set the model to `[]` to clear the field.
+Import `FileUpload` from `file-upload.vue`, bind the field's `control` on it and the files with `v-model`. Set the model to `[]` to clear it.
 
 </Only>
 
 <Only framework="svelte angular">
 
-Import `file-upload-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on the host to read the files.
+Import `field-element.ts` and `file-upload-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on `<artui-file-upload>` to read the files.
 
 </Only>
 
@@ -49,29 +49,27 @@ Import `file-upload-element.ts` once in your app's [entry file](/docs/how-to/fra
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
-<artui-file-upload max-size="5000000">
+<artui-field>
   <label for="docs">Documents</label>
-  <p id="docs-hint" data-artui-hint>PDF, up to 5 MB each.</p>
+  <p data-artui-hint>PDF, up to 5 MB each.</p>
   <p data-artui-error-message></p>
-  <input id="docs" type="file" name="docs" accept=".pdf" multiple aria-describedby="docs-hint">
-  <ul data-artui-file-list></ul>
-</artui-file-upload>
+  <artui-file-upload max-size="5000000">
+    <input id="docs" type="file" name="docs" accept=".pdf" multiple>
+    <ul data-artui-file-list></ul>
+  </artui-file-upload>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="documents-field.tsx"
+import { Field } from '@/components/ui/react/field';
 import { FileUpload } from '@/components/ui/react/file-upload';
 
 export function DocumentsField() {
   return (
-    <FileUpload
-      label="Documents"
-      hint="PDF, up to 5 MB each."
-      name="docs"
-      accept=".pdf"
-      maxSize={5_000_000}
-      multiple
-    />
+    <Field label="Documents" hint="PDF, up to 5 MB each.">
+      {(control) => <FileUpload {...control} name="docs" accept=".pdf" maxSize={5_000_000} multiple />}
+    </Field>
   );
 }
 ```
@@ -81,21 +79,16 @@ export function DocumentsField() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
+import Field from '@/components/ui/vue/field.vue';
 import FileUpload from '@/components/ui/vue/file-upload.vue';
 
 const files = ref<File[]>([]);
 </script>
 
 <template>
-  <FileUpload
-    v-model="files"
-    label="Documents"
-    hint="PDF, up to 5 MB each."
-    name="docs"
-    accept=".pdf"
-    :max-size="5000000"
-    multiple
-  />
+  <Field v-slot="{ control }" label="Documents" hint="PDF, up to 5 MB each.">
+    <FileUpload v-bind="control" v-model="files" name="docs" accept=".pdf" :max-size="5000000" multiple />
+  </Field>
 </template>
 ```
 </Only>
@@ -105,13 +98,15 @@ const files = ref<File[]>([]);
   let files = $state<File[]>([]);
 </script>
 
-<artui-file-upload max-size="5000000" onartui-change={(event) => (files = event.detail.files)}>
+<artui-field>
   <label for="docs">Documents</label>
-  <p id="docs-hint" data-artui-hint>PDF, up to 5 MB each.</p>
+  <p data-artui-hint>PDF, up to 5 MB each.</p>
   <p data-artui-error-message></p>
-  <input id="docs" type="file" name="docs" accept=".pdf" multiple aria-describedby="docs-hint">
-  <ul data-artui-file-list></ul>
-</artui-file-upload>
+  <artui-file-upload max-size="5000000" onartui-change={(event) => (files = event.detail.files)}>
+    <input id="docs" type="file" name="docs" accept=".pdf" multiple>
+    <ul data-artui-file-list></ul>
+  </artui-file-upload>
+</artui-field>
 ```
 </Only>
 <Only framework="angular">
@@ -122,13 +117,15 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
   selector: 'app-documents-field',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <artui-file-upload max-size="5000000" (artui-change)="files.set($any($event).detail.files)">
+    <artui-field>
       <label for="docs">Documents</label>
-      <p id="docs-hint" data-artui-hint>PDF, up to 5 MB each.</p>
+      <p data-artui-hint>PDF, up to 5 MB each.</p>
       <p data-artui-error-message></p>
-      <input id="docs" type="file" name="docs" accept=".pdf" multiple aria-describedby="docs-hint">
-      <ul data-artui-file-list></ul>
-    </artui-file-upload>
+      <artui-file-upload max-size="5000000" (artui-change)="files.set($any($event).detail.files)">
+        <input id="docs" type="file" name="docs" accept=".pdf" multiple>
+        <ul data-artui-file-list></ul>
+      </artui-file-upload>
+    </artui-field>
   `,
 })
 export class DocumentsField {
@@ -144,50 +141,56 @@ export class DocumentsField {
 
 ### Drop area
 
-With `dropArea` the whole field takes files dropped on it, with a solid edge and other words while files are over it. It is an extra for pointer users: the input still does everything. A drop that just misses the field does not open the file. A drop on a single-file input keeps the first file and lists the rest as refused.
+With `dropArea` the file upload takes files dropped on it, with a solid edge and other words while files are over it. It is an extra for pointer users: the input still does everything. A drop that just misses the box does not open the file. A drop on a single-file input keeps the first file and lists the rest as refused.
 
 <Example title="Drop area" demo={<FileUploadDropAreaDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-file-upload drop-area max-size="2000000" max-files="3">
+<artui-field>
   <label for="photos">Photos</label>
-  <p id="photos-hint" data-artui-hint>JPEG or PNG, up to 3 photos of 2 MB each.</p>
+  <p data-artui-hint>JPEG or PNG, up to 3 photos of 2 MB each.</p>
   <p data-artui-error-message></p>
-  <input id="photos" type="file" name="photos" accept="image/jpeg,image/png" multiple aria-describedby="photos-hint">
-  <ul data-artui-file-list></ul>
-</artui-file-upload>
+  <artui-file-upload drop-area max-size="2000000" max-files="3">
+    <input id="photos" type="file" name="photos" accept="image/jpeg,image/png" multiple>
+    <ul data-artui-file-list></ul>
+  </artui-file-upload>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<FileUpload
-  label="Photos"
-  hint="JPEG or PNG, up to 3 photos of 2 MB each."
-  name="photos"
-  accept="image/jpeg,image/png"
-  maxSize={2_000_000}
-  multiple
-  maxFiles={3}
-  dropArea
-/>
+<Field label="Photos" hint="JPEG or PNG, up to 3 photos of 2 MB each.">
+  {(control) => (
+    <FileUpload
+      {...control}
+      name="photos"
+      accept="image/jpeg,image/png"
+      maxSize={2_000_000}
+      multiple
+      maxFiles={3}
+      dropArea
+    />
+  )}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <FileUpload
-    v-model="photos"
-    label="Photos"
-    hint="JPEG or PNG, up to 3 photos of 2 MB each."
-    name="photos"
-    accept="image/jpeg,image/png"
-    :max-size="2000000"
-    multiple
-    :max-files="3"
-    drop-area
-  />
+  <Field v-slot="{ control }" label="Photos" hint="JPEG or PNG, up to 3 photos of 2 MB each.">
+    <FileUpload
+      v-bind="control"
+      v-model="photos"
+      name="photos"
+      accept="image/jpeg,image/png"
+      :max-size="2000000"
+      multiple
+      :max-files="3"
+      drop-area
+    />
+  </Field>
 </template>
 ```
 </Only>
@@ -197,7 +200,7 @@ With `dropArea` the whole field takes files dropped on it, with a solid edge and
 
 ### In a form
 
-A required field shows "Select a file." after a submit with nothing chosen, and focuses the input. A refused file stops the submit too, until it is removed. Try a `.txt` file.
+A required file upload shows "Select a file." after a submit with nothing chosen, and focuses the input. A refused file stops the submit too, until it is removed. The field shows these errors with or without `validate`. Try a `.txt` file.
 
 <Example title="In a form" demo={<FileUploadFormDemo />}>
 
@@ -205,13 +208,15 @@ A required field shows "Select a file." after a submit with nothing chosen, and 
 <Only framework="html svelte angular">
 ```html
 <form method="post" enctype="multipart/form-data">
-  <artui-file-upload max-size="1000000">
+  <artui-field>
     <label for="cv">Your CV</label>
-    <p id="cv-hint" data-artui-hint>PDF or Word, up to 1 MB.</p>
+    <p data-artui-hint>PDF or Word, up to 1 MB.</p>
     <p data-artui-error-message></p>
-    <input id="cv" type="file" name="cv" accept=".pdf,.docx" required aria-describedby="cv-hint">
-    <ul data-artui-file-list></ul>
-  </artui-file-upload>
+    <artui-file-upload max-size="1000000">
+      <input id="cv" type="file" name="cv" accept=".pdf,.docx" required>
+      <ul data-artui-file-list></ul>
+    </artui-file-upload>
+  </artui-field>
   <button type="submit">Apply</button>
 </form>
 ```
@@ -219,7 +224,9 @@ A required field shows "Select a file." after a submit with nothing chosen, and 
 <Only framework="react">
 ```tsx
 <form method="post" encType="multipart/form-data">
-  <FileUpload label="Your CV" hint="PDF or Word, up to 1 MB." name="cv" accept=".pdf,.docx" maxSize={1_000_000} required />
+  <Field label="Your CV" hint="PDF or Word, up to 1 MB.">
+    {(control) => <FileUpload {...control} name="cv" accept=".pdf,.docx" maxSize={1_000_000} required />}
+  </Field>
   <button type="submit">Apply</button>
 </form>
 ```
@@ -228,7 +235,9 @@ A required field shows "Select a file." after a submit with nothing chosen, and 
 ```vue
 <template>
   <form method="post" enctype="multipart/form-data">
-    <FileUpload v-model="cv" label="Your CV" hint="PDF or Word, up to 1 MB." name="cv" accept=".pdf,.docx" :max-size="1000000" required />
+    <Field v-slot="{ control }" label="Your CV" hint="PDF or Word, up to 1 MB.">
+      <FileUpload v-bind="control" v-model="cv" name="cv" accept=".pdf,.docx" :max-size="1000000" required />
+    </Field>
     <button type="submit">Apply</button>
   </form>
 </template>
@@ -240,84 +249,97 @@ A required field shows "Select a file." after a submit with nothing chosen, and 
 
 ### Translated
 
-Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{types}` and `{count}` are filled in; sizes and the list of types are written in `locale`, or the page language. The remove label without `{name}` is the button's visible text. The drop texts and the error mark are CSS strings: `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text` and `--artui-file-upload-error-label`.
+Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{types}` and `{count}` are filled in; sizes and the list of types are written in `locale`, or the page language. The remove label without `{name}` is the button's visible text. The drop texts and the marks before errors are CSS strings: `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text`, `--artui-file-upload-error-label` for a refused file and the field's `--artui-field-error-label`.
 
 <Example title="Translated" demo={<FileUploadTranslatedDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-file-upload
-  locale="nl-BE"
-  drop-area
-  max-size="1000000"
-  value-missing-message="Kies een bestand."
-  type-mismatch-message="{name} moet een {types}-bestand zijn."
-  too-large-message="{name} moet kleiner zijn dan {max}."
-  too-many-message="Kies hoogstens {max} bestanden."
-  not-multiple-message="Kies één bestand."
-  chosen-message="{count} bestanden gekozen"
-  chosen-one-message="{name} gekozen"
-  removed-message="{name} verwijderd"
-  remove-label="{name} verwijderen"
-  style='--artui-file-upload-drop-text: "of sleep bestanden hierheen"; --artui-file-upload-dragging-text: "Laat los om toe te voegen"; --artui-file-upload-error-label: "Fout:"'
->
+<style>
+  :root:lang(nl) {
+    --artui-file-upload-drop-text: "of sleep bestanden hierheen";
+    --artui-file-upload-dragging-text: "Laat los om toe te voegen";
+    --artui-file-upload-error-label: "Fout:";
+    --artui-field-error-label: "Fout:";
+  }
+</style>
+<artui-field>
   <label for="attachments">Bijlagen</label>
-  <p id="attachments-hint" data-artui-hint>PDF, tot 1 MB per bestand.</p>
+  <p data-artui-hint>PDF, tot 1 MB per bestand.</p>
   <p data-artui-error-message></p>
-  <input id="attachments" type="file" name="attachments" accept=".pdf" multiple aria-describedby="attachments-hint">
-  <ul data-artui-file-list></ul>
-</artui-file-upload>
+  <artui-file-upload
+    locale="nl-BE"
+    drop-area
+    max-size="1000000"
+    value-missing-message="Kies een bestand."
+    type-mismatch-message="{name} moet een {types}-bestand zijn."
+    too-large-message="{name} moet kleiner zijn dan {max}."
+    too-many-message="Kies hoogstens {max} bestanden."
+    not-multiple-message="Kies één bestand."
+    chosen-message="{count} bestanden gekozen"
+    chosen-one-message="{name} gekozen"
+    removed-message="{name} verwijderd"
+    remove-label="{name} verwijderen"
+  >
+    <input id="attachments" type="file" name="attachments" accept=".pdf" multiple>
+    <ul data-artui-file-list></ul>
+  </artui-file-upload>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<FileUpload
-  label="Bijlagen"
-  hint="PDF, tot 1 MB per bestand."
-  locale="nl-BE"
-  accept=".pdf"
-  maxSize={1_000_000}
-  multiple
-  dropArea
-  messages={{
-    valueMissing: 'Kies een bestand.',
-    typeMismatch: '{name} moet een {types}-bestand zijn.',
-    tooLarge: '{name} moet kleiner zijn dan {max}.',
-    tooMany: 'Kies hoogstens {max} bestanden.',
-    notMultiple: 'Kies één bestand.',
-    chosen: '{count} bestanden gekozen',
-    chosenOne: '{name} gekozen',
-    removed: '{name} verwijderd',
-    remove: '{name} verwijderen',
-  }}
-/>
+<Field label="Bijlagen" hint="PDF, tot 1 MB per bestand." errorLabel="Fout:">
+  {(control) => (
+    <FileUpload
+      {...control}
+      locale="nl-BE"
+      accept=".pdf"
+      maxSize={1_000_000}
+      multiple
+      dropArea
+      messages={{
+        valueMissing: 'Kies een bestand.',
+        typeMismatch: '{name} moet een {types}-bestand zijn.',
+        tooLarge: '{name} moet kleiner zijn dan {max}.',
+        tooMany: 'Kies hoogstens {max} bestanden.',
+        notMultiple: 'Kies één bestand.',
+        chosen: '{count} bestanden gekozen',
+        chosenOne: '{name} gekozen',
+        removed: '{name} verwijderd',
+        remove: '{name} verwijderen',
+      }}
+    />
+  )}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <FileUpload
-    v-model="attachments"
-    label="Bijlagen"
-    hint="PDF, tot 1 MB per bestand."
-    locale="nl-BE"
-    accept=".pdf"
-    :max-size="1000000"
-    multiple
-    drop-area
-    :messages="{
-      valueMissing: 'Kies een bestand.',
-      typeMismatch: '{name} moet een {types}-bestand zijn.',
-      tooLarge: '{name} moet kleiner zijn dan {max}.',
-      tooMany: 'Kies hoogstens {max} bestanden.',
-      notMultiple: 'Kies één bestand.',
-      chosen: '{count} bestanden gekozen',
-      chosenOne: '{name} gekozen',
-      removed: '{name} verwijderd',
-      remove: '{name} verwijderen',
-    }"
-  />
+  <Field v-slot="{ control }" label="Bijlagen" hint="PDF, tot 1 MB per bestand." error-label="Fout:">
+    <FileUpload
+      v-bind="control"
+      v-model="attachments"
+      locale="nl-BE"
+      accept=".pdf"
+      :max-size="1000000"
+      multiple
+      drop-area
+      :messages="{
+        valueMissing: 'Kies een bestand.',
+        typeMismatch: '{name} moet een {types}-bestand zijn.',
+        tooLarge: '{name} moet kleiner zijn dan {max}.',
+        tooMany: 'Kies hoogstens {max} bestanden.',
+        notMultiple: 'Kies één bestand.',
+        chosen: '{count} bestanden gekozen',
+        chosenOne: '{name} gekozen',
+        removed: '{name} verwijderd',
+        remove: '{name} verwijderen',
+      }"
+    />
+  </Field>
 </template>
 ```
 </Only>
@@ -327,28 +349,34 @@ Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{
 
 ## Do and don't
 
-<Do title="Say the types and limits in the hint">
+<Do title="Say the types and limits in the field's hint">
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-file-upload max-size="5000000">
+<artui-field>
   <label for="docs">Documents</label>
-  <p id="docs-hint" data-artui-hint>PDF, up to 5 MB each.</p>
+  <p data-artui-hint>PDF, up to 5 MB each.</p>
   <p data-artui-error-message></p>
-  <input id="docs" type="file" name="docs" accept=".pdf" multiple aria-describedby="docs-hint">
-  <ul data-artui-file-list></ul>
-</artui-file-upload>
+  <artui-file-upload max-size="5000000">
+    <input id="docs" type="file" name="docs" accept=".pdf" multiple>
+    <ul data-artui-file-list></ul>
+  </artui-file-upload>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<FileUpload label="Documents" hint="PDF, up to 5 MB each." accept=".pdf" maxSize={5_000_000} multiple />
+<Field label="Documents" hint="PDF, up to 5 MB each.">
+  {(control) => <FileUpload {...control} accept=".pdf" maxSize={5_000_000} multiple />}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <FileUpload v-model="docs" label="Documents" hint="PDF, up to 5 MB each." accept=".pdf" :max-size="5000000" multiple />
+  <Field v-slot="{ control }" label="Documents" hint="PDF, up to 5 MB each.">
+    <FileUpload v-bind="control" v-model="docs" accept=".pdf" :max-size="5000000" multiple />
+  </Field>
 </template>
 ```
 </Only>
@@ -367,13 +395,15 @@ Every message and announcement takes your words. `{name}`, `{size}`, `{max}`, `{
 </Only>
 <Only framework="react">
 ```tsx
-<FileUpload aria-label="Files" dropArea style={{ display: 'none' }} />
+<Field label="Files">{(control) => <FileUpload {...control} dropArea style={{ display: 'none' }} />}</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <FileUpload v-model="files" aria-label="Files" drop-area style="display: none" />
+  <Field v-slot="{ control }" label="Files">
+    <FileUpload v-bind="control" v-model="files" drop-area style="display: none" />
+  </Field>
 </template>
 ```
 </Only>
@@ -387,20 +417,21 @@ Keyboard, screen reader and speech users can only use the input. Dropping is an 
 <Only framework="html svelte angular">
 ```html
 <artui-file-upload max-files="3">
-  <label for="docs">Documents</label>
   <input id="docs" type="file" name="docs">
 </artui-file-upload>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<FileUpload label="Documents" maxFiles={3} />
+<Field label="Documents">{(control) => <FileUpload {...control} maxFiles={3} />}</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <FileUpload v-model="docs" label="Documents" :max-files="3" />
+  <Field v-slot="{ control }" label="Documents">
+    <FileUpload v-bind="control" v-model="docs" :max-files="3" />
+  </Field>
 </template>
 ```
 </Only>
@@ -418,34 +449,31 @@ An input without `multiple` takes one file. In React and Vue it is a compile err
 
 ### Events
 
-`artui-change` fires on the host after each choice, drop or remove that changes the files. `event.detail.files` is a `File[]` of the files the input holds, so the ones the form sends; refused files are not in it. A drop or a remove also fires `input` and `change` on the input, as the picker does. Setting the host's `files` property checks the files and fires nothing.
+`artui-change` fires on `<artui-file-upload>` after each choice, drop or remove that changes the files. `event.detail.files` is a `File[]` of the files the input holds, so the ones the form sends; refused files are not in it. A drop or a remove also fires `input` and `change` on the input, as the picker does. Setting the element's `files` property checks the files and fires nothing.
 
 ### Styling
 
-Every part is light DOM, so plain selectors reach it. The host is a grid: label, hint, error and input stack, the list below them. With `drop-area` the host's `::before` draws the box and its `::after` the drop text.
+Every part is light DOM, so plain selectors reach it. `<artui-file-upload>` is a grid: the input, then the list below it. With `drop-area` its `::before` draws the box and its `::after` the drop text. The label, hint and error are the field's: style them there.
 
 | Selector or token | What it styles |
 | --- | --- |
-| `artui-file-upload > label` | The label. A required field adds `--artui-file-upload-required-mark` after it. |
-| `artui-file-upload > [data-artui-hint]` | The hint. |
-| `artui-file-upload > [data-artui-error-message]` | The error, with a mark before it read as `--artui-file-upload-error-label`. Hidden while empty. |
 | `artui-file-upload > input::file-selector-button` | The choose button. The text after it is the browser's. |
 | `artui-file-upload > [data-artui-file-list] > li` | A file. `[data-invalid]` for a refused one. |
 | `[data-artui-file-name]`, `[data-artui-file-size]`, `[data-artui-file-error]` | The name, size and reason in a row. |
 | `[data-artui-remove]` | A remove button. |
-| `artui-file-upload[drop-area]::before`, `::after` | The drop box and its text. `[data-dragging]` while files are over the field. |
+| `artui-file-upload[drop-area]::before`, `::after` | The drop box and its text. `[data-dragging]` while files are over it. |
 | `--artui-file-upload-button-size` | Height of the choose button and size of the remove buttons, `44px`. |
-| `--artui-file-upload-gap`, `--artui-file-upload-drop-padding` | Space between the parts, and inside the drop box. |
+| `--artui-file-upload-gap`, `--artui-file-upload-drop-padding` | Space between the files, and inside the drop box. |
 | `--artui-file-upload-hover-bg`, `--artui-file-upload-dragging-bg` | A button under the pointer, and the box while files are over it. |
 | `--artui-file-upload-drop-text`, `--artui-file-upload-dragging-text` | The drop box's words, `"or drop files here"` and `"Drop to add the files"`. Strings, so you can translate them. |
-| `--artui-file-upload-required-mark`, `--artui-file-upload-error-label` | `"*"` and `"Error:"`. Strings, so you can translate them. |
+| `--artui-file-upload-error-label` | What the mark before a refused file's reason is read as, `"Error:"`. A string, so you can translate it. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-The native file input is the control: screen readers call it a button with the label as its name, and the browser opens its own picker. The chosen files are a list; each remove button says its file, "Remove report.pdf". After a choice or a remove the change is announced once, half a second later, so it does not talk over the control that has focus: "2 files chosen", "report.pdf removed". The text after the choose button ("No file chosen") is the browser's, in the browser's language; the page cannot translate it.
+The native file input is the control: screen readers call it a button with the field's label as its name, and the browser opens its own picker. The chosen files are a list; each remove button says its file, "Remove report.pdf". After a choice or a remove the change is announced once, half a second later, so it does not talk over the control that has focus: "2 files chosen", "report.pdf removed". A choice with a refused file says both in that one announcement. The text after the choose button ("No file chosen") is the browser's, in the browser's language; the page cannot translate it.
 
 ### Keyboard
 
@@ -471,6 +499,8 @@ The field is a labelled file input that submits the chosen files. The list and t
 
 | Message | WCAG | When |
 | --- | --- | --- |
+| `It has a label, hint or error message of its own. Move them into the <artui-field> around it, …` | 1.3.1 | A label, hint or error message inside it. |
+| `It needs an <artui-field> around it, with the <label>. …` | 3.3.1 | No field around it. |
 | `It needs an <input type="file"> inside it.` | 4.1.2 | No input child. |
 | `It holds one file input. …` | 4.1.2 | More than one input child. |
 | `The input has type="text". Use type="file": …` | 4.1.2 | An input of another type. |
@@ -481,9 +511,7 @@ The field is a labelled file input that submits the chosen files. The list and t
 | `max-files="1.5" is not a whole number above 0.` | | A max-files that is not a count. |
 | `max-files="3" but the input has no multiple, …` | 3.3.2 | max-files on a single-file input. |
 | `locale="dutch" is not a valid BCP-47 language tag. …` | | A locale the browser does not know. |
-| `It sits inside <artui-field>, but it has its own label, hint and error. …` | 1.3.1 | Inside `<artui-field>`. |
-| `The error message comes after the input, …` (a warning, no overlay) | 1.3.2 | The error message after the input. |
-| `It has accept, max-size or max-files but no hint, …` (a warning, no overlay) | 3.3.2 | Limits without a hint that says them. |
+| `It has accept, max-size or max-files but its field has no hint, …` (a warning, no overlay) | 3.3.2 | Limits without a hint in the field. |
 
 </PageTab>
 </PageTabs>

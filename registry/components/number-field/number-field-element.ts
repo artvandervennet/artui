@@ -1,24 +1,9 @@
 import { getAccessibleName, getNameProblem } from '../../lib/accessible-name';
 import { ArtuiElement, defineElement } from '../../lib/artui-element';
-import { reportWarning } from '../../lib/dev-report';
-import {
-  cloneTemplate,
-  createElement,
-  dispatchInputAndChange,
-  ensureId,
-  getTokenList,
-  setAttribute,
-  setText,
-} from '../../lib/dom';
+import { cloneTemplate, createElement, dispatchInputAndChange, ensureId, getTokenList, setAttribute } from '../../lib/dom';
 import { createLiveRegion } from '../../lib/live-region';
 import { attachSlottedShadow } from '../../lib/shadow';
-import {
-  WCAG_ERROR_IDENTIFICATION,
-  WCAG_INFO_AND_RELATIONSHIPS,
-  WCAG_KEYBOARD,
-  WCAG_MEANINGFUL_SEQUENCE,
-  WCAG_NAME_ROLE_VALUE,
-} from '../../lib/wcag';
+import { WCAG_ERROR_IDENTIFICATION, WCAG_INFO_AND_RELATIONSHIPS, WCAG_KEYBOARD, WCAG_NAME_ROLE_VALUE } from '../../lib/wcag';
 
 import {
   formatNumber,
@@ -73,30 +58,28 @@ export const PLUS_ICON =
   '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M8 3v10"/></svg>';
 
 const INPUT = ':scope > input';
-const HINT = ':scope > [data-artui-hint]';
-const ERROR_MESSAGE = ':scope > [data-artui-error-message]';
 const UNIT = ':scope > [data-artui-unit]';
 const DECREMENT = ':scope > button[data-artui-decrement]';
 const INCREMENT = ':scope > button[data-artui-increment]';
 const DEFAULT_STEP = 1;
 const LARGE_STEP_FACTOR = 10;
-// Long enough for a screen reader to finish announcing the field that gets
-// focus next, so the error does not talk over it.
-const ANNOUNCE_DELAY_MS = 500;
 // Attributes of a number input that a text input ignores.
 const NUMBER_INPUT_ATTRIBUTES = ['min', 'max', 'step'];
 
 /**
  * `<artui-number-field>` turns one text input into a field for a number that
- * can be typed in the user's own format and stepped:
+ * can be typed in the user's own format and stepped. It sits inside
+ * `<artui-field>`, which holds the label, hint and error message:
  *
- *   <artui-number-field min="0" max="10" step-buttons>
+ *   <artui-field>
  *     <label for="qty">Quantity</label>
- *     <p id="qty-hint" data-artui-hint>Up to 10 per order.</p>
+ *     <p data-artui-hint>Up to 10 per order.</p>
  *     <p data-artui-error-message></p>
- *     <input id="qty" name="quantity" value="1" aria-describedby="qty-hint">
- *     <span data-artui-unit>boxes</span>
- *   </artui-number-field>
+ *     <artui-number-field min="0" max="10" step-buttons>
+ *       <input id="qty" name="quantity" value="1">
+ *       <span data-artui-unit>boxes</span>
+ *     </artui-number-field>
+ *   </artui-field>
  *
  * A text input, not `type="number"`: Safari in English reads "1,5" as 15,
  * Chrome and Safari read "1.234,5" as 1.2345, both without a word, Chrome
@@ -113,11 +96,12 @@ const NUMBER_INPUT_ATTRIBUTES = ['min', 'max', 'step'];
  * the tab order, disabled at min and max. A `[data-artui-unit]` is read with
  * the value.
  *
- * Errors work as in `<artui-field>`: the `error` attribute or text the page
- * put in the error message wins; otherwise a failed check shows once the
- * user leaves an edited field or submits, cleared as soon as it is valid.
- * The `*-message` attributes word the checks. The host fires `artui-change`
- * with `detail.value`, and a changed `value` attribute sets the number.
+ * Text that is not a number, a number outside min and max or off the step
+ * grid, and an empty required field set the input's custom validity, worded
+ * by the `*-message` attributes. The field shows that message as it shows
+ * any error: after the user leaves an edited field or submits, cleared as
+ * soon as the text is valid. The host fires `artui-change` with
+ * `detail.value`, and a changed `value` attribute sets the number.
  */
 export class ArtuiNumberFieldElement extends ArtuiElement {
   readonly #root = attachSlottedShadow(this);
@@ -127,13 +111,6 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
   #isFormatted = false;
   #lastValue: number | null | undefined = undefined;
   #isDirty = false;
-  #isErrorShown = false;
-  #isQuiet = false;
-  /** Error text this element wrote, so text the page wrote is never overwritten. */
-  #writtenError = '';
-  /** The error on screen; null until the first sync, so an error the page loads with is not announced. */
-  #shownError: string | null = null;
-  #announceTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The number, or null for an empty field or text that is not a number. */
   get value(): number | null {
@@ -154,7 +131,9 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     const current = this.#parse(input);
     if (current.value !== value) this.#writeNumber(input, value);
     this.#lastValue = value;
-    this.update();
+    // React sets the property before it puts the host in the page; the
+    // first update then comes from connectedCallback.
+    if (this.isConnected) this.update();
   }
 
   // The value the host is connected with is already the input's; only later
@@ -184,34 +163,17 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     setAttribute(input, 'aria-valuemax', options.max === undefined ? null : String(options.max));
     setAttribute(input, 'aria-valuenow', parsed.value === null ? null : String(parsed.value));
     setAttribute(input, 'aria-valuetext', parsed.value === null ? null : this.#withUnit(parsed.value));
-    input.setCustomValidity(this.#getConstraintMessage(parsed, options));
+    input.setCustomValidity(this.#getConstraintMessage(input, parsed, options));
 
     const unit = this.querySelector<HTMLElement>(UNIT);
-    if (unit) setAttribute(unit, 'aria-hidden', 'true');
+    if (unit) {
+      setAttribute(unit, 'aria-hidden', 'true');
+      this.#syncUnitDescription(input, ensureId(unit, 'artui-number-field-unit'), parsed.value === null);
+    }
     this.#syncButtons(input, parsed, options);
-
-    const hint = this.querySelector<HTMLElement>(HINT);
-    const errorMessage = this.querySelector<HTMLElement>(ERROR_MESSAGE) ?? this.#addErrorMessage(input);
-    const hintId = hint ? ensureId(hint, 'artui-number-field-hint') : null;
-    const unitId = unit ? ensureId(unit, 'artui-number-field-unit') : null;
-    const errorId = ensureId(errorMessage, 'artui-number-field-error');
-    const error = this.#syncErrorText(errorMessage, input);
-
-    // The unit is said with the value; an empty field says it in its description.
-    const managed = [hintId, unitId, errorId];
-    const ownIds = getTokenList(input, 'aria-describedby').filter((id) => !managed.includes(id));
-    const ids = [...ownIds, hintId, parsed.value === null ? unitId : null, error === '' ? null : errorId].filter(
-      (id) => id !== null,
-    );
-    setAttribute(input, 'aria-describedby', ids.length > 0 ? ids.join(' ') : null);
-    setAttribute(input, 'aria-invalid', String(error !== ''));
-
-    this.#announceChange(input, error);
   }
 
   protected override validate(): Problem | null {
-    const input = this.#getInput();
-    reportWarning(this, input ? getOrderWarning(input, this.querySelector(ERROR_MESSAGE)) : null);
     return getMisuse(this);
   }
 
@@ -222,14 +184,10 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     this.addEventListener('keydown', (event) => this.#handleKeydown(event), { signal });
     this.addEventListener('click', (event) => this.#handleClick(event), { signal });
     this.addEventListener('pointerdown', (event) => this.#handlePointerDown(event as PointerEvent), { signal });
-    // `invalid` does not bubble; a capture listener on the host still sees it.
-    this.addEventListener('invalid', (event) => this.#handleInvalid(event), { capture: true, signal });
     // Captured on the document: the input can belong to a form elsewhere
     // through its form attribute.
     document.addEventListener('formdata', (event) => this.#handleFormData(event as FormDataEvent), { capture: true, signal });
     document.addEventListener('reset', (event) => this.#handleReset(event), { capture: true, signal });
-    document.addEventListener('focusin', (event) => this.#handleFocusIn(event), { capture: true, signal });
-    signal.addEventListener('abort', () => clearTimeout(this.#announceTimer), { once: true });
   }
 
   #getInput(): HTMLInputElement | null {
@@ -299,10 +257,12 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     this.#lastValue = next;
   }
 
-  #getConstraintMessage(parsed: ParsedNumber, options: StepOptions): string {
+  // Every check goes through the custom validity, so <artui-field> shows this
+  // element's wording; an empty required field too.
+  #getConstraintMessage(input: HTMLInputElement, parsed: ParsedNumber, options: StepOptions): string {
     if (parsed.isBad) return this.#getMessage('badInput');
     const { value } = parsed;
-    if (value === null) return '';
+    if (value === null) return input.required ? this.#getMessage('valueMissing') : '';
     if (options.min !== undefined && value < options.min) return this.#getMessage('rangeUnderflow');
     if (options.max !== undefined && value > options.max) return this.#getMessage('rangeOverflow');
     if (!isOnStepGrid(value, options)) return this.#getMessage('stepMismatch', getNearestSteps(value, options));
@@ -361,56 +321,14 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     return button;
   }
 
-  // Above the input, as it is read: label, hint, error, then the field.
-  #addErrorMessage(input: HTMLInputElement): HTMLElement {
-    const errorMessage = createElement('p', { 'data-artui-error-message': '' });
-    const decrement = this.querySelector(DECREMENT);
-    const first = decrement && isAfter(input, decrement) ? decrement : input;
-    first.before(errorMessage);
-    return errorMessage;
-  }
-
-  // The page's error wins: the `error` attribute first, then text the page
-  // put in the error message. The element only replaces text it wrote.
-  #syncErrorText(errorMessage: HTMLElement, input: HTMLInputElement): string {
-    const attributeError = (this.getAttribute('error') ?? '').trim();
-    const text = (errorMessage.textContent ?? '').trim();
-    if (attributeError === '' && text !== '' && text !== this.#writtenError) return text;
-    const error = attributeError || this.#getValidationError(input);
-    if (error !== (errorMessage.textContent ?? '')) setText(errorMessage, error);
-    this.#writtenError = error;
-    return error;
-  }
-
-  #getValidationError(input: HTMLInputElement): string {
-    if (!this.#isErrorShown || !input.willValidate || input.validity.valid) return '';
-    if (input.validity.valueMissing) return this.#getMessage('valueMissing');
-    return input.validationMessage;
-  }
-
-  #announceChange(input: HTMLInputElement, error: string): void {
-    const previous = this.#shownError;
-    this.#shownError = error;
-    if (error === previous) return;
-
-    clearTimeout(this.#announceTimer);
-    this.#announceTimer = undefined;
-    if (previous === null || error === '' || this.#isQuiet) return;
-
-    const name = getAccessibleName(input, 'label');
-    this.#announceTimer = setTimeout(() => {
-      this.#announceTimer = undefined;
-      this.#liveRegion.announce(name ? `${name}: ${error}` : error);
-    }, ANNOUNCE_DELAY_MS);
-  }
-
-  #updateQuietly(): void {
-    this.#isQuiet = true;
-    try {
-      this.update();
-    } finally {
-      this.#isQuiet = false;
-    }
+  // The unit is said with the value; an empty field says it in its
+  // description. Only that one id is added or taken out: <artui-field>
+  // writes the order of the others, and two orders would never settle.
+  #syncUnitDescription(input: HTMLInputElement, unitId: string, isDescribed: boolean): void {
+    const ids = getTokenList(input, 'aria-describedby');
+    if (ids.includes(unitId) === isDescribed) return;
+    const next = isDescribed ? [unitId, ...ids] : ids.filter((id) => id !== unitId);
+    setAttribute(input, 'aria-describedby', next.length > 0 ? next.join(' ') : null);
   }
 
   #emitChange(value: number | null): void {
@@ -419,17 +337,13 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     this.emit<NumberFieldChangeDetail>(NUMBER_FIELD_CHANGE_EVENT, { value });
   }
 
-  // Reward early: a valid number clears the error at once. Punish late: an
-  // invalid one shows nothing new until the user leaves the field.
+  // Before the field's own listener, which reads the validity to clear its error.
   #handleInput(event: Event): void {
     const input = this.#getInput();
     if (!input || event.target !== input) return;
     this.#isDirty = true;
-    const parsed = this.#parse(input);
-    input.setCustomValidity(this.#getConstraintMessage(parsed, this.#getStepOptions()));
-    if (input.validity.valid) this.#isErrorShown = false;
-    this.#updateQuietly();
-    this.#emitChange(parsed.value);
+    this.update();
+    this.#emitChange(this.#parse(input).value);
   }
 
   // Leaving the field writes the number in the locale, so the user sees how
@@ -438,7 +352,6 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     const input = this.#getInput();
     if (!input || event.target !== input || !hasCommitted) return;
     this.#isDirty = false;
-    this.#isErrorShown = true;
     const parsed = this.#parse(input);
     if (!parsed.isBad && parsed.value !== null) this.#writeNumber(input, parsed.value);
     this.update();
@@ -497,18 +410,6 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     if (event.pointerType === 'mouse' && target?.parentElement === this) event.preventDefault();
   }
 
-  // Each field runs this on a failed submit; only the first invalid control
-  // of the form takes focus, which reads its error, so nothing is announced.
-  #handleInvalid(event: Event): void {
-    const input = this.#getInput();
-    if (!input || event.target !== input) return;
-    event.preventDefault();
-    this.#isErrorShown = true;
-    this.#updateQuietly();
-    const first = input.form ? [...input.form.elements].find((element) => !(element as HTMLInputElement).validity?.valid) : input;
-    if (first === input && !hasErrorSummary(input.form)) input.focus();
-  }
-
   // The form sends the number as a plain number, whatever the locale: the
   // entry of this input is swapped for it.
   #handleFormData(event: FormDataEvent): void {
@@ -532,18 +433,10 @@ export class ArtuiNumberFieldElement extends ArtuiElement {
     setTimeout(() => {
       if (!this.isConnected) return;
       this.#isDirty = false;
-      this.#isErrorShown = false;
       this.#isFormatted = false;
-      this.#updateQuietly();
+      this.update();
       this.#lastValue = this.#parse(input).value;
     });
-  }
-
-  // Focus moving to the field reads its error, so the announcement is dropped.
-  #handleFocusIn(event: Event): void {
-    if (this.#announceTimer === undefined || event.target !== this.#getInput()) return;
-    clearTimeout(this.#announceTimer);
-    this.#announceTimer = undefined;
   }
 }
 
@@ -568,27 +461,19 @@ function readPlainNumber(text: string): number | null {
   return Number(text);
 }
 
-function isAfter(element: Node, other: Node): boolean {
-  return (other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-// A warning, not a reported problem: the message still shows and is still
-// read, but only after the field.
-function getOrderWarning(input: HTMLInputElement, errorMessage: Element | null): Problem | null {
-  if (!errorMessage || !isAfter(errorMessage, input)) return null;
-  return {
-    wcag: WCAG_MEANINGFUL_SEQUENCE,
-    message:
-      'The error message comes after the input, so a screen reader reaches it only after leaving the field. Put it between the label (and hint) and the input.',
-  };
-}
-
 function getMisuse(host: HTMLElement): Problem | null {
-  if (host.closest('artui-field')) {
+  if (host.querySelector('label, [data-artui-hint], [data-artui-error-message]')) {
     return {
       wcag: WCAG_INFO_AND_RELATIONSHIPS,
       message:
-        'It sits inside <artui-field>, but it has its own label, hint and error. Take it out of the field and put the label, hint and error message inside <artui-number-field>.',
+        'It has a label, hint or error message of its own. Move them into the <artui-field> around it, before <artui-number-field>: the field ties them to the input.',
+    };
+  }
+  if (!host.closest('artui-field')) {
+    return {
+      wcag: WCAG_ERROR_IDENTIFICATION,
+      message:
+        'It needs an <artui-field> around it, with the <label>. The field names the input and shows the errors this element finds.',
     };
   }
   const inputs = host.querySelectorAll<HTMLInputElement>(INPUT);
@@ -689,12 +574,4 @@ function getButtonMisuse(host: HTMLElement): Problem | null {
     if (problem) return problem;
   }
   return null;
-}
-
-// <artui-error-summary> takes focus after a failed submit and links to each
-// field; focusing the first field as well would pull focus away from it.
-function hasErrorSummary(form: HTMLFormElement | null): boolean {
-  if (!form) return false;
-  if (form.querySelector('artui-error-summary:not([for])')) return true;
-  return form.id !== '' && document.querySelector(`artui-error-summary[for="${CSS.escape(form.id)}"]`) !== null;
 }

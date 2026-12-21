@@ -16,11 +16,13 @@ interface PageOptions {
   host?: string;
   input?: string;
   inner?: string;
+  /** What the field holds before the file upload. */
+  texts?: string;
 }
 
-function upload({ host = 'locale="en"', input = 'multiple', inner }: PageOptions = {}): string {
-  const content = inner ?? `${LABEL}${HINT}${ERROR_MESSAGE}<input id="docs" type="file" name="docs" ${input}>${LIST}`;
-  return `<artui-file-upload ${host}>${content}</artui-file-upload>`;
+function upload({ host = 'locale="en"', input = 'multiple', inner, texts = `${LABEL}${HINT}${ERROR_MESSAGE}` }: PageOptions = {}): string {
+  const content = inner ?? `<input id="docs" type="file" name="docs" ${input}>${LIST}`;
+  return `<artui-field>${texts}<artui-file-upload ${host}>${content}</artui-file-upload></artui-field>`;
 }
 
 function form(inner: string): string {
@@ -36,7 +38,7 @@ function getInput(): HTMLInputElement {
 }
 
 function getErrorMessage(): HTMLElement {
-  return getHost().querySelector('[data-artui-error-message]') as HTMLElement;
+  return document.querySelector('[data-artui-error-message]') as HTMLElement;
 }
 
 function getList(): HTMLUListElement {
@@ -124,14 +126,8 @@ describe('<artui-file-upload>', () => {
       expect(getInput()).toHaveAttribute('aria-invalid', 'false');
     });
 
-    it('adds an error message before the input when the page has none', async () => {
-      await mount(upload({ inner: `${LABEL}<input id="docs" type="file">` }), 'artui-file-upload');
-
-      expect(getInput().previousElementSibling).toHaveAttribute('data-artui-error-message');
-    });
-
     it('adds a file list after the input when the page has none', async () => {
-      await mount(upload({ inner: `${LABEL}<input id="docs" type="file">` }), 'artui-file-upload');
+      await mount(upload({ inner: '<input id="docs" type="file">' }), 'artui-file-upload');
 
       expect(getInput().nextElementSibling).toHaveAttribute('data-artui-file-list');
     });
@@ -584,10 +580,12 @@ describe('<artui-file-upload>', () => {
       expect(getErrorMessage()).toHaveTextContent('groot.pdf is groter dan 1 kB.');
     });
 
-    it('lets the error attribute win over its own messages', async () => {
-      await mount(upload({ host: 'locale="en" error="The upload failed."', input: 'multiple accept=".pdf"' }), 'artui-file-upload');
-
+    it('lets an error from the app on the field win over its own messages', async () => {
+      await mount(upload({ input: 'multiple accept=".pdf"' }), 'artui-file-upload');
       await choose(createFile('photo.png'));
+
+      document.querySelector('artui-field')?.setAttribute('error', 'The upload failed.');
+      await flush();
 
       expect(getErrorMessage()).toHaveTextContent('The upload failed.');
     });
@@ -844,20 +842,20 @@ describe('<artui-file-upload>', () => {
 
   describe('development checks', () => {
     it('reports a missing input', async () => {
-      const host = await mount(upload({ inner: LABEL }), 'artui-file-upload');
+      const host = await mount(upload({ inner: '' }), 'artui-file-upload');
 
       expect(host).toHaveAttribute('data-artui-error', 'It needs an <input type="file"> inside it.');
     });
 
     it('reports an input that is not a file input', async () => {
-      const host = await mount(upload({ inner: `${LABEL}<input id="docs" type="text">` }), 'artui-file-upload');
+      const host = await mount(upload({ inner: '<input id="docs" type="text">' }), 'artui-file-upload');
 
       expect(host.getAttribute('data-artui-error')).toMatch(/^The input has type="text"/);
     });
 
     it('reports two inputs', async () => {
       const host = await mount(
-        upload({ inner: `${LABEL}<input id="docs" type="file"><input type="file" aria-label="More">` }),
+        upload({ inner: '<input id="docs" type="file"><input type="file" aria-label="More">' }),
         'artui-file-upload',
       );
 
@@ -865,14 +863,14 @@ describe('<artui-file-upload>', () => {
     });
 
     it('reports an input without a name', async () => {
-      const host = await mount(upload({ inner: '<input id="docs" type="file">' }), 'artui-file-upload');
+      const host = await mount(upload({ texts: '' }), 'artui-file-upload');
 
       expect(host.getAttribute('data-artui-error')).toMatch(/has no accessible name/);
     });
 
     it('reports a label next to aria-label', async () => {
       const host = await mount(
-        upload({ inner: `${LABEL}<input id="docs" type="file" aria-label="Files">` }),
+        upload({ inner: '<input id="docs" type="file" aria-label="Files">' }),
         'artui-file-upload',
       );
 
@@ -903,10 +901,22 @@ describe('<artui-file-upload>', () => {
       expect(host.getAttribute('data-artui-error')).toMatch(/^max-files="1.5" is not/);
     });
 
-    it('reports being inside <artui-field>', async () => {
-      const host = await mount(`<artui-field>${upload()}</artui-field>`, 'artui-file-upload');
+    it('reports a label inside it, which belongs in the field', async () => {
+      const host = await mount(upload({ texts: '', inner: `${LABEL}<input id="docs" type="file">` }), 'artui-file-upload');
 
-      expect(host.getAttribute('data-artui-error')).toMatch(/^It sits inside <artui-field>/);
+      expect(host.getAttribute('data-artui-error')).toMatch(/Move them into the <artui-field> around it/);
+    });
+
+    it('reports an error message inside it, which belongs in the field', async () => {
+      const host = await mount(upload({ inner: `<input id="docs" type="file">${ERROR_MESSAGE}` }), 'artui-file-upload');
+
+      expect(host.getAttribute('data-artui-error')).toMatch(/Move them into the <artui-field> around it/);
+    });
+
+    it('reports a file upload outside <artui-field>', async () => {
+      const host = await mount(`${LABEL}<artui-file-upload><input id="docs" type="file"></artui-file-upload>`, 'artui-file-upload');
+
+      expect(host.getAttribute('data-artui-error')).toMatch(/^It needs an <artui-field> around it/);
     });
 
     it('accepts correct markup', async () => {
@@ -915,14 +925,8 @@ describe('<artui-file-upload>', () => {
       expect(host).not.toHaveAttribute('data-artui-error');
     });
 
-    it('warns when the error message comes after the input', async () => {
-      await mount(upload({ inner: `${LABEL}<input id="docs" type="file">${ERROR_MESSAGE}` }), 'artui-file-upload');
-
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/error message comes after the input/));
-    });
-
-    it('warns when limits are set but no hint says them', async () => {
-      await mount(upload({ inner: `${LABEL}<input id="docs" type="file" accept=".pdf">` }), 'artui-file-upload');
+    it('warns when limits are set but the field has no hint that says them', async () => {
+      await mount(upload({ texts: LABEL, inner: '<input id="docs" type="file" accept=".pdf">' }), 'artui-file-upload');
 
       expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/no hint/));
     });

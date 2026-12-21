@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Field",
   description:
-    "The <artui-field> custom element ties one <label>, an optional hint, an error message and one form control together, in that order: the error sits above the control, so it is seen and read before the user types. All four are page markup that works without script; the element fills in missing ids and for, lists the hint (and the error while one shows) in the control's aria-describedby, and keeps aria-invalid in step. Errors come from the app (the error attribute or prop, such as a server response) or, with validation on, from the control's own constraints: shown once the user leaves an edited field or submits, updated while they correct it and cleared as soon as it is valid, with a message per failed check. On a failed submit the first invalid control gets focus. A required field gets an asterisk that screen readers skip; marker=\"optional\" marks optional fields instead. With counter, a count against maxlength shows and is announced near the limit. It wraps a plain input, select or textarea, or an artui Password, Datepicker or Select. In React and Vue a missing or placeholder label is a compile error; in development the element reports a missing or extra control, a radio group, a missing or empty label, a placeholder used as the label, an aria-label that hides the label, double labels, id clashes and nested fields, and warns about personal-data inputs without autocomplete and an error message written after the control.",
+    "The <artui-field> custom element ties one <label>, an optional hint, an error message and one form control together, in that order: the error sits above the control, so it is seen and read before the user types. All four are page markup that works without script; the element fills in missing ids and for, lists the hint (and the error while one shows) in the control's aria-describedby, and keeps aria-invalid in step. Errors come from the app (the error attribute or prop, such as a server response) or, with validation on, from the control's own constraints: shown once the user leaves an edited field or submits, updated while they correct it and cleared as soon as it is valid, with a message per failed check. A NumberField or FileUpload inside checks its own input and sets its validity; those errors show with or without validation. On a failed submit the first invalid control gets focus. A required field gets an asterisk that screen readers skip; marker=\"optional\" marks optional fields instead. With counter, a count against maxlength shows and is announced near the limit. It wraps a plain input, select or textarea, or an artui Password, Datepicker, Select, NumberField or FileUpload. In React and Vue a missing or placeholder label is a compile error; in development the element reports a missing or extra control, a radio group, a missing or empty label, a placeholder used as the label, an aria-label that hides the label, double labels, id clashes and nested fields, and warns about personal-data inputs without autocomplete and an error message written after the control.",
   status: "beta",
   files: ["field-element.ts", "field.css"],
   frameworks: {
@@ -55,7 +55,7 @@ export const meta: ComponentMeta = {
       type: "boolean",
       required: false,
       defaultValue: "false",
-      description: "Shows the control's own validation messages instead of the browser bubble.",
+      description: "Shows the control's own validation messages instead of the browser bubble. Always on for a NumberField or FileUpload.",
     },
     {
       name: "messages",
@@ -136,7 +136,7 @@ export const meta: ComponentMeta = {
         name: "validation",
         type: "boolean",
         required: false,
-        description: "Shows the control's own validation messages.",
+        description: "Shows the control's own validation messages. Always on for <artui-number-field> and <artui-file-upload>.",
       },
       {
         name: "error",
@@ -380,7 +380,7 @@ const errors = ref<Record<string, string>>({});
 </artui-field>`,
     },
   ],
-  related: ["Password", "Datepicker", "Select"],
+  related: ["Password", "Datepicker", "Select", "NumberField", "FileUpload"],
   donts: [
     {
       code: `<Field label="">

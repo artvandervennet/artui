@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../components/field/field-element';
 import '../../components/datepicker/datepicker-element';
+import '../../components/file-upload/file-upload-element';
+import '../../components/number-field/number-field-element';
 import '../../components/password/password-element';
+import { createFile, installFileListShim, pick } from '../file-upload/file-list-shim';
 import { flush, mount } from '../helpers';
 
 const ERROR = 'data-artui-error';
@@ -582,6 +585,73 @@ describe('<artui-field>', () => {
     });
   });
 
+  describe('a control that a component checks in script', () => {
+    const NUMBER_FIELD = field(
+      `<label for="qty">Quantity</label>${ERROR_MESSAGE}<artui-number-field locale="en" min="1"><input id="qty" name="qty"></artui-number-field>`,
+    );
+    const FILE_UPLOAD = field(
+      `<label for="docs">Documents</label><p data-artui-hint>PDF</p>${ERROR_MESSAGE}<artui-file-upload><input id="docs" name="docs" type="file" accept=".pdf"></artui-file-upload>`,
+    );
+
+    it('shows the component message when the user leaves the control, without the validation attribute', async () => {
+      const host = await mount(NUMBER_FIELD, 'artui-field');
+      await type(getInput('qty'), '0');
+
+      await leave(getInput('qty'));
+
+      expect(getErrorMessage(host)).toHaveTextContent('Enter 1 or more.');
+    });
+
+    it('marks the control invalid while the component message shows', async () => {
+      await mount(NUMBER_FIELD, 'artui-field');
+      await type(getInput('qty'), '0');
+
+      await leave(getInput('qty'));
+
+      expect(getInput('qty')).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('replaces the browser bubble on a failed submit, without the validation attribute', async () => {
+      await mount(form(NUMBER_FIELD), 'artui-field');
+      await type(getInput('qty'), '0');
+      const invalid = new Event('invalid', { cancelable: true });
+
+      getInput('qty').dispatchEvent(invalid);
+
+      expect(invalid.defaultPrevented).toBe(true);
+    });
+
+    it('focuses the control on a failed submit, without the validation attribute', async () => {
+      await mount(form(NUMBER_FIELD), 'artui-field');
+      await type(getInput('qty'), '0');
+      getInput('qty').blur();
+
+      await submit(document.querySelector('form') as HTMLFormElement);
+
+      expect(getInput('qty')).toHaveFocus();
+    });
+
+    it('stops the submit of a novalidate form while the component finds an error', async () => {
+      await mount(form(NUMBER_FIELD, 'novalidate'), 'artui-field');
+      await type(getInput('qty'), '0');
+
+      const submitted = await submit(document.querySelector('form') as HTMLFormElement);
+
+      expect(submitted).toBeNull();
+    });
+
+    it('leaves announcing a file upload error to the file upload, which says it with the choice', async () => {
+      installFileListShim();
+      vi.useFakeTimers();
+      const host = await mountWithFakeTimers(FILE_UPLOAD);
+
+      pick(getInput('docs'), [createFile('notes.txt')]);
+      await vi.advanceTimersByTimeAsync(600);
+
+      expect(getLiveRegion(host)).toBeEmptyDOMElement();
+    });
+  });
+
   describe('character count', () => {
     const COUNTED = field(
       '<label for="bio">Bio</label><textarea id="bio" maxlength="10"></textarea>',
@@ -815,6 +885,15 @@ describe('<artui-field>', () => {
 
     it('does not warn about an input that is not personal data', async () => {
       await mount(field('<label for="q">Search</label><input id="q" name="query">'), 'artui-field');
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not ask a file input for autocomplete', async () => {
+      await mount(
+        field('<label for="proof">Proof of address</label><input id="proof" type="file" name="address-proof">'),
+        'artui-field',
+      );
 
       expect(warnSpy).not.toHaveBeenCalled();
     });

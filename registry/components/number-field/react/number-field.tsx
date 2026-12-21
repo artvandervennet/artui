@@ -15,11 +15,19 @@ import type { AccessibleText } from '../../../lib/a11y-types';
 import type { NumberFieldChangeDetail, NumberFieldValidity } from '../number-field-element';
 import type { NumberFieldScale, NumberFieldValue } from '../number-field-types';
 
-// Exactly one name source is required; combinations are compile errors.
-type NumberFieldNameProps =
-  | { label: AccessibleText; 'aria-label'?: never; 'aria-labelledby'?: never }
-  | { label?: never; 'aria-label': AccessibleText; 'aria-labelledby'?: never }
-  | { label?: never; 'aria-label'?: never; 'aria-labelledby': string };
+// It sits in a Field, whose function child passes the label's id: the
+// Field holds the label, hint and error, so they are compile errors here.
+type NumberFieldNameProps = {
+  /** The Field label's id. Spread the Field's `control` on the NumberField. */
+  'aria-labelledby': string;
+  'aria-label'?: never;
+  /** Pass it to the Field. */
+  label?: never;
+  /** Pass it to the Field. */
+  hint?: never;
+  /** Pass it to the Field. */
+  error?: never;
+};
 
 // Controlled with value and onValueChange together, or uncontrolled.
 type NumberFieldStateProps<V> =
@@ -43,10 +51,6 @@ export type NumberFieldStepButtons = boolean | { decrease: AccessibleText; incre
 type NumberFieldOwnProps = {
   /** Shown after the number and read with it: "kg", "€", "%". */
   unit?: string;
-  /** Help text above the field, read as its description. */
-  hint?: ReactNode;
-  /** An error from the app, such as a server response. Wins over the field's own messages. */
-  error?: string;
   /** BCP-47 tag the number is read and written in. Defaults to the browser's language. */
   locale?: string;
   /** Adds a decrease and an increase button. They stay out of the tab order: the arrow keys do the same. */
@@ -84,8 +88,6 @@ type NumberFieldInputAttributes = Omit<InputHTMLAttributes<HTMLInputElement>, ke
   'aria-valuemin'?: never;
   'aria-valuemax'?: never;
   'aria-valuetext'?: never;
-  /** Pass error instead. */
-  'aria-invalid'?: never;
 };
 
 export type NumberFieldProps<
@@ -100,15 +102,19 @@ export type NumberFieldProps<
   NumberFieldInputAttributes;
 
 /**
- * React layer for `<artui-number-field>`. It renders the label, hint, error
- * message, input, unit and step buttons inside the element, so the server
- * HTML is a labelled input that submits without script, and turns the
- * element's rules into compile errors where literals allow: exactly one of
- * label, aria-label or aria-labelledby, `min` above `max`, a `step` of 0 or
- * less, a starting value outside min and max. The element checks the rest.
- * Other props, `ref` included, go to the `<input>`.
+ * React layer for `<artui-number-field>`. It renders the input, unit and
+ * step buttons inside the element, so the server HTML is an input that
+ * submits without script. It goes in a Field, which renders the label, hint
+ * and error message, through the Field's function child. It turns the
+ * element's rules into compile errors where literals allow: a missing
+ * aria-labelledby (so a NumberField outside a Field), a label, hint or
+ * error of its own, `min` above `max`, a `step` of 0 or less, a starting
+ * value outside min and max. The element checks the rest. Other props,
+ * `ref` included, go to the `<input>`.
  *
- *   <NumberField label="Quantity" name="quantity" min={1} max={10} defaultValue={1} stepButtons />
+ *   <Field label="Quantity" hint="Up to 10 per order.">
+ *     {(control) => <NumberField {...control} name="quantity" min={1} max={10} defaultValue={1} stepButtons />}
+ *   </Field>
  */
 export function NumberField<
   const Min extends number,
@@ -122,8 +128,6 @@ export function NumberField<
     step,
     largeStep,
     unit,
-    hint,
-    error,
     locale,
     stepButtons = false,
     messages,
@@ -132,8 +136,6 @@ export function NumberField<
     value,
     onValueChange,
     defaultValue,
-    label,
-    'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     'aria-describedby': ariaDescribedBy,
     id,
@@ -149,22 +151,16 @@ export function NumberField<
       value?: number | null;
       onValueChange?: (value: number | null) => void;
       defaultValue?: number | null;
-      label?: string;
-      'aria-label'?: string;
-      'aria-labelledby'?: string;
+      'aria-labelledby': string;
     };
 
   const uid = useId();
   const inputId = id ?? `${uid}input`;
-  const labelId = `${uid}label`;
-  const hintId = `${uid}hint`;
-  const errorId = `${uid}error`;
   const unitId = `${uid}unit`;
   const hostRef = useRef<HTMLElement>(null);
   // The input keeps the number it started with as its default, so a form
   // reset goes back to it; later numbers reach it through the host's `value`.
   const initialValue = useRef(value ?? defaultValue ?? null).current;
-  const errorText = error?.trim() ? error : undefined;
 
   useElementEvent<CustomEvent<NumberFieldChangeDetail>>(hostRef, NUMBER_FIELD_CHANGE_EVENT, (event) =>
     onValueChange?.(event.detail.value),
@@ -185,10 +181,6 @@ export function NumberField<
   // number fields on one page never have buttons with the same name.
   const renderButton = (kind: 'decrement' | 'increment', word: string, icon: ReactNode): ReactNode => {
     const buttonId = `${uid}${kind}`;
-    const nameProps =
-      ariaLabel !== undefined
-        ? { 'aria-label': `${word} ${ariaLabel}` }
-        : { 'aria-label': word, 'aria-labelledby': `${buttonId} ${ariaLabelledBy ?? labelId}` };
     return (
       <button
         suppressHydrationWarning
@@ -198,7 +190,8 @@ export function NumberField<
         aria-controls={inputId}
         disabled={disabled}
         {...{ [`data-artui-${kind}`]: '' }}
-        {...nameProps}
+        aria-label={word}
+        aria-labelledby={`${buttonId} ${ariaLabelledBy}`}
       >
         {icon}
       </button>
@@ -213,7 +206,6 @@ export function NumberField<
     step,
     'large-step': largeStep,
     locale,
-    error: errorText,
     // Controlled: React sets the host's `value` property, which writes a
     // changed number to the input; the server HTML carries it as an attribute.
     value,
@@ -228,20 +220,6 @@ export function NumberField<
   return createElement(
     'artui-number-field',
     hostAttributes,
-    label ? (
-      <label id={labelId} htmlFor={inputId}>
-        {label}
-      </label>
-    ) : null,
-    hint ? (
-      <p id={hintId} data-artui-hint="">
-        {hint}
-      </p>
-    ) : null,
-    // Before the input, so it is read on the way to the field, not after it.
-    <p id={errorId} data-artui-error-message="">
-      {errorText}
-    </p>,
     buttonLabels ? renderButton('decrement', buttonLabels.decrease, MINUS) : null,
     <input
       suppressHydrationWarning
@@ -254,19 +232,10 @@ export function NumberField<
       defaultValue={initialValue === null ? '' : String(initialValue)}
       disabled={disabled}
       readOnly={readOnly}
-      aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      aria-describedby={
-        [
-          ariaDescribedBy,
-          hint ? hintId : null,
-          unit && initialValue === null ? unitId : null,
-          errorText ? errorId : null,
-        ]
-          .filter(Boolean)
-          .join(' ') || undefined
-      }
-      aria-invalid={errorText ? 'true' : 'false'}
+      // The unit first, where the element adds it, so the Field's hint and
+      // error ids stay in the order the Field writes them.
+      aria-describedby={[unit && initialValue === null ? unitId : null, ariaDescribedBy].filter(Boolean).join(' ') || undefined}
     />,
     unit ? (
       <span id={unitId} data-artui-unit="" aria-hidden="true">

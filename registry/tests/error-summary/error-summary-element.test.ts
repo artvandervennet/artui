@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../components/error-summary/error-summary-element';
 import '../../components/field/field-element';
+import '../../components/file-upload/file-upload-element';
+import '../../components/number-field/number-field-element';
 import '../../components/option-group/option-group-element';
 import { flush, mount } from '../helpers';
 
@@ -15,6 +17,14 @@ const EMAIL_FIELD = `<artui-field validation value-missing-message="Enter your e
 const PHONE_FIELD = `<artui-field validation value-missing-message="Enter a value">
   <label for="phone">Phone number</label>
   <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+</artui-field>`;
+const QUANTITY_FIELD = `<artui-field>
+  <label for="quantity">Quantity</label>
+  <artui-number-field locale="en" min="1"><input id="quantity" name="quantity"></artui-number-field>
+</artui-field>`;
+const DOCUMENTS_FIELD = `<artui-field>
+  <label for="documents">Documents</label>
+  <artui-file-upload><input id="documents" name="documents" type="file" required></artui-file-upload>
 </artui-field>`;
 const CONTACT_GROUP = `<artui-option-group>
   <fieldset>
@@ -175,6 +185,23 @@ describe('<artui-error-summary>', () => {
       await submit();
 
       expect(getLinkTexts()).toEqual(['Enter your email address']);
+    });
+
+    it('lists the message of a number field', async () => {
+      await mount(form(QUANTITY_FIELD), 'artui-error-summary');
+      type('quantity', '0');
+
+      await submit();
+
+      expect(getLinkTexts()).toEqual(['Quantity: Enter 1 or more.']);
+    });
+
+    it('lists the message of a file upload', async () => {
+      await mount(form(DOCUMENTS_FIELD), 'artui-error-summary');
+
+      await submit();
+
+      expect(getLinkTexts()).toEqual(['Documents: Select a file.']);
     });
 
     it('stops the browser bubble, which it replaces', async () => {

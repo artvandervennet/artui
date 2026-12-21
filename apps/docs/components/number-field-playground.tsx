@@ -1,6 +1,6 @@
 'use client';
 
-import { NumberField } from '@artui/registry';
+import { Field, NumberField } from '@artui/registry';
 import { useState } from 'react';
 
 import {
@@ -66,19 +66,22 @@ export function NumberFieldPlayground() {
       preview={
         // A new field for each setting, so the number is written again in
         // the chosen locale and step.
-        <NumberField
-          key={JSON.stringify(settings)}
-          label={settings.label}
-          min={min}
-          max={max}
-          step={Number(settings.step)}
-          unit={settings.unit === 'none' ? undefined : settings.unit}
-          locale={settings.locale === 'browser' ? undefined : settings.locale}
-          stepButtons={settings.stepButtons}
-          required={settings.required}
-          disabled={settings.disabled}
-          defaultValue={1}
-        />
+        <Field key={JSON.stringify(settings)} label={settings.label}>
+          {(control) => (
+            <NumberField
+              {...control}
+              min={min}
+              max={max}
+              step={Number(settings.step)}
+              unit={settings.unit === 'none' ? undefined : settings.unit}
+              locale={settings.locale === 'browser' ? undefined : settings.locale}
+              stepButtons={settings.stepButtons}
+              required={settings.required}
+              disabled={settings.disabled}
+              defaultValue={1}
+            />
+          )}
+        </Field>
       }
       code={code}
       controls={
@@ -146,7 +149,7 @@ export function NumberFieldPlayground() {
 
 function getReactCode(settings: Settings): string {
   const { min, max } = RANGE_LIMITS[settings.range];
-  const lines = ['<NumberField', `  label="${settings.label}"`, '  name="quantity"'];
+  const lines = ['<NumberField', '  {...control}', '  name="quantity"'];
   if (min !== undefined) lines.push(`  min={${min}}`);
   if (max !== undefined) lines.push(`  max={${max}}`);
   if (settings.step !== '1') lines.push(`  step={${settings.step}}`);
@@ -157,17 +160,18 @@ function getReactCode(settings: Settings): string {
   if (settings.required) lines.push('  required');
   if (settings.disabled) lines.push('  disabled');
   lines.push('/>');
-  return lines.join('\n');
+  return [
+    `<Field label="${settings.label}">`,
+    '  {(control) => (',
+    indent(lines.join('\n'), 2),
+    '  )}',
+    '</Field>',
+  ].join('\n');
 }
 
 function getVueCode(settings: Settings): string {
   const { min, max } = RANGE_LIMITS[settings.range];
-  const lines = [
-    '<NumberField',
-    '  v-model="quantity"',
-    `  label="${settings.label}"`,
-    '  name="quantity"',
-  ];
+  const lines = ['<NumberField', '  v-bind="control"', '  v-model="quantity"', '  name="quantity"'];
   if (min !== undefined) lines.push(`  :min="${min}"`);
   if (max !== undefined) lines.push(`  :max="${max}"`);
   if (settings.step !== '1') lines.push(`  :step="${settings.step}"`);
@@ -181,13 +185,16 @@ function getVueCode(settings: Settings): string {
     '<script setup lang="ts">',
     "import { ref } from 'vue';",
     '',
+    "import Field from '@/components/ui/vue/field.vue';",
     "import NumberField from '@/components/ui/vue/number-field.vue';",
     '',
     'const quantity = ref<number | null>(1);',
     '</script>',
     '',
     '<template>',
-    indent(lines.join('\n'), 1),
+    `  <Field v-slot="{ control }" label="${settings.label}">`,
+    indent(lines.join('\n'), 2),
+    '  </Field>',
     '</template>',
   ].join('\n');
 }
@@ -210,12 +217,14 @@ function getMarkup(settings: Settings): string {
     ...(settings.disabled ? ['disabled'] : []),
   ];
   return [
-    `<artui-number-field${hostAttributes.map((attribute) => ` ${attribute}`).join('')}>`,
+    '<artui-field>',
     `  <label for="quantity">${settings.label}</label>`,
     '  <p data-artui-error-message></p>',
-    `  <input ${inputAttributes.join(' ')}>`,
-    ...(settings.unit !== 'none' ? [`  <span data-artui-unit>${settings.unit}</span>`] : []),
-    '</artui-number-field>',
+    `  <artui-number-field${hostAttributes.map((attribute) => ` ${attribute}`).join('')}>`,
+    `    <input ${inputAttributes.join(' ')}>`,
+    ...(settings.unit !== 'none' ? [`    <span data-artui-unit>${settings.unit}</span>`] : []),
+    '  </artui-number-field>',
+    '</artui-field>',
   ].join('\n');
 }
 

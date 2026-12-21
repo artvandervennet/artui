@@ -17,12 +17,21 @@ interface PageOptions {
   value?: string;
   inner?: string;
   after?: string;
+  /** What the field holds before the number field. */
+  texts?: string;
 }
 
-function field({ host = 'locale="nl-BE"', input = '', value, inner, after = '' }: PageOptions = {}): string {
+function field({
+  host = 'locale="nl-BE"',
+  input = '',
+  value,
+  inner,
+  after = '',
+  texts = `${LABEL}${HINT}${ERROR_MESSAGE}`,
+}: PageOptions = {}): string {
   const valueAttribute = value === undefined ? '' : ` value="${value}"`;
-  const content = inner ?? `${LABEL}${HINT}${ERROR_MESSAGE}<input id="qty" name="qty"${valueAttribute} ${input}>${after}`;
-  return `<artui-number-field ${host}>${content}</artui-number-field>`;
+  const content = inner ?? `<input id="qty" name="qty"${valueAttribute} ${input}>${after}`;
+  return `<artui-field>${texts}<artui-number-field ${host}>${content}</artui-number-field></artui-field>`;
 }
 
 function form(inner: string): string {
@@ -38,15 +47,15 @@ function getInput(): HTMLInputElement {
 }
 
 function getErrorMessage(): HTMLElement {
-  return getHost().querySelector('[data-artui-error-message]') as HTMLElement;
+  return document.querySelector('[data-artui-error-message]') as HTMLElement;
 }
 
 function getButton(direction: 'decrement' | 'increment'): HTMLButtonElement {
   return getHost().querySelector(`[data-artui-${direction}]`) as HTMLButtonElement;
 }
 
-function getLiveRegion(): Element {
-  return getHost().shadowRoot?.querySelector('[role="status"]') as Element;
+function getLiveRegion(selector = 'artui-number-field'): Element {
+  return document.querySelector(selector)?.shadowRoot?.querySelector('[role="status"]') as Element;
 }
 
 async function type(text: string): Promise<void> {
@@ -150,16 +159,16 @@ describe('<artui-number-field>', () => {
       expect(getInput()).toHaveAccessibleDescription('Up to 10 per order.');
     });
 
-    it('describes an empty field with its unit', async () => {
-      await mount(field({ inner: `${LABEL}${ERROR_MESSAGE}<input id="qty"><span data-artui-unit>kg</span>` }), 'artui-number-field');
+    it('describes an empty field with its unit, before the hint', async () => {
+      await mount(field({ after: '<span data-artui-unit>kg</span>' }), 'artui-number-field');
 
-      expect(getInput()).toHaveAccessibleDescription('kg');
+      expect(getInput()).toHaveAccessibleDescription('kg Up to 10 per order.');
     });
 
     it('leaves the unit out of the description once the value says it', async () => {
-      await mount(field({ inner: `${LABEL}${ERROR_MESSAGE}<input id="qty" value="2"><span data-artui-unit>kg</span>` }), 'artui-number-field');
+      await mount(field({ value: '2', after: '<span data-artui-unit>kg</span>' }), 'artui-number-field');
 
-      expect(getInput()).toHaveAccessibleDescription('');
+      expect(getInput()).toHaveAccessibleDescription('Up to 10 per order.');
     });
 
     it('hides the visible unit, which the input already says', async () => {
@@ -748,25 +757,24 @@ describe('<artui-number-field>', () => {
       expect(document.activeElement).not.toBe(getInput());
     });
 
-    it('shows the error from the error attribute', async () => {
-      await mount(field({ host: 'locale="nl-BE" error="Not in stock."' }), 'artui-number-field');
+    it('says a number is needed with value-missing-message', async () => {
+      await mount(form(field({ input: 'required', host: 'locale="nl-BE" value-missing-message="Vul een aantal in."' })), 'artui-number-field');
+
+      getInput().dispatchEvent(new Event('invalid', { cancelable: true }));
+      await flush();
+
+      expect(getErrorMessage()).toHaveTextContent('Vul een aantal in.');
+    });
+
+    it('lets an error from the app on the field win', async () => {
+      await mount(field(), 'artui-number-field');
+      await type('abc');
+      await commit();
+
+      document.querySelector('artui-field')?.setAttribute('error', 'Not in stock.');
+      await flush();
 
       expect(getErrorMessage()).toHaveTextContent('Not in stock.');
-    });
-
-    it('keeps an error the page wrote in the error message', async () => {
-      await mount(
-        field({ inner: `${LABEL}<p id="qty-error" data-artui-error-message>Not in stock.</p><input id="qty">` }),
-        'artui-number-field',
-      );
-
-      expect(getInput()).toHaveAttribute('aria-invalid', 'true');
-    });
-
-    it('adds an error message before the input when the page has none', async () => {
-      await mount(field({ inner: `${LABEL}<input id="qty">` }), 'artui-number-field');
-
-      expect(getInput().previousElementSibling).toHaveAttribute('data-artui-error-message');
     });
 
     it('announces an error that appears when the user leaves the field, with the label', async () => {
@@ -781,7 +789,7 @@ describe('<artui-number-field>', () => {
 
       await vi.advanceTimersByTimeAsync(600);
 
-      expect(getLiveRegion()).toHaveTextContent('Quantity: Enter a number, such as 12.');
+      expect(getLiveRegion('artui-field')).toHaveTextContent('Quantity: Enter a number, such as 12.');
     });
   });
 
@@ -821,7 +829,7 @@ describe('<artui-number-field>', () => {
     });
 
     it('reports a field without an input', async () => {
-      const host = await mount(field({ inner: LABEL }), 'artui-number-field');
+      const host = await mount(field({ inner: '' }), 'artui-number-field');
 
       expect(host.getAttribute(ERROR)).toBe('It needs an <input> inside it.');
     });
@@ -839,7 +847,7 @@ describe('<artui-number-field>', () => {
     });
 
     it('reports an input without a name', async () => {
-      const host = await mount(field({ inner: '<input id="qty">' }), 'artui-number-field');
+      const host = await mount(field({ texts: '' }), 'artui-number-field');
 
       expect(host.getAttribute(ERROR)).toBe('The input has no accessible name. Add a <label>, aria-label or aria-labelledby.');
     });
@@ -892,10 +900,25 @@ describe('<artui-number-field>', () => {
       expect(host.getAttribute(ERROR)).toContain('locale="dutch_belgium" is not a valid BCP-47 language tag');
     });
 
-    it('reports a field inside <artui-field>', async () => {
-      const host = await mount(`<artui-field>${field()}</artui-field>`, 'artui-number-field');
+    it('reports a label inside it, which belongs in the field', async () => {
+      const host = await mount(field({ texts: ERROR_MESSAGE, inner: `${LABEL}<input id="qty">` }), 'artui-number-field');
 
-      expect(host.getAttribute(ERROR)).toContain('has its own label, hint and error');
+      expect(host.getAttribute(ERROR)).toContain('Move them into the <artui-field> around it');
+    });
+
+    it('reports a hint inside it, which belongs in the field', async () => {
+      const host = await mount(field({ after: '<p data-artui-hint>Per box.</p>' }), 'artui-number-field');
+
+      expect(host.getAttribute(ERROR)).toContain('Move them into the <artui-field> around it');
+    });
+
+    it('reports a number field outside <artui-field>', async () => {
+      const host = await mount(
+        `${LABEL}<artui-number-field locale="nl-BE"><input id="qty" name="qty"></artui-number-field>`,
+        'artui-number-field',
+      );
+
+      expect(host.getAttribute(ERROR)).toContain('It needs an <artui-field> around it');
     });
 
     it('reports a step button without a name', async () => {
@@ -905,12 +928,6 @@ describe('<artui-number-field>', () => {
       );
 
       expect(host.getAttribute(ERROR)).toBe('The increase button has no accessible name. Add text, aria-label or aria-labelledby.');
-    });
-
-    it('warns about an error message after the input', async () => {
-      await mount(field({ inner: `${LABEL}<input id="qty">${ERROR_MESSAGE}` }), 'artui-number-field');
-
-      expect(warnSpy.mock.calls[0]?.[0]).toContain('The error message comes after the input');
     });
   });
 });

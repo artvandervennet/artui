@@ -16,6 +16,8 @@ description: A label, a hint and an error message tied to one form control, with
 npx @artui/cli@latest add field
 ```
 
+Use the field's own error for one field, [Error summary](/docs/components/error-summary) to list every error after a failed submit, [Toast](/docs/components/toast) for a message not tied to a field. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
+
 <Only framework="html">
 
 Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order. Without script it is a plain labelled field with the browser's own validation.
@@ -210,9 +212,9 @@ const [errors, setErrors] = useState<Record<string, string>>({});
 
 </Example>
 
-### Around a Password, Datepicker or Select
+### Around another component
 
-These components render their own name, so pass them the field's control props: the label's id names them through `aria-labelledby`, and the hint and error ids describe them. Don't give them a `label` of their own.
+Password, NumberField, FileUpload, Datepicker and Select render their own input, so pass them the field's control props: the label's id names them through `aria-labelledby`, and the hint and error ids describe them. Don't give them a `label` of their own.
 
 <Example title="Around a Password" demo={<FieldPasswordDemo />}>
 
@@ -249,7 +251,7 @@ These components render their own name, so pass them the field's control props: 
 
 </Example>
 
-A datepicker checks and shows its own errors: keep `validate` and `error` off a field around one and give the datepicker its `error` instead.
+A [number field](/docs/components/number-field) and a [file upload](/docs/components/file-upload) check their own value, and the field shows what they find, with or without `validate`. A datepicker checks and shows its own errors: keep `validate` and `error` off a field around one and give the datepicker its `error` instead.
 
 ### Count against maxlength
 

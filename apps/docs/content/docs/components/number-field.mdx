@@ -13,34 +13,36 @@ description: A text input for a number that people type in their own format and 
 ## Usage
 
 ```bash
-npx @artui/cli@latest add number-field
+npx @artui/cli@latest add field number-field
 ```
 
 Use a number field for an amount someone counts or measures. A card number, phone number or postcode is not an amount: use a text input with `inputmode="numeric"` and `autocomplete` for those.
 
 The field is a text input, not `<input type="number">`. Safari in English reads "1,5" as 15, Chrome and Safari read "1.234,5" as 1.2345, both without a word, Chrome changes a focused number input when the scroll wheel turns over it, and Chrome and Safari submit an empty value for text they cannot read. Here the person types in their own format, the field reads it with `Intl.NumberFormat`, and the form submits a plain number: "1.234,5" in Belgium submits `1234.5`.
 
+A number field always sits inside a [field](/docs/components/field). The field holds the label, the hint and the error; the number field checks the number and hands its error to the field.
+
 <Only framework="html">
 
-Import `number-field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the label, an empty error message, the input and an optional unit inside `<artui-number-field>`, and put `min`, `max` and `step` on the host. Write the input's `value` as a plain number; the element writes it in the person's language.
+Import `field-element.ts` and `number-field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the input and an optional unit inside `<artui-number-field>`, and put `min`, `max` and `step` on it. Write the input's `value` as a plain number; the element writes it in the person's language.
 
 </Only>
 
 <Only framework="react">
 
-Pass `NumberField` a name (`label`, `aria-label` or `aria-labelledby`) and either `value` with `onValueChange` or `defaultValue`. The value is a `number`, or `null` while the field is empty or holds text that is not a number. Other props, `ref` included, go to the `<input>`.
+Pass the field's `control` to `NumberField`, and either `value` with `onValueChange` or `defaultValue`. The value is a `number`, or `null` while the field is empty or holds text that is not a number. Other props, `ref` included, go to the `<input>`.
 
 </Only>
 
 <Only framework="vue">
 
-Import `NumberField` from `number-field.vue`, bind the number with `v-model` and pass a name. The model is a `number`, or `null` while the field is empty or holds text that is not a number.
+Import `NumberField` from `number-field.vue`, bind the field's `control` on it and the number with `v-model`. The model is a `number`, or `null` while the field is empty or holds text that is not a number.
 
 </Only>
 
 <Only framework="svelte angular">
 
-Import `number-field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on the host to read the number.
+Import `field-element.ts` and `number-field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write the markup below. Listen for `artui-change` on `<artui-number-field>` to read the number.
 
 </Only>
 
@@ -49,29 +51,28 @@ Import `number-field-element.ts` once in your app's [entry file](/docs/how-to/fr
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
-<artui-number-field min="1" max="10" step-buttons>
+<artui-field>
   <label for="quantity">Quantity</label>
-  <p id="quantity-hint" data-artui-hint>Up to 10 per order.</p>
+  <p data-artui-hint>Up to 10 per order.</p>
   <p data-artui-error-message></p>
-  <input id="quantity" name="quantity" value="1" aria-describedby="quantity-hint">
-</artui-number-field>
+  <artui-number-field min="1" max="10" step-buttons>
+    <input id="quantity" name="quantity" value="1">
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="quantity-field.tsx"
+import { Field } from '@/components/ui/react/field';
 import { NumberField } from '@/components/ui/react/number-field';
 
 export function QuantityField() {
   return (
-    <NumberField
-      label="Quantity"
-      hint="Up to 10 per order."
-      name="quantity"
-      min={1}
-      max={10}
-      defaultValue={1}
-      stepButtons
-    />
+    <Field label="Quantity" hint="Up to 10 per order.">
+      {(control) => (
+        <NumberField {...control} name="quantity" min={1} max={10} defaultValue={1} stepButtons />
+      )}
+    </Field>
   );
 }
 ```
@@ -81,21 +82,16 @@ export function QuantityField() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
+import Field from '@/components/ui/vue/field.vue';
 import NumberField from '@/components/ui/vue/number-field.vue';
 
 const quantity = ref<number | null>(1);
 </script>
 
 <template>
-  <NumberField
-    v-model="quantity"
-    label="Quantity"
-    hint="Up to 10 per order."
-    name="quantity"
-    :min="1"
-    :max="10"
-    step-buttons
-  />
+  <Field v-slot="{ control }" label="Quantity" hint="Up to 10 per order.">
+    <NumberField v-bind="control" v-model="quantity" name="quantity" :min="1" :max="10" step-buttons />
+  </Field>
 </template>
 ```
 </Only>
@@ -105,17 +101,19 @@ const quantity = ref<number | null>(1);
   let quantity = $state<number | null>(1);
 </script>
 
-<artui-number-field
-  min="1"
-  max="10"
-  step-buttons
-  onartui-change={(event) => (quantity = event.detail.value)}
->
+<artui-field>
   <label for="quantity">Quantity</label>
-  <p id="quantity-hint" data-artui-hint>Up to 10 per order.</p>
+  <p data-artui-hint>Up to 10 per order.</p>
   <p data-artui-error-message></p>
-  <input id="quantity" name="quantity" value="1" aria-describedby="quantity-hint">
-</artui-number-field>
+  <artui-number-field
+    min="1"
+    max="10"
+    step-buttons
+    onartui-change={(event) => (quantity = event.detail.value)}
+  >
+    <input id="quantity" name="quantity" value="1">
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="angular">
@@ -126,17 +124,19 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
   selector: 'app-quantity-field',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <artui-number-field
-      min="1"
-      max="10"
-      step-buttons
-      (artui-change)="quantity.set($any($event).detail.value)"
-    >
+    <artui-field>
       <label for="quantity">Quantity</label>
-      <p id="quantity-hint" data-artui-hint>Up to 10 per order.</p>
+      <p data-artui-hint>Up to 10 per order.</p>
       <p data-artui-error-message></p>
-      <input id="quantity" name="quantity" value="1" aria-describedby="quantity-hint">
-    </artui-number-field>
+      <artui-number-field
+        min="1"
+        max="10"
+        step-buttons
+        (artui-change)="quantity.set($any($event).detail.value)"
+      >
+        <input id="quantity" name="quantity" value="1">
+      </artui-number-field>
+    </artui-field>
   `,
 })
 export class QuantityField {
@@ -159,32 +159,29 @@ A unit after the number is read with it: a screen reader says "1.234,50 €", an
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-number-field min="0" step="0.01">
+<artui-field>
   <label for="price">Price</label>
   <p data-artui-error-message></p>
-  <input id="price" name="price" value="1234.5">
-  <span data-artui-unit>€</span>
-</artui-number-field>
-
-<artui-number-field min="0" max="100">
-  <label for="discount">Discount</label>
-  <p data-artui-error-message></p>
-  <input id="discount" name="discount" value="15">
-  <span data-artui-unit>%</span>
-</artui-number-field>
+  <artui-number-field min="0" step="0.01">
+    <input id="price" name="price" value="1234.5">
+    <span data-artui-unit>€</span>
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<NumberField label="Price" name="price" min={0} step={0.01} unit="€" defaultValue={1234.5} />
-<NumberField label="Discount" name="discount" min={0} max={100} unit="%" defaultValue={15} />
+<Field label="Price">
+  {(control) => <NumberField {...control} name="price" min={0} step={0.01} unit="€" defaultValue={1234.5} />}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <NumberField v-model="price" label="Price" name="price" :min="0" :step="0.01" unit="€" />
-  <NumberField v-model="discount" label="Discount" name="discount" :min="0" :max="100" unit="%" />
+  <Field v-slot="{ control }" label="Price">
+    <NumberField v-bind="control" v-model="price" name="price" :min="0" :step="0.01" unit="€" />
+  </Field>
 </template>
 ```
 </Only>
@@ -201,12 +198,14 @@ The app holds the number. While the person types, the field keeps their text: "1
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-number-field id="weight" min="0" max="30" step="0.5" step-buttons>
+<artui-field>
   <label for="weight-input">Weight</label>
   <p data-artui-error-message></p>
-  <input id="weight-input" name="weight" value="2.5">
-  <span data-artui-unit>kg</span>
-</artui-number-field>
+  <artui-number-field id="weight" min="0" max="30" step="0.5" step-buttons>
+    <input id="weight-input" name="weight" value="2.5">
+    <span data-artui-unit>kg</span>
+  </artui-number-field>
+</artui-field>
 
 <script type="module">
   const field = document.getElementById('weight');
@@ -219,30 +218,28 @@ The app holds the number. While the person types, the field keeps their text: "1
 ```tsx
 const [weight, setWeight] = useState<number | null>(2.5);
 
-<NumberField
-  label="Weight"
-  unit="kg"
-  min={0}
-  max={30}
-  step={0.5}
-  value={weight}
-  onValueChange={setWeight}
-  stepButtons
-/>
+<Field label="Weight">
+  {(control) => (
+    <NumberField
+      {...control}
+      unit="kg"
+      min={0}
+      max={30}
+      step={0.5}
+      value={weight}
+      onValueChange={setWeight}
+      stepButtons
+    />
+  )}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<script setup lang="ts">
-import { ref } from 'vue';
-
-import NumberField from '@/components/ui/vue/number-field.vue';
-
-const weight = ref<number | null>(2.5);
-</script>
-
 <template>
-  <NumberField v-model="weight" label="Weight" unit="kg" :min="0" :max="30" :step="0.5" step-buttons />
+  <Field v-slot="{ control }" label="Weight">
+    <NumberField v-bind="control" v-model="weight" unit="kg" :min="0" :max="30" :step="0.5" step-buttons />
+  </Field>
 </template>
 ```
 </Only>
@@ -252,7 +249,7 @@ const weight = ref<number | null>(2.5);
 
 ### In a form
 
-The form submits the plain number, whatever the language it was typed in. The field checks it after the person leaves it or submits: empty when `required`, text that is not a number, below `min`, above `max`, or between two steps ("Enter 20 or 30."). The error shows above the input and goes away as soon as the number is valid. Try 25, or "abc".
+The form submits the plain number, whatever the language it was typed in. The number field checks it after the person leaves it or submits: empty when `required`, text that is not a number, below `min`, above `max`, or between two steps ("Enter 20 or 30."). The field shows the error above the input, with or without `validate`, and takes it away as soon as the number is valid. Try 25, or "abc".
 
 <Example title="In a form" demo={<NumberFieldFormDemo />}>
 
@@ -260,13 +257,15 @@ The form submits the plain number, whatever the language it was typed in. The fi
 <Only framework="html svelte angular">
 ```html
 <form>
-  <artui-number-field min="10" max="5000" step="10">
+  <artui-field>
     <label for="amount">Amount</label>
-    <p id="amount-hint" data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+    <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
     <p data-artui-error-message></p>
-    <input id="amount" name="amount" required aria-describedby="amount-hint">
-    <span data-artui-unit>€</span>
-  </artui-number-field>
+    <artui-number-field min="10" max="5000" step="10">
+      <input id="amount" name="amount" required>
+      <span data-artui-unit>€</span>
+    </artui-number-field>
+  </artui-field>
   <button type="submit">Transfer</button>
 </form>
 ```
@@ -274,16 +273,11 @@ The form submits the plain number, whatever the language it was typed in. The fi
 <Only framework="react">
 ```tsx
 <form onSubmit={handleSubmit}>
-  <NumberField
-    label="Amount"
-    hint="From 10 to 5,000, in steps of 10."
-    name="amount"
-    min={10}
-    max={5000}
-    step={10}
-    unit="€"
-    required
-  />
+  <Field label="Amount" hint="From 10 to 5,000, in steps of 10.">
+    {(control) => (
+      <NumberField {...control} name="amount" min={10} max={5000} step={10} unit="€" required />
+    )}
+  </Field>
   <button type="submit">Transfer</button>
 </form>
 ```
@@ -292,17 +286,18 @@ The form submits the plain number, whatever the language it was typed in. The fi
 ```vue
 <template>
   <form @submit.prevent="handleSubmit">
-    <NumberField
-      v-model="amount"
-      label="Amount"
-      hint="From 10 to 5,000, in steps of 10."
-      name="amount"
-      :min="10"
-      :max="5000"
-      :step="10"
-      unit="€"
-      required
-    />
+    <Field v-slot="{ control }" label="Amount" hint="From 10 to 5,000, in steps of 10.">
+      <NumberField
+        v-bind="control"
+        v-model="amount"
+        name="amount"
+        :min="10"
+        :max="5000"
+        :step="10"
+        unit="€"
+        required
+      />
+    </Field>
     <button type="submit">Transfer</button>
   </form>
 </template>
@@ -314,70 +309,77 @@ The form submits the plain number, whatever the language it was typed in. The fi
 
 ### Translated
 
-`locale` sets the language the number is read and written in; without it the field follows the browser. The step buttons take your words and add the field's name: "Minder Aantal personen". Each message takes `{min}`, `{max}`, `{lower}`, `{upper}` and `{example}`, filled in with the numbers in the field's language. The mark before an error is read as `--artui-number-field-error-label`.
+`locale` sets the language the number is read and written in; without it the field follows the browser. The step buttons take your words and add the field's name: "Minder Aantal personen". Each message takes `{min}`, `{max}`, `{lower}`, `{upper}` and `{example}`, filled in with the numbers in the field's language. The field sets what the mark before an error is read as: `--artui-field-error-label`.
 
 <Example title="Translated" demo={<NumberFieldTranslatedDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-number-field
-  locale="nl-BE"
-  min="1"
-  max="12"
-  step-buttons
-  decrease-label="Minder"
-  increase-label="Meer"
-  value-missing-message="Vul een aantal in."
-  bad-input-message="Vul een getal in, zoals {example}."
-  range-underflow-message="Vul {min} of meer in."
-  range-overflow-message="Vul {max} of minder in."
-  step-mismatch-message="Vul {lower} of {upper} in."
-  style='--artui-number-field-error-label: "Fout:"'
->
+<artui-field style='--artui-field-error-label: "Fout:"'>
   <label for="persons">Aantal personen</label>
   <p data-artui-error-message></p>
-  <input id="persons" name="persons" value="2">
-</artui-number-field>
+  <artui-number-field
+    locale="nl-BE"
+    min="1"
+    max="12"
+    step-buttons
+    decrease-label="Minder"
+    increase-label="Meer"
+    value-missing-message="Vul een aantal in."
+    bad-input-message="Vul een getal in, zoals {example}."
+    range-underflow-message="Vul {min} of meer in."
+    range-overflow-message="Vul {max} of minder in."
+    step-mismatch-message="Vul {lower} of {upper} in."
+  >
+    <input id="persons" name="persons" value="2">
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<NumberField
-  label="Aantal personen"
-  locale="nl-BE"
-  min={1}
-  max={12}
-  defaultValue={2}
-  stepButtons={{ decrease: 'Minder', increase: 'Meer' }}
-  messages={{
-    valueMissing: 'Vul een aantal in.',
-    badInput: 'Vul een getal in, zoals {example}.',
-    rangeUnderflow: 'Vul {min} of meer in.',
-    rangeOverflow: 'Vul {max} of minder in.',
-    stepMismatch: 'Vul {lower} of {upper} in.',
-  }}
-/>
+<Field label="Aantal personen" errorLabel="Fout:">
+  {(control) => (
+    <NumberField
+      {...control}
+      locale="nl-BE"
+      min={1}
+      max={12}
+      defaultValue={2}
+      stepButtons={{ decrease: 'Minder', increase: 'Meer' }}
+      messages={{
+        valueMissing: 'Vul een aantal in.',
+        badInput: 'Vul een getal in, zoals {example}.',
+        rangeUnderflow: 'Vul {min} of meer in.',
+        rangeOverflow: 'Vul {max} of minder in.',
+        stepMismatch: 'Vul {lower} of {upper} in.',
+      }}
+    />
+  )}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <NumberField
-    v-model="persons"
-    label="Aantal personen"
-    locale="nl-BE"
-    :min="1"
-    :max="12"
-    :step-buttons="{ decrease: 'Minder', increase: 'Meer' }"
-    :messages="{
-      valueMissing: 'Vul een aantal in.',
-      badInput: 'Vul een getal in, zoals {example}.',
-      rangeUnderflow: 'Vul {min} of meer in.',
-      rangeOverflow: 'Vul {max} of minder in.',
-      stepMismatch: 'Vul {lower} of {upper} in.',
-    }"
-  />
+  <Field v-slot="{ control }" label="Aantal personen" error-label="Fout:">
+    <NumberField
+      v-bind="control"
+      v-model="persons"
+      locale="nl-BE"
+      :min="1"
+      :max="12"
+      :step-buttons="{ decrease: 'Minder', increase: 'Meer' }"
+      :messages="{
+        valueMissing: 'Vul een aantal in.',
+        badInput: 'Vul een getal in, zoals {example}.',
+        rangeUnderflow: 'Vul {min} of meer in.',
+        rangeOverflow: 'Vul {max} of minder in.',
+        stepMismatch: 'Vul {lower} of {upper} in.',
+      }"
+    />
+  </Field>
 </template>
 ```
 </Only>
@@ -387,26 +389,32 @@ The form submits the plain number, whatever the language it was typed in. The fi
 
 ## Do and don't
 
-<Do title="Put min, max and step on the host">
+<Do title="Put min, max and step on the number field">
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-number-field min="1" max="10">
+<artui-field>
   <label for="guests">Guests</label>
   <p data-artui-error-message></p>
-  <input id="guests" name="guests" value="2">
-</artui-number-field>
+  <artui-number-field min="1" max="10">
+    <input id="guests" name="guests" value="2">
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<NumberField label="Guests" name="guests" min={1} max={10} defaultValue={2} />
+<Field label="Guests">
+  {(control) => <NumberField {...control} name="guests" min={1} max={10} defaultValue={2} />}
+</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <NumberField v-model="guests" label="Guests" name="guests" :min="1" :max="10" />
+  <Field v-slot="{ control }" label="Guests">
+    <NumberField v-bind="control" v-model="guests" name="guests" :min="1" :max="10" />
+  </Field>
 </template>
 ```
 </Only>
@@ -418,47 +426,52 @@ The form submits the plain number, whatever the language it was typed in. The fi
 <Only framework="html svelte angular">
 ```html
 <artui-number-field>
-  <label for="guests">Guests</label>
   <input id="guests" type="number" min="1" max="10">
 </artui-number-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<NumberField label="Guests" type="number" />
+<Field label="Guests">{(control) => <NumberField {...control} type="number" />}</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <NumberField v-model="guests" label="Guests" type="number" />
+  <Field v-slot="{ control }" label="Guests">
+    <NumberField v-bind="control" v-model="guests" type="number" />
+  </Field>
 </template>
 ```
 </Only>
 </FrameworkExamples>
 
-Safari in English reads "1,5" in a number input as 15, and a text input ignores `min`, `max` and `step`. In React and Vue `type` is a compile error; in development the element reports both.
+Safari in English reads "1,5" in a number input as 15, and a text input ignores `min`, `max` and `step`. Put them on `<artui-number-field>`. In React and Vue `type` is a compile error; in development the element reports both.
 </Dont>
 
 <Dont title="Use it for a number nobody counts with">
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-number-field>
+<artui-field>
   <label for="card">Card number</label>
-  <input id="card" name="card">
-</artui-number-field>
+  <artui-number-field>
+    <input id="card" name="card">
+  </artui-number-field>
+</artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<NumberField label="Card number" name="card" />
+<Field label="Card number">{(control) => <NumberField {...control} name="card" />}</Field>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <NumberField v-model="card" label="Card number" name="card" />
+  <Field v-slot="{ control }" label="Card number">
+    <NumberField v-bind="control" v-model="card" name="card" />
+  </Field>
 </template>
 ```
 </Only>
@@ -476,33 +489,28 @@ The arrow keys would change the card number by one, and the field would write "4
 
 ### Events
 
-`artui-change` fires on the host when the number changes, by typing, a key or a step button. `event.detail.value` is the number, or `null` while the field is empty or holds text that is not a number. Typing "1," after "1" fires nothing, because the number is still 1. The input's own `input` and `change` events fire as usual; after a key or a step button they fire once each.
+`artui-change` fires on `<artui-number-field>` when the number changes, by typing, a key or a step button. `event.detail.value` is the number, or `null` while the field is empty or holds text that is not a number. Typing "1," after "1" fires nothing, because the number is still 1. The input's own `input` and `change` events fire as usual; after a key or a step button they fire once each.
 
 ### Styling
 
-Every part is light DOM, so plain selectors reach it. The host is a grid: the texts stack above one row of decrease button, input, unit and increase button. The host's `::before` draws the box around that row; the input has no box of its own.
+Every part is light DOM, so plain selectors reach it. `<artui-number-field>` is a grid with one row: decrease button, input, unit and increase button. Its `::before` draws the box around that row; the input has no box of its own. The label, hint and error are the field's: style them there.
 
 | Selector or token | What it styles |
 | --- | --- |
 | `artui-number-field` | The grid. `inline-grid`, as wide as the input. |
 | `artui-number-field::before` | The box around the row: border, background, focus ring and the error edge. |
-| `artui-number-field > label` | The label. A required field adds `--artui-number-field-required-mark` after it. |
-| `artui-number-field > [data-artui-hint]` | The hint. |
-| `artui-number-field > [data-artui-error-message]` | The error, with a mark before it read as `--artui-number-field-error-label`. Hidden while empty. |
 | `artui-number-field > input` | The input. `[aria-invalid="true"]`, `[readonly]` and `:disabled` for its states. |
 | `artui-number-field > [data-artui-unit]` | The unit. |
 | `artui-number-field > button[data-artui-decrement]`, `button[data-artui-increment]` | The step buttons. `:disabled` at min and max. |
 | `--artui-number-field-button-size`, `--artui-number-field-icon-size` | Step button size, `44px`, and its icon, `16px`. |
-| `--artui-number-field-gap` | Space below each text above the field. |
 | `--artui-number-field-hover-bg`, `--artui-number-field-unit-color` | A step button under the pointer, and the unit's colour. |
-| `--artui-number-field-required-mark`, `--artui-number-field-error-label` | The mark after a required label, `"*"`, and what the error mark is read as, `"Error:"`. Strings, so you can translate them. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-The input is a [spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/): screen readers say its name, its value with the unit, and its range. It is the only stop in the tab order; the step buttons do what the arrow keys do, so they are for pointer and touch only and say the field's name: "Increase Quantity". A mouse press on a step button leaves focus in the field.
+The input is a [spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/): screen readers say its name, its value with the unit, and its range. The field's label names it, and the field's hint and error describe it. It is the only stop in the tab order; the step buttons do what the arrow keys do, so they are for pointer and touch only and say the field's name: "Increase Quantity". A mouse press on a step button leaves focus in the field.
 
 ### Keyboard
 
@@ -533,6 +541,8 @@ The field is a labelled text input that submits what the person typed. The step 
 | --- | --- | --- |
 | `It needs an <input> inside it.` | 4.1.2 | No input child. |
 | `It holds one input. Give each number its own <artui-number-field>.` | 4.1.2 | More than one input child. |
+| `It has a label, hint or error message of its own. Move them into the <artui-field> around it, …` | 1.3.1 | A label, hint or error message inside it. |
+| `It needs an <artui-field> around it, with the <label>. …` | 3.3.1 | No field around it. |
 | `The input has type="number". Leave out type="number": …` | 4.1.2 | A type other than text. |
 | `The input has min, which a text input ignores. Put min on <artui-number-field>.` | 4.1.2 | `min`, `max` or `step` on the input. |
 | `The input has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | No name, an empty one or a placeholder. |
@@ -543,9 +553,7 @@ The field is a labelled text input that submits what the person typed. The step 
 | `The value 12 is outside min and max. Use a value from min to max.` | 4.1.2 | A starting value below min or above max. |
 | `The value 7 is not a whole number of steps of 5 from 0, …` | 3.3.1 | A starting value off the step grid. |
 | `locale="dutch_belgium" is not a valid BCP-47 language tag. …` | | A locale the browser does not know. |
-| `It sits inside <artui-field>, but it has its own label, hint and error. …` | 1.3.1 | Inside `<artui-field>`. |
 | `The increase button has no accessible name. …` | 4.1.2 | A step button you wrote without a name. |
-| `The error message comes after the input, …` (a warning, no overlay) | 1.3.2 | The error message after the input. |
 
 </PageTab>
 </PageTabs>

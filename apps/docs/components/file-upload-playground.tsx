@@ -1,6 +1,6 @@
 'use client';
 
-import { FileUpload } from '@artui/registry';
+import { Field, FileUpload } from '@artui/registry';
 import { useState } from 'react';
 
 import {
@@ -68,18 +68,20 @@ export function FileUploadPlayground() {
       preview={
         <div className="w-full max-w-md">
           {/* A new field for each setting, so its files are checked again. */}
-          <FileUpload
-            key={JSON.stringify(settings)}
-            label={settings.label}
-            hint={hint}
-            name="docs"
-            accept={settings.accept === 'any' ? undefined : settings.accept}
-            maxSize={SIZE_BYTES[settings.maxSize]}
-            dropArea={settings.dropArea}
-            required={settings.required}
-            disabled={settings.disabled}
-            {...countProps}
-          />
+          <Field key={JSON.stringify(settings)} label={settings.label} hint={hint}>
+            {(control) => (
+              <FileUpload
+                {...control}
+                name="docs"
+                accept={settings.accept === 'any' ? undefined : settings.accept}
+                maxSize={SIZE_BYTES[settings.maxSize]}
+                dropArea={settings.dropArea}
+                required={settings.required}
+                disabled={settings.disabled}
+                {...countProps}
+              />
+            )}
+          </Field>
         </div>
       }
       code={code}
@@ -164,9 +166,7 @@ function getHint(settings: Settings): string | undefined {
 
 function getReactCode(settings: Settings): string {
   const hint = getHint(settings);
-  const lines = ['<FileUpload', `  label="${settings.label}"`];
-  if (hint) lines.push(`  hint="${hint}"`);
-  lines.push('  name="docs"');
+  const lines = ['<FileUpload', '  {...control}', '  name="docs"'];
   if (settings.accept !== 'any') lines.push(`  accept="${settings.accept}"`);
   if (settings.maxSize !== 'none') lines.push(`  maxSize={${SIZE_BYTES[settings.maxSize]}}`);
   if (settings.multiple) lines.push('  multiple');
@@ -176,14 +176,18 @@ function getReactCode(settings: Settings): string {
   if (settings.required) lines.push('  required');
   if (settings.disabled) lines.push('  disabled');
   lines.push('  onFilesChange={setFiles}', '/>');
-  return lines.join('\n');
+  return [
+    `<Field label="${settings.label}"${hint ? ` hint="${hint}"` : ''}>`,
+    '  {(control) => (',
+    indent(lines.join('\n'), 2),
+    '  )}',
+    '</Field>',
+  ].join('\n');
 }
 
 function getVueCode(settings: Settings): string {
   const hint = getHint(settings);
-  const lines = ['<FileUpload', '  v-model="files"', `  label="${settings.label}"`];
-  if (hint) lines.push(`  hint="${hint}"`);
-  lines.push('  name="docs"');
+  const lines = ['<FileUpload', '  v-bind="control"', '  v-model="files"', '  name="docs"'];
   if (settings.accept !== 'any') lines.push(`  accept="${settings.accept}"`);
   if (settings.maxSize !== 'none') lines.push(`  :max-size="${SIZE_BYTES[settings.maxSize]}"`);
   if (settings.multiple) lines.push('  multiple');
@@ -197,13 +201,16 @@ function getVueCode(settings: Settings): string {
     '<script setup lang="ts">',
     "import { ref } from 'vue';",
     '',
+    "import Field from '@/components/ui/vue/field.vue';",
     "import FileUpload from '@/components/ui/vue/file-upload.vue';",
     '',
     'const files = ref<File[]>([]);',
     '</script>',
     '',
     '<template>',
-    indent(lines.join('\n'), 1),
+    `  <Field v-slot="{ control }" label="${settings.label}"${hint ? ` hint="${hint}"` : ''}>`,
+    indent(lines.join('\n'), 2),
+    '  </Field>',
     '</template>',
   ].join('\n');
 }
@@ -226,16 +233,17 @@ function getMarkup(settings: Settings): string {
     ...(settings.multiple ? ['multiple'] : []),
     ...(settings.required ? ['required'] : []),
     ...(settings.disabled ? ['disabled'] : []),
-    ...(hint ? ['aria-describedby="docs-hint"'] : []),
   ];
   return [
-    `<artui-file-upload${hostAttributes.map((attribute) => ` ${attribute}`).join('')}>`,
+    '<artui-field>',
     `  <label for="docs">${settings.label}</label>`,
-    ...(hint ? [`  <p id="docs-hint" data-artui-hint>${hint}</p>`] : []),
+    ...(hint ? [`  <p data-artui-hint>${hint}</p>`] : []),
     '  <p data-artui-error-message></p>',
-    `  <input ${inputAttributes.join(' ')}>`,
-    '  <ul data-artui-file-list></ul>',
-    '</artui-file-upload>',
+    `  <artui-file-upload${hostAttributes.map((attribute) => ` ${attribute}`).join('')}>`,
+    `    <input ${inputAttributes.join(' ')}>`,
+    '    <ul data-artui-file-list></ul>',
+    '  </artui-file-upload>',
+    '</artui-field>',
   ].join('\n');
 }
 

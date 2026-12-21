@@ -1,25 +1,37 @@
 <script lang="ts">
 /**
- * Vue layer for `<artui-file-upload>`. It renders the label, hint, error
- * message, file input and file list inside the element, so the server HTML
- * is a labelled file input that submits without script, and turns the
- * element's rules into vue-tsc errors: exactly one of label, aria-label or
- * aria-labelledby, an `accept` token that is not an extension or MIME type,
- * and `max-files` without `multiple`. `class` goes to the host; other
- * attributes go to the `<input>`.
+ * Vue layer for `<artui-file-upload>`. It renders the file input and the
+ * file list inside the element, so the server HTML is a file input that
+ * submits without script. It goes in a Field, which renders the label, hint
+ * and error message, with the Field slot's `control` bound on it. It turns
+ * the element's rules into vue-tsc errors: a missing aria-labelledby (so a
+ * FileUpload outside a Field), a label, hint or error of its own, an
+ * `accept` token that is not an extension or MIME type, and `max-files`
+ * without `multiple`. `class` goes to the host; other attributes go to the
+ * `<input>`.
  *
- *   <FileUpload v-model="files" label="Documents" name="docs" accept=".pdf" multiple :max-files="3" />
+ *   <Field v-slot="{ control }" label="Documents" hint="PDF, up to 3 files.">
+ *     <FileUpload v-bind="control" v-model="files" name="docs" accept=".pdf" multiple :max-files="3" />
+ *   </Field>
  */
 import type { InputHTMLAttributes } from 'vue';
 
-import type { AccessibleText } from '../../../lib/a11y-types';
 import type { FileUploadMessage } from '../file-upload-element';
 import type { FileUploadCountProps } from '../file-upload-types';
 
-type FileUploadNameProps =
-  | { label: AccessibleText; 'aria-label'?: never; 'aria-labelledby'?: never }
-  | { label?: never; 'aria-label': AccessibleText; 'aria-labelledby'?: never }
-  | { label?: never; 'aria-label'?: never; 'aria-labelledby': string };
+// It sits in a Field, whose slot passes the label's id: the Field holds the
+// label, hint and error, so they are vue-tsc errors here.
+type FileUploadNameProps = {
+  /** The Field label's id. Bind the Field slot's `control` on the FileUpload. */
+  'aria-labelledby': string;
+  'aria-label'?: never;
+  /** Pass it to the Field. */
+  label?: never;
+  /** Pass it to the Field, with the types and limits. */
+  hint?: never;
+  /** Pass it to the Field. */
+  error?: never;
+};
 
 type FileUploadBaseProps = {
   /** The files the input holds. Bind them with v-model; set [] to clear the field. */
@@ -28,10 +40,6 @@ type FileUploadBaseProps = {
   maxSize?: number;
   /** Lets the whole field take files dropped on it, as well as the picker. */
   dropArea?: boolean;
-  /** Help text above the input, read as its description. Say the types and limits here. */
-  hint?: string;
-  /** An error from the app, such as a failed upload. Wins over the field's own messages. */
-  error?: string;
   /** BCP-47 tag the sizes and the list of types are written in. Defaults to the page language. */
   locale?: string;
   /** The field's texts, translated. {name}, {size}, {max}, {types} and {count} are filled in. */
@@ -39,13 +47,10 @@ type FileUploadBaseProps = {
   /** Id of the input. Defaults to a generated one. */
   id?: string;
   disabled?: boolean;
-  'aria-describedby'?: string;
   /** The input is a file input. */
   type?: never;
   /** Bind the files with v-model; only the person can set a file input's value. */
   value?: never;
-  /** Pass error instead. */
-  'aria-invalid'?: never;
   /**
    * A file input has nothing to fill in.
    * NOTE: a prop of its own: Vue's union of autofill tokens, crossed with
@@ -61,7 +66,7 @@ type InputAttributes = Omit<
 </script>
 
 <script setup lang="ts" generic="const Accept extends string">
-import { computed, onMounted, useAttrs, useId, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, useAttrs, useTemplateRef, watch } from 'vue';
 
 import { FILE_UPLOAD_MESSAGE_ATTRIBUTES } from '../file-upload-element';
 
@@ -88,14 +93,9 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [files: File[]] }>();
 
 const attrs = useAttrs();
-const uid = useId();
-const inputId = computed(() => props.id ?? `${uid}-input`);
-const hintId = `${uid}-hint`;
-const errorId = `${uid}-error`;
 // NOTE: Vue stores a declared prop under its camelCase name, while the type
-// keeps the attribute name, so `props['aria-label']` is always undefined.
-const nameProps = props as { ariaLabel?: string; ariaLabelledby?: string; ariaDescribedby?: string };
-const errorText = computed(() => (props.error?.trim() ? props.error : undefined));
+// keeps the attribute name, so `props['aria-labelledby']` is always undefined.
+const nameProps = props as { ariaLabelledby?: string };
 const inputAttrs = computed(() => {
   const { class: _class, ...rest } = attrs;
   return rest;
@@ -108,20 +108,12 @@ const hostAttributes = computed(() => {
     'max-size': props.maxSize,
     'max-files': props.maxFiles,
     locale: props.locale,
-    error: errorText.value,
   };
   for (const [key, attribute] of Object.entries(FILE_UPLOAD_MESSAGE_ATTRIBUTES)) {
     attributes[attribute] = props.messages?.[key as FileUploadMessage];
   }
   return attributes;
 });
-
-const describedBy = computed(
-  () =>
-    [nameProps.ariaDescribedby, props.hint ? hintId : null, errorText.value ? errorId : null]
-      .filter(Boolean)
-      .join(' ') || undefined,
-);
 
 const host = useTemplateRef<ArtuiFileUploadElement>('host');
 
@@ -154,32 +146,22 @@ function isSameFiles(a: readonly File[], b: readonly File[]): boolean {
 
 // NOTE: bound as objects because vue-tsc's strictTemplates rejects data-*
 // attributes, and a consumer's vue-tsc checks this file with their options.
-const HINT_MARK = { 'data-artui-hint': '' };
-// The error message goes before the input, so it is read on the way to the
-// field, not after it.
-const ERROR_MARK = { 'data-artui-error-message': '' };
-// The element fills the list and writes aria-describedby and aria-invalid,
-// which can happen before hydration.
+// The element fills the list, and the field writes aria-describedby and
+// aria-invalid, which can happen before hydration.
 const LIST_MARK = { 'data-artui-file-list': '', 'data-allow-mismatch': 'children,attribute' };
 const ALLOW_STATE_MISMATCH = { 'data-allow-mismatch': 'attribute' };
 </script>
 
 <template>
   <component :is="'artui-file-upload'" ref="host" v-bind="hostAttributes" @artui-change="handleChange">
-    <label v-if="props.label" :for="inputId">{{ props.label }}</label>
-    <p v-if="props.hint" :id="hintId" v-bind="HINT_MARK">{{ props.hint }}</p>
-    <p :id="errorId" v-bind="ERROR_MARK">{{ errorText }}</p>
     <input
       v-bind="{ ...inputAttrs, ...ALLOW_STATE_MISMATCH }"
-      :id="inputId"
+      :id="props.id"
       type="file"
       :accept="props.accept"
       :multiple="props.multiple"
       :disabled="props.disabled"
-      :aria-label="nameProps.ariaLabel"
       :aria-labelledby="nameProps.ariaLabelledby"
-      :aria-describedby="describedBy"
-      :aria-invalid="errorText ? 'true' : 'false'"
     />
     <ul hidden v-bind="LIST_MARK"></ul>
   </component>

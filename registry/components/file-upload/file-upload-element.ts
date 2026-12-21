@@ -1,13 +1,13 @@
-import { getAccessibleName, getNameProblem } from '../../lib/accessible-name';
+import { getNameProblem } from '../../lib/accessible-name';
 import { ArtuiElement, defineElement } from '../../lib/artui-element';
 import { reportWarning } from '../../lib/dev-report';
-import { createElement, dispatchInputAndChange, ensureId, getTokenList, isAttributeOn, setAttribute, setText } from '../../lib/dom';
+import { createElement, dispatchInputAndChange, isAttributeOn, setAttribute } from '../../lib/dom';
 import { createLiveRegion } from '../../lib/live-region';
 import { attachSlottedShadow } from '../../lib/shadow';
 import {
+  WCAG_ERROR_IDENTIFICATION,
   WCAG_INFO_AND_RELATIONSHIPS,
   WCAG_LABELS_OR_INSTRUCTIONS,
-  WCAG_MEANINGFUL_SEQUENCE,
   WCAG_NAME_ROLE_VALUE,
 } from '../../lib/wcag';
 
@@ -57,8 +57,6 @@ export const DEFAULT_FILE_UPLOAD_MESSAGES: Record<FileUploadMessage, string> = {
 };
 
 const INPUT = ':scope > input';
-const HINT = ':scope > [data-artui-hint]';
-const ERROR_MESSAGE = ':scope > [data-artui-error-message]';
 const FILE_LIST = ':scope > [data-artui-file-list]';
 const REMOVE = 'button[data-artui-remove]';
 const DRAGGING_ATTRIBUTE = 'data-dragging';
@@ -85,28 +83,31 @@ interface ChoiceOptions {
 /**
  * `<artui-file-upload>` adds checks, a file list and an optional drop area
  * to one `<input type="file">`, which stays the control: it takes focus,
- * opens the picker and submits with its form.
+ * opens the picker and submits with its form. It sits inside
+ * `<artui-field>`, which holds the label, hint and error message:
  *
- *   <artui-file-upload max-size="5000000" drop-area>
+ *   <artui-field>
  *     <label for="docs">Documents</label>
- *     <p id="docs-hint" data-artui-hint>PDF, up to 5 MB each.</p>
+ *     <p data-artui-hint>PDF, up to 5 MB each.</p>
  *     <p data-artui-error-message></p>
- *     <input id="docs" type="file" name="docs" accept=".pdf" multiple aria-describedby="docs-hint">
- *     <ul data-artui-file-list></ul>
- *   </artui-file-upload>
+ *     <artui-file-upload max-size="5000000" drop-area>
+ *       <input id="docs" type="file" name="docs" accept=".pdf" multiple>
+ *       <ul data-artui-file-list></ul>
+ *     </artui-file-upload>
+ *   </artui-field>
  *
  * Without script it is a plain labelled file input. With it, every choice
  * (picker, drop, a remove) is checked against `accept`, `max-size` (bytes
  * per file), `max-files` and `multiple`, which browsers do not check for
  * dropped files or files set from script. A file that fails is taken off
- * the input, so no form sends it, and is listed with its reason; while one
- * is listed the input has a custom validity, so a submit stops and focuses
- * it. The list gives each file its size and a remove button named "Remove
- * <name>". Each change is announced once, politely.
+ * the input, so no form sends it, and is listed with its reason. While one
+ * is listed, or a required input is empty, the input has a custom validity
+ * with that message, which the field shows as its error. The list gives
+ * each file its size and a remove button named "Remove <name>". Each change
+ * is announced once, politely, with what was refused.
  *
  * With `drop-area` the whole host takes dropped files and marks itself with
- * `data-dragging` while files are over it. Errors, `aria-invalid` and
- * `aria-describedby` work as in `<artui-field>`. The host fires
+ * `data-dragging` while files are over it. The host fires
  * `artui-change` with `detail.files`, and its `files` property reads and
  * sets the files without an event.
  */
@@ -116,16 +117,10 @@ export class ArtuiFileUploadElement extends ArtuiElement {
   #entries: Entry[] = [];
   /** What the list shows, so it is only rebuilt when that changes. */
   #renderedList = '';
-  #isMissingShown = false;
   #isDispatching = false;
-  #isQuiet = false;
   #dragDepth = 0;
   /** A file drag has reached the host, so a drop that misses it must not open the file. */
   #isDragArmed = false;
-  /** Error text this element wrote, so text the page wrote is never overwritten. */
-  #writtenError = '';
-  /** The error on screen; null until the first sync, so an error the page loads with is not announced. */
-  #shownError: string | null = null;
   #announceTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The files the input holds: the ones the form sends. */
@@ -143,22 +138,8 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     if (!input) return;
 
     this.#followInput(input);
-    const hint = this.querySelector<HTMLElement>(HINT);
-    const errorMessage = this.querySelector<HTMLElement>(ERROR_MESSAGE) ?? this.#addErrorMessage(input);
-    const list = this.querySelector<HTMLUListElement>(FILE_LIST) ?? this.#addList(input);
-    const hintId = hint ? ensureId(hint, 'artui-file-upload-hint') : null;
-    const errorId = ensureId(errorMessage, 'artui-file-upload-error');
-
-    this.#syncList(list, input);
-    input.setCustomValidity(this.#getFirstReason() ?? '');
-    const error = this.#syncErrorText(errorMessage, input);
-
-    const ownIds = getTokenList(input, 'aria-describedby').filter((id) => id !== hintId && id !== errorId);
-    const ids = [...ownIds, hintId, error === '' ? null : errorId].filter((id) => id !== null);
-    setAttribute(input, 'aria-describedby', ids.length > 0 ? ids.join(' ') : null);
-    setAttribute(input, 'aria-invalid', String(error !== ''));
-
-    this.#announceError(input, error);
+    this.#syncList(this.querySelector<HTMLUListElement>(FILE_LIST) ?? this.#addList(input), input);
+    input.setCustomValidity(this.#getError(input));
   }
 
   protected override validate(): Problem | null {
@@ -174,8 +155,6 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     this.addEventListener('dragover', (event) => this.#handleDragOver(event as DragEvent), { signal });
     this.addEventListener('dragleave', () => this.#handleDragLeave(), { signal });
     this.addEventListener('drop', (event) => this.#handleDrop(event as DragEvent), { signal });
-    // `invalid` does not bubble; a capture listener on the host still sees it.
-    this.addEventListener('invalid', (event) => this.#handleInvalid(event), { capture: true, signal });
     // Bubbling, so a drop target elsewhere on the page handles its own drop first.
     document.addEventListener('dragover', (event) => this.#handleDocumentDrag(event as DragEvent), { signal });
     document.addEventListener('drop', (event) => this.#handleDocumentDrag(event as DragEvent), { signal });
@@ -201,8 +180,12 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     return template.replace(/\{(\w+)\}/g, (token, name: string) => tokens[name] ?? token);
   }
 
-  #getFirstReason(): string | null {
-    return this.#entries.find((entry) => entry.reason !== null)?.reason ?? null;
+  // Every check goes through the custom validity, so <artui-field> shows this
+  // element's wording; an empty required input too.
+  #getError(input: HTMLInputElement): string {
+    const reason = this.#entries.find((entry) => entry.reason !== null)?.reason ?? null;
+    if (reason !== null) return reason;
+    return input.required && (input.files?.length ?? 0) === 0 ? this.#getMessage('valueMissing') : '';
   }
 
   // The form's reset, or code that set `input.files`, changed the files
@@ -222,8 +205,7 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     this.#entries = this.#check(files, input);
     const kept = this.#entries.filter((entry) => entry.reason === null).map((entry) => entry.file);
     if (!isSameFiles(kept, [...(input.files ?? [])])) input.files = toFileList(kept);
-    if (shouldReport) this.#isMissingShown = true;
-    this.#updateQuietly();
+    this.update();
     if (shouldDispatch) this.#dispatchChange(input);
     if (!shouldReport) return;
 
@@ -234,7 +216,7 @@ export class ArtuiFileUploadElement extends ArtuiElement {
         : kept.length === 1
           ? this.#getMessage('chosenOne', { name: kept[0]?.name ?? '' })
           : this.#getMessage('chosen', { count: String(kept.length) });
-    this.#announce([chosen, this.#getErrorText(input)].filter(Boolean).join('. '));
+    this.#announce([chosen, this.#getError(input)].filter(Boolean).join('. '));
   }
 
   #check(files: File[], input: HTMLInputElement): Entry[] {
@@ -268,13 +250,6 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     } finally {
       this.#isDispatching = false;
     }
-  }
-
-  // Above the input, as it is read: label, hint, error, then the input.
-  #addErrorMessage(input: HTMLInputElement): HTMLElement {
-    const errorMessage = createElement('p', { 'data-artui-error-message': '' });
-    input.before(errorMessage);
-    return errorMessage;
   }
 
   #addList(input: HTMLInputElement): HTMLUListElement {
@@ -322,36 +297,6 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     );
   }
 
-  // The page's error wins: the `error` attribute first, then text the page
-  // put in the error message. The element only replaces text it wrote.
-  #syncErrorText(errorMessage: HTMLElement, input: HTMLInputElement): string {
-    const attributeError = (this.getAttribute('error') ?? '').trim();
-    const text = (errorMessage.textContent ?? '').trim();
-    if (attributeError === '' && text !== '' && text !== this.#writtenError) return text;
-    const error = attributeError || this.#getErrorText(input);
-    if (error !== (errorMessage.textContent ?? '')) setText(errorMessage, error);
-    this.#writtenError = error;
-    return error;
-  }
-
-  #getErrorText(input: HTMLInputElement): string {
-    const attributeError = (this.getAttribute('error') ?? '').trim();
-    if (attributeError) return attributeError;
-    const reason = this.#getFirstReason();
-    if (reason !== null) return reason;
-    return this.#isMissingShown && input.validity.valueMissing ? this.#getMessage('valueMissing') : '';
-  }
-
-  // An error the app sets later is announced once. Errors that come from a
-  // choice are announced with it; one from a submit is read as focus moves.
-  #announceError(input: HTMLInputElement, error: string): void {
-    const previous = this.#shownError;
-    this.#shownError = error;
-    if (error === previous || previous === null || error === '' || this.#isQuiet) return;
-    const name = getAccessibleName(input, 'label');
-    this.#announce(name ? `${name}: ${error}` : error);
-  }
-
   #announce(message: string): void {
     clearTimeout(this.#announceTimer);
     this.#announceTimer = undefined;
@@ -360,15 +305,6 @@ export class ArtuiFileUploadElement extends ArtuiElement {
       this.#announceTimer = undefined;
       this.#liveRegion.announce(message);
     }, ANNOUNCE_DELAY_MS);
-  }
-
-  #updateQuietly(): void {
-    this.#isQuiet = true;
-    try {
-      this.update();
-    } finally {
-      this.#isQuiet = false;
-    }
   }
 
   #handleChange(event: Event): void {
@@ -387,11 +323,10 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     if (!removed) return;
 
     this.#entries = this.#entries.filter((entry) => entry !== removed);
-    this.#isMissingShown = true;
     if (removed.reason === null) {
       input.files = toFileList(this.#entries.filter((entry) => entry.reason === null).map((entry) => entry.file));
     }
-    this.#updateQuietly();
+    this.update();
 
     // The pressed button is gone; focus goes where the person can go on.
     const buttons = [...list.querySelectorAll<HTMLButtonElement>(REMOVE)];
@@ -454,20 +389,6 @@ export class ArtuiFileUploadElement extends ArtuiElement {
     if (event.dataTransfer && event.type === 'dragover') event.dataTransfer.dropEffect = 'none';
   }
 
-  // Each field of the form runs this on a failed submit; only the first
-  // invalid control takes focus, which reads its error, so nothing is announced.
-  #handleInvalid(event: Event): void {
-    const input = this.#getInput();
-    if (!input || event.target !== input) return;
-    event.preventDefault();
-    this.#isMissingShown = true;
-    this.#updateQuietly();
-    const first = input.form
-      ? [...input.form.elements].find((element) => (element as HTMLInputElement).willValidate && !(element as HTMLInputElement).validity.valid)
-      : input;
-    if (first === input) input.focus();
-  }
-
   // The form empties the input after this event, without firing change.
   #handleReset(event: Event): void {
     const input = this.#getInput();
@@ -476,8 +397,7 @@ export class ArtuiFileUploadElement extends ArtuiElement {
       if (!this.isConnected) return;
       const hadFiles = this.#entries.length > 0;
       this.#entries = [];
-      this.#isMissingShown = false;
-      this.#updateQuietly();
+      this.update();
       if (hadFiles) this.emit<FileUploadChangeDetail>(FILE_UPLOAD_CHANGE_EVENT, { files: [] });
     });
   }
@@ -570,35 +490,30 @@ function isValidLocale(locale: string): boolean {
   }
 }
 
-function isAfter(element: Node, other: Node): boolean {
-  return (other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-// Warnings, not reported problems: the field works, but is harder to use.
+// A warning, not a reported problem: the field works, but is harder to use.
 function getWarning(host: HTMLElement, input: HTMLInputElement): Problem | null {
-  const errorMessage = host.querySelector(ERROR_MESSAGE);
-  if (errorMessage && isAfter(errorMessage, input)) {
-    return {
-      wcag: WCAG_MEANINGFUL_SEQUENCE,
-      message:
-        'The error message comes after the input, so a screen reader reaches it only after leaving the field. Put it between the label (and hint) and the input.',
-    };
-  }
   const hasLimits = input.accept.trim() !== '' || host.hasAttribute('max-size') || host.hasAttribute('max-files');
-  if (!hasLimits || host.querySelector(HINT)) return null;
+  if (!hasLimits || host.closest('artui-field')?.querySelector(':scope > [data-artui-hint]')) return null;
   return {
     wcag: WCAG_LABELS_OR_INSTRUCTIONS,
     message:
-      'It has accept, max-size or max-files but no hint, so people learn the limits only from an error. Add a [data-artui-hint] that says them.',
+      'It has accept, max-size or max-files but its field has no hint, so people learn the limits only from an error. Add a [data-artui-hint] to the <artui-field> that says them.',
   };
 }
 
 function getMisuse(host: HTMLElement): Problem | null {
-  if (host.parentElement?.closest('artui-field')) {
+  if (host.querySelector('label, [data-artui-hint], [data-artui-error-message]')) {
     return {
       wcag: WCAG_INFO_AND_RELATIONSHIPS,
       message:
-        'It sits inside <artui-field>, but it has its own label, hint and error. Take it out of the field and put the label, hint and error message inside <artui-file-upload>.',
+        'It has a label, hint or error message of its own. Move them into the <artui-field> around it, before <artui-file-upload>: the field ties them to the input.',
+    };
+  }
+  if (!host.closest('artui-field')) {
+    return {
+      wcag: WCAG_ERROR_IDENTIFICATION,
+      message:
+        'It needs an <artui-field> around it, with the <label>. The field names the input and shows the errors this element finds.',
     };
   }
   const inputs = host.querySelectorAll<HTMLInputElement>(INPUT);

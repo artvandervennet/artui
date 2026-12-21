@@ -16,6 +16,8 @@ description: A box at the top of a form that lists every error after a failed su
 npx @artui/cli@latest add error-summary
 ```
 
+Use Error summary to list every error after a failed submit, the [field's own error](/docs/components/field) for one field, [Toast](/docs/components/toast) for a message not tied to a field. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
+
 Put the summary at the top of the form, before the fields. After a failed submit it lists every invalid field of the form in order, with the message shown next to the field, and takes focus. Each link moves focus to its field. The list stays as it is while the user fixes fields, until the next submit.
 
 It reads what the artui form components show: `<artui-field>`, Option group, Number field, Datepicker, File upload and the rest, and plain inputs the browser rejected. A message that does not name its field, such as "Enter a value", gets the name in front: "Phone number: Enter a value". Write messages that say how to fix the error, such as "Enter your email address".
@@ -239,7 +241,8 @@ None. Each link moves focus with a click handler; the generated items carry `dat
 | `artui-error-summary` | The box: hidden while its list is empty, `:focus` after a failed submit. |
 | `artui-error-summary > ul a` | A link. |
 | `--artui-error-summary-color` | Edge and links. Unset, it follows `--artui-color-error`. |
-| `--artui-error-summary-border-width` | The edge: `4px`. |
+| `--artui-error-summary-border-width`, `--artui-error-summary-accent-width` | The edge: `1px`, and `3px` at the start. |
+| `--artui-error-summary-tint` | How much of the error colour tints the box: `6%`. |
 | `--artui-error-summary-padding`, `--artui-error-summary-gap`, `--artui-error-summary-radius` | Space inside, between heading and list, corners. |
 | `--artui-error-summary-target-size` | Smallest link height: `24px`, `44px` on touch screens. |
 

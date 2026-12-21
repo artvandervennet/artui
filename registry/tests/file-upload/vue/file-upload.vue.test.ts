@@ -2,10 +2,21 @@ import { screen } from '@testing-library/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
+import Field from '../../../components/field/vue/field.vue';
 import FileUpload from '../../../components/file-upload/vue/file-upload.vue';
 import { flush } from '../../helpers';
 import { hydrateVue, mountVue } from '../../vue-helpers';
 import { createFile, installFileListShim, pick } from '../file-list-shim';
+
+import type { FieldControlAttributes } from '../../../components/field/vue/field.vue';
+import type { VNode } from 'vue';
+
+/** A FileUpload in a Field labelled `label`, with the slot's control bound on it. */
+function inField(label: string, props: Record<string, unknown> = {}, fieldProps: Record<string, unknown> = {}): VNode {
+  return h(Field, { label, ...fieldProps }, {
+    default: ({ control }: { control: FieldControlAttributes }) => h(FileUpload, { ...control, ...props }),
+  });
+}
 
 function getInput(): HTMLInputElement {
   return document.querySelector('artui-file-upload > input') as HTMLInputElement;
@@ -22,8 +33,7 @@ function createBoundUpload() {
       const files = ref<File[]>([]);
       return () =>
         h('div', [
-          h(FileUpload, {
-            label: 'Documents',
+          inField('Documents', {
             multiple: true,
             accept: '.pdf',
             modelValue: files.value,
@@ -57,57 +67,60 @@ describe('FileUpload (Vue)', () => {
 
   describe('markup', () => {
     it('renders a file input', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents' }));
+      await mountVue(() => inField('Documents'));
 
       expect(getInput()).toHaveAttribute('type', 'file');
     });
 
-    it('names the input after the label prop', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents' }));
+    it('names the input after the label of its Field', async () => {
+      await mountVue(() => inField('Documents'));
 
       expect(screen.getByLabelText('Documents')).toBe(getInput());
     });
 
-    it('names the input with aria-label', async () => {
-      await mountVue(() => h(FileUpload, { 'aria-label': 'Documents' }));
-
-      expect(getInput()).toHaveAccessibleName('Documents');
-    });
-
     it('describes the input with the hint', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', hint: 'PDF, up to 5 MB.' }));
+      await mountVue(() => inField('Documents', {}, { hint: 'PDF, up to 5 MB.' }));
 
       expect(getInput()).toHaveAccessibleDescription('PDF, up to 5 MB.');
     });
 
     it('passes accept to the input', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', accept: '.pdf' }));
+      await mountVue(() => inField('Documents', { accept: '.pdf' }));
 
       expect(getInput()).toHaveAttribute('accept', '.pdf');
     });
 
     it('puts class on the host', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', class: 'wide' }));
+      await mountVue(() => inField('Documents', { class: 'wide' }));
 
       expect(getHost()).toHaveClass('wide');
     });
 
     it('passes other attributes to the input', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', name: 'docs' }));
+      await mountVue(() => inField('Documents', { name: 'docs' }));
 
       expect(getInput()).toHaveAttribute('name', 'docs');
     });
 
     it('puts a translated message on the host', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', messages: { valueMissing: 'Kies een bestand.' } }));
+      await mountVue(() => inField('Documents', { messages: { valueMissing: 'Kies een bestand.' } }));
 
       expect(getHost()).toHaveAttribute('value-missing-message', 'Kies een bestand.');
     });
 
     it('raises no development error for correct use', async () => {
-      await mountVue(() => h(FileUpload, { label: 'Documents', hint: 'PDF.', accept: '.pdf', multiple: true, maxFiles: 2 }));
+      await mountVue(() => inField('Documents', { accept: '.pdf', multiple: true, maxFiles: 2 }, { hint: 'PDF.' }));
 
-      expect(getHost()).not.toHaveAttribute('data-artui-error');
+      expect(document.querySelectorAll('[data-artui-error]')).toHaveLength(0);
+    });
+
+    it('shows the reason for a refused file in its Field', async () => {
+      await mountVue(() => inField('Documents', { accept: '.pdf' }));
+
+      pick(getInput(), [createFile('b.png')]);
+      await flush();
+
+      expect(getInput()).toHaveAccessibleDescription('b.png must be of type PDF.');
     });
   });
 
@@ -146,7 +159,7 @@ describe('FileUpload (Vue)', () => {
   describe('hydration', () => {
     it('hydrates without a mismatch', async () => {
       const { warnings } = await hydrateVue(() =>
-        h(FileUpload, { label: 'Documents', hint: 'PDF.', accept: '.pdf', dropArea: true }),
+        inField('Documents', { accept: '.pdf', dropArea: true }, { hint: 'PDF.' }),
       );
 
       expect(warnings).toEqual([]);

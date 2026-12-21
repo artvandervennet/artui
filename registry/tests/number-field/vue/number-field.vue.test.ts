@@ -3,9 +3,20 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSSRApp, defineComponent, h, ref } from 'vue';
 
+import Field from '../../../components/field/vue/field.vue';
 import NumberField from '../../../components/number-field/vue/number-field.vue';
 import { flush } from '../../helpers';
 import { hydrateVue, mountVue, renderVueToString } from '../../vue-helpers';
+
+import type { FieldControlAttributes } from '../../../components/field/vue/field.vue';
+import type { VNode } from 'vue';
+
+/** A NumberField in a Field labelled `label`, with the slot's control bound on it. */
+function inField(label: string, props: Record<string, unknown> = {}, fieldProps: Record<string, unknown> = {}): VNode {
+  return h(Field, { label, ...fieldProps }, {
+    default: ({ control }: { control: FieldControlAttributes }) => h(NumberField, { ...control, ...props }),
+  });
+}
 
 function getInput(): HTMLInputElement {
   return document.querySelector('artui-number-field > input') as HTMLInputElement;
@@ -22,8 +33,7 @@ function createBoundField() {
       const quantity = ref<number | null>(1);
       return () =>
         h('div', [
-          h(NumberField, {
-            label: 'Quantity',
+          inField('Quantity', {
             locale: 'en',
             modelValue: quantity.value,
             'onUpdate:modelValue': (next: number | null) => {
@@ -56,107 +66,102 @@ describe('NumberField (Vue)', () => {
 
   describe('markup', () => {
     it('renders a text input', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity' }));
+      await mountVue(() => inField('Quantity'));
 
       expect(getInput()).toHaveAttribute('type', 'text');
     });
 
     it('names the spinbutton after the label prop', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity' }));
+      await mountVue(() => inField('Quantity'));
 
       expect(screen.getByRole('spinbutton')).toHaveAccessibleName('Quantity');
     });
 
-    it('names the spinbutton with aria-label', async () => {
-      await mountVue(() => h(NumberField, { 'aria-label': 'Weight' }));
-
-      expect(screen.getByRole('spinbutton')).toHaveAccessibleName('Weight');
-    });
-
     it('describes the input with the hint', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', hint: 'Up to 10 per order.' }));
+      await mountVue(() => inField('Quantity', {}, { hint: 'Up to 10 per order.' }));
 
       expect(screen.getByRole('spinbutton')).toHaveAccessibleDescription('Up to 10 per order.');
     });
 
     it('reads the unit with the value', async () => {
-      await mountVue(() => h(NumberField, { label: 'Weight', unit: 'kg', locale: 'en', defaultValue: 2 }));
+      await mountVue(() => inField('Weight', { unit: 'kg', locale: 'en', defaultValue: 2 }));
 
       expect(getInput()).toHaveAttribute('aria-valuetext', '2 kg');
     });
 
     it('writes the default value in the locale', async () => {
-      await mountVue(() => h(NumberField, { label: 'Price', locale: 'nl-BE', step: 0.5, defaultValue: 1234.5 }));
+      await mountVue(() => inField('Price', { locale: 'nl-BE', step: 0.5, defaultValue: 1234.5 }));
 
       expect(getInput().value).toBe('1.234,5');
     });
 
     it('puts max on the host', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', max: 10 }));
+      await mountVue(() => inField('Quantity', { max: 10 }));
 
       expect(getHost()).toHaveAttribute('max', '10');
     });
 
     it('puts a translated message on the host', async () => {
-      await mountVue(() => h(NumberField, { label: 'Aantal', messages: { rangeOverflow: 'Hoogstens {max}.' } }));
+      await mountVue(() => inField('Aantal', { messages: { rangeOverflow: 'Hoogstens {max}.' } }));
 
       expect(getHost()).toHaveAttribute('range-overflow-message', 'Hoogstens {max}.');
     });
 
     it('puts class on the host', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', class: 'narrow' }));
+      await mountVue(() => inField('Quantity', { class: 'narrow' }));
 
       expect(getHost()).toHaveClass('narrow');
     });
 
     it('passes other attributes to the input', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', name: 'quantity' }));
+      await mountVue(() => inField('Quantity', { name: 'quantity' }));
 
       expect(getInput()).toHaveAttribute('name', 'quantity');
     });
 
-    it('marks the input invalid while there is an error', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', error: 'Only 3 left.' }));
+    it('marks the input invalid while its Field has an error', async () => {
+      await mountVue(() => inField('Quantity', {}, { error: 'Only 3 left.' }));
 
       expect(getInput()).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('raises no development error for a correct field', async () => {
-      await mountVue(() =>
-        h(NumberField, { label: 'Quantity', min: 0, max: 10, unit: 'kg', hint: 'Hint', stepButtons: true }),
-      );
+    it('shows its own message in the Field once the person leaves the field', async () => {
+      await mountVue(() => inField('Quantity', { locale: 'en', min: 1 }));
 
-      expect(getHost()).not.toHaveAttribute('data-artui-error');
+      await userEvent.type(getInput(), '0');
+      await userEvent.tab();
+
+      expect(screen.getByRole('spinbutton')).toHaveAccessibleDescription('Enter 1 or more.');
+    });
+
+    it('raises no development error for a correct field', async () => {
+      await mountVue(() => inField('Quantity', { min: 0, max: 10, unit: 'kg', stepButtons: true }, { hint: 'Hint' }));
+
+      expect(document.querySelectorAll('[data-artui-error]')).toHaveLength(0);
     });
   });
 
   describe('step buttons', () => {
     it('names the increase button after the field', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', stepButtons: true }));
+      await mountVue(() => inField('Quantity', { stepButtons: true }));
 
       expect(screen.getByRole('button', { name: 'Increase Quantity' })).toBeInTheDocument();
     });
 
     it('names the decrease button in the words given', async () => {
-      await mountVue(() => h(NumberField, { label: 'Aantal', stepButtons: { decrease: 'Minder', increase: 'Meer' } }));
+      await mountVue(() => inField('Aantal', { stepButtons: { decrease: 'Minder', increase: 'Meer' } }));
 
       expect(screen.getByRole('button', { name: 'Minder Aantal' })).toBeInTheDocument();
     });
 
-    it('names the buttons after aria-label', async () => {
-      await mountVue(() => h(NumberField, { 'aria-label': 'Weight', stepButtons: true }));
-
-      expect(screen.getByRole('button', { name: 'Increase Weight' })).toBeInTheDocument();
-    });
-
     it('keeps the buttons out of the tab order', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', stepButtons: true }));
+      await mountVue(() => inField('Quantity', { stepButtons: true }));
 
       expect(screen.getByRole('button', { name: 'Increase Quantity' })).toHaveAttribute('tabindex', '-1');
     });
 
     it('renders no buttons without stepButtons', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity' }));
+      await mountVue(() => inField('Quantity'));
 
       expect(screen.queryAllByRole('button')).toEqual([]);
     });
@@ -218,7 +223,7 @@ describe('NumberField (Vue)', () => {
     });
 
     it('leaves an uncontrolled field with its default value', async () => {
-      await mountVue(() => h(NumberField, { label: 'Quantity', defaultValue: 3 }));
+      await mountVue(() => inField('Quantity', { defaultValue: 3 }));
 
       expect(getInput().value).toBe('3');
     });
