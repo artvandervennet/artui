@@ -505,6 +505,7 @@ export function PlaygroundSlider({
       <div className="flex items-center gap-3">
         <input
           type="range"
+          aria-label={label}
           min={min}
           max={max}
           step={step}

@@ -2,6 +2,7 @@ import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import type { ReactNode } from 'react';
 
 import { FrameworkSelect } from '@/components/framework-select';
+import { SidebarSeparator } from '@/components/sidebar-separator';
 import { GITHUB_URL } from '@/lib/site';
 import { source } from '@/lib/source';
 
@@ -9,6 +10,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <DocsLayout
       tree={source.pageTree}
+      sidebar={{ components: { Separator: SidebarSeparator } }}
       // Notebook layout with mode 'top': a bar across the top at every width, so the framework
       // menu in nav.children stays in view even with the sidebar collapsed.
       nav={{
