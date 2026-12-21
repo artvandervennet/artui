@@ -145,6 +145,7 @@ function readHostAttributes(): Record<string, unknown> {
   return {
     class: control?.class,
     open: props.open ? '' : undefined,
+    'data-open': props.open ? '' : undefined,
     'data-value': props.modelValue === undefined ? undefined : JSON.stringify(props.modelValue),
     placeholder: control?.placeholder,
     'show-clear-all': control?.showClearAll === true || control?.showClearAll === '' ? '' : undefined,

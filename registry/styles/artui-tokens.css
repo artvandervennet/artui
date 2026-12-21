@@ -1,13 +1,24 @@
 :root {
   --artui-bg:               hsl(0 0% 100%);
   --artui-fg:               hsl(0 0% 3.9%);
+  /* Secondary text. At least 4.5:1 on --artui-bg, --artui-hover-bg and
+     --artui-surface-2 (4.91:1 on the last), so it is a colour, not an opacity. */
+  --artui-fg-muted:         hsl(0 0% 40%);
+  /* Dividers and the edges of surfaces: no contrast minimum. */
   --artui-border:           hsl(0 0% 87%);
+  /* The edge of a form control, which identifies it: at least 3:1 on
+     --artui-bg, --artui-hover-bg and --artui-surface-2 (WCAG 1.4.11). */
+  --artui-control-border:   hsl(0 0% 52%);
   --artui-hover-bg:         hsl(0 0% 95%);
   --artui-surface-2:        hsl(0 0% 93%);
 
   --artui-accent:           oklch(0.58 0.13 200);
   --artui-accent-fg:        hsl(0 0% 100%);
 
+  /* These three are worked out here, from the --artui-accent of :root. A
+     custom property is resolved where it is declared, so setting
+     --artui-accent lower in the page does not change them: set them again
+     in the same rule. */
   --artui-focus-ring:       2px solid var(--artui-accent);
   --artui-selected-bg:      color-mix(in oklch, var(--artui-accent) 15%, transparent);
   --artui-color-info:       var(--artui-accent);
@@ -31,7 +42,9 @@
 [data-scheme='dark'] {
   --artui-bg:        hsl(0 0% 9%);
   --artui-fg:        hsl(0 0% 98%);
+  --artui-fg-muted:  hsl(0 0% 62%);
   --artui-border:    hsl(0 0% 20%);
+  --artui-control-border: hsl(0 0% 48%);
   --artui-hover-bg:  hsl(0 0% 14%);
   --artui-surface-2: hsl(0 0% 18%);
   --artui-accent:    oklch(0.78 0.12 200);
@@ -42,7 +55,9 @@
   :root:not(.light, [data-scheme='light']) {
     --artui-bg:        hsl(0 0% 9%);
     --artui-fg:        hsl(0 0% 98%);
+    --artui-fg-muted:  hsl(0 0% 62%);
     --artui-border:    hsl(0 0% 20%);
+    --artui-control-border: hsl(0 0% 48%);
     --artui-hover-bg:  hsl(0 0% 14%);
     --artui-surface-2: hsl(0 0% 18%);
     --artui-accent:    oklch(0.78 0.12 200);

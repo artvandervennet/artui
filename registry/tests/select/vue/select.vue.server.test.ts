@@ -86,7 +86,7 @@ describe('Select (Vue) on the server', () => {
 
     expect(html).toBe(
       '<!--[--><label for="v-0-select" class="artui-select-label">Pays</label>' +
-        '<artui-select class="my-control" open data-value="[&quot;be&quot;]" placeholder="Choisir" show-clear-all clear-all-label="Tout effacer" remove-label="Supprimer {label}">' +
+        '<artui-select class="my-control" open data-open data-value="[&quot;be&quot;]" placeholder="Choisir" show-clear-all clear-all-label="Tout effacer" remove-label="Supprimer {label}">' +
         '<select id="v-0-select" multiple name="countries">' +
         '<optgroup label="Benelux"><!--[--><option value="be" selected><!--[-->Belgique<!--]--></option><!--]--></optgroup>' +
         '</select></artui-select><!--]-->',

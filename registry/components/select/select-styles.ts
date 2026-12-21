@@ -4,7 +4,9 @@
  * Page stylesheets don't reach into a shadow root, so these rules can't live
  * in `select.css`. The artui tokens are custom properties and inherit across
  * the boundary, so the same tokens theme both. Consumers restyle the parts
- * with `artui-select::part(control | listbox | option | tag)`.
+ * with `artui-select::part(control | listbox | option | tag | tag-remove |
+ * clear-all | caret | group-label)`; an option also carries the part names
+ * `selected` and `disabled` in those states.
  */
 
 import { VISUALLY_HIDDEN } from '../../lib/visually-hidden';
@@ -39,7 +41,7 @@ button {
   min-width: var(--artui-select-control-min-width);
   padding: var(--artui-select-control-padding);
   background: var(--artui-bg);
-  border: 1px solid var(--artui-border);
+  border: 1px solid var(--artui-control-border);
   border-radius: var(--artui-radius);
   cursor: default;
   position: relative;
@@ -151,11 +153,11 @@ button {
   user-select: none;
   pointer-events: none;
   padding: 0 0.375rem;
-  opacity: 0.6;
+  color: var(--artui-select-caret-color, var(--artui-fg-muted));
 }
 
 .artui-select-placeholder {
-  color: color-mix(in srgb, currentColor 50%, transparent);
+  color: var(--artui-fg-muted);
   user-select: none;
 }
 
@@ -178,7 +180,7 @@ button {
   padding: 0.375rem 0.75rem 0.25rem;
   font-size: 0.75em;
   font-weight: 600;
-  opacity: 0.6;
+  color: var(--artui-fg-muted);
   user-select: none;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -194,8 +196,10 @@ button {
   user-select: none;
   text-align: start;
 
-  &:hover:not([aria-disabled="true"]) {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover:not([aria-disabled="true"]) {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {

@@ -156,7 +156,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "1.4.11",
       description:
-        "The fill and thumb ring use currentColor and switch to system colours in forced-colors mode.",
+        "The rail is --artui-control-border (3.7:1 on the default background); the fill and thumb ring use currentColor. Each has a token, and all switch to system colours in forced-colors mode.",
     },
   ],
   examples: [

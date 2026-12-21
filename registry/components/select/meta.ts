@@ -260,7 +260,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "1.4.11",
       description:
-        "In forced-colors mode the borders and the selected state use system colors.",
+        "The field's edge is --artui-control-border, 3.7:1 on the default background, and the caret follows a token instead of a fixed grey. In forced-colors mode the borders, caret and selected state use system colors.",
     },
   ],
   examples: [

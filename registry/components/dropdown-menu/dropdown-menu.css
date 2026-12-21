@@ -30,9 +30,15 @@
     outline-offset: -2px;
   }
 
-  &:hover:not(:disabled),
   &[aria-expanded='true'] {
     background: var(--artui-hover-bg);
+  }
+
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:disabled {
@@ -78,9 +84,14 @@
   /* An open submenu keeps its trigger highlighted, so users see which menu
      is open after focus moves into it. */
   &:focus,
-  &[aria-expanded='true'],
-  &:hover:not([aria-disabled='true']) {
+  &[aria-expanded='true'] {
     background: var(--artui-hover-bg);
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-disabled='true']) {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {
@@ -99,9 +110,9 @@
 :where(artui-menu [focusgroup~='menu'] > button[commandfor])::after {
   content: '›' / '';
   margin-inline-start: auto;
+  color: var(--artui-fg-muted);
   font-size: 1.1em;
   line-height: 1;
-  opacity: 0.6;
 }
 
 :where(artui-menu [focusgroup~='menu'] > hr) {

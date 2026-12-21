@@ -272,6 +272,7 @@ artui-toaster {
   --artui-select-control-padding: 0 0.625rem;
   --artui-bg: transparent;
   --artui-border: transparent;
+  --artui-control-border: transparent;
   --artui-radius: 0.5rem;
 }
 

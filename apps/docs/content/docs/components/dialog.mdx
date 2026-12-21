@@ -585,6 +585,20 @@ Attributes of `<artui-dialog>` and the parts it looks for in the one `<dialog>` 
 | `close` | The `<dialog>`, after it closes for any reason. Native; does not bubble. | None. `returnValue` names the `<form method="dialog">` button that closed it. |
 | `toggle` | The `<dialog>`, when it opens and when it closes. Native; does not bubble. | None. Read `open` on the `<dialog>`. |
 
+### Styling
+
+The dialog has no shadow root: style `artui-dialog > dialog`, its `::backdrop`, its heading, `[data-artui-description]` and the close button directly.
+
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-dialog-width` | `auto` | Width of the dialog |
+| `--artui-dialog-max-width` | `min(520px, calc(100vw - 32px))` | Maximum width |
+| `--artui-dialog-backdrop-bg` | `rgba(0, 0, 0, 0.3)` | Colour of the backdrop |
+| `--artui-dialog-backdrop-filter` | `blur(4px)` | Filter on the page behind the backdrop |
+| `--artui-dialog-title-font-weight` | `600` | Weight of the title |
+
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted` (the description), `--artui-border`, `--artui-shadow-lg`, `--artui-radius-lg`, `--artui-hover-bg` (the close button, only where the device can hover), `--artui-focus-ring`.
+
 </PageTab>
 <PageTab label="Accessibility">
 

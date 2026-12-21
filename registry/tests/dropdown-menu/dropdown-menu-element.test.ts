@@ -911,6 +911,36 @@ describe('<artui-menu>', () => {
       expect(byId('theme')).toHaveStyle({ top: '96px', left: '174px' });
     });
 
+    it('reads the submenu offset from the menu, so a section of the page can set it', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-sub-offset', '10px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ left: '180px' });
+    });
+
+    it('reads the menu padding from the menu, so a section of the page can set it', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-content-padding', '8px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ top: '92px' });
+    });
+
+    it('takes a submenu offset of zero as zero', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-sub-offset', '0px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ left: '170px' });
+    });
+
     it('flips the submenu to the left when the right side has no room', async () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 300 });
       await mount(MENU, 'artui-menu');

@@ -71,6 +71,7 @@ export class ArtuiSelectElement extends ArtuiElement {
     setAttribute(this.#slot, 'name', isMultiple ? UNUSED_SLOT_NAME : null);
 
     if (!select || !isMultiple) {
+      setAttribute(this, 'data-open', null);
       this.#nameObserver.disconnect();
       this.#view?.hide();
       this.#wasOpen = false;
@@ -85,6 +86,9 @@ export class ArtuiSelectElement extends ArtuiElement {
 
     const view = (this.#view ??= new MultiSelectView(this.#root));
     const isOpen = this.#isOpen();
+    // Unlike `open`, which an owner may set on a single select too, this says
+    // the listbox is on screen: a hook for styling the host around it.
+    setAttribute(this, 'data-open', isOpen);
     view.render({
       select,
       name: getAccessibleName(select, 'label'),

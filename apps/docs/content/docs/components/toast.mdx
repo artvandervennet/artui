@@ -224,7 +224,7 @@ Attributes of `<artui-toaster>`. `ToastProvider` (React) and `Toaster` (Vue) tak
   ]}
 />
 
-Style toasts through the `--artui-*` custom properties; page CSS cannot reach them.
+Style toasts through their parts and the `--artui-*` custom properties: see [Styling](#styling).
 
 ### Toast
 
@@ -256,6 +256,25 @@ Style toasts through the `--artui-*` custom properties; page CSS cannot reach th
     { name: 'done', type: 'Promise<void>', description: 'Resolves when the toast has been removed, for any reason.' },
   ]}
 />
+
+### Styling
+
+The toasts are in the toaster's shadow root and are styled with `artui-toaster::part()`.
+
+| Part | What it is |
+| --- | --- |
+| `toast` | One toast |
+| `icon` | The type icon |
+| `title`, `description` | The title and the optional description |
+| `action`, `close` | The action button and the dismiss button |
+
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-toast-font-size` | unset: `0.8125rem` | Text of a toast |
+| `--artui-toast-description-font-size` | unset: `0.75rem` | The description |
+| `--artui-toast-button-font-size` | unset: `0.75rem` | The action and dismiss buttons |
+
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted` (description and buttons), `--artui-border`, `--artui-hover-bg`, `--artui-shadow`, `--artui-radius`, `--artui-focus-ring`, and `--artui-color-info`, `-success`, `-warning` and `-error` for the edge and icon of each type. The buttons are at least 24px, and 44px on a touch screen.
 
 </PageTab>
 <PageTab label="Accessibility">

@@ -105,7 +105,7 @@
   padding: var(--artui-share-field-padding);
   background: var(--artui-bg);
   color: var(--artui-fg);
-  border: 1px solid var(--artui-border);
+  border: 1px solid var(--artui-control-border);
   border-radius: var(--artui-radius);
   font: inherit;
   text-overflow: ellipsis;

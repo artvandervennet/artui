@@ -1,5 +1,8 @@
 /* Development-only misuse overlay. An element that fails its own
-   accessibility check gets `data-artui-error` and is covered in red. */
+   accessibility check gets `data-artui-error` and is covered in red. The red
+   is fixed, not --artui-color-error: a theme must not be able to recolour or
+   hide the warning. It reads on light and dark pages, and forced colours
+   leave it alone. */
 [data-artui-error] {
   position: relative;
   display: inline-block;
@@ -13,11 +16,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--artui-color-error, oklch(0.55 0.18 25));
+  background: oklch(0.55 0.2 27);
   pointer-events: none;
+  forced-color-adjust: none;
 }
 
 /* A modal child sits in the top layer, above the host's overlay. */
 [data-artui-error] > :modal {
-  outline: 4px solid var(--artui-color-error, oklch(0.55 0.18 25));
+  outline: 4px solid oklch(0.55 0.2 27);
 }

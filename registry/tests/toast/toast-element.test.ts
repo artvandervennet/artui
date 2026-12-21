@@ -208,6 +208,56 @@ describe('<artui-toaster>', () => {
     });
   });
 
+  describe('styling hooks', () => {
+    it('exposes the toast as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(getToast()).toHaveAttribute('part', 'toast');
+    });
+
+    it('exposes the icon as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(getToast()?.querySelector('.artui-toast__icon')).toHaveAttribute('part', 'icon');
+    });
+
+    it('exposes the title as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(getToast()?.querySelector('.artui-toast__title')).toHaveAttribute('part', 'title');
+    });
+
+    it('exposes the description as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Upload failed.', { description: 'Check your connection.' });
+
+      expect(getToast()?.querySelector('.artui-toast__description')).toHaveAttribute('part', 'description');
+    });
+
+    it('exposes the action button as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Item deleted.', { action: { label: 'Undo', onAction: () => {} } });
+
+      expect(getButton(getToast(), 'action')).toHaveAttribute('part', 'action');
+    });
+
+    it('exposes the dismiss button as a part', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(getButton(getToast(), 'close')).toHaveAttribute('part', 'close');
+    });
+  });
+
   describe('announcing', () => {
     // Some screen readers miss a message in a live region that was added in
     // the same task: they hear a region only once a frame has drawn it.

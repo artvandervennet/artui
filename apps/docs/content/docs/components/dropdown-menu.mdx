@@ -561,6 +561,20 @@ Do not write `role="menu"` or `role="menuitem"`: they stop focusgroup from infer
 | `click` | each item `<button>` | Native; run the item's action here. |
 | `toggle` | each menu popover | Native, does not bubble; `newState` is `"open"` or `"closed"`. |
 
+### Styling
+
+The menu has no shadow root: style `artui-menu > button[commandfor]`, `artui-menu [popover]` and the `button` and `hr` children of its `[focusgroup~='menu']` `<div>`. Its rules are wrapped in `:where()`, so they have no specificity: any selector of yours wins, unlike the other components. See [Override component styles](/docs/how-to/override-styles#dropdown-menu-specificity).
+
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-dropdown-item-padding` | `8px 12px` | Padding of each item |
+| `--artui-dropdown-content-padding` | `4px` | Padding of a menu |
+| `--artui-dropdown-sub-offset` | `4px` | Gap between a menu and its submenu |
+
+The element reads `--artui-dropdown-content-padding` and `--artui-dropdown-sub-offset` on the menu itself to place a submenu, so they can be set on any ancestor, in any length unit (`0.5rem`, `1em`, `0`).
+
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted` (the submenu arrow), `--artui-border` (trigger, menu edge and separators), `--artui-hover-bg`, `--artui-shadow`, `--artui-radius-lg`, `--artui-radius-sm`, `--artui-focus-ring`, `--artui-disabled-opacity`.
+
 </PageTab>
 <PageTab label="Accessibility">
 

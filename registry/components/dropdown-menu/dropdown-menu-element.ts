@@ -469,8 +469,8 @@ function placeMenu(menu: HTMLElement, trigger: HTMLElement, isRoot: boolean): vo
 
   // The gap keeps the two menus' borders apart; pulling up by the padding
   // lines the first item up with the trigger's row.
-  const offset = readPixelToken('--artui-dropdown-sub-offset');
-  const padding = readPixelToken('--artui-dropdown-content-padding');
+  const offset = readLengthToken(menu, '--artui-dropdown-sub-offset');
+  const padding = readLengthToken(menu, '--artui-dropdown-content-padding');
   const right = rect.left + rect.width + offset;
   const shouldFlip = window.innerWidth - right < MIN_MENU_WIDTH;
   const left = shouldFlip ? Math.max(EDGE_MARGIN, rect.left - offset - MIN_MENU_WIDTH) : right;
@@ -509,9 +509,18 @@ function placeRootMenu(menu: HTMLElement, trigger: DOMRect): void {
 }
 
 // Read from the CSS tokens so a theme can change the offsets without script.
-function readPixelToken(name: string): number {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name);
-  return Number.parseFloat(value) || DEFAULT_OFFSET;
+// They are read on the menu, so a section of the page can set its own. Any
+// length works: the browser resolves the token to pixels through
+// scroll-margin, which moves nothing on a menu that is never scrolled to.
+function readLengthToken(menu: HTMLElement, name: string): number {
+  const { scrollMarginInlineStart } = menu.style;
+  menu.style.scrollMarginInlineStart = `var(${name}, ${DEFAULT_OFFSET}px)`;
+  const resolved = Number.parseFloat(getComputedStyle(menu).scrollMarginInlineStart);
+  menu.style.scrollMarginInlineStart = scrollMarginInlineStart;
+  if (!Number.isNaN(resolved)) return resolved;
+  // Where nothing is laid out (jsdom), only a pixel value can be read.
+  const value = Number.parseFloat(getComputedStyle(menu).getPropertyValue(name));
+  return Number.isNaN(value) ? DEFAULT_OFFSET : value;
 }
 
 function getMisuse(host: HTMLElement): Problem | null {

@@ -132,6 +132,9 @@ function MultiRoot({
       ref: hostRef,
       className: control?.className,
       open: open ? '' : undefined,
+      // The element writes data-open itself; rendering it too keeps the
+      // server HTML equal to the upgraded element, so hydration matches.
+      'data-open': open ? '' : undefined,
       'data-value': value === undefined ? undefined : JSON.stringify(value),
       placeholder: control?.placeholder,
       'show-clear-all': control?.showClearAll ? '' : undefined,

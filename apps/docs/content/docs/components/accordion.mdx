@@ -717,6 +717,19 @@ Vue: kebab-case props, `v-model` for `value`, slots for `children`, `class` for 
 
 <RegistryPropsTable component="Accordion" sub="Panel" />
 
+### Styling
+
+The accordion has no shadow root: style its markup directly (`artui-accordion`, the headings `> h3`, the triggers `> h3 > button`, the chevron `button::before`, the panels `> h3 + div`). [Override component styles](/docs/how-to/override-styles) explains the selectors.
+
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-accordion-trigger-padding` | `12px 16px` | Padding of each trigger |
+| `--artui-accordion-panel-padding` | `12px 16px 16px` | Padding of an open panel |
+| `--artui-accordion-chevron-size` | `1em` | Width and height of the chevron |
+| `--artui-accordion-font-weight` | `600` | Weight of the item headings |
+
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-border` (outline and dividers), `--artui-hover-bg`, `--artui-focus-ring`, `--artui-radius`, `--artui-disabled-opacity`. The hover colour only applies where the device can hover.
+
 </PageTab>
 <PageTab label="Accessibility">
 

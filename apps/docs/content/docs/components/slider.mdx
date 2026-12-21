@@ -493,6 +493,32 @@ In Vue, a `value` attribute is a type error; bind with `v-model`.
 
 </Only>
 
+### Styling
+
+The inputs are page markup: style `artui-slider > input[type="range"]` and its thumb pseudo-elements. The rail, the fill and the labels are in a shadow root and are styled with `::part()`.
+
+| Part | What it is |
+| --- | --- |
+| `track` | The box that holds the rail, the fill and the inputs |
+| `rail`, `fill` | The whole range, and the chosen stretch of it |
+| `min-label`, `max-label` | The bounds (`show-values`) |
+| `value` | Each value label above a thumb, also `value-start` or `value-end` |
+
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-slider-track-size` | `6px` | Thickness of the rail |
+| `--artui-slider-thumb-size` | `20px` | Size of the visible thumb |
+| `--artui-slider-thumb-hit-size` | `44px` | Size of the thumb's touch target |
+| `--artui-slider-length` | `200px` | Length of a horizontal slider |
+| `--artui-slider-vertical-length` | `200px` | Length of a vertical slider |
+| `--artui-slider-rail-color` | unset: `--artui-control-border` | Colour of the rail |
+| `--artui-slider-fill-color` | unset: `currentColor` | Colour of the fill |
+| `--artui-slider-thumb-ring-color` | unset: `currentColor` | Colour of the ring around a thumb |
+| `--artui-slider-thumb-ring-width` | `2px` | Width of that ring |
+| `--artui-slider-value-color` | unset: `currentColor` | Colour of the value labels |
+
+Shared tokens: `--artui-control-border`, `--artui-fg-muted` (the bounds), `--artui-accent` (the value labels), `--artui-bg` (the thumb), `--artui-focus-ring`, `--artui-disabled-opacity`. In forced-colours mode the slider uses system colours, whatever the tokens say.
+
 </PageTab>
 <PageTab label="Accessibility">
 

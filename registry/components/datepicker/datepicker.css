@@ -2,11 +2,25 @@
    and styled directly. The trigger and the calendar dialog live in the
    element's shadow root and are styled through ::part(). */
 
-artui-datepicker {
+/* On :root, like every other component's tokens, so a section of the page
+   can set them. --artui-dp-hover-bg is unset on purpose: unset, the hover
+   tint is the text colour at 6% (buttons) and 8% (days). */
+:root {
   --artui-dp-cell-size: 44px;
+  --artui-dp-padding: 12px;
   --artui-dp-transition-duration: 150ms;
   --artui-dp-transition-easing: ease-out;
   --artui-dp-today-shadow: inset 0 0 0 2px currentColor;
+  --artui-dp-heading-font-weight: 600;
+  --artui-dp-weekday-font-weight: 600;
+}
+
+artui-datepicker {
+  /* How far the calendar keeps from the edges of the viewport, and the
+     space between two days. Internal: the day size is worked out from them. */
+  --_artui-dp-edge: 8px;
+  --_artui-dp-spacing: 2px;
+  --_artui-dp-padding: var(--artui-dp-padding);
 
   position: relative;
   display: inline-grid;
@@ -29,7 +43,7 @@ artui-datepicker {
     padding-inline: 12px;
     background: transparent;
     color: inherit;
-    border: 1px solid var(--artui-border);
+    border: 1px solid var(--artui-control-border);
     border-radius: var(--artui-radius-sm);
     font: inherit;
     accent-color: var(--artui-accent);
@@ -80,9 +94,16 @@ artui-datepicker {
     opacity: var(--artui-disabled-opacity);
   }
 
+  /* Under position-area the containing block is the strip beside the
+     trigger, and both fit-content and the browser's max-width for a modal
+     dialog shrink the calendar to it. As wide as its days, capped by the
+     viewport instead, a calendar that has no room there overflows the strip,
+     and the browser tries the next position instead of squeezing the days. */
   &::part(dialog) {
-    inline-size: fit-content;
-    padding: 12px;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 2 * var(--_artui-dp-edge));
+    max-block-size: calc(100dvh - 2 * var(--_artui-dp-edge));
+    padding: var(--_artui-dp-padding);
     background: var(--artui-bg);
     color: var(--artui-fg);
     border: 1px solid var(--artui-border);
@@ -123,8 +144,11 @@ artui-datepicker {
     font: inherit;
   }
 
-  &::part(nav-button):hover {
-    background: color-mix(in srgb, currentColor 6%, transparent);
+  @media (hover: hover) {
+    &::part(nav-button):hover,
+    &::part(close-button):hover {
+      background: var(--artui-dp-hover-bg, color-mix(in srgb, currentColor 6%, transparent));
+    }
   }
 
   &::part(nav-button):focus-visible,
@@ -138,12 +162,12 @@ artui-datepicker {
     margin: 0;
     text-align: center;
     font-size: 1em;
-    font-weight: 600;
+    font-weight: var(--artui-dp-heading-font-weight);
   }
 
   &::part(grid) {
     border-collapse: separate;
-    border-spacing: 2px;
+    border-spacing: var(--_artui-dp-spacing);
   }
 
   &::part(weekday) {
@@ -151,9 +175,9 @@ artui-datepicker {
     padding-block: 4px;
     padding-inline: 0;
     text-align: center;
+    color: var(--artui-fg-muted);
     font-size: 0.75em;
-    font-weight: 600;
-    opacity: 0.6;
+    font-weight: var(--artui-dp-weekday-font-weight);
   }
 
   &::part(visually-hidden) {
@@ -168,10 +192,17 @@ artui-datepicker {
     border: 0;
   }
 
-  /* The gridcell is the focusable day itself. */
+  /* The gridcell is the focusable day itself. Seven days and their spacing
+     never get wider than the viewport allows, less the calendar's padding
+     and 1px borders. */
   &::part(day) {
-    inline-size: var(--artui-dp-cell-size);
-    block-size: var(--artui-dp-cell-size);
+    --_artui-dp-day: min(
+      var(--artui-dp-cell-size),
+      (100vw - 2 * var(--_artui-dp-edge) - 2 * var(--_artui-dp-padding) - 2px - 8 * var(--_artui-dp-spacing)) / 7
+    );
+
+    inline-size: var(--_artui-dp-day);
+    block-size: var(--_artui-dp-day);
     padding: 0;
     text-align: center;
     vertical-align: middle;
@@ -181,12 +212,20 @@ artui-datepicker {
     transition: background var(--artui-dp-transition-duration) var(--artui-dp-transition-easing);
   }
 
-  &::part(day):hover {
-    background: color-mix(in srgb, currentColor 8%, transparent);
+  @media (hover: hover) {
+    &::part(day):hover {
+      background: var(--artui-dp-hover-bg, color-mix(in srgb, currentColor 8%, transparent));
+    }
   }
 
   &::part(today) {
     box-shadow: var(--artui-dp-today-shadow);
+  }
+
+  /* Before selected, so a selected day of the month before or after keeps
+     the text colour that reads on the accent. */
+  &::part(outside) {
+    color: var(--artui-fg-muted);
   }
 
   /* Listed with :hover so hovering keeps the state's colours. */
@@ -194,10 +233,6 @@ artui-datepicker {
   &::part(selected):hover {
     background: var(--artui-accent);
     color: var(--artui-accent-fg);
-  }
-
-  &::part(outside) {
-    opacity: 0.35;
   }
 
   &::part(disabled),
@@ -253,7 +288,37 @@ artui-datepicker:defined > input[type="date"] {
     margin: 0;
     margin-block-start: 4px;
     position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    /* Where it fits on neither side of the trigger, as on a phone, it is
+       centred in the whole width below or above the field. */
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --artui-dp-below,
+      --artui-dp-above;
+  }
+}
+
+@position-try --artui-dp-below {
+  position-area: block-end span-all;
+  justify-self: center;
+  margin: 4px var(--_artui-dp-edge) 0;
+}
+
+@position-try --artui-dp-above {
+  position-area: block-start span-all;
+  justify-self: center;
+  margin: 0 var(--_artui-dp-edge) 4px;
+}
+
+/* On a narrow touch screen, seven 44px days only fit with less padding,
+   no space between the days and the calendar up to the edges: 320px is
+   7 * 44px + 2 * 4px padding + 2px border + 2 * 1px. */
+@media (pointer: coarse) and (width < 366px) {
+  artui-datepicker {
+    --_artui-dp-edge: 1px;
+    --_artui-dp-spacing: 0px;
+    --_artui-dp-padding: min(var(--artui-dp-padding), 4px);
   }
 }
 
