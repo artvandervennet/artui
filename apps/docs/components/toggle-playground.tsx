@@ -34,6 +34,21 @@ function HeartIcon() {
   );
 }
 
+function HeartSolidIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    >
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </svg>
+  );
+}
+
 export function TogglePlayground() {
   const [label, setLabel] = useState('Like');
   const [isIconOnly, setIsIconOnly] = useState(false);
@@ -46,7 +61,7 @@ export function TogglePlayground() {
   const code: PlaygroundCode = {
     html: markup,
     react: getLayerCode(settings, false),
-    vue: getVueCode(getLayerCode(settings, true)),
+    vue: getVueCode(settings, getLayerCode(settings, true)),
     svelte: markup,
     angular: getAngularCode(markup),
   };
@@ -69,6 +84,7 @@ export function TogglePlayground() {
         <Toggle
           {...(nameProps as { children: string })}
           icon={<HeartIcon />}
+          pressedIcon={<HeartSolidIcon />}
           pressed={isPressed}
           onPressedChange={setIsPressed}
           count={hasCount ? 12 + (isPressed ? 1 : 0) : undefined}
@@ -116,7 +132,13 @@ function getLayerCode(settings: Settings, isVue: boolean): string {
   if (settings.isIconOnly) lines.push(`  aria-label="${settings.label}"`);
   else if (isVue) lines.push(`  label="${settings.label}"`);
   if (isVue) lines.push('  v-model:pressed="liked"');
-  else lines.push('  icon={<HeartIcon />}', '  pressed={liked}', '  onPressedChange={setLiked}');
+  else
+    lines.push(
+      '  icon={<HeartIcon />}',
+      '  pressedIcon={<HeartSolidIcon />}',
+      '  pressed={liked}',
+      '  onPressedChange={setLiked}',
+    );
   if (settings.hasCount)
     lines.push(
       isVue ? '  :count="likes"' : '  count={likes}',
@@ -124,7 +146,12 @@ function getLayerCode(settings: Settings, isVue: boolean): string {
     );
   if (settings.isPending) lines.push(isVue ? '  :pending="saving"' : '  pending={saving}');
   if (isVue) {
-    lines.push('>', '  <template #icon><HeartIcon /></template>', '</Toggle>');
+    lines.push(
+      '>',
+      '  <template #icon><HeartIcon /></template>',
+      '  <template #pressed-icon><HeartSolidIcon /></template>',
+      '</Toggle>',
+    );
     return lines.join('\n');
   }
   if (settings.isIconOnly) {
@@ -138,10 +165,16 @@ function getLayerCode(settings: Settings, isVue: boolean): string {
 /** The element markup, the same in plain HTML and in Svelte and Angular templates. */
 function getMarkup(settings: Settings): string {
   const host = settings.isPending ? '<artui-toggle pending>' : '<artui-toggle>';
-  const button = settings.isIconOnly
-    ? `  <button type="button" aria-label="${settings.label}"><svg aria-hidden="true">…</svg></button>`
-    : `  <button type="button"><svg aria-hidden="true">…</svg> ${settings.label}</button>`;
-  const lines = [host, button];
+  const lines = [
+    host,
+    settings.isIconOnly
+      ? `  <button type="button" aria-label="${settings.label}">`
+      : '  <button type="button">',
+    '    <span data-artui-icon="unpressed"><svg aria-hidden="true">…</svg></span>',
+    '    <span data-artui-icon="pressed"><svg aria-hidden="true">…</svg></span>',
+  ];
+  if (!settings.isIconOnly) lines.push(`    ${settings.label}`);
+  lines.push('  </button>');
   if (settings.hasCount) {
     lines.push(
       '  <span data-artui-count>12 <span class="artui-toggle-count-label">likes</span></span>',
@@ -151,7 +184,7 @@ function getMarkup(settings: Settings): string {
   return lines.join('\n');
 }
 
-function getVueCode(template: string): string {
+function getVueCode(settings: Settings, template: string): string {
   return [
     '<script setup lang="ts">',
     "import { ref } from 'vue';",
@@ -159,6 +192,8 @@ function getVueCode(template: string): string {
     "import Toggle from '@/components/ui/vue/toggle.vue';",
     '',
     'const liked = ref(false);',
+    ...(settings.hasCount ? ['const likes = ref(12);'] : []),
+    ...(settings.isPending ? ['const saving = ref(false);'] : []),
     '</script>',
     '',
     '<template>',

@@ -6,7 +6,8 @@
    can set them. --artui-dp-hover-bg is unset on purpose: unset, the hover
    tint is the text colour at 6% (buttons) and 8% (days). */
 :root {
-  --artui-dp-cell-size: 44px;
+  /* Grows with the text, so the weekday names keep apart at 200% text. */
+  --artui-dp-cell-size: max(44px, 3em);
   --artui-dp-padding: 12px;
   --artui-dp-transition-duration: 150ms;
   --artui-dp-transition-easing: ease-out;
@@ -31,18 +32,21 @@ artui-datepicker {
 
   & > label {
     grid-area: label;
+    justify-self: start;
     margin-block-end: 4px;
-    font-size: 0.875em;
     font-weight: 500;
   }
 
   & > input[type="date"] {
     grid-area: field;
+    box-sizing: border-box;
     min-inline-size: 0;
+    /* As tall as the trigger, so nothing moves when the element runs. */
+    min-block-size: 44px;
     padding-block: 8px;
     padding-inline: 12px;
-    background: transparent;
-    color: inherit;
+    background: var(--artui-bg);
+    color: var(--artui-fg);
     border: 1px solid var(--artui-control-border);
     border-radius: var(--artui-radius-sm);
     font: inherit;
@@ -53,8 +57,20 @@ artui-datepicker {
       outline-offset: 2px;
     }
 
+    /* Twice as thick as well as red: not colour alone. */
     &[aria-invalid="true"] {
       border-color: var(--artui-color-error);
+      box-shadow: inset 0 0 0 1px var(--artui-color-error);
+    }
+
+    /* Filled, so a value that can't be changed doesn't look like one that can. */
+    &[readonly] {
+      background: var(--artui-surface-2);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: var(--artui-disabled-opacity);
     }
   }
 
@@ -64,7 +80,7 @@ artui-datepicker {
     margin-block: 4px 0;
     margin-inline: 0;
     color: var(--artui-color-error);
-    font-size: 0.8em;
+    font-size: 0.875em;
   }
 
   &::part(trigger) {
@@ -77,16 +93,27 @@ artui-datepicker {
     justify-content: center;
     background: transparent;
     color: inherit;
-    border: none;
+    /* The trigger covers the end of the input; a clear border keeps the
+       hover tint inside the input's edge. */
+    border: 1px solid transparent;
+    background-clip: padding-box;
     border-start-end-radius: var(--artui-radius-sm);
     border-end-end-radius: var(--artui-radius-sm);
     cursor: pointer;
     font-size: 1.1em;
   }
 
+  @media (hover: hover) {
+    /* Opaque: in Firefox the trigger hides the browser's own picker button. */
+    &::part(trigger):hover:not(:disabled) {
+      background-color: var(--artui-dp-hover-bg, color-mix(in srgb, currentColor 6%, var(--artui-bg)));
+    }
+  }
+
+  /* Inside the button, which sits over the end of the input. */
   &::part(trigger):focus-visible {
     outline: var(--artui-focus-ring);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   &::part(trigger):disabled {
@@ -107,7 +134,7 @@ artui-datepicker {
     background: var(--artui-bg);
     color: var(--artui-fg);
     border: 1px solid var(--artui-border);
-    border-radius: var(--artui-radius);
+    border-radius: var(--artui-radius-lg);
     box-shadow: var(--artui-shadow);
     /* Scrolling inside the calendar must not scroll the page behind it. */
     overscroll-behavior: contain;
@@ -235,11 +262,14 @@ artui-datepicker {
     color: var(--artui-accent-fg);
   }
 
+  /* Struck through as well as faded, so an unavailable day is not told apart
+     from a day of the next month by its shade alone. */
   &::part(disabled),
   &::part(disabled):hover {
     cursor: not-allowed;
     background: transparent;
     opacity: var(--artui-disabled-opacity);
+    text-decoration: line-through;
   }
 
   /* :focus as well as :focus-visible: arrow keys move focus with .focus(),
@@ -250,6 +280,12 @@ artui-datepicker {
     outline: var(--artui-focus-ring);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--artui-bg);
+  }
+
+  /* Today keeps its ring while it has focus. */
+  &::part(today):focus,
+  &::part(today):focus-visible {
+    box-shadow: var(--artui-dp-today-shadow), 0 0 0 2px var(--artui-bg);
   }
 }
 
@@ -277,6 +313,7 @@ artui-datepicker:defined > input[type="date"] {
     inline-size: 42px;
     min-block-size: 42px;
     background: var(--artui-bg);
+    border-width: 0;
   }
 }
 
@@ -325,5 +362,44 @@ artui-datepicker:defined > input[type="date"] {
 @media (prefers-reduced-motion: reduce) {
   artui-datepicker::part(day) {
     transition: none;
+  }
+}
+
+/* Forced colours drop backgrounds and shadows: selected and today would
+   look like any other day. */
+@media (forced-colors: active) {
+  artui-datepicker::part(selected),
+  artui-datepicker::part(today) {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  artui-datepicker::part(selected),
+  artui-datepicker::part(selected):hover {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  artui-datepicker::part(today) {
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+
+  artui-datepicker::part(selected today) {
+    box-shadow: inset 0 0 0 2px HighlightText;
+  }
+
+  artui-datepicker::part(day):focus,
+  artui-datepicker::part(day):focus-visible {
+    outline-color: Highlight;
+  }
+
+  artui-datepicker::part(today):focus,
+  artui-datepicker::part(today):focus-visible {
+    box-shadow: inset 0 0 0 2px CanvasText, 0 0 0 2px Canvas;
+  }
+
+  artui-datepicker > input[type="date"][aria-invalid="true"] {
+    border-width: 2px;
   }
 }

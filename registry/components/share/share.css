@@ -44,8 +44,10 @@
   cursor: pointer;
 }
 
-:where(artui-share) :where(button):hover {
-  background: var(--artui-hover-bg);
+@media (hover: hover) {
+  :where(artui-share) :where(button):hover {
+    background: var(--artui-hover-bg);
+  }
 }
 
 :where(artui-share) :where(button):focus-visible {

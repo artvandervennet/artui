@@ -107,8 +107,8 @@ function getMarkup(settings: Settings): string {
       ? '<artui-password>'
       : `<artui-password toggle-label="${settings.toggleLabel}">`;
   return [
-    `<label for="password">${settings.label}</label>`,
     host,
+    `  <label for="password">${settings.label}</label>`,
     `  <input id="password" name="password" type="password" autocomplete="${settings.autocomplete}"${settings.disabled ? ' disabled' : ''}>`,
     '</artui-password>',
   ].join('\n');

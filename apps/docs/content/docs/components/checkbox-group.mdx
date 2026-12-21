@@ -566,9 +566,10 @@ Everything is light DOM, and every rule is wrapped in `:where()`, so any class w
 | `[data-artui-select-all]` | The select-all option; its checkbox matches `:indeterminate` while mixed. |
 | `artui-checkbox-group[data-invalid]` | While an error shows; the boxes then have `aria-invalid="true"`. |
 | `artui-checkbox-group[variant="cards"]` | Cards: `:has(:checked)`, `:has(:focus-visible)`. |
-| `--artui-checkbox-group-gap`, `--artui-checkbox-group-option-gap` | Space between options, and between a box and its title. |
+| `--artui-checkbox-group-gap`, `--artui-checkbox-group-option-gap`, `--artui-checkbox-group-inline-gap` | Space between options, between a box and its title, and between options side by side (not cards). |
 | `--artui-checkbox-group-target-size`, `--artui-checkbox-group-box-size` | Smallest option height (default `44px`) and box size. |
-| `--artui-checkbox-group-hint-size`, `--artui-checkbox-group-description-size`, `--artui-checkbox-group-error-color` | Text. |
+| `--artui-checkbox-group-hint-size`, `--artui-checkbox-group-hint-color`, `--artui-checkbox-group-description-size`, `--artui-checkbox-group-error-color` | Text. The hint colour falls back to `--artui-fg-muted`. |
+| `--artui-checkbox-group-error-label` | What a screen reader says for the "!" mark before an error, as a CSS string. Default `"Error:"`. |
 | `--artui-checkbox-group-card-*` | Card `padding`, `border`, `radius`, `bg`, `hover-bg`, `checked-border`, `checked-bg`. |
 
 </PageTab>

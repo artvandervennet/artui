@@ -1,5 +1,10 @@
 :root {
   --artui-scheme-gap: 0.5em;
+  /* Between the choices: wider than the gap between a radio and its own
+     label, so each radio reads as part of the label after it. */
+  --artui-scheme-choice-gap: 1.25em;
+  /* The same size as a radio-group radio. */
+  --artui-scheme-radio-size: 1.15em;
   --artui-scheme-padding-inline: 0.75em;
   --artui-scheme-indicator-size: 1em;
   --artui-scheme-target-size: 44px;
@@ -46,8 +51,10 @@ artui-scheme > button {
   cursor: pointer;
   touch-action: manipulation;
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {
@@ -79,7 +86,7 @@ artui-scheme[data-scheme='dark'] .artui-scheme-indicator {
 artui-scheme > fieldset {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--artui-scheme-gap);
+  gap: 0 var(--artui-scheme-choice-gap);
   margin: 0;
   padding: 0 var(--artui-scheme-padding-inline);
   border: 1px solid var(--artui-border);
@@ -88,17 +95,20 @@ artui-scheme > fieldset {
 
 artui-scheme > fieldset > legend {
   padding-inline: 0.25em;
+  font-weight: 500;
 }
 
 artui-scheme > fieldset label {
   display: inline-flex;
   align-items: center;
-  gap: 0.375em;
+  gap: var(--artui-scheme-gap);
   min-block-size: var(--artui-scheme-target-size);
   cursor: pointer;
 }
 
 artui-scheme > fieldset input[type='radio'] {
+  inline-size: var(--artui-scheme-radio-size);
+  block-size: var(--artui-scheme-radio-size);
   accent-color: var(--artui-accent);
   margin: 0;
 

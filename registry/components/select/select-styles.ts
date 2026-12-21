@@ -41,8 +41,9 @@ button {
   min-width: var(--artui-select-control-min-width);
   padding: var(--artui-select-control-padding);
   background: var(--artui-bg);
+  color: var(--artui-fg);
   border: 1px solid var(--artui-control-border);
-  border-radius: var(--artui-radius);
+  border-radius: var(--artui-radius-sm);
   cursor: default;
   position: relative;
 
@@ -64,6 +65,9 @@ button {
 .artui-select-field {
   flex: 1 1 auto;
   min-width: 0;
+  /* A line high even when it holds only tags, so the field is as tall as a
+     single select's and doesn't change height when the first tag comes. */
+  min-height: 1lh;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -82,6 +86,7 @@ button {
 .artui-select-tag {
   display: inline-flex;
   align-items: center;
+  gap: 2px;
   background: var(--artui-surface-2);
   border-radius: var(--artui-radius-sm);
   padding: var(--artui-select-tag-padding);
@@ -102,6 +107,9 @@ button {
   margin: 0;
   background: transparent;
   border: none;
+  /* 24px square at least: the target size of WCAG 2.5.8. */
+  min-inline-size: 24px;
+  min-block-size: 24px;
   cursor: pointer;
   line-height: 1;
   border-radius: var(--artui-radius-sm);
@@ -119,6 +127,11 @@ button {
 
 .artui-select-tag-remove {
   padding: 0 0.375rem;
+
+  /* Inside the tag, so the ring stays off the tag's text. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .artui-select-clear-all {
@@ -130,6 +143,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   background: transparent;
   border: none;
   padding: 0;
@@ -166,7 +181,7 @@ button {
   margin: 0;
   background: var(--artui-bg);
   border: 1px solid var(--artui-border);
-  border-radius: var(--artui-radius);
+  border-radius: var(--artui-radius-lg);
   box-shadow: var(--artui-shadow);
   padding: var(--artui-select-content-padding);
   max-height: var(--artui-select-content-max-height);
@@ -178,12 +193,10 @@ button {
 
 .artui-select-group-label {
   padding: 0.375rem 0.75rem 0.25rem;
-  font-size: 0.75em;
+  font-size: 0.875em;
   font-weight: 600;
   color: var(--artui-fg-muted);
   user-select: none;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .artui-select-option {
@@ -282,9 +295,16 @@ button {
     background: Canvas;
   }
 
+  /* Without forced-color-adjust the text gets a Canvas backplate, and
+     HighlightText on it disappears. */
   .artui-select-option--selected {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+  }
+
+  .artui-select-option--selected:focus-visible {
+    outline-color: HighlightText;
   }
 
   .artui-select-tag {

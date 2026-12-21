@@ -48,15 +48,25 @@ artui-popover[placement='end'] { --artui-popover-placement: inline-end span-bloc
 @supports (position-area: block-end) {
   :where(artui-popover:defined > [popover]) {
     inset: auto;
-    /* Only on the axis that faces the trigger, so the aligned edges line up. */
+    /* Toward the trigger, and on the side the panel spans to, where it meets
+       the viewport edge on a narrow screen. Never on the edge it lines up
+       with the trigger's. A flip swaps the margins with the sides. */
     margin-block: var(--artui-popover-offset);
-    margin-inline: 0;
+    margin-inline: 0 var(--artui-popover-offset);
     position-area: var(--artui-popover-placement);
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 
+  :where(artui-popover:defined:is([placement='bottom-end'], [placement='top-end']) > [popover]) {
+    margin-inline: var(--artui-popover-offset) 0;
+  }
+
+  :where(artui-popover:defined:is([placement='bottom'], [placement='top']) > [popover]) {
+    margin-inline: var(--artui-popover-offset);
+  }
+
   :where(artui-popover:defined:is([placement='start'], [placement='end']) > [popover]) {
-    margin-block: 0;
+    margin-block: 0 var(--artui-popover-offset);
     margin-inline: var(--artui-popover-offset);
   }
 }
@@ -82,7 +92,9 @@ artui-popover[placement='end'] { --artui-popover-placement: inline-end span-bloc
   grid-column: 2;
   inline-size: 44px;
   block-size: 44px;
-  margin-block-start: -8px;
+  /* The target stays 44px, but only 24px of it takes room, as in the dialog:
+     the first row is as tall as a line of text, not as the button. */
+  margin-block: -10px;
   margin-inline-end: -8px;
   padding: 0;
   display: flex;
@@ -96,8 +108,10 @@ artui-popover[placement='end'] { --artui-popover-placement: inline-end span-bloc
   border-radius: var(--artui-radius-sm);
   cursor: pointer;
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {

@@ -142,6 +142,9 @@ export class ArtuiNavElement extends ArtuiElement {
     this.addEventListener('command', (event) => this.#handleCommand(event as CommandEvent), { capture: true, signal });
     this.addEventListener('click', (event) => this.#handleClick(event), { signal });
     this.addEventListener('focusout', (event) => this.#handleFocusOut(event), { signal });
+    // The browser leaves a control that is partly in view where it is, so one
+    // at the clipped end of a row too long for the bar would take focus unseen.
+    this.addEventListener('focusin', (event) => this.#handleFocusIn(event), { signal });
     // On the document: Safari gives a clicked button no focus, so Escape can
     // arrive at the body while the menu is open.
     document.addEventListener('keydown', (event) => this.#handleKeyDown(event), { signal });
@@ -153,6 +156,10 @@ export class ArtuiNavElement extends ArtuiElement {
     for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
       document.addEventListener(type, () => this.#noteReaderInput(), { capture: true, passive: true, signal });
     }
+  }
+
+  #handleFocusIn(event: FocusEvent): void {
+    if (event.target instanceof HTMLElement && !this.#isFolded) revealInList(event.target);
   }
 
   #setOpen(shouldOpen: boolean): void {
@@ -468,11 +475,11 @@ function getSections(links: HTMLAnchorElement[]): Element[] {
 
 // Scrolls only the list, never the page: scrollIntoView would pull a nav
 // that is not sticky back into view on every new section.
-function revealInList(link: HTMLAnchorElement): void {
-  const list = findHorizontalScroller(link);
+function revealInList(item: HTMLElement): void {
+  const list = findHorizontalScroller(item);
   if (!list) return;
   const box = list.getBoundingClientRect();
-  const spot = link.getBoundingClientRect();
+  const spot = item.getBoundingClientRect();
   if (spot.left >= box.left && spot.right <= box.right) return;
   const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   list.scrollBy({
@@ -481,8 +488,8 @@ function revealInList(link: HTMLAnchorElement): void {
   });
 }
 
-function findHorizontalScroller(link: HTMLAnchorElement): HTMLElement | null {
-  for (let element = link.parentElement; element; element = element.parentElement) {
+function findHorizontalScroller(item: HTMLElement): HTMLElement | null {
+  for (let element = item.parentElement; element; element = element.parentElement) {
     if (element.scrollWidth > element.clientWidth) return element;
     if (element.localName === 'nav') return null;
   }

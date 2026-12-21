@@ -76,7 +76,7 @@ export function NavPlayground() {
                 <Nav.Item fold>
                   <button
                     type="button"
-                    className="min-h-11 px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer"
+                    className="min-h-11 whitespace-nowrap px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]"
                     onClick={() => setStatus('Logged out.')}
                   >
                     Log out

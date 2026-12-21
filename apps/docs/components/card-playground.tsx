@@ -79,14 +79,17 @@ export function CardPlayground() {
             ) : (
               <h3 className="m-0 text-lg font-semibold">{TITLE}</h3>
             )}
-            <p className="mt-2 text-sm">{DESCRIPTION}</p>
+            <p className="mt-2 mb-0 text-sm">{DESCRIPTION}</p>
             {hasCredits ? (
-              <p className="text-sm">
-                Made with <a href="#credits">the Solid community</a>
+              <p className="mt-2 mb-0 text-sm">
+                Made with{' '}
+                <a href="#credits" className="underline">
+                  the Solid community
+                </a>
               </p>
             ) : null}
             {place === 'data-card-link' ? (
-              <Card.Link href="#solid-notes" className="text-sm">
+              <Card.Link href="#solid-notes" className="mt-2 inline-block text-sm underline">
                 {linkText}
               </Card.Link>
             ) : null}
@@ -112,7 +115,7 @@ export function CardPlayground() {
             placeholder="Say where the link goes…"
             hint={
               problem ? (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-amber-800 dark:text-amber-400">
                   &#9888; The element {isError ? 'reports' : 'warns about'} this link text in
                   development
                 </p>
@@ -130,8 +133,8 @@ export function CardPlayground() {
               <div
                 className={
                   isError
-                    ? 'rounded-md border border-red-900/40 bg-red-950/20 px-3 py-2 font-mono text-xs text-red-400'
-                    : 'rounded-md border border-amber-900/40 bg-amber-950/20 px-3 py-2 font-mono text-xs text-amber-500'
+                    ? 'rounded-md border border-red-800/40 bg-red-50 px-3 py-2 font-mono text-xs text-red-800 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-400'
+                    : 'rounded-md border border-amber-800/40 bg-amber-50 px-3 py-2 font-mono text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-500'
                 }
               >
                 {isError ? '\u2715' : '\u26A0'}&nbsp;[artui] &lt;artui-card&gt; [WCAG&nbsp;

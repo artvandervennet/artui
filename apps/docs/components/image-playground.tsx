@@ -110,7 +110,7 @@ export function ImagePlayground() {
           />
           {isInvalidAlt && (
             <div className="px-4 py-3">
-              <div className="rounded-md border border-red-900/40 bg-red-950/20 px-3 py-2 font-mono text-xs text-red-400">
+              <div className="rounded-md border border-red-800/40 bg-red-50 px-3 py-2 font-mono text-xs text-red-800 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-400">
                 &#x2715;&nbsp;[artui] &lt;artui-image&gt; [WCAG&nbsp;1.1.1]:&nbsp;{consoleError}
               </div>
             </div>

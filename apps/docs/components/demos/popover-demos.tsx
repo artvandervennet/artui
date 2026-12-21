@@ -7,7 +7,11 @@ const BUTTON_CLASS =
   'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)] transition-colors';
 
 const FIELD_CLASS =
-  'min-h-11 px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)]';
+  'min-h-11 px-3 rounded-md border border-[var(--artui-control-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)]';
+
+// The tint alone would not tell pressed from not pressed: a check mark does, and its space is
+// kept so the button does not change width.
+const TOGGLE_CLASS = `${BUTTON_CLASS} inline-flex items-center gap-1.5 aria-pressed:bg-[var(--artui-selected-bg)]`;
 
 export function PopoverUsageDemo() {
   return (
@@ -122,7 +126,7 @@ export function PopoverSharedDemo() {
         <p className="m-0">Joined in 2024.</p>
         <button
           type="button"
-          className={BUTTON_CLASS}
+          className={TOGGLE_CLASS}
           aria-pressed={isFollowing}
           onClick={() =>
             setFollowing(
@@ -130,6 +134,9 @@ export function PopoverSharedDemo() {
             )
           }
         >
+          <span aria-hidden="true" className={isFollowing ? undefined : 'invisible'}>
+            ✓
+          </span>
           Follow
         </button>
       </Popover>

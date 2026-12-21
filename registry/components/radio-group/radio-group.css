@@ -1,9 +1,17 @@
 :root {
   --artui-radio-group-gap: 0.5em;
   --artui-radio-group-option-gap: 0.5em;
+  /* Between options side by side: wider than the gap between a radio and
+     its own label, so each radio reads as part of the label after it. */
+  --artui-radio-group-inline-gap: 1.25em;
+  /* The same size as a checkbox-group box. */
+  --artui-radio-group-radio-size: 1.15em;
   --artui-radio-group-target-size: 44px;
+  --artui-radio-group-hint-size: 0.875em;
   --artui-radio-group-description-size: 0.875em;
   --artui-radio-group-error-color: var(--artui-color-error);
+  /* A string, so a page can translate it. */
+  --artui-radio-group-error-label: "Error:";
   --artui-radio-group-card-padding: 0.75em 1em;
   --artui-radio-group-card-border: var(--artui-border);
   --artui-radio-group-card-radius: var(--artui-radius);
@@ -31,6 +39,8 @@ artui-radio-group {
 :where(artui-radio-group > fieldset > legend) {
   margin-block-end: var(--artui-radio-group-gap);
   padding: 0;
+  /* The group's label: the weight a field's label has. */
+  font-weight: 500;
 }
 
 /* Options side by side; the hint, the error and anything else take a row of their own. */
@@ -38,6 +48,11 @@ artui-radio-group {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: stretch;
+}
+
+:where(artui-radio-group[orientation='horizontal']:not([variant='cards']) > fieldset) {
+  align-items: baseline;
+  column-gap: var(--artui-radio-group-inline-gap);
 }
 
 :where(artui-radio-group[orientation='horizontal'] > fieldset > :not(label)) {
@@ -57,6 +72,8 @@ artui-radio-group {
 }
 
 :where(artui-radio-group input[type='radio']) {
+  inline-size: var(--artui-radio-group-radio-size);
+  block-size: var(--artui-radio-group-radio-size);
   margin: 0;
   accent-color: var(--artui-accent);
   cursor: inherit;
@@ -79,9 +96,32 @@ artui-radio-group {
   cursor: not-allowed;
 }
 
+:where(artui-radio-group .artui-radio-group-hint) {
+  margin: 0;
+  font-size: var(--artui-radio-group-hint-size);
+  color: var(--artui-radio-group-hint-color, var(--artui-fg-muted));
+}
+
 :where(artui-radio-group [data-artui-error-message]) {
   margin: 0;
   color: var(--artui-radio-group-error-color);
+  font-size: var(--artui-radio-group-hint-size);
+  font-weight: 500;
+}
+
+/* Not colour alone: a mark before every error, read as "Error:". */
+:where(artui-radio-group [data-artui-error-message]:not(:empty))::before {
+  content: "!" / var(--artui-radio-group-error-label);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1;
 }
 
 /* `error` shows the message before the script runs; data-invalid is the element's. */
@@ -97,13 +137,17 @@ artui-radio-group {
 /* Cards: the whole card is the label, so a click anywhere on it checks the radio. */
 :where(artui-radio-group[variant='cards'] label:has(input[type='radio'])) {
   align-items: start;
+  /* Cards stretched to one height keep their text at the top. */
+  align-content: start;
   padding: var(--artui-radio-group-card-padding);
   background: var(--artui-radio-group-card-bg);
   border: 1px solid var(--artui-radio-group-card-border);
   border-radius: var(--artui-radio-group-card-radius);
 
-  &:hover:not(:has(:disabled)) {
-    background: var(--artui-radio-group-card-hover-bg);
+  @media (hover: hover) {
+    &:hover:not(:has(:disabled, :checked)) {
+      background: var(--artui-radio-group-card-hover-bg);
+    }
   }
 
   &:has(:checked) {
@@ -120,7 +164,7 @@ artui-radio-group {
 
   & input[type='radio'] {
     /* Lines the radio up with the title's first line. */
-    margin-block-start: 0.15em;
+    margin-block-start: calc((1lh - var(--artui-radio-group-radio-size)) / 2);
 
     &:focus {
       outline: none;

@@ -48,8 +48,8 @@ Import `combobox-element.ts` once in your app's [entry file](/docs/how-to/framew
 <Only framework="html">
 ```html title="index.html"
 <form method="post" action="/address">
-  <label for="city">City</label>
   <artui-combobox filter>
+    <label for="city">City</label>
     <input id="city" name="city" autocomplete="off">
     <button aria-label="Clear">×</button>
     <div role="listbox" aria-label="City" popover="manual">
@@ -145,8 +145,8 @@ const city = ref('');
 </script>
 
 <form method="post" action="/address">
-  <label for="city">City</label>
   <artui-combobox filter onartui-value-change={(event) => (city = event.detail.value)}>
+    <label for="city">City</label>
     <input id="city" name="city" autocomplete="off">
     <button aria-label="Clear">×</button>
     <div role="listbox" aria-label="City" popover="manual">
@@ -168,8 +168,8 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <form method="post" action="/address">
-      <label for="city">City</label>
       <artui-combobox filter (artui-value-change)="city = $any($event).detail.value">
+        <label for="city">City</label>
         <input id="city" name="city" autocomplete="off">
         <button aria-label="Clear">×</button>
         <div role="listbox" aria-label="City" popover="manual">
@@ -224,8 +224,8 @@ A group names its options for screen readers and shows its name above them. Filt
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="city">City</label>
 <artui-combobox filter>
+  <label for="city">City</label>
   <input id="city" name="city" autocomplete="off">
   <div role="listbox" aria-label="City" popover="manual">
     <div role="group" aria-label="Flanders">
@@ -295,8 +295,8 @@ An option can hold a picture and a second line. Its text is its accessible name,
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="person">Person</label>
 <artui-combobox id="person-picker">
+  <label for="person">Person</label>
   <input id="person" name="person" autocomplete="off">
   <div role="listbox" aria-label="Person" popover="manual"></div>
 </artui-combobox>
@@ -381,8 +381,8 @@ With `freeText` (`free-text` on the element), any text is a value: the suggestio
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="invite">Invite</label>
 <artui-combobox filter free-text>
+  <label for="invite">Invite</label>
   <input id="invite" name="invite" type="email" autocomplete="off">
   <div role="listbox" aria-label="Invite" popover="manual">
     <div role="option">jane@example.com</div>
@@ -433,8 +433,8 @@ The element also accepts a `<datalist>` in place of the listbox, for markup writ
 </Only>
 
 ```html
-<label for="fruit">Fruit</label>
 <artui-combobox>
+  <label for="fruit">Fruit</label>
   <input id="fruit" name="fruit" list="fruits" autocomplete="off">
   <datalist id="fruits">
     <option value="apple">Apple</option>
@@ -456,7 +456,6 @@ Every string the user meets can be set: the clear button's name, the three annou
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="stad">Stad</label>
 <artui-combobox
   filter
   results-message="{count} resultaten beschikbaar."
@@ -465,6 +464,7 @@ Every string the user meets can be set: the clear button's name, the three annou
   loading-message="Laden…"
   invalid-message="Kies een van de suggesties."
 >
+  <label for="stad">Stad</label>
   <input id="stad" name="stad" autocomplete="off">
   <button aria-label="Wissen">×</button>
   <div role="listbox" aria-label="Stad" popover="manual">…</div>
@@ -591,8 +591,8 @@ When a form layout renders the `<label>` itself, give it an id and point `aria-l
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="size">Size</label>
 <artui-combobox filter>
+  <label for="size">Size</label>
   <input id="size" name="size" autocomplete="off">
   <div role="listbox" aria-label="Size" popover="manual">
     <div role="option" data-value="s">Small</div>
@@ -772,7 +772,7 @@ The input, the listbox and the options are light DOM, so plain selectors reach t
 
 | Selector or token | What it styles |
 | --- | --- |
-| `.artui-combobox-label` | The label the React and Vue layers render, stacked above the field. |
+| `artui-combobox > label` | The label inside the host, stacked above the field. The React and Vue layers also give it the class `artui-combobox-label`. |
 | `artui-combobox > input` | The field; `[aria-invalid="true"]` after the person commits text that names no option. |
 | `artui-combobox > button` | The clear button, over the end of the field. Hidden while the field is empty (`[data-empty]` on the host). |
 | `artui-combobox > [role="listbox"]` | The popup, anchored under the field. `[aria-busy="true"]` while loading; `[data-message]` holds the loading or no-results text it shows. |
@@ -783,6 +783,8 @@ The input, the listbox and the options are light DOM, so plain selectors reach t
 | `--artui-combobox-listbox-max-height` | Height before the list scrolls. Default `18rem`. |
 | `--artui-combobox-active-bg`, `--artui-combobox-match-bg` | Background of the active option and of the matched text. |
 | `--artui-combobox-field-padding`, `--artui-combobox-listbox-gap`, `--artui-combobox-listbox-padding`, `--artui-combobox-option-padding`, `--artui-combobox-option-gap`, `--artui-combobox-label-gap` | Spacing. |
+
+Shared tokens: `--artui-control-border` (the field's edge), `--artui-bg` and `--artui-fg` (the field and the list), `--artui-border` and `--artui-shadow` (the list), `--artui-radius-sm` (the field and the options), `--artui-radius-lg` (the list), `--artui-selected-bg` (the active option), `--artui-accent` (behind the matched text), `--artui-hover-bg`, `--artui-fg-muted` (group names and the loading and no-results text), `--artui-focus-ring`, `--artui-color-error` (the invalid edge), `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

@@ -146,7 +146,9 @@ export function DialogExternalLabelDemo() {
       >
         <p>Manage your account details.</p>
         {/* The code links to /account, which the docs site does not have. */}
-        <a href="#external-label">Open account page</a>
+        <a href="#external-label" className="underline">
+          Open account page
+        </a>
       </Dialog>
     </>
   );

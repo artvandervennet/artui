@@ -122,6 +122,21 @@
   border: 0;
 }
 
+/* System colours drop the background that marks the focused item and the
+   trigger of the open submenu; the system's highlight takes its place. */
+@media (forced-colors: active) {
+  :where(artui-menu [focusgroup~='menu'] > button:not([aria-disabled='true'])):is(:focus, [aria-expanded='true']) {
+    /* Without this the browser draws a Canvas backplate behind the text. */
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+
+    &::after {
+      color: inherit;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Closing: in effect once :popover-open is gone. `display` and `overlay`
      keep the menu rendered and in the top layer until the fade ends. */

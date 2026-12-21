@@ -2,13 +2,13 @@
    element's shadow root and is styled from select-styles.ts; the tokens below
    are custom properties, so they reach it too. */
 :root {
-  --artui-select-control-padding: 0.25rem 0.5rem;
+  --artui-select-control-padding: 8px 12px;
   --artui-select-control-min-height: 44px;
   --artui-select-control-min-width: 180px;
   --artui-select-content-padding: 4px;
   --artui-select-content-max-height: 280px;
   --artui-select-option-padding: 0.5rem 0.75rem;
-  --artui-select-tag-padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+  --artui-select-tag-padding: 0 0 0 0.5rem;
   --artui-select-tag-gap: 4px;
   --artui-select-check-width: 1.25rem;
   --artui-select-label-gap: 4px;
@@ -28,6 +28,7 @@ artui-select {
   /* As wide as its text, so a click beside it doesn't move focus. */
   inline-size: fit-content;
   margin-block-end: var(--artui-select-label-gap);
+  font-weight: 500;
 }
 
 artui-select > select:where(:not([multiple])) {
@@ -38,7 +39,7 @@ artui-select > select:where(:not([multiple])) {
   min-width: var(--artui-select-control-min-width);
   /* Extra inline-end padding reserves room for the chevron icon. */
   padding: var(--artui-select-control-padding);
-  padding-inline-end: 2rem;
+  padding-inline-end: 2.5rem;
   /* The chevron is two strokes drawn with gradients, in squares 5px wide:
      an image in a data URI cannot take a colour from a custom property. */
   --_artui-select-caret: var(--artui-select-caret-color, var(--artui-fg-muted));
@@ -50,19 +51,26 @@ artui-select > select:where(:not([multiple])) {
     linear-gradient(45deg, var(--_artui-select-stroke)),
     linear-gradient(135deg, var(--_artui-select-stroke));
   background-repeat: no-repeat;
+  /* Centred 25px from the edge, where the caret of multiple mode is. */
   background-position:
-    right calc(0.5rem + 5.5px) center,
-    right calc(0.5rem + 1.5px) center;
+    right 23.5px center,
+    right 19.5px center;
   background-size: 5px 5px;
   border: 1px solid var(--artui-control-border);
-  border-radius: var(--artui-radius);
-  color: inherit;
+  border-radius: var(--artui-radius-sm);
+  color: var(--artui-fg);
   font: inherit;
   cursor: pointer;
 
   &:focus-visible {
     outline: var(--artui-focus-ring);
     outline-offset: 2px;
+  }
+
+  /* Twice as thick as well as red: not colour alone. */
+  &[aria-invalid='true'] {
+    border-color: var(--artui-color-error);
+    box-shadow: inset 0 0 0 1px var(--artui-color-error);
   }
 
   &:disabled {
@@ -72,6 +80,11 @@ artui-select > select:where(:not([multiple])) {
 }
 
 @media (forced-colors: active) {
+  /* Forced colours drop the shadow that thickens the edge. */
+  artui-select > select:where(:not([multiple]))[aria-invalid='true'] {
+    border-width: 2px;
+  }
+
   artui-select > select:where(:not([multiple])) {
     border-color: ButtonText;
     --_artui-select-caret: ButtonText;

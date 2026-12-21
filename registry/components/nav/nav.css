@@ -3,6 +3,9 @@
   --artui-nav-link-padding: 10px 12px;
   --artui-nav-current-indicator: 2px;
   --artui-nav-toggle-icon-size: 1.25em;
+  /* Room around the row for a focus ring outside a control: the ring's width
+   * plus its offset. */
+  --artui-nav-ring-room: 4px;
 }
 
 /* Selectors follow the markup, not classes, so hand-written HTML is styled
@@ -28,8 +31,12 @@ artui-nav > nav :where(ul, ol) {
   align-items: center;
   gap: var(--artui-nav-gap);
   min-inline-size: 0;
-  margin: 0;
-  padding: 0;
+  /* A scroll container clips at its padding edge: the padding leaves room for
+   * a focus ring drawn outside a control in the row, such as a fold action.
+   * The negative block margin keeps the bar's height. */
+  margin-block: calc(-1 * var(--artui-nav-ring-room));
+  margin-inline: 0;
+  padding: var(--artui-nav-ring-room);
   list-style: none;
   overflow-x: auto;
 }
@@ -45,8 +52,11 @@ artui-nav > nav a {
   text-decoration: none;
   white-space: nowrap;
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {
@@ -97,8 +107,10 @@ artui-nav > nav > button[command="--toggle"] {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
   }
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &:focus-visible {
@@ -125,6 +137,10 @@ artui-nav[data-folded] > nav > button[command="--toggle"] + * {
   flex: 1 0 100%;
   flex-direction: column;
   align-items: stretch;
+  /* Nothing is clipped here, so the row's ring room goes too: the menu lines
+   * up with the toggle. */
+  margin: 0;
+  padding: 0;
   overflow-x: visible;
 }
 

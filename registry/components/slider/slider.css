@@ -273,11 +273,24 @@ artui-slider:not([orientation="vertical"])::part(value-end) {
   );
 }
 
+/* With two thumbs the start value goes under the track, so the two labels
+ * never cover each other when the thumbs meet. */
+artui-slider:not([orientation="vertical"]):has(> input[type="range"] ~ input[type="range"])::part(value-start) {
+  inset-block-end: auto;
+  inset-block-start: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
+}
+
 /* The labels are written horizontally inside a vertical slider, so they are
  * placed with physical offsets. */
 artui-slider[orientation="vertical"]::part(value) {
   left: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
   translate: 0 50%;
+}
+
+/* With two thumbs the start value goes on the other side of the track. */
+artui-slider[orientation="vertical"]:has(> input[type="range"] ~ input[type="range"])::part(value-start) {
+  left: auto;
+  right: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
 }
 
 artui-slider[orientation="vertical"]::part(value-start) {
@@ -314,6 +327,15 @@ artui-slider[orientation="vertical"]::part(value-end) {
     forced-color-adjust: none;
     background-color: ButtonFace;
     box-shadow: inset 0 0 0 2px ButtonText;
+  }
+
+  /* The thumb opts out of forced colours, so its ring needs a system colour. */
+  artui-slider > input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline-color: Highlight;
+  }
+
+  artui-slider > input[type="range"]:focus-visible::-moz-range-thumb {
+    outline-color: Highlight;
   }
 
   artui-slider::part(min-label),

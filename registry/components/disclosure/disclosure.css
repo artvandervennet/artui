@@ -62,8 +62,11 @@ artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button {
     outline-offset: 2px;
   }
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
   }
 }
 

@@ -502,7 +502,7 @@ The inputs are page markup: style `artui-slider > input[type="range"]` and its t
 | `track` | The box that holds the rail, the fill and the inputs |
 | `rail`, `fill` | The whole range, and the chosen stretch of it |
 | `min-label`, `max-label` | The bounds (`show-values`) |
-| `value` | Each value label above a thumb, also `value-start` or `value-end` |
+| `value` | Each value label beside a thumb, also `value-start` or `value-end`. It sits above the thumb; with two thumbs `value-start` sits below (left of a vertical slider), so the labels never overlap |
 
 | Token | Default | Styles |
 | --- | --- | --- |
@@ -517,7 +517,7 @@ The inputs are page markup: style `artui-slider > input[type="range"]` and its t
 | `--artui-slider-thumb-ring-width` | `2px` | Width of that ring |
 | `--artui-slider-value-color` | unset: `currentColor` | Colour of the value labels |
 
-Shared tokens: `--artui-control-border`, `--artui-fg-muted` (the bounds), `--artui-accent` (the value labels), `--artui-bg` (the thumb), `--artui-focus-ring`, `--artui-disabled-opacity`. In forced-colours mode the slider uses system colours, whatever the tokens say.
+Shared tokens: `--artui-control-border` (the rail), `--artui-fg-muted` (the bounds), `--artui-bg` (the thumb), `--artui-focus-ring`, `--artui-disabled-opacity`. In forced-colours mode the slider uses system colours, whatever the tokens say.
 
 </PageTab>
 <PageTab label="Accessibility">

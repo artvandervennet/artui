@@ -122,13 +122,16 @@ artui-toaster {
   --color-fd-accent-foreground: hsl(0 0% 9%);
   --color-fd-primary: var(--brand-600);
   --color-fd-primary-foreground: hsl(0 0% 98%);
-  --color-fd-ring: var(--brand-500);
+  /* brand-500 is 2.68:1 on the stage; a focus ring needs 3:1. */
+  --color-fd-ring: var(--artui-accent);
   --color-fd-info: oklch(0.55 0.03 240);
   --color-fd-warning: oklch(0.55 0.03 60);
   --color-fd-error: oklch(0.55 0.03 20);
   --color-fd-success: oklch(0.55 0.03 150);
   --color-fd-idea: oklch(0.55 0.03 60);
   font-family: var(--font-sans);
+  /* not the prose's fixed 28px, which double-spaces the small text of a component */
+  line-height: 1.5;
   /* the text colour the docs' prose had: the foreground at 90% */
   color: color-mix(in oklab, var(--color-fd-foreground) 90%, transparent);
 }

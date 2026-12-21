@@ -167,8 +167,8 @@ function getMarkup(settings: Settings): string {
     settings.freeText ? ' free-text' : '',
   ].join('');
   const lines = [
-    `<label for="city">${settings.label}</label>`,
     `<artui-combobox${hostAttributes}>`,
+    `  <label for="city">${settings.label}</label>`,
     `  <input id="city" name="city" autocomplete="off"${settings.disabled ? ' disabled' : ''}>`,
   ];
   if (settings.clearable) lines.push('  <button aria-label="Clear">×</button>');

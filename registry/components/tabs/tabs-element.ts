@@ -176,6 +176,10 @@ export class ArtuiTabsElement extends ArtuiElement {
 
     event.preventDefault();
     target.focus();
+    // focus() leaves a tab that is partly in view where it is. A tab that
+    // gets selected is scrolled to on sync; one that only takes focus (manual
+    // activation, or a disabled tab) is scrolled to here.
+    scrollIntoList(list, target);
     if (this.#getActivation() === 'automatic' && !isDisabled(target)) this.#selectByUser(target);
   }
 
@@ -275,13 +279,15 @@ function syncTab(tab: HTMLElement, isSelected: boolean): void {
 }
 
 // Scrolls the tab list itself, never the page: a tab selected by script,
-// find-in-page or on load may sit outside a list that overflows. The CSS
-// `scroll-behavior` decides whether it animates.
+// find-in-page or on load, or focused with an arrow key, may sit outside a
+// list that overflows. The CSS `scroll-behavior` decides whether it animates.
+// Whole pixels, rounded away from zero: a browser that keeps scroll offsets in
+// whole pixels would otherwise stop short and cut the tab's edge.
 function scrollIntoList(list: HTMLElement, tab: HTMLElement): void {
   const listBox = list.getBoundingClientRect();
   const tabBox = tab.getBoundingClientRect();
-  const left = getOverflow(tabBox.left, tabBox.right, listBox.left, listBox.right);
-  const top = getOverflow(tabBox.top, tabBox.bottom, listBox.top, listBox.bottom);
+  const left = roundAwayFromZero(getOverflow(tabBox.left, tabBox.right, listBox.left, listBox.right));
+  const top = roundAwayFromZero(getOverflow(tabBox.top, tabBox.bottom, listBox.top, listBox.bottom));
   if (left !== 0) list.scrollLeft += left;
   if (top !== 0) list.scrollTop += top;
 }
@@ -290,6 +296,10 @@ function getOverflow(start: number, end: number, viewStart: number, viewEnd: num
   if (start < viewStart) return start - viewStart;
   if (end > viewEnd) return Math.min(end - viewEnd, start - viewStart);
   return 0;
+}
+
+function roundAwayFromZero(value: number): number {
+  return Math.sign(value) * Math.ceil(Math.abs(value));
 }
 
 function getListProblem({ list }: TabsParts): Problem | null {

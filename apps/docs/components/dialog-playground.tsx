@@ -21,6 +21,9 @@ const DESCRIPTION_TEXT: Record<DescriptionOption, string | undefined> = {
   long: 'Your account and all associated data will be permanently removed after a 30-day grace period.',
 };
 
+const BUTTON_CLASS =
+  'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)] transition-colors';
+
 const LABEL_HEADING_ID = 'dialog-playground-heading';
 const DIALOG_ID = 'dialog-playground';
 const TITLE = 'Delete account';
@@ -91,10 +94,6 @@ export function DialogPlayground() {
             Try <kbd className="font-mono">Esc</kbd>, <kbd className="font-mono">Tab</kbd>, and
             clicking the backdrop.
           </p>
-          <p className="text-xs text-fd-muted-foreground">
-            The dialog now uses the shared Artui tokens: a neutral surface, solid border, and the
-            lighter <code className="font-mono">--artui-shadow-lg</code> elevation.
-          </p>
           <Dialog
             {...dialogProps}
             id={DIALOG_ID}
@@ -105,27 +104,17 @@ export function DialogPlayground() {
             returnFocusRef={returnFocusRef}
             closeOnBackdropClick={closeOnBackdrop}
           >
-            <p className="m-0">
-              You are about to delete your account. This is a playground; no real action is
-              performed.
-            </p>
-            <div className="flex justify-end gap-2 mt-4">
-              <button
-                ref={cancelRef}
-                type="button"
-                onClick={() => setOpen(false)}
-                className="px-4 py-2 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)] transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="px-4 py-2 rounded-md border-none bg-[var(--artui-color-error)] text-white cursor-pointer"
-              >
-                Delete
-              </button>
-            </div>
+            <button
+              ref={cancelRef}
+              type="button"
+              onClick={() => setOpen(false)}
+              className={BUTTON_CLASS}
+            >
+              Cancel
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className={BUTTON_CLASS}>
+              Delete
+            </button>
           </Dialog>
         </>
       }

@@ -27,20 +27,25 @@ artui-combobox[hidden] {
   display: none;
 }
 
-/* The label the React and Vue layers render inside the host. */
-artui-combobox > .artui-combobox-label {
+/* A <label> inside the host, written by hand or rendered by the React and
+   Vue layers, is stacked above the field. */
+artui-combobox > label {
   grid-area: label;
   justify-self: start;
   margin-block-end: var(--artui-combobox-label-gap);
+  font-weight: 500;
 }
 
 artui-combobox > input {
   grid-area: field;
   anchor-name: --artui-combobox;
+  box-sizing: border-box;
   min-inline-size: 0;
+  /* As tall as the clear button, so the field doesn't grow when it shows. */
+  min-block-size: var(--artui-combobox-clear-size);
   padding: var(--artui-combobox-field-padding);
-  background: transparent;
-  color: inherit;
+  background: var(--artui-bg);
+  color: var(--artui-fg);
   border: 1px solid var(--artui-control-border);
   border-radius: var(--artui-radius-sm);
   font: inherit;
@@ -50,8 +55,15 @@ artui-combobox > input {
     outline-offset: 2px;
   }
 
+  /* Twice as thick as well as red: not colour alone. */
   &[aria-invalid='true'] {
     border-color: var(--artui-color-error);
+    box-shadow: inset 0 0 0 1px var(--artui-color-error);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--artui-disabled-opacity);
   }
 }
 
@@ -70,13 +82,18 @@ artui-combobox > button {
   padding: 0;
   background: transparent;
   color: inherit;
-  border: none;
+  /* The button covers the end of the input; a clear border keeps the hover
+     tint inside the input's edge. */
+  border: 1px solid transparent;
+  background-clip: padding-box;
   border-radius: var(--artui-radius-sm);
   cursor: pointer;
   touch-action: manipulation;
 
-  &:hover:not(:disabled) {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--artui-hover-bg);
+    }
   }
 
   &:disabled {
@@ -141,8 +158,10 @@ artui-combobox:not(:defined) > button {
      from selecting option text. */
   cursor: pointer;
 
-  &:hover {
-    background: var(--artui-hover-bg);
+  @media (hover: hover) {
+    &:hover:not([aria-disabled='true']) {
+      background: var(--artui-hover-bg);
+    }
   }
 
   &[aria-selected='true'] {
@@ -178,6 +197,11 @@ artui-combobox:not(:defined) > button {
 @media (forced-colors: active) {
   :where(artui-combobox [role='option'][aria-selected='true']) {
     outline-color: Highlight;
+  }
+
+  /* Forced colours drop the shadow that thickens the edge. */
+  artui-combobox > input[aria-invalid='true'] {
+    border-width: 2px;
   }
 
   ::highlight(artui-combobox-match) {

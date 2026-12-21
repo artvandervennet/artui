@@ -119,7 +119,7 @@ function getPreviewPopover({ kind, placement, offset }: Settings) {
           Note
           <input
             name="note"
-            className="min-h-11 rounded-md border border-[var(--artui-border)] px-3"
+            className="min-h-11 rounded-md border border-[var(--artui-control-border)] bg-[var(--artui-bg)] px-3 text-[var(--artui-fg)]"
           />
         </label>
         <button type="button" className={BUTTON_CLASS}>

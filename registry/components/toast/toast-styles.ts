@@ -80,10 +80,13 @@ export const TOAST_STYLES = `
   flex-direction: column;
 }
 
-/* Neutral card with a 3px start border coloured by the toast type. */
+/* Neutral card with a 3px start border coloured by the toast type. Items
+   line up on the title's line, not on the middle of a toast of three lines:
+   --_row is the height of a button, and the icon and title centre on it. */
 .artui-toast {
+  --_row: 24px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   padding: 0.5rem 0.5rem 0.5rem 0.625rem;
   border: 1px solid var(--artui-border);
@@ -119,6 +122,7 @@ export const TOAST_STYLES = `
 .artui-toast__icon {
   display: inline-flex;
   flex-shrink: 0;
+  min-block-size: var(--_row);
   align-items: center;
   justify-content: center;
   color: var(--_accent, currentColor);
@@ -127,6 +131,7 @@ export const TOAST_STYLES = `
 .artui-toast__body {
   flex: 1;
   min-inline-size: 0;
+  padding-block-start: max(0px, (var(--_row) - 1lh) / 2);
   overflow-wrap: anywhere;
 }
 
@@ -161,14 +166,20 @@ export const TOAST_STYLES = `
   transition: background 120ms ease;
 }
 
-/* Outline, not box-shadow, so the ring survives Windows High Contrast Mode. */
-.artui-toast__action:focus-visible,
-.artui-toast__close:focus-visible {
+/* Outline, not box-shadow, so the ring survives Windows High Contrast Mode.
+   :focus, not :focus-visible: Alt+T moves focus here, and browsers count a
+   key pressed with Alt as no keyboard use, so :focus-visible stays off. */
+.artui-toast__action:focus,
+.artui-toast__close:focus {
   outline: var(--artui-focus-ring);
   outline-offset: 1px;
 }
 
 @media (pointer: coarse) {
+  .artui-toast {
+    --_row: 44px;
+  }
+
   .artui-toast__action,
   .artui-toast__close {
     min-inline-size: 44px;
@@ -193,6 +204,13 @@ export const TOAST_STYLES = `
   .artui-toast__close:hover {
     background: var(--artui-hover-bg);
     color: inherit;
+  }
+}
+
+/* System colours drop the action's background, which is its only edge. */
+@media (forced-colors: active) {
+  .artui-toast__action {
+    border: 1px solid ButtonText;
   }
 }
 

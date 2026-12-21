@@ -106,6 +106,27 @@ describe('<artui-nav>', () => {
     document.body.innerHTML = '';
   });
 
+  describe('a row too long for the bar', () => {
+    it('scrolls a control that takes focus at the clipped end into view', async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      await mount(page({ toggle: WIDE_TOGGLE }), 'artui-nav');
+      const list = byId('menu');
+      // jsdom lays nothing out: a 100px row holding 200px, with Log out past its end.
+      Object.defineProperty(list, 'scrollWidth', { value: 200 });
+      Object.defineProperty(list, 'clientWidth', { value: 100 });
+      list.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 44 });
+      byId('log-out').getBoundingClientRect = () => DOMRect.fromRect({ x: 98, y: 0, width: 50, height: 44 });
+      let scrolledBy = 0;
+      list.scrollBy = ((options: ScrollToOptions) => {
+        scrolledBy += options.left ?? 0;
+      }) as typeof list.scrollBy;
+
+      byId('log-out').focus();
+
+      expect(scrolledBy).toBe(73);
+    });
+  });
+
   describe('folding', () => {
     it('marks the host folded while the toggle is displayed', async () => {
       const host = await mount(page(), 'artui-nav');

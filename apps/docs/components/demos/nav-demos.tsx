@@ -9,7 +9,7 @@ import { useState } from 'react';
 // utilities lose to the unlayered component CSS.
 
 const ACTION_CLASS =
-  'min-h-11 px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
+  'min-h-11 whitespace-nowrap px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
 
 const FOLD_ALWAYS = '.nav-demo-folded > nav > button[command="--toggle"] { display: inline-flex; }';
 
@@ -83,28 +83,32 @@ export function NavSpyDemo() {
 
   return (
     <div className="w-full">
-      <Nav
-        aria-label="Demo sections"
-        spy
-        onCurrentChange={(link) => setCurrent(link?.textContent ?? '')}
-      >
-        <Nav.Links>
-          {SECTIONS.map((section) => (
-            <Nav.Item key={section.id}>
-              <a href={`#${section.id}`}>{section.title}</a>
-            </Nav.Item>
-          ))}
-        </Nav.Links>
-      </Nav>
-      <output className="block text-sm text-fd-muted-foreground mt-2">
-        {current ? `Current section: ${current}.` : ''}
-      </output>
+      {/* Sticks under the docs header, as a section nav does, so the current link stays in view
+          while the sections scroll past. --fd-docs-row-3 is where the docs header ends. */}
+      <div className="sticky top-(--fd-docs-row-3) z-10 bg-fd-card pb-2">
+        <Nav
+          aria-label="Demo sections"
+          spy
+          onCurrentChange={(link) => setCurrent(link?.textContent ?? '')}
+        >
+          <Nav.Links>
+            {SECTIONS.map((section) => (
+              <Nav.Item key={section.id}>
+                <a href={`#${section.id}`}>{section.title}</a>
+              </Nav.Item>
+            ))}
+          </Nav.Links>
+        </Nav>
+        <output className="block min-h-5 text-sm text-fd-muted-foreground mt-2">
+          {current ? `Current section: ${current}.` : ''}
+        </output>
+      </div>
       {SECTIONS.map((section) => (
         <section
           key={section.id}
           id={section.id}
           tabIndex={-1}
-          className="min-h-[50vh] py-4 border-t border-[var(--artui-border)] scroll-mt-28"
+          className="min-h-[50vh] py-4 border-t border-[var(--artui-border)] scroll-mt-[calc(var(--fd-docs-row-3)+6rem)]"
         >
           <h3 className="m-0">{section.title}</h3>
           <p className="text-sm text-fd-muted-foreground">

@@ -93,8 +93,10 @@ artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button {
     }
   }
 
+  /* The button stays focusable, so dim its text and marker, not the whole
+   * box: opacity would fade the focus ring too. */
   &[aria-disabled="true"] {
-    opacity: var(--artui-disabled-opacity);
+    color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
     cursor: not-allowed;
   }
 }
@@ -110,6 +112,15 @@ artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button {
   artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button::before {
     forced-color-adjust: none;
     background-color: CanvasText;
+  }
+
+  /* Forced colours replace the dimmed colour: GrayText marks it disabled. */
+  artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button[aria-disabled="true"] {
+    color: GrayText;
+
+    &::before {
+      background-color: GrayText;
+    }
   }
 }
 

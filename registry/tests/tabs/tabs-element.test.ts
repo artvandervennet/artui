@@ -62,6 +62,16 @@ async function pressKey(element: HTMLElement, key: string): Promise<void> {
   await flush();
 }
 
+// jsdom has no layout: give the list a 100px-wide box with the tab at index
+// `index` past its end, and a scrollLeft that keeps what is written to it.
+function placeOutsideList(host: HTMLElement, index: number, x = 150): HTMLElement {
+  const list = getList(host);
+  list.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 44 });
+  getTab(host, index).getBoundingClientRect = () => DOMRect.fromRect({ x, y: 0, width: 50, height: 44 });
+  Object.defineProperty(list, 'scrollLeft', { value: 0, writable: true });
+  return list;
+}
+
 async function click(element: HTMLElement): Promise<void> {
   element.click();
   await flush();
@@ -536,6 +546,35 @@ describe('<artui-tabs>', () => {
       await pressKey(getTab(host, 0), '{ArrowRight} ');
 
       expect(getSelectedStates(host)).toEqual(['false', 'true', 'false']);
+    });
+
+    it('scrolls a focused tab outside an overflowing list into view', async () => {
+      const host = await mount(MANUAL, TAG);
+      const list = placeOutsideList(host, 2);
+
+      await pressKey(getTab(host, 1), '{ArrowRight}');
+
+      expect(list.scrollLeft).toBe(100);
+    });
+
+    it('scrolls a whole pixel past a tab that ends part way through one', async () => {
+      const host = await mount(MANUAL, TAG);
+      const list = placeOutsideList(host, 2, 150.4);
+
+      await pressKey(getTab(host, 1), '{ArrowRight}');
+
+      expect(list.scrollLeft).toBe(101);
+    });
+  });
+
+  describe('keyboard, disabled tab in an overflowing list', () => {
+    it('scrolls the focused disabled tab into view', async () => {
+      const host = await mount(tabs(tab('a') + tab('b') + tab('c', DISABLED), panel('a') + panel('b') + panel('c')), TAG);
+      const list = placeOutsideList(host, 2);
+
+      await pressKey(getTab(host, 1), '{ArrowRight}');
+
+      expect(list.scrollLeft).toBe(100);
     });
   });
 

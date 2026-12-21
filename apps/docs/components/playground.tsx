@@ -468,6 +468,7 @@ export function PlaygroundTextField({
       <div className="flex flex-col gap-1.5">
         <input
           type="text"
+          aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}

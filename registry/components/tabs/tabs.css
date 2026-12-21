@@ -59,14 +59,19 @@ artui-tabs > [role="tablist"] > [role="tab"] {
     outline-offset: -2px;
   }
 
-  /* :where() keeps the guard from raising specificity. */
-  &:where(:not([aria-disabled="true"], [aria-selected="true"])):hover {
-    background: var(--artui-hover-bg);
+  /* :where() keeps the guard from raising specificity. Only where hovering
+   * is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:where(:not([aria-disabled="true"], [aria-selected="true"])):hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
+  /* An aria-disabled tab stays focusable, so dim its text, not the whole
+   * box: opacity would fade the focus ring too. */
   &[aria-disabled="true"],
   &:disabled {
-    opacity: var(--artui-disabled-opacity);
+    color: color-mix(in srgb, var(--artui-tabs-fg) calc(var(--artui-disabled-opacity) * 100%), transparent);
     cursor: not-allowed;
   }
 
@@ -115,21 +120,24 @@ artui-tabs[orientation="vertical"] {
   }
 }
 
-/* The panel gets no padding, border or margin of its own: under
- * hidden="until-found" a hidden panel keeps its box, and they would show as an
- * empty strip. Space goes on the shown panel only. */
+/* A hidden panel gets no padding, border or margin: under hidden="until-found"
+ * it keeps its box, and they would show as an empty strip. Space goes on the
+ * shown panel only, as a margin rather than padding, so its focus ring stands
+ * the same distance from the content on every side. */
 artui-tabs > :where(:not([role="tablist"], [hidden])) {
-  padding-block-start: var(--artui-tabs-panel-space);
+  margin-block-start: var(--artui-tabs-panel-space);
 }
 
+/* The space above the panel is the space above a tab's label, centred in the
+ * 44px tab, so the first line of the panel sits level with the first label. */
 artui-tabs[orientation="vertical"] > :where(:not([role="tablist"], [hidden])) {
-  padding-block-start: 0;
-  padding-inline-start: var(--artui-tabs-panel-space);
+  margin-block-start: max(0px, (44px - 1lh) / 2);
+  margin-inline-start: var(--artui-tabs-panel-space);
 }
 
 artui-tabs > [role="tabpanel"]:focus-visible {
   outline: var(--artui-focus-ring);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 /* Without script no tab can be selected, so the tab list would be a row of
@@ -144,10 +152,17 @@ artui-tabs > [role="tabpanel"]:focus-visible {
   artui-tabs > [hidden] {
     display: block;
     content-visibility: visible;
-    padding-block-start: var(--artui-tabs-panel-space);
+    margin-block-start: var(--artui-tabs-panel-space);
   }
 
   artui-tabs[orientation="vertical"] {
     display: block;
+  }
+}
+
+/* Forced colours replace the dimmed colour: GrayText marks it disabled. */
+@media (forced-colors: active) {
+  artui-tabs > [role="tablist"] > [role="tab"]:is([aria-disabled="true"], :disabled) {
+    color: GrayText;
   }
 }

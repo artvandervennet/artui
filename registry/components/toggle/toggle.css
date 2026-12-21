@@ -142,14 +142,28 @@
     border-color: ButtonText;
   }
 
+  /* Without `none` the browser paints a Canvas backplate behind the text,
+     and HighlightText on it disappears. */
   :where(artui-toggle) :where(button[aria-pressed='true']) {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
+    box-shadow: none;
+  }
+
+  :where(artui-toggle) :where(button):focus-visible {
+    outline-color: CanvasText;
   }
 
   :where(artui-toggle) :where(button:disabled, button[aria-disabled='true']) {
     color: GrayText;
     border-color: GrayText;
+  }
+
+  :where(artui-toggle) :where(button[aria-pressed='true']:is(:disabled, [aria-disabled='true'])) {
+    background: GrayText;
+    color: Canvas;
+    opacity: 1;
   }
 }

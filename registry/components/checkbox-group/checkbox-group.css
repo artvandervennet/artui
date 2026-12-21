@@ -1,11 +1,16 @@
 :root {
   --artui-checkbox-group-gap: 0.5em;
   --artui-checkbox-group-option-gap: 0.5em;
+  /* Between options side by side: wider than the gap between a box and its
+     own label, so each box reads as part of the label after it. */
+  --artui-checkbox-group-inline-gap: 1.25em;
   --artui-checkbox-group-target-size: 44px;
   --artui-checkbox-group-box-size: 1.15em;
   --artui-checkbox-group-hint-size: 0.875em;
   --artui-checkbox-group-description-size: 0.875em;
   --artui-checkbox-group-error-color: var(--artui-color-error);
+  /* A string, so a page can translate it. */
+  --artui-checkbox-group-error-label: "Error:";
   --artui-checkbox-group-card-padding: 0.75em 1em;
   --artui-checkbox-group-card-border: var(--artui-border);
   --artui-checkbox-group-card-radius: var(--artui-radius);
@@ -42,16 +47,36 @@ artui-checkbox-group[hidden] {
 :where(artui-checkbox-group > fieldset > legend) {
   margin-block-end: var(--artui-checkbox-group-gap);
   padding: 0;
+  /* The group's label: the weight a field's label has. */
+  font-weight: 500;
 }
 
 :where(artui-checkbox-group [data-artui-hint]) {
   margin: 0;
   font-size: var(--artui-checkbox-group-hint-size);
+  color: var(--artui-checkbox-group-hint-color, var(--artui-fg-muted));
 }
 
 :where(artui-checkbox-group :is([data-artui-error-message], [data-artui-validation-message])) {
   margin: 0;
   color: var(--artui-checkbox-group-error-color);
+  font-size: var(--artui-checkbox-group-hint-size);
+  font-weight: 500;
+}
+
+/* Not colour alone: a mark before every error, read as "Error:". */
+:where(artui-checkbox-group :is([data-artui-error-message], [data-artui-validation-message]):not(:empty))::before {
+  content: "!" / var(--artui-checkbox-group-error-label);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1;
 }
 
 :where(artui-checkbox-group :is([data-artui-error-message], [data-artui-validation-message]):empty) {
@@ -62,6 +87,12 @@ artui-checkbox-group[hidden] {
 :where(artui-checkbox-group[orientation='horizontal'] > fieldset) {
   flex-direction: row;
   flex-wrap: wrap;
+}
+
+:where(artui-checkbox-group[orientation='horizontal']:not([variant='cards']) > fieldset) {
+  /* An option with a description is taller: line the titles up. */
+  align-items: baseline;
+  column-gap: var(--artui-checkbox-group-inline-gap);
 }
 
 :where(artui-checkbox-group[orientation='horizontal'] > fieldset > :is(:not(label), [data-artui-select-all])) {
@@ -113,14 +144,18 @@ artui-checkbox-group[hidden] {
 /* Cards: the whole card is the label, so a press anywhere on it ticks the box. */
 :where(artui-checkbox-group[variant='cards'] label:not([data-artui-select-all]):has(> input[type='checkbox'])) {
   align-items: start;
+  /* Cards stretched to one height keep their text at the top. */
+  align-content: start;
   align-self: stretch;
   padding: var(--artui-checkbox-group-card-padding);
   background: var(--artui-checkbox-group-card-bg);
   border: 1px solid var(--artui-checkbox-group-card-border);
   border-radius: var(--artui-checkbox-group-card-radius);
 
-  &:hover:not(:has(:disabled)) {
-    background: var(--artui-checkbox-group-card-hover-bg);
+  @media (hover: hover) {
+    &:hover:not(:has(:disabled, :checked)) {
+      background: var(--artui-checkbox-group-card-hover-bg);
+    }
   }
 
   &:has(:checked) {
