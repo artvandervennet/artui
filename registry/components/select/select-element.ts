@@ -18,6 +18,8 @@ const DEFAULT_CLEAR_ALL_LABEL = 'Clear all selections';
 export const LABEL_TOKEN = '{label}';
 const OPEN_CHANGE_EVENT = 'artui-open-change';
 const UNUSED_SLOT_NAME = 'artui-select-unused';
+/** The slot a `<label>` child of the host goes to, above the select in both modes. */
+export const LABEL_SLOT_NAME = 'label';
 
 interface MultiSelectParts {
   select: HTMLSelectElement;
@@ -32,6 +34,10 @@ interface MultiSelectParts {
  * The select works on its own; the element only checks how it is used.
  *
  * Multiple: `<artui-select><select multiple aria-label="Countries">…</select></artui-select>`.
+ *
+ * A `<label for>` written as a child of the host goes to a slot of its own,
+ * above the select in single mode and above the field in multiple mode, where
+ * it names the trigger and a click on it focuses the trigger.
  * The native `<select multiple>` is what shows before any script runs. After
  * upgrade the element stops rendering it (it still submits with its form) and
  * draws a listbox with chips in its shadow root from the options, writing every
@@ -49,6 +55,7 @@ interface MultiSelectParts {
 export class ArtuiSelectElement extends ArtuiElement {
   readonly #root: ShadowRoot;
   readonly #slot: HTMLSlotElement;
+  readonly #labelSlot = document.createElement('slot');
   // The name can come from a <label> or aria-labelledby target outside the
   // host, where the base observer doesn't look.
   readonly #nameObserver = new MutationObserver(() => this.requestUpdate());
@@ -60,6 +67,8 @@ export class ArtuiSelectElement extends ArtuiElement {
     super();
     this.#root = attachSlottedShadow(this);
     this.#slot = this.#root.querySelector('slot') as HTMLSlotElement;
+    this.#labelSlot.name = LABEL_SLOT_NAME;
+    this.#root.prepend(this.#labelSlot);
   }
 
   protected sync(): void {
@@ -69,6 +78,11 @@ export class ArtuiSelectElement extends ArtuiElement {
     // focusable or exposed to assistive technology, yet still submitted with
     // its form. Events from it still bubble through the host.
     setAttribute(this.#slot, 'name', isMultiple ? UNUSED_SLOT_NAME : null);
+    // The React and Vue layers render the slot attribute themselves, so this
+    // writes only to labels in hand-written markup and hydration still matches.
+    for (const label of this.querySelectorAll<HTMLLabelElement>(':scope > label:not([slot])')) {
+      label.slot = LABEL_SLOT_NAME;
+    }
 
     if (!select || !isMultiple) {
       setAttribute(this, 'data-open', null);
@@ -84,7 +98,7 @@ export class ArtuiSelectElement extends ArtuiElement {
       this.#nameObserver.observe(source, { childList: true, characterData: true, subtree: true });
     }
 
-    const view = (this.#view ??= new MultiSelectView(this.#root));
+    const view = (this.#view ??= this.#createView());
     const isOpen = this.#isOpen();
     // Unlike `open`, which an owner may set on a single select too, this says
     // the listbox is on screen: a hook for styling the host around it.
@@ -133,6 +147,13 @@ export class ArtuiSelectElement extends ArtuiElement {
   #getParts(): MultiSelectParts | null {
     const select = this.#getSelect();
     return select?.multiple && this.#view ? { select, view: this.#view } : null;
+  }
+
+  #createView(): MultiSelectView {
+    const view = new MultiSelectView(this.#root);
+    // The view puts its field first; the label goes back above it.
+    this.#root.prepend(this.#labelSlot);
+    return view;
   }
 
   #isOpen(): boolean {
@@ -201,11 +222,11 @@ export class ArtuiSelectElement extends ArtuiElement {
   }
 
   // The <select> is not rendered, so its <label> would focus nothing. Clicks
-  // inside the element itself are its own, even when a <label> wraps it.
+  // on the field inside a <label> that wraps the element are the field's own.
   #handleLabelClick(event: Event): void {
     const parts = this.#getParts();
     const label = event.target instanceof Element ? event.target.closest('label') : null;
-    if (!parts || !label || event.composedPath().includes(this)) return;
+    if (!parts || !label || (label.contains(this) && event.composedPath().includes(this))) return;
     if (!Array.from(parts.select.labels).includes(label)) return;
     event.preventDefault();
     parts.view.trigger.focus();

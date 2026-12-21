@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Select",
   description:
-    "The <artui-select> custom element wraps a native <select>, which stays the form control and holds the selection. Single mode keeps the styled native <select> and only checks how it is used. Multi mode (<select multiple>) draws a field with removable chips, a trigger and a listbox in the element's shadow root, writes every change back to the options and announces it through a polite live region; the native <select multiple> shows until the script runs and still submits with its form. In React a select without an accessible name is a type error, and in Vue a single select without one; in development the element reports missing names, missing or blank options, unnamed groups, duplicate values and a remove-label without {label} in every framework.",
+    "The <artui-select> custom element wraps a native <select>, which stays the form control and holds the selection. Single mode keeps the styled native <select> and only checks how it is used. Multi mode (<select multiple>) draws a field with removable chips, a trigger and a listbox in the element's shadow root, writes every change back to the options and announces it through a polite live region; the native <select multiple> shows until the script runs and still submits with its form. A <label for> inside the host sits above the select, or above the field in multi mode, where it names the trigger and a click on it focuses the trigger; the React and Vue layers render it from label, or in multi mode from the Control text. In React a select without an accessible name is a type error, and in Vue a single select without one; in development the element reports missing names, missing or blank options, unnamed groups, duplicate values and a remove-label without {label} in every framework.",
   status: "stable",
   files: ["select-element.ts", "select-styles.ts", "select-view.ts", "select.css"],
   frameworks: {
@@ -75,11 +75,18 @@ export const meta: ComponentMeta = {
         "Disables the select, and in multi mode its trigger and buttons.",
     },
     {
+      name: "label",
+      type: "AccessibleText",
+      required: false,
+      description:
+        "Single mode only; visible label, rendered as a <label> above the select. Exactly one of label, aria-label or aria-labelledby is required.",
+    },
+    {
       name: "aria-label",
       type: "AccessibleText",
       required: false,
       description:
-        "Single mode only; exactly one of aria-label or aria-labelledby is required.",
+        "Single mode only; name without a visible label. Exactly one of label, aria-label or aria-labelledby is required.",
     },
     {
       name: "aria-labelledby",
@@ -105,7 +112,7 @@ export const meta: ComponentMeta = {
       name: "Control.children",
       type: "AccessibleText",
       required: false,
-      description: "Visible label text, rendered as a <label> before the field (Vue: the slot).",
+      description: "Visible label text, rendered as a <label> above the field (Vue: the slot).",
     },
     {
       name: "Control.placeholder",
@@ -266,9 +273,8 @@ export const meta: ComponentMeta = {
   examples: [
     {
       name: "Single mode",
-      description: "Native <select> with accessible name and option groups.",
-      code: `<label id="country-label">Country</label>
-<Select aria-labelledby="country-label" name="country" onValueChange={setCountry}>
+      description: "Native <select> with a visible label and option groups.",
+      code: `<Select label="Country" name="country" onValueChange={setCountry}>
   <Select.Group label="Benelux">
     <Select.Option value="be">Belgium</Select.Option>
     <Select.Option value="nl">Netherlands</Select.Option>
@@ -348,7 +354,7 @@ export const meta: ComponentMeta = {
     {
       name: "Vue",
       description:
-        "Import the parts from the Vue layer files the CLI writes (select.vue, select-option.vue, select-group.vue, select-control.vue, select-content.vue). v-model holds a string in single mode and an array in multi mode; v-model:open holds the multi-mode listbox. class on Select goes to the <select>. vue-tsc rejects a single select without aria-label or aria-labelledby, aria-label on a multi Select, and a v-model of the wrong type for the mode. A SelectControl without a name compiles, because a slot cannot be required; the element reports it in development. No isCustomElement setting is needed.",
+        "Import the parts from the Vue layer files the CLI writes (select.vue, select-option.vue, select-group.vue, select-control.vue, select-content.vue). v-model holds a string in single mode and an array in multi mode; v-model:open holds the multi-mode listbox. class on Select goes to the <select>. vue-tsc rejects a single select without exactly one of label, aria-label or aria-labelledby, a name on a multi Select, and a v-model of the wrong type for the mode. A SelectControl without a name compiles, because a slot cannot be required; the element reports it in development. No isCustomElement setting is needed.",
       code: `<script setup lang="ts">
 import { ref } from 'vue';
 
@@ -362,7 +368,7 @@ const countries = ref<string[]>(['be']);
 </script>
 
 <template>
-  <Select v-model="country" aria-label="Country">
+  <Select v-model="country" label="Country">
     <SelectOption value="be">Belgium</SelectOption>
     <SelectOption value="nl">Netherlands</SelectOption>
   </Select>
@@ -379,9 +385,9 @@ const countries = ref<string[]>(['be']);
     {
       name: "Plain HTML",
       description:
-        "Wrap one native <select> in <artui-select> and import select-element.ts once in your bundle. The same markup works in Svelte and Angular templates; in Svelte write the remove-label template as a string expression, remove-label={'Remove {label}'}, because Svelte reads braces as an expression. Name the <select> with aria-label, aria-labelledby or a <label for>. A single <select> stays the native control. With multiple, the native list shows until the script runs; the element then draws the field and listbox, and the <select> keeps submitting with its form. Host attributes, multiple only: open, placeholder, show-clear-all, clear-all-label and remove-label (a template with {label}). Events: input and change on the <select> after every change, and artui-open-change on the host, detail { open: boolean }, when the user opens or closes the listbox. Script that sets option.selected should dispatch change on the <select> so the element redraws.",
-      code: `<label for="country">Country</label>
-<artui-select>
+        "Wrap one native <select> in <artui-select> and import select-element.ts once in your bundle. The same markup works in Svelte and Angular templates; in Svelte write the remove-label template as a string expression, remove-label={'Remove {label}'}, because Svelte reads braces as an expression. Name the <select> with aria-label, aria-labelledby or a <label for>; a <label> written inside <artui-select> sits above the select, and in multi mode above the field. A single <select> stays the native control. With multiple, the native list shows until the script runs; the element then draws the field and listbox, and the <select> keeps submitting with its form. Host attributes, multiple only: open, placeholder, show-clear-all, clear-all-label and remove-label (a template with {label}). Events: input and change on the <select> after every change, and artui-open-change on the host, detail { open: boolean }, when the user opens or closes the listbox. Script that sets option.selected should dispatch change on the <select> so the element redraws.",
+      code: `<artui-select>
+  <label for="country">Country</label>
   <select id="country" name="country">
     <option value="be">Belgium</option>
     <option value="nl">Netherlands</option>
@@ -406,7 +412,7 @@ const countries = ref<string[]>(['be']);
   <Select.Option value="be">Belgium</Select.Option>
 </Select>`,
       reason:
-        "Single mode with no accessible name. A type error in React and Vue: aria-label or aria-labelledby is required so screen reader users know what the control is for.",
+        "Single mode with no accessible name. A type error in React and Vue: label, aria-label or aria-labelledby is required so screen reader users know what the control is for.",
     },
     {
       code: `<Select.Control />`,

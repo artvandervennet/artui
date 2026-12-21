@@ -431,6 +431,89 @@ describe('<artui-select>', () => {
     });
   });
 
+  describe('a <label> inside the element', () => {
+    const SINGLE_LABELLED =
+      '<artui-select><label for="country">Country</label><select id="country"><option value="be">Belgium</option></select></artui-select>';
+    const MULTI_LABELLED =
+      '<artui-select><label for="countries">Destinations</label><select multiple id="countries"><option value="be">Belgium</option></select></artui-select>';
+
+    function label(): HTMLLabelElement {
+      return document.querySelector('label') as HTMLLabelElement;
+    }
+
+    it('keeps the label of a single select in view', async () => {
+      await mount(SINGLE_LABELLED, 'artui-select');
+
+      expect(label().assignedSlot).not.toBeNull();
+    });
+
+    it('keeps the label of a multiple select in view', async () => {
+      await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(label().assignedSlot).not.toBeNull();
+    });
+
+    it('still stops rendering the native select next to a label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(select(host).assignedSlot).toBeNull();
+    });
+
+    it('draws the label before the multi-select field', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+      const field = host.shadowRoot?.querySelector('[part="control"]') as Element;
+
+      expect(label().assignedSlot?.compareDocumentPosition(field)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('draws the label before a single select written after it', async () => {
+      await mount('<artui-select><select id="country"><option value="be">Belgium</option></select><label for="country">Country</label></artui-select>', 'artui-select');
+      const selectSlot = select(document.querySelector('artui-select') as HTMLElement).assignedSlot as Element;
+
+      expect(label().assignedSlot?.compareDocumentPosition(selectSlot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('accepts a single select named by its label', async () => {
+      const host = await mount(SINGLE_LABELLED, 'artui-select');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('accepts a multiple select named by its label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('names the trigger after the label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(withinShadow(host).getByRole('button', { name: 'Destinations' })).toBeInTheDocument();
+    });
+
+    it('focuses the trigger when the label is clicked', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      await userEvent.click(label());
+
+      expect(activeElement(host)).toBe(withinShadow(host).getByRole('button', { name: 'Destinations' }));
+    });
+
+    it('focuses a single select when the label is clicked', async () => {
+      const host = await mount(SINGLE_LABELLED, 'artui-select');
+
+      await userEvent.click(label());
+
+      expect(document.activeElement).toBe(select(host));
+    });
+
+    it('reports a select whose label points at nothing', async () => {
+      const host = await mount('<artui-select><label>Country</label><select><option value="be">Belgium</option></select></artui-select>', 'artui-select');
+
+      expect(host).toHaveAttribute(ERROR, 'The <select> has no accessible name. Add a <label>, aria-label or aria-labelledby.');
+    });
+  });
+
   describe('multiple select: keyboard in the listbox', () => {
     it('moves to the next option with ArrowDown', async () => {
       const host = await mountOpen();

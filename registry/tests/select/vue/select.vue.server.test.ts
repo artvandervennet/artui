@@ -36,9 +36,24 @@ describe('Select (Vue) on the server', () => {
     );
 
     expect(html).toBe(
-      '<artui-select><select aria-label="Country" name="country"><!--[-->' +
+      '<artui-select><!----><select aria-label="Country" name="country"><!--[-->' +
         '<option value="be"><!--[-->Belgium<!--]--></option>' +
         '<option value="nl" selected><!--[-->Netherlands<!--]--></option>' +
+        '<!--]--></select></artui-select>',
+    );
+  });
+
+  it('renders the label of a single select into the server HTML', async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(Select, { label: 'Country', name: 'country' }, () => [h(SelectOption, { value: 'be' }, () => 'Belgium')]),
+      ),
+    );
+
+    expect(html).toBe(
+      '<artui-select><label for="v-0-select" slot="label" class="artui-select-label">Country</label>' +
+        '<select id="v-0-select" name="country"><!--[-->' +
+        '<option value="be"><!--[-->Belgium<!--]--></option>' +
         '<!--]--></select></artui-select>',
     );
   });
@@ -54,11 +69,11 @@ describe('Select (Vue) on the server', () => {
     );
 
     expect(html).toBe(
-      '<!--[--><!----><artui-select><select aria-label="Countries" id="v-0-select" multiple><!--[-->' +
+      '<artui-select><!----><select aria-label="Countries" id="v-0-select" multiple><!--[-->' +
         '<option value="be" selected><!--[-->Belgium<!--]--></option>' +
         '<option value="nl"><!--[-->Netherlands<!--]--></option>' +
         '<option value="fr" disabled><!--[-->France<!--]--></option>' +
-        '<!--]--></select></artui-select><!--]-->',
+        '<!--]--></select></artui-select>',
     );
   });
 
@@ -85,11 +100,11 @@ describe('Select (Vue) on the server', () => {
     );
 
     expect(html).toBe(
-      '<!--[--><label for="v-0-select" class="artui-select-label">Pays</label>' +
-        '<artui-select class="my-control" open data-open data-value="[&quot;be&quot;]" placeholder="Choisir" show-clear-all clear-all-label="Tout effacer" remove-label="Supprimer {label}">' +
+      '<artui-select class="my-control" open data-open data-value="[&quot;be&quot;]" placeholder="Choisir" show-clear-all clear-all-label="Tout effacer" remove-label="Supprimer {label}">' +
+        '<label for="v-0-select" slot="label" class="artui-select-label">Pays</label>' +
         '<select id="v-0-select" multiple name="countries">' +
         '<optgroup label="Benelux"><!--[--><option value="be" selected><!--[-->Belgique<!--]--></option><!--]--></optgroup>' +
-        '</select></artui-select><!--]-->',
+        '</select></artui-select>',
     );
   });
 
@@ -105,6 +120,6 @@ describe('Select (Vue) on the server', () => {
       ),
     );
 
-    expect(html).toContain('<artui-select><select');
+    expect(html).toContain('<artui-select><!----><select');
   });
 });

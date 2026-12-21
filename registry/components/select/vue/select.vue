@@ -5,9 +5,10 @@
  * select, and keeps the accessible-name rules as vue-tsc errors.
  *
  * **Single mode** (default): a styled native `<select>`. Name it with
- * `aria-label` or `aria-labelledby`, never both. `v-model` holds a string.
+ * exactly one of `label` (a visible `<label>` above the select), `aria-label`
+ * or `aria-labelledby`. `v-model` holds a string.
  *
- *   <Select v-model="country" aria-label="Country">
+ *   <Select v-model="country" label="Country">
  *     <SelectOption value="be">Belgium</SelectOption>
  *   </Select>
  *
@@ -31,8 +32,9 @@ import type { InjectionKey, Ref } from 'vue';
 import type { AccessibleText } from '../../../lib/a11y-types';
 
 type SingleAccessibleName =
-  | { 'aria-label': AccessibleText; 'aria-labelledby'?: never }
-  | { 'aria-label'?: never; 'aria-labelledby': string };
+  | { label: AccessibleText; 'aria-label'?: never; 'aria-labelledby'?: never }
+  | { label?: never; 'aria-label': AccessibleText; 'aria-labelledby'?: never }
+  | { label?: never; 'aria-label'?: never; 'aria-labelledby': string };
 
 /** What Vue checks at runtime; the mode rules narrow each type for vue-tsc. */
 type SelectRuntimeProps = {
@@ -42,6 +44,8 @@ type SelectRuntimeProps = {
   open?: boolean;
   name?: string;
   disabled?: boolean;
+  /** Single mode: visible label text. A prop, so it never reaches the <select> as an attribute. */
+  label?: string;
 };
 
 type SelectSingleRules = SingleAccessibleName & { modelValue?: string; defaultValue?: string; open?: never };
@@ -52,6 +56,7 @@ type SelectMultiRules = {
   /** Whether the listbox is open. Bind with `v-model:open`. */
   open?: boolean;
   // Multi mode is named by SelectControl.
+  label?: never;
   'aria-label'?: never;
   'aria-labelledby'?: never;
 };
@@ -67,9 +72,9 @@ export const SELECT_SELECTION: InjectionKey<Readonly<Ref<readonly string[]>>> = 
 </script>
 
 <script setup lang="ts" generic="M extends boolean = false">
-import { Fragment, camelize, computed, h, nextTick, provide, useId, useSlots } from 'vue';
+import { Fragment, camelize, computed, h, nextTick, provide, useAttrs, useId, useSlots } from 'vue';
 
-import { LABEL_TOKEN } from '../select-element';
+import { LABEL_SLOT_NAME, LABEL_TOKEN } from '../select-element';
 import SelectContent from './select-content.vue';
 import SelectControl from './select-control.vue';
 
@@ -93,8 +98,9 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<SelectRuntimeProps & /* @vue-ignore */ SelectModeRules<M>>();
 const emit = defineEmits<{ 'update:modelValue': [value: SelectValue<M>]; 'update:open': [open: boolean] }>();
 const slots: Slots = useSlots();
+const attrs = useAttrs();
 
-const selectId = `${useId()}-select`;
+const generatedId = `${useId()}-select`;
 // React reads defaultValue once, when the select mounts.
 const initialValue = props.defaultValue;
 provide(
@@ -104,14 +110,21 @@ provide(
 
 const RenderNodes: FunctionalComponent<{ nodes: VNodeChild }> = (nodeProps) => nodeProps.nodes;
 
-// SelectControl's slot as the field's visible <label>. A render function
-// rather than `<label v-if>`: Vue writes the placeholder of a false v-if as
-// `<!--v-if-->` in development builds only, so the server HTML would differ
-// between builds. The slot comes in as a prop, so the label redraws with
-// every render of the Select.
-const VisibleLabel: FunctionalComponent<{ text: (() => unknown) | undefined }> = (labelProps) =>
+// The visible <label>, inside the host, which stacks it above the select.
+// A render function rather than `<label v-if>`: Vue writes the placeholder of
+// a false v-if as `<!--v-if-->` in development builds only, so the server
+// HTML would differ between builds. The text comes in as a prop, so the label
+// redraws with every render of the Select. The slot attribute is what the
+// element would give a hand-written label, so hydration matches.
+const VisibleLabel: FunctionalComponent<{ text: (() => unknown) | undefined; for: string | undefined }> = (
+  labelProps,
+) =>
   labelProps.text
-    ? h('label', { for: selectId, class: 'artui-select-label' }, labelProps.text() as string | VNode | VNodeArrayChildren)
+    ? h(
+        'label',
+        { for: labelProps.for, slot: LABEL_SLOT_NAME, class: 'artui-select-label' },
+        labelProps.text() as string | VNode | VNodeArrayChildren,
+      )
     : null;
 
 // NOTE: like React's findPart, multi mode reads SelectControl and
@@ -123,8 +136,18 @@ function readPart(part: unknown): VNode | undefined {
   return findPart(slots.default?.(), part);
 }
 
+// Single mode: the label prop. Multi mode: SelectControl's slot.
 function readLabel(): (() => unknown) | undefined {
-  return getDefaultSlot(readPart(SelectControl));
+  if (props.multiple) return getDefaultSlot(readPart(SelectControl));
+  const label = props.label;
+  return label ? () => label : undefined;
+}
+
+// An id given to the Select goes to the <select>, so the label points at it.
+// A single select without a label keeps the id it was given, or none.
+function readSelectId(): string | undefined {
+  const given = typeof attrs.id === 'string' ? attrs.id : undefined;
+  return given ?? (props.multiple || props.label ? generatedId : undefined);
 }
 
 function readControl(): ControlFields | undefined {
@@ -216,23 +239,22 @@ function isSameSelection(a: string | readonly string[], b: string | readonly str
 
 <template>
   <component :is="'artui-select'" v-if="!props.multiple">
-    <select v-bind="$attrs" :name="props.name" :disabled="props.disabled" @change="handleChange">
+    <VisibleLabel :text="readLabel()" :for="readSelectId()" />
+    <select v-bind="$attrs" :id="readSelectId()" :name="props.name" :disabled="props.disabled" @change="handleChange">
       <slot />
     </select>
   </component>
-  <template v-else>
-    <VisibleLabel :text="readLabel()" />
-    <component :is="'artui-select'" v-bind="readHostAttributes()" @artui-open-change="handleOpenChange">
-      <select
-        v-bind="{ ...$attrs, ...readSelectName() }"
-        :id="selectId"
-        multiple
-        :name="props.name"
-        :disabled="props.disabled"
-        @change="handleChange"
-      >
-        <RenderNodes :nodes="readOptions()" />
-      </select>
-    </component>
-  </template>
+  <component :is="'artui-select'" v-else v-bind="readHostAttributes()" @artui-open-change="handleOpenChange">
+    <VisibleLabel :text="readLabel()" :for="readSelectId()" />
+    <select
+      v-bind="{ ...$attrs, ...readSelectName() }"
+      :id="readSelectId()"
+      multiple
+      :name="props.name"
+      :disabled="props.disabled"
+      @change="handleChange"
+    >
+      <RenderNodes :nodes="readOptions()" />
+    </select>
+  </component>
 </template>

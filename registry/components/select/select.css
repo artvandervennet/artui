@@ -11,6 +11,7 @@
   --artui-select-tag-padding: 0.125rem 0.25rem 0.125rem 0.5rem;
   --artui-select-tag-gap: 4px;
   --artui-select-check-width: 1.25rem;
+  --artui-select-label-gap: 4px;
   /* --artui-select-caret-color is unset on purpose: unset, the caret is
      --artui-fg-muted wherever that is set. */
 }
@@ -19,10 +20,14 @@ artui-select {
   display: block;
 }
 
-/* Visible label the React layer renders for <Select.Control>text</Select.Control>. */
-.artui-select-label {
+/* A <label> inside the host, written by hand or rendered by the React and
+   Vue layers: the element slots it above the select, or above the field in
+   multi mode. A select without one keeps the host's layout as it was. */
+:where(artui-select > label) {
   display: block;
-  margin-block-end: 0.25rem;
+  /* As wide as its text, so a click beside it doesn't move focus. */
+  inline-size: fit-content;
+  margin-block-end: var(--artui-select-label-gap);
 }
 
 artui-select > select:where(:not([multiple])) {

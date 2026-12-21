@@ -60,9 +60,9 @@ export function SelectPlayground() {
       for (const attr of attrs) lines.push(`  ${attr}`);
       lines.push('>');
 
-      const controlAttrs = ['aria-label="Frameworks"', 'placeholder="Select frameworks"'];
+      const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('showClearAll', 'clearAllLabel="Clear all"');
-      lines.push(`  <Select.Control ${controlAttrs.join(' ')} />`);
+      lines.push(`  <Select.Control ${controlAttrs.join(' ')}>Frameworks</Select.Control>`);
 
       lines.push('  <Select.Content>');
       pushLayerOptions(lines, '    ', 'Select.Group', 'Select.Option');
@@ -71,11 +71,7 @@ export function SelectPlayground() {
       return lines.join('\n');
     }
 
-    const attrs = [
-      'aria-label="Framework"',
-      'defaultValue="react"',
-      'onValueChange={setFramework}',
-    ];
+    const attrs = ['label="Framework"', 'defaultValue="react"', 'onValueChange={setFramework}'];
     if (isDisabled) attrs.push('disabled');
 
     lines.push('<Select');
@@ -106,15 +102,15 @@ export function SelectPlayground() {
 
     if (isMulti) {
       lines.push(`  <Select v-model="frameworks" multiple${isDisabled ? ' disabled' : ''}>`);
-      const controlAttrs = ['aria-label="Frameworks"', 'placeholder="Select frameworks"'];
+      const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('show-clear-all', 'clear-all-label="Clear all"');
-      lines.push(`    <SelectControl ${controlAttrs.join(' ')} />`);
+      lines.push(`    <SelectControl ${controlAttrs.join(' ')}>Frameworks</SelectControl>`);
       lines.push('    <SelectContent>');
       pushLayerOptions(lines, '      ', 'SelectGroup', 'SelectOption');
       lines.push('    </SelectContent>');
     } else {
       lines.push(
-        `  <Select v-model="framework" aria-label="Framework"${isDisabled ? ' disabled' : ''}>`,
+        `  <Select v-model="framework" label="Framework"${isDisabled ? ' disabled' : ''}>`,
       );
       pushLayerOptions(lines, '    ', 'SelectGroup', 'SelectOption');
     }
@@ -127,9 +123,12 @@ export function SelectPlayground() {
     const hostAttrs = isMulti ? ' placeholder="Select frameworks"' : '';
     const clearAllAttrs =
       isMulti && hasClearAll ? ' show-clear-all clear-all-label="Clear all"' : '';
-    const selectAttrs = isMulti ? ' multiple aria-label="Frameworks"' : ' aria-label="Framework"';
+    const selectAttrs = isMulti ? ' id="frameworks" multiple' : ' id="framework"';
     const lines = [
       `<artui-select${hostAttrs}${clearAllAttrs}>`,
+      isMulti
+        ? '  <label for="frameworks">Frameworks</label>'
+        : '  <label for="framework">Framework</label>',
       `  <select${selectAttrs}${isDisabled ? ' disabled' : ''}>`,
     ];
     const pushOption = (option: { value: string; label: string }, indent: string) => {
@@ -201,16 +200,17 @@ export function SelectPlayground() {
           {isMulti ? (
             <Select multiple value={multiValue} onValueChange={setMultiValue} disabled={isDisabled}>
               <Select.Control
-                aria-label="Frameworks"
                 placeholder="Select frameworks"
                 showClearAll={hasClearAll}
                 clearAllLabel="Clear all"
-              />
+              >
+                Frameworks
+              </Select.Control>
               <Select.Content>{renderOptions()}</Select.Content>
             </Select>
           ) : (
             <Select
-              aria-label="Framework"
+              label="Framework"
               value={singleValue}
               onValueChange={setSingleValue}
               disabled={isDisabled}

@@ -10,7 +10,7 @@ export function SelectUsageDemo() {
 
   return (
     <>
-      <Select aria-label="Country" value={country} onValueChange={setCountry}>
+      <Select label="Country" value={country} onValueChange={setCountry}>
         <Select.Option value="be">Belgium</Select.Option>
         <Select.Option value="nl">Netherlands</Select.Option>
         <Select.Option value="fr">France</Select.Option>

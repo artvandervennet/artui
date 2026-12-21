@@ -151,6 +151,11 @@ export function ValidSingleUses(): ReactNode {
         <Select.Option value="nl">Netherlands</Select.Option>
       </Select>
 
+      {/* Single: visible label */}
+      <Select label="Country" onValueChange={noop}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>
+
       {/* Single: aria-labelledby */}
       <Select aria-labelledby="country-label" onValueChange={noop}>
         <Select.Option value="be">Belgium</Select.Option>
@@ -201,11 +206,35 @@ export function InvalidControlUses(): ReactNode {
   );
 }
 
+export function InvalidMultiUses(): ReactNode {
+  return (
+    <>
+      {/* @ts-expect-error multi mode is named by Select.Control, not the Select */}
+      <Select multiple label="Countries" onValueChange={noop}>
+        <Select.Control aria-label="Countries" />
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+        </Select.Content>
+      </Select>
+    </>
+  );
+}
+
 export function InvalidSingleUses(): ReactNode {
   return (
     <>
       {/* @ts-expect-error single mode with no accessible name (no aria-label and no aria-labelledby) */}
       <Select onValueChange={noop}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>
+
+      {/* @ts-expect-error single mode with label and aria-label are mutually exclusive */}
+      <Select label="Country" aria-label="Country" onValueChange={noop}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>
+
+      {/* @ts-expect-error single mode with label and aria-labelledby are mutually exclusive */}
+      <Select label="Country" aria-labelledby="country-label" onValueChange={noop}>
         <Select.Option value="be">Belgium</Select.Option>
       </Select>
 

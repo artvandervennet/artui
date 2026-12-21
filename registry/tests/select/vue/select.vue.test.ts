@@ -1084,6 +1084,31 @@ describe('Select (Vue)', () => {
     expect(screen.getByText('Pick countries')).toBeVisible();
   });
 
+  it('SelectControl slot renders the label inside the element', async () => {
+    await mountVue(() =>
+      h(Select, { multiple: true }, () => [
+        h(SelectControl, null, () => 'Pick countries'),
+        h(SelectContent, null, () => h(SelectOption, { value: 'be' }, () => 'Belgium')),
+      ]),
+    );
+
+    expect(screen.getByText('Pick countries').parentElement).toBe(host());
+  });
+
+  it('focuses the trigger when the SelectControl label is clicked', async () => {
+    const user = userEvent.setup();
+    await mountVue(() =>
+      h(Select, { multiple: true }, () => [
+        h(SelectControl, null, () => 'Pick countries'),
+        h(SelectContent, null, () => h(SelectOption, { value: 'be' }, () => 'Belgium')),
+      ]),
+    );
+
+    await user.click(screen.getByText('Pick countries'));
+
+    expect(shadow().activeElement).toBe(trigger('Pick countries'));
+  });
+
   it('finds SelectControl and SelectContent inside a fragment', async () => {
     await mountVue(() =>
       h(Select, { multiple: true, defaultValue: ['be'] }, () =>
@@ -1175,6 +1200,51 @@ describe('Select (Vue)', () => {
     await mountVue(() => h(Select, { 'aria-label': 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
 
     expect(screen.getByRole('combobox', { name: 'Country' }).assignedSlot).not.toBeNull();
+  });
+
+  it('single mode: label names the native select', async () => {
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(screen.getByRole('combobox', { name: 'Country' })).toBeInTheDocument();
+  });
+
+  it('single mode: label renders a <label> inside the element', async () => {
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(screen.getByText('Country').parentElement).toBe(host());
+  });
+
+  it('single mode: the label has the artui-select-label class', async () => {
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(screen.getByText('Country')).toHaveClass('artui-select-label');
+  });
+
+  it('single mode: clicking the label focuses the native select', async () => {
+    const user = userEvent.setup();
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    await user.click(screen.getByText('Country'));
+
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveFocus();
+  });
+
+  it('single mode: label stays off the native select', async () => {
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(nativeSelect()).not.toHaveAttribute('label');
+  });
+
+  it('single mode: label leaves the element without a dev error', async () => {
+    await mountVue(() => h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(host()).not.toHaveAttribute('data-artui-error');
+  });
+
+  it('single mode: the label points at an id given to the Select', async () => {
+    await mountVue(() => h(Select, { label: 'Country', id: 'country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')));
+
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveAttribute('id', 'country');
   });
 
   it('single mode: aria-label is forwarded to the native select', async () => {
@@ -1471,6 +1541,14 @@ describe('Select (Vue)', () => {
     expect(warnings).toEqual([]);
   });
 
+  it('mounts a labelled single select without a Vue warning', async () => {
+    const { warnings } = await mountVue(() =>
+      h(Select, { label: 'Country' }, () => h(SelectOption, { value: 'be' }, () => 'Belgium')),
+    );
+
+    expect(warnings).toEqual([]);
+  });
+
   it('mounts a select with a visible label without a Vue warning', async () => {
     const { warnings } = await mountVue(() =>
       h(Select, { multiple: true }, () => [h(SelectControl, null, () => 'Pick countries'), h(SelectContent, null, countryOptions)]),
@@ -1502,7 +1580,7 @@ describe('server rendering (Vue)', () => {
     );
 
     expect(html).toBe(
-      '<artui-select><select aria-label="Country" name="country"><!--[-->' +
+      '<artui-select><!----><select aria-label="Country" name="country"><!--[-->' +
         '<option value="be"><!--[-->Belgium<!--]--></option>' +
         '<option value="nl" selected><!--[-->Netherlands<!--]--></option>' +
         '<!--]--></select></artui-select>',
@@ -1513,11 +1591,11 @@ describe('server rendering (Vue)', () => {
     const html = await renderVueToString(() => basicSelect({ defaultValue: ['be'] }));
 
     expect(html).toBe(
-      '<!--[--><!----><artui-select><select aria-label="Countries" id="v-0-select" multiple><!--[-->' +
+      '<artui-select><!----><select aria-label="Countries" id="v-0-select" multiple><!--[-->' +
         '<option value="be" selected><!--[-->Belgium<!--]--></option>' +
         '<option value="nl"><!--[-->Netherlands<!--]--></option>' +
         '<option value="fr" disabled><!--[-->France<!--]--></option>' +
-        '<!--]--></select></artui-select><!--]-->',
+        '<!--]--></select></artui-select>',
     );
   });
 
@@ -1542,6 +1620,17 @@ describe('server rendering (Vue)', () => {
   it('hydrates a multi select with a visible label without a mismatch', async () => {
     const { warnings } = await hydrateVue(() =>
       h(Select, { multiple: true }, () => [h(SelectControl, null, () => 'Pick countries'), h(SelectContent, null, countryOptions)]),
+    );
+
+    expect(warnings).toEqual([]);
+  });
+
+  it('hydrates a labelled single select without a mismatch', async () => {
+    const { warnings } = await hydrateVue(() =>
+      h(Select, { label: 'Country', defaultValue: 'nl' }, () => [
+        h(SelectOption, { value: 'be' }, () => 'Belgium'),
+        h(SelectOption, { value: 'nl' }, () => 'Netherlands'),
+      ]),
     );
 
     expect(warnings).toEqual([]);
