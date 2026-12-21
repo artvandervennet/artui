@@ -482,6 +482,182 @@ describe('<artui-dialog>', () => {
     });
   });
 
+  describe('alert', () => {
+    const ALERT_HEAD = '<h2>Delete project?</h2><p data-artui-description>Its files are removed for good.</p>';
+    const ACTIONS =
+      '<form method="dialog"><button id="delete" value="delete">Delete</button><button id="cancel" value="cancel" data-artui-cancel>Keep project</button></form>';
+
+    function alertPage(parts: PageParts = {}): string {
+      return page({ head: ALERT_HEAD, close: '', body: ACTIONS, ...parts, host: `alert ${parts.host ?? ''}` });
+    }
+
+    it('gives the dialog the alertdialog role', async () => {
+      await mount(alertPage(), 'artui-dialog');
+
+      expect(getDialog()).toHaveAttribute('role', 'alertdialog');
+    });
+
+    it('leaves the role to the <dialog> without alert', async () => {
+      await mount(page(), 'artui-dialog');
+
+      expect(getDialog()).not.toHaveAttribute('role');
+    });
+
+    it('takes the role away again when alert is removed', async () => {
+      const host = await mount(alertPage(), 'artui-dialog');
+
+      host.removeAttribute('alert');
+      await flush();
+
+      expect(getDialog()).not.toHaveAttribute('role');
+    });
+
+    it('leaves only Escape and its buttons to close it', async () => {
+      await mount(alertPage(), 'artui-dialog');
+
+      expect(getDialog()).toHaveAttribute('closedby', 'closerequest');
+    });
+
+    it('stays open on a backdrop press', async () => {
+      await mount(alertPage({ host: 'open' }), 'artui-dialog');
+
+      pointer(getDialog(), 'pointerdown', OUTSIDE);
+      pointer(getDialog(), 'pointerup', OUTSIDE);
+
+      expect(getDialog()).toHaveAttribute('open');
+    });
+
+    it('closes on a backdrop press again when alert is removed', async () => {
+      const host = await mount(alertPage({ host: 'open' }), 'artui-dialog');
+      host.removeAttribute('alert');
+      await flush();
+
+      pointer(getDialog(), 'pointerdown', OUTSIDE);
+      pointer(getDialog(), 'pointerup', OUTSIDE);
+
+      expect(getDialog()).not.toHaveAttribute('open');
+    });
+
+    it('moves focus to the cancel button, even when an action comes before it', async () => {
+      await mount(alertPage(), 'artui-dialog');
+
+      await openWithTrigger();
+
+      expect(document.activeElement).toBe(getButton('cancel'));
+    });
+
+    it('moves focus to the cancel button over an autofocus action', async () => {
+      await mount(alertPage({ body: ACTIONS.replace('value="delete"', 'value="delete" autofocus') }), 'artui-dialog');
+
+      await openWithTrigger();
+
+      expect(document.activeElement).toBe(getButton('cancel'));
+    });
+
+    it('accepts a complete open alert dialog', async () => {
+      const host = await mount(alertPage({ host: 'open' }), 'artui-dialog');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('accepts a lone cancel button that closes it with a command', async () => {
+      const host = await mount(
+        alertPage({ host: 'open', body: '<button type="button" commandfor="d1" command="close" data-artui-cancel>OK</button>' }),
+        'artui-dialog',
+      );
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('accepts an aria-describedby the page set', async () => {
+      const host = await mount(
+        `<p id="outer">Its files are removed for good.</p>${alertPage({ head: '<h2>Delete project?</h2>', dialog: 'aria-describedby="outer"' })}`,
+        'artui-dialog',
+      );
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('reports an alert dialog without a description', async () => {
+      const host = await mount(alertPage({ head: '<h2>Delete project?</h2>' }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'An alert dialog needs a description. Add a <p data-artui-description> that says what will happen.',
+      );
+    });
+
+    it('logs the WCAG criterion of a missing description', async () => {
+      await mount(alertPage({ head: '<h2>Delete project?</h2>' }), 'artui-dialog');
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[artui] <artui-dialog> [WCAG 1.3.1]: An alert dialog needs a description. Add a <p data-artui-description> that says what will happen.',
+      );
+    });
+
+    it('reports an aria-describedby that resolves to nothing', async () => {
+      const host = await mount(
+        alertPage({ head: '<h2>Delete project?</h2>', dialog: 'aria-describedby="missing"' }),
+        'artui-dialog',
+      );
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'The dialog has aria-describedby="missing", but no element has that id. Use the id of the element that says what will happen.',
+      );
+    });
+
+    it('reports an alert dialog without a cancel button', async () => {
+      const host = await mount(alertPage({ body: ACTIONS.replace(' data-artui-cancel', '') }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'An alert dialog needs a cancel button. Put data-artui-cancel on the least destructive action, such as Cancel: focus starts there.',
+      );
+    });
+
+    it('logs the WCAG criterion of a missing cancel button', async () => {
+      await mount(alertPage({ body: ACTIONS.replace(' data-artui-cancel', '') }), 'artui-dialog');
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[artui] <artui-dialog> [WCAG 2.4.3]: An alert dialog needs a cancel button. Put data-artui-cancel on the least destructive action, such as Cancel: focus starts there.',
+      );
+    });
+
+    it('reports a cancel mark on something other than a button', async () => {
+      const host = await mount(alertPage({ body: `${ACTIONS.replace(' data-artui-cancel', '')}<p data-artui-cancel>Keep</p>` }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(ERROR, 'data-artui-cancel is on a <p>. Put it on the enabled <button> that cancels.');
+    });
+
+    it('reports a cancel mark on a disabled button', async () => {
+      const host = await mount(alertPage({ body: ACTIONS.replace('data-artui-cancel', 'data-artui-cancel disabled') }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(ERROR, 'data-artui-cancel is on a disabled <button>. Put it on the enabled <button> that cancels.');
+    });
+
+    it('reports two cancel marks', async () => {
+      const host = await mount(alertPage({ body: ACTIONS.replace('value="delete"', 'value="delete" data-artui-cancel') }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(ERROR, 'More than one element has data-artui-cancel. Mark only the least destructive action.');
+    });
+
+    it('reports a backdrop press the page allowed', async () => {
+      const host = await mount(alertPage({ dialog: 'closedby="any"' }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'An alert dialog waits for an answer, so a backdrop press must not close it. Remove closedby="any".',
+      );
+    });
+
+    it('reports a role the page set', async () => {
+      const host = await mount(alertPage({ dialog: 'role="dialog"' }), 'artui-dialog');
+
+      expect(host).toHaveAttribute(ERROR, 'role="dialog" hides the alert. Remove the role: alert sets role="alertdialog".');
+    });
+  });
+
   describe('registration', () => {
     it('can be loaded a second time without throwing', async () => {
       vi.resetModules();

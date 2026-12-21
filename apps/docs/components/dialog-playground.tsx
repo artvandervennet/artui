@@ -12,6 +12,8 @@ type ReturnFocusOption = 'default' | 'trigger';
 
 const LABEL_MODES: LabelMode[] = ['title', 'aria-labelledby'];
 const DESCRIPTIONS: DescriptionOption[] = ['none', 'short', 'long'];
+// An alert dialog must say what will happen.
+const ALERT_DESCRIPTIONS: DescriptionOption[] = ['short', 'long'];
 const INITIAL_FOCUS: InitialFocusOption[] = ['default', 'cancel-button'];
 const RETURN_FOCUS: ReturnFocusOption[] = ['default', 'trigger'];
 
@@ -27,8 +29,10 @@ const BUTTON_CLASS =
 const LABEL_HEADING_ID = 'dialog-playground-heading';
 const DIALOG_ID = 'dialog-playground';
 const TITLE = 'Delete account';
+const CANCEL_LABEL = 'Cancel';
 
 type CodeOptions = {
+  isAlert: boolean;
   labelMode: LabelMode;
   description: string | undefined;
   focusesCancel: boolean;
@@ -43,19 +47,22 @@ export function DialogPlayground() {
   const [initialFocus, setInitialFocus] = useState<InitialFocusOption>('default');
   const [returnFocus, setReturnFocus] = useState<ReturnFocusOption>('default');
   const [closeOnBackdrop, setCloseOnBackdrop] = useState(true);
+  const [isAlert, setIsAlert] = useState(false);
 
   const cancelRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const initialFocusRef = initialFocus === 'cancel-button' ? cancelRef : undefined;
+  const focusesCancel = !isAlert && initialFocus === 'cancel-button';
   const returnFocusRef = returnFocus === 'trigger' ? triggerRef : undefined;
-  const descriptionValue = DESCRIPTION_TEXT[description];
+  const shownDescription = isAlert && description === 'none' ? 'short' : description;
+  const descriptionValue = DESCRIPTION_TEXT[shownDescription];
 
   const options: CodeOptions = {
+    isAlert,
     labelMode,
     description: descriptionValue,
-    focusesCancel: initialFocus === 'cancel-button',
+    focusesCancel,
     returnsToTrigger: returnFocus === 'trigger',
-    closeOnBackdrop,
+    closeOnBackdrop: isAlert || closeOnBackdrop,
   };
   const markup = getMarkup(options);
   const code: PlaygroundCode = {
@@ -70,6 +77,13 @@ export function DialogPlayground() {
     labelMode === 'title'
       ? { title: 'Delete account' as const }
       : { 'aria-labelledby': 'dialog-playground-heading' as const };
+  const modeProps = isAlert
+    ? { alert: true as const, description: descriptionValue ?? '', cancelLabel: CANCEL_LABEL }
+    : {
+        description: descriptionValue,
+        initialFocusRef: focusesCancel ? cancelRef : undefined,
+        closeOnBackdropClick: closeOnBackdrop,
+      };
 
   return (
     <Playground
@@ -96,22 +110,22 @@ export function DialogPlayground() {
           </p>
           <Dialog
             {...dialogProps}
+            {...modeProps}
             id={DIALOG_ID}
             open={open}
             onClose={() => setOpen(false)}
-            description={descriptionValue}
-            initialFocusRef={initialFocusRef}
             returnFocusRef={returnFocusRef}
-            closeOnBackdropClick={closeOnBackdrop}
           >
-            <button
-              ref={cancelRef}
-              type="button"
-              onClick={() => setOpen(false)}
-              className={BUTTON_CLASS}
-            >
-              Cancel
-            </button>
+            {isAlert ? null : (
+              <button
+                ref={cancelRef}
+                type="button"
+                onClick={() => setOpen(false)}
+                className={BUTTON_CLASS}
+              >
+                {CANCEL_LABEL}
+              </button>
+            )}
             <button type="button" onClick={() => setOpen(false)} className={BUTTON_CLASS}>
               Delete
             </button>
@@ -122,6 +136,12 @@ export function DialogPlayground() {
       controls={
         <>
           <PlaygroundToggle
+            label="alert"
+            options={['false', 'true'] as const}
+            value={isAlert ? 'true' : 'false'}
+            onChange={(v) => setIsAlert(v === 'true')}
+          />
+          <PlaygroundToggle
             label="label source"
             options={LABEL_MODES}
             value={labelMode}
@@ -129,15 +149,16 @@ export function DialogPlayground() {
           />
           <PlaygroundToggle
             label="description"
-            options={DESCRIPTIONS}
-            value={description}
+            options={isAlert ? ALERT_DESCRIPTIONS : DESCRIPTIONS}
+            value={shownDescription}
             onChange={setDescription}
           />
           <PlaygroundToggle
             label="initial focus"
             options={INITIAL_FOCUS}
-            value={initialFocus}
+            value={isAlert ? 'cancel-button' : initialFocus}
             onChange={setInitialFocus}
+            disabled={isAlert}
           />
           <PlaygroundToggle
             label="return focus"
@@ -148,8 +169,9 @@ export function DialogPlayground() {
           <PlaygroundToggle
             label="close on backdrop click"
             options={['true', 'false'] as const}
-            value={closeOnBackdrop ? 'true' : 'false'}
+            value={closeOnBackdrop && !isAlert ? 'true' : 'false'}
             onChange={(v) => setCloseOnBackdrop(v === 'true')}
+            disabled={isAlert}
           />
         </>
       }
@@ -158,7 +180,8 @@ export function DialogPlayground() {
 }
 
 function getReactCode(options: CodeOptions): string {
-  const { labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } = options;
+  const { isAlert, labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } =
+    options;
   const lines = [
     "import { useRef, useState } from 'react';",
     '',
@@ -182,6 +205,7 @@ function getReactCode(options: CodeOptions): string {
     '        Open dialog',
     '      </DialogTrigger>',
     '      <Dialog',
+    ...(isAlert ? ['        alert'] : []),
     `        id="${DIALOG_ID}"`,
     '        open={open}',
     '        onClose={() => setOpen(false)}',
@@ -190,14 +214,19 @@ function getReactCode(options: CodeOptions): string {
       : `        aria-labelledby="${LABEL_HEADING_ID}"`,
   );
   if (description) lines.push(`        description="${description}"`);
+  if (isAlert) lines.push(`        cancelLabel="${CANCEL_LABEL}"`);
   if (focusesCancel) lines.push('        initialFocusRef={cancelRef}');
   if (returnsToTrigger) lines.push('        returnFocusRef={triggerRef}');
   if (!closeOnBackdrop) lines.push('        closeOnBackdropClick={false}');
+  lines.push('      >');
+  if (!isAlert) {
+    lines.push(
+      `        <button type="button"${focusesCancel ? ' ref={cancelRef}' : ''} onClick={() => setOpen(false)}>`,
+      `          ${CANCEL_LABEL}`,
+      '        </button>',
+    );
+  }
   lines.push(
-    '      >',
-    `        <button type="button"${focusesCancel ? ' ref={cancelRef}' : ''} onClick={() => setOpen(false)}>`,
-    '          Cancel',
-    '        </button>',
     '        <button type="button" onClick={() => setOpen(false)}>',
     '          Delete',
     '        </button>',
@@ -210,7 +239,8 @@ function getReactCode(options: CodeOptions): string {
 }
 
 function getVueCode(options: CodeOptions): string {
-  const { labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } = options;
+  const { isAlert, labelMode, description, focusesCancel, returnsToTrigger, closeOnBackdrop } =
+    options;
   const lines = [
     '<script setup lang="ts">',
     `import { ref${returnsToTrigger ? ', useTemplateRef' : ''} } from 'vue';`,
@@ -233,18 +263,23 @@ function getVueCode(options: CodeOptions): string {
     '    Open dialog',
     '  </DialogTrigger>',
     '  <Dialog',
+    ...(isAlert ? ['    alert'] : []),
     `    id="${DIALOG_ID}"`,
     '    :open="open"',
     labelMode === 'title' ? `    title="${TITLE}"` : `    aria-labelledby="${LABEL_HEADING_ID}"`,
   );
   if (description) lines.push(`    description="${description}"`);
+  if (isAlert) lines.push(`    cancel-label="${CANCEL_LABEL}"`);
   // The DialogTrigger component's root element is its <button>.
   if (returnsToTrigger) lines.push('    :return-focus-ref="trigger?.$el"');
   if (!closeOnBackdrop) lines.push('    :close-on-backdrop-click="false"');
+  lines.push('    @close="open = false"', '  >');
+  if (!isAlert) {
+    lines.push(
+      `    <button type="button"${focusesCancel ? ' autofocus' : ''} @click="open = false">${CANCEL_LABEL}</button>`,
+    );
+  }
   lines.push(
-    '    @close="open = false"',
-    '  >',
-    `    <button type="button"${focusesCancel ? ' autofocus' : ''} @click="open = false">Cancel</button>`,
     '    <button type="button" @click="open = false">Delete</button>',
     '  </Dialog>',
     '</template>',
@@ -254,33 +289,42 @@ function getVueCode(options: CodeOptions): string {
 
 /** The element markup, the same in plain HTML and in Angular templates. */
 function getMarkup(options: CodeOptions): string {
-  const { labelMode, description, focusesCancel, closeOnBackdrop } = options;
+  const { isAlert, labelMode, description, focusesCancel, closeOnBackdrop } = options;
   const lines: string[] = [];
+  const hostAttributes = `${isAlert ? ' alert' : ''}${closeOnBackdrop ? '' : ' close-on-backdrop="false"'}`;
   if (labelMode === 'aria-labelledby') lines.push(`<h2 id="${LABEL_HEADING_ID}">${TITLE}</h2>`);
   lines.push(
     `<button type="button" commandfor="${DIALOG_ID}" command="show-modal">Open dialog</button>`,
     '',
-    `<artui-dialog${closeOnBackdrop ? '' : ' close-on-backdrop="false"'}>`,
+    `<artui-dialog${hostAttributes}>`,
     `  <dialog id="${DIALOG_ID}"${labelMode === 'aria-labelledby' ? ` aria-labelledby="${LABEL_HEADING_ID}"` : ''}>`,
   );
   if (labelMode === 'title') lines.push(`    <h2>${TITLE}</h2>`);
   if (description) lines.push(`    <p data-artui-description>${description}</p>`);
-  lines.push(
-    `    <button type="button" commandfor="${DIALOG_ID}" command="close" aria-label="Close">×</button>`,
-    '    <form method="dialog">',
-    `      <button value="cancel"${focusesCancel ? ' autofocus' : ''}>Cancel</button>`,
-    '      <button value="delete">Delete</button>',
-    '    </form>',
-    '  </dialog>',
-    '</artui-dialog>',
-  );
+  if (isAlert) {
+    lines.push(
+      '    <form method="dialog">',
+      '      <button value="delete">Delete</button>',
+      `      <button value="cancel" data-artui-cancel autofocus>${CANCEL_LABEL}</button>`,
+      '    </form>',
+    );
+  } else {
+    lines.push(
+      `    <button type="button" commandfor="${DIALOG_ID}" command="close" aria-label="Close">×</button>`,
+      '    <form method="dialog">',
+      `      <button value="cancel"${focusesCancel ? ' autofocus' : ''}>${CANCEL_LABEL}</button>`,
+      '      <button value="delete">Delete</button>',
+      '    </form>',
+    );
+  }
+  lines.push('  </dialog>', '</artui-dialog>');
   return lines.join('\n');
 }
 
 // Svelte warns about autofocus anywhere; in a modal dialog it picks the first focus.
 function getSvelteCode(markup: string): string {
   return markup.replace(
-    /^(\s*)(<button value="cancel" autofocus>)/m,
+    /^(\s*)(<button value="cancel"[^>]* autofocus>)/m,
     '$1<!-- svelte-ignore a11y_autofocus -->\n$1$2',
   );
 }

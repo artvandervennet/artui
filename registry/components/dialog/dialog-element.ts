@@ -1,8 +1,8 @@
 import { getNameProblem, isPlaceholderText } from '../../lib/accessible-name';
 import { ArtuiElement, defineElement } from '../../lib/artui-element';
-import { ensureId, setAttribute } from '../../lib/dom';
+import { ensureId, getTokenList, setAttribute } from '../../lib/dom';
 import { emulateLightDismiss } from '../../lib/light-dismiss';
-import { WCAG_INFO_AND_RELATIONSHIPS, WCAG_KEYBOARD, WCAG_NAME_ROLE_VALUE } from '../../lib/wcag';
+import { WCAG_FOCUS_ORDER, WCAG_INFO_AND_RELATIONSHIPS, WCAG_KEYBOARD, WCAG_NAME_ROLE_VALUE } from '../../lib/wcag';
 
 import './dialog.css';
 
@@ -11,6 +11,7 @@ import type { CommandEvent } from '../../lib/dom-types';
 
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
 const DESCRIPTION = '[data-artui-description]';
+const CANCEL = '[data-artui-cancel]';
 const CLOSE_BUTTON = 'button[command="close"], button[command="request-close"]';
 const FORM_CLOSE_BUTTON = 'form[method="dialog"] button';
 const FOCUSABLE =
@@ -28,6 +29,9 @@ const CONTENT = `${FOCUSABLE}, img, svg, video, audio, canvas, iframe, object, p
  * to its content on open and back to the trigger on close, and keeps
  * `aria-expanded` on the triggers in step. Events are the native `close`
  * and `toggle` of the `<dialog>`.
+ *
+ * With `alert` on the host it is an alert dialog: role="alertdialog", no
+ * backdrop dismiss, and focus on the button marked `data-artui-cancel`.
  */
 export class ArtuiDialogElement extends ArtuiElement {
   /** Values this element wrote, so a value the page set itself is never overwritten. */
@@ -40,6 +44,7 @@ export class ArtuiDialogElement extends ArtuiElement {
     const dialog = this.#getDialog();
     if (!dialog) return;
 
+    const isAlert = this.#isAlert();
     this.#applyHostOpen(dialog);
     this.#writeOwned(dialog, 'aria-labelledby', () =>
       getIdOf(dialog.querySelector(HEADING), 'artui-dialog-title'),
@@ -47,8 +52,10 @@ export class ArtuiDialogElement extends ArtuiElement {
     this.#writeOwned(dialog, 'aria-describedby', () =>
       getIdOf(dialog.querySelector(DESCRIPTION), 'artui-dialog-description'),
     );
+    this.#writeOwned(dialog, 'role', () => (isAlert ? 'alertdialog' : null));
+    // Escape still closes an alert dialog: it is the same answer as Cancel.
     this.#writeOwned(dialog, 'closedby', () =>
-      this.getAttribute('close-on-backdrop') === 'false' ? 'closerequest' : 'any',
+      isAlert || this.getAttribute('close-on-backdrop') === 'false' ? 'closerequest' : 'any',
     );
 
     for (const trigger of this.#getTriggers(dialog)) {
@@ -58,7 +65,7 @@ export class ArtuiDialogElement extends ArtuiElement {
 
     if (dialog.open === this.#wasOpen) return;
     this.#wasOpen = dialog.open;
-    if (dialog.open) focusInitial(dialog);
+    if (dialog.open) focusInitial(dialog, isAlert);
     else this.#returnFocus(dialog);
   }
 
@@ -67,12 +74,16 @@ export class ArtuiDialogElement extends ArtuiElement {
     if (!dialog) {
       return { wcag: WCAG_NAME_ROLE_VALUE, message: 'Put a <dialog> directly inside <artui-dialog>.' };
     }
+    // An alert dialog's answers are its buttons and Escape, and its content
+    // is the description, so the close button and content checks give way
+    // to its own.
+    const isAlert = this.#isAlert();
     return (
       getNameMisuse(dialog) ??
       getDescriptionMisuse(dialog) ??
-      getCloseButtonMisuse(dialog) ??
+      (isAlert ? getAlertMisuse(dialog) : getCloseButtonMisuse(dialog)) ??
       getTriggerMisuse(this.#getTriggers(dialog)) ??
-      (dialog.open ? getContentMisuse(dialog) : null)
+      (dialog.open && !isAlert ? getContentMisuse(dialog) : null)
     );
   }
 
@@ -84,6 +95,10 @@ export class ArtuiDialogElement extends ArtuiElement {
 
   #getDialog(): HTMLDialogElement | null {
     return this.querySelector(':scope > dialog');
+  }
+
+  #isAlert(): boolean {
+    return this.hasAttribute('alert');
   }
 
   #getTriggers(dialog: HTMLDialogElement): HTMLButtonElement[] {
@@ -159,8 +174,18 @@ function getFocusedOutside(dialog: HTMLDialogElement): HTMLElement | null {
   return active;
 }
 
-/** Content first: the close button gets focus only when nothing else can. */
-function focusInitial(dialog: HTMLDialogElement): void {
+/**
+ * Content first: the close button gets focus only when nothing else can. In
+ * an alert dialog the cancel button always does, so Enter never confirms by
+ * accident.
+ */
+function focusInitial(dialog: HTMLDialogElement, isAlert: boolean): void {
+  const cancel = isAlert ? dialog.querySelector<HTMLElement>(CANCEL) : null;
+  if (cancel) {
+    cancel.focus();
+    return;
+  }
+
   const active = document.activeElement;
   const isPlaced = active !== null && active !== dialog && dialog.contains(active) && !active.matches(CLOSE_BUTTON);
   if (isPlaced) return;
@@ -208,6 +233,63 @@ function getCloseButtonMisuse(dialog: HTMLDialogElement): Problem | null {
   return {
     wcag: WCAG_KEYBOARD,
     message: `The dialog has no close button. Add <button type="button" commandfor="${id}" command="close" aria-label="Close"> inside it, with commandfor set to the dialog's id.`,
+  };
+}
+
+function getAlertMisuse(dialog: HTMLDialogElement): Problem | null {
+  const role = dialog.getAttribute('role');
+  if (role !== 'alertdialog') {
+    return {
+      wcag: WCAG_NAME_ROLE_VALUE,
+      message: `role="${role}" hides the alert. Remove the role: alert sets role="alertdialog".`,
+    };
+  }
+  if (dialog.getAttribute('closedby') === 'any') {
+    return {
+      message: 'An alert dialog waits for an answer, so a backdrop press must not close it. Remove closedby="any".',
+    };
+  }
+  return getAlertDescriptionMisuse(dialog) ?? getCancelMisuse(dialog);
+}
+
+function getAlertDescriptionMisuse(dialog: HTMLDialogElement): Problem | null {
+  const describedBy = dialog.getAttribute('aria-describedby');
+  if (describedBy === null) {
+    return {
+      wcag: WCAG_INFO_AND_RELATIONSHIPS,
+      message: 'An alert dialog needs a description. Add a <p data-artui-description> that says what will happen.',
+    };
+  }
+  const root = dialog.getRootNode() as Document | ShadowRoot;
+  const isResolved = getTokenList(dialog, 'aria-describedby').some((id) => root.getElementById(id) !== null);
+  if (isResolved) return null;
+  return {
+    wcag: WCAG_INFO_AND_RELATIONSHIPS,
+    message: `The dialog has aria-describedby="${describedBy}", but no element has that id. Use the id of the element that says what will happen.`,
+  };
+}
+
+function getCancelMisuse(dialog: HTMLDialogElement): Problem | null {
+  const marked = dialog.querySelectorAll(CANCEL);
+  const cancel = marked[0];
+  if (!cancel) {
+    return {
+      wcag: WCAG_FOCUS_ORDER,
+      message:
+        'An alert dialog needs a cancel button. Put data-artui-cancel on the least destructive action, such as Cancel: focus starts there.',
+    };
+  }
+  if (marked.length > 1) {
+    return {
+      wcag: WCAG_FOCUS_ORDER,
+      message: 'More than one element has data-artui-cancel. Mark only the least destructive action.',
+    };
+  }
+  if (cancel instanceof HTMLButtonElement && !cancel.disabled) return null;
+  const what = cancel instanceof HTMLButtonElement ? 'a disabled <button>' : `a <${cancel.localName}>`;
+  return {
+    wcag: WCAG_FOCUS_ORDER,
+    message: `data-artui-cancel is on ${what}. Put it on the enabled <button> that cancels.`,
   };
 }
 

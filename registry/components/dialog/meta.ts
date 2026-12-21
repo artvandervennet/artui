@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Dialog",
   description:
-    "The <artui-dialog> custom element enhances a native <dialog> that buttons open with commandfor and command=\"show-modal\", so triggers and the close button work before any script runs. The browser handles the focus trap, top layer and Escape. The element names the dialog after its heading and description, closes it on a backdrop press, moves focus to the content on open and back to the trigger on close, and keeps aria-expanded on the triggers in step. In React and Vue a missing title is a compile error; in development the element reports a missing title, close button or content in every framework.",
+    "The <artui-dialog> custom element enhances a native <dialog> that buttons open with commandfor and command=\"show-modal\", so triggers and the close button work before any script runs. The browser handles the focus trap, top layer and Escape. The element names the dialog after its heading and description, closes it on a backdrop press, moves focus to the content on open and back to the trigger on close, and keeps aria-expanded on the triggers in step. With alert it is an alert dialog: role=\"alertdialog\", a required description, no close button, no backdrop dismiss, and focus on the cancel button. In React and Vue a missing title, or an alert without description or cancel label, is a compile error; in development the element reports a missing title, close button, content, description or cancel button in every framework.",
   status: "stable",
   files: ["dialog-element.ts", "dialog.css"],
   frameworks: {
@@ -12,6 +12,13 @@ export const meta: ComponentMeta = {
   },
   registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/dom-types.ts", "lib/light-dismiss.ts", "lib/wcag.ts"],
   props: [
+    {
+      name: "alert",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "Makes it an alert dialog: role=\"alertdialog\", no close button, no backdrop dismiss.",
+    },
     {
       name: "open",
       type: "boolean",
@@ -28,7 +35,7 @@ export const meta: ComponentMeta = {
       name: "children",
       type: "ReactNode",
       required: true,
-      description: "The body; needs a control besides the close button.",
+      description: "The body; needs a control besides the close button. With alert, your actions; the cancel button follows them.",
     },
     {
       name: "title",
@@ -48,13 +55,21 @@ export const meta: ComponentMeta = {
       name: "description",
       type: "AccessibleText",
       required: false,
-      description: "Text under the title, read when the dialog opens.",
+      description: "Text under the title, read when the dialog opens; required with alert.",
+    },
+    {
+      name: "cancelLabel",
+      type: "AccessibleText",
+      required: true,
+      when: "alert only",
+      description: "Text of the cancel button the dialog renders; focus starts on it.",
     },
     {
       name: "initialFocusRef",
       type: "RefObject<HTMLElement | null>",
       required: false,
       description: "Element to focus on open; else the first control.",
+      when: "without alert",
       only: "react",
     },
     {
@@ -69,6 +84,7 @@ export const meta: ComponentMeta = {
       type: "boolean",
       required: false,
       defaultValue: "true",
+      when: "without alert",
       description: "Whether a backdrop press closes it; Escape always does.",
     },
     {
@@ -137,9 +153,16 @@ export const meta: ComponentMeta = {
         description: "Opens the dialog, even open=\"false\"; remove it on close.",
       },
       {
+        name: "alert",
+        type: "boolean",
+        required: false,
+        description: "Makes it an alert dialog: role=\"alertdialog\", no backdrop dismiss, focus on [data-artui-cancel].",
+      },
+      {
         name: "close-on-backdrop",
         type: "\"false\"",
         required: false,
+        when: "without alert",
         description: "\"false\" keeps the dialog open on a backdrop press.",
       },
     ],
@@ -157,13 +180,21 @@ export const meta: ComponentMeta = {
         placement: "in <dialog>",
         required: true,
         needs: ["commandfor"],
+        when: "without alert",
         description: "The close button, pointing at the dialog's id; a <form method=\"dialog\"> button also counts.",
       },
       {
         element: "[data-artui-description]",
         placement: "in <dialog>",
         required: false,
-        description: "The description, for aria-describedby.",
+        description: "The description, for aria-describedby; required with alert.",
+      },
+      {
+        element: "<button data-artui-cancel>",
+        placement: "in <dialog>",
+        required: true,
+        when: "alert only",
+        description: "The least destructive action, such as Cancel; focus starts on it.",
       },
       {
         element: "<button command=\"show-modal\">",
@@ -183,7 +214,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "2.1.1",
       description:
-        "Every dialog needs a close button, and Dialog always renders one. The element reports a dialog without one.",
+        "Every dialog needs a close button, and Dialog renders one; an alert dialog has its cancel button instead. The element reports a dialog without one.",
     },
     {
       wcag: "2.1.2",
@@ -203,12 +234,22 @@ export const meta: ComponentMeta = {
     {
       wcag: "4.1.2",
       description:
-        "The native <dialog> has the dialog role; artui adds no aria-modal. React and Vue require exactly one of title or aria-labelledby.",
+        "The native <dialog> has the dialog role, or alertdialog with alert; artui adds no aria-modal. React and Vue require exactly one of title or aria-labelledby.",
     },
     {
       wcag: "4.1.2",
       description:
         "Triggers get aria-haspopup=\"dialog\" and an aria-expanded that follows the open state; DialogTrigger also sets aria-controls.",
+    },
+    {
+      wcag: "4.1.2",
+      description:
+        "With alert, the <dialog> gets role=\"alertdialog\" and aria-describedby points at the description, which React and Vue require.",
+    },
+    {
+      wcag: "2.4.3",
+      description:
+        "With alert, focus starts on the cancel button, so Enter never confirms by accident. A backdrop press does nothing; Escape answers Cancel.",
     },
   ],
   examples: [
@@ -293,6 +334,22 @@ export const meta: ComponentMeta = {
 >
   <p>Please confirm before continuing.</p>
   <button onClick={() => setOpen(false)}>OK</button>
+</Dialog>`,
+    },
+    {
+      name: "Confirm a destructive action",
+      description:
+        "alert makes it an alert dialog: role=\"alertdialog\", no close button and no backdrop dismiss. description and cancelLabel are required. The dialog renders the cancel button after your actions and focuses it on open; it closes the dialog, as Escape does.",
+      code: `<Dialog
+  alert
+  id="delete-project"
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Delete project?"
+  description="The project and its 24 files are deleted for good."
+  cancelLabel="Keep project"
+>
+  <button onClick={handleDelete}>Delete project</button>
 </Dialog>`,
     },
     {

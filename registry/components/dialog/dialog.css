@@ -33,6 +33,11 @@ artui-dialog > dialog[open] {
   gap: 12px 16px;
 }
 
+/* An alert dialog has no close button beside the title. */
+artui-dialog[alert] > dialog[open] {
+  grid-template-columns: 1fr;
+}
+
 /* Without both rules, scrolling over the backdrop or inside the dialog
    scrolls the page behind it. */
 artui-dialog > dialog:modal {
@@ -86,8 +91,35 @@ artui-dialog > dialog > [data-artui-description] {
   font-size: 0.9em;
 }
 
-/* Sits beside the title, whatever its place in the source. */
-artui-dialog > dialog > :is([command='close'], [command='request-close']) {
+/* The cancel button the React and Vue layers render in an alert dialog. A
+   hand-written one is your own button, styled like your others. Zero
+   specificity, so a class of yours restyles it. */
+:where(artui-dialog > dialog .artui-dialog-cancel) {
+  min-block-size: 44px;
+  padding: 0 16px;
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  font: inherit;
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Sits beside the title, whatever its place in the source. In an alert
+   dialog a close command is an answer, such as Cancel, so it stays a button.
+   The :where() keeps the specificity it always had. */
+artui-dialog:where(:not([alert])) > dialog > :is([command='close'], [command='request-close']) {
   grid-row: 1;
   grid-column: 2;
   inline-size: 44px;

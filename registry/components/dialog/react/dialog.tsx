@@ -20,15 +20,32 @@ type DialogLabelProps =
   | { title: AccessibleText; 'aria-labelledby'?: never }
   | { title?: never; 'aria-labelledby': string };
 
+// An alert dialog interrupts to confirm something: it must say what will
+// happen, and it renders the cancel button itself so focus starts there.
+type DialogModeProps =
+  | {
+      alert?: false;
+      description?: AccessibleText;
+      initialFocusRef?: RefObject<HTMLElement | null>;
+      /** Whether clicking the backdrop closes the dialog. Defaults to true. */
+      closeOnBackdropClick?: boolean;
+      cancelLabel?: never;
+    }
+  | {
+      /** role="alertdialog": no close button and no backdrop dismiss; Escape still cancels. */
+      alert: true;
+      description: AccessibleText;
+      /** Text of the cancel button, the least destructive action, which gets focus on open. */
+      cancelLabel: AccessibleText;
+      initialFocusRef?: never;
+      closeOnBackdropClick?: never;
+    };
+
 type DialogBaseProps = {
   open: boolean;
   onClose: () => void;
   children: ReactNode;
-  description?: AccessibleText;
-  initialFocusRef?: RefObject<HTMLElement | null>;
   returnFocusRef?: RefObject<HTMLElement | null>;
-  /** Whether clicking the backdrop closes the dialog. Defaults to true. */
-  closeOnBackdropClick?: boolean;
   className?: string;
   /**
    * Applied to the <dialog> element. Pass the same value to DialogTrigger's
@@ -37,13 +54,15 @@ type DialogBaseProps = {
   id?: string;
 };
 
-export type DialogProps = DialogBaseProps & DialogLabelProps;
+export type DialogProps = DialogBaseProps & DialogLabelProps & DialogModeProps;
 
 /**
  * React layer for `<artui-dialog>`. It renders the `<dialog>`, its heading,
  * description and close button, so the markup is in the server HTML and
  * works before hydration, and turns the element's rules into compile errors:
- * a title or aria-labelledby is required, never both.
+ * a title or aria-labelledby is required, never both. With `alert`, a
+ * description and a cancelLabel are required too, and the cancel button
+ * replaces the close button.
  *
  * `onClose` runs on the native `close` event, after the dialog has closed:
  * set `open` to false there.
@@ -57,6 +76,8 @@ export function Dialog(props: DialogProps): ReactElement {
     initialFocusRef,
     returnFocusRef,
     closeOnBackdropClick = true,
+    alert: isAlert = false,
+    cancelLabel,
     className,
     id,
     ...labelProps
@@ -100,8 +121,9 @@ export function Dialog(props: DialogProps): ReactElement {
       className={withClassName('artui-dialog', className)}
       aria-labelledby={title ? titleId : ariaLabelledBy}
       aria-describedby={description ? descriptionId : undefined}
+      role={isAlert ? 'alertdialog' : undefined}
       // eslint-disable-next-line react/no-unknown-property -- a real <dialog> attribute, typed by @types/react but not yet known to the lint rule
-      closedby={closeOnBackdropClick ? 'any' : 'closerequest'}
+      closedby={closeOnBackdropClick && !isAlert ? 'any' : 'closerequest'}
     >
       {title ? (
         <h2 id={titleId} className="artui-dialog-title">
@@ -113,29 +135,47 @@ export function Dialog(props: DialogProps): ReactElement {
           {description}
         </p>
       ) : null}
-      <button
-        type="button"
-        className="artui-dialog-close"
-        aria-label="Close"
-        {...getCommandAttributes(dialogId, 'close')}
-      >
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {isAlert ? null : (
+        <button
+          type="button"
+          className="artui-dialog-close"
+          aria-label="Close"
+          {...getCommandAttributes(dialogId, 'close')}
         >
-          <line x1="4" y1="4" x2="16" y2="16" />
-          <line x1="16" y1="4" x2="4" y2="16" />
-        </svg>
-      </button>
-      <div className="artui-dialog-body">{children}</div>
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="4" y1="4" x2="16" y2="16" />
+            <line x1="16" y1="4" x2="4" y2="16" />
+          </svg>
+        </button>
+      )}
+      <div className="artui-dialog-body">
+        {children}
+        {/* `autoFocus` puts autofocus in the server HTML, so the browser
+            focuses it even before hydration; the element does after. */}
+        {isAlert ? (
+          <button
+            type="button"
+            className="artui-dialog-cancel"
+            data-artui-cancel=""
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- in a modal dialog autofocus picks the first focus, as the dialog guidance asks for a destructive confirmation
+            autoFocus
+            {...getCommandAttributes(dialogId, 'close')}
+          >
+            {cancelLabel}
+          </button>
+        ) : null}
+      </div>
     </dialog>
   );
 
@@ -143,6 +183,7 @@ export function Dialog(props: DialogProps): ReactElement {
     'artui-dialog',
     {
       open: open ? '' : undefined,
+      alert: isAlert ? '' : undefined,
       'close-on-backdrop': closeOnBackdropClick ? undefined : 'false',
     },
     dialog,

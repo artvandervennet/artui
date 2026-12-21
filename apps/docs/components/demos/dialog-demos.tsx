@@ -154,6 +154,48 @@ export function DialogExternalLabelDemo() {
   );
 }
 
+export function DialogAlertDemo() {
+  const [open, setOpen] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
+
+  function handleDelete() {
+    setIsDeleted(true);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <DialogTrigger
+        className={TRIGGER_CLASS}
+        controls="delete-project"
+        open={open}
+        onClick={() => {
+          setIsDeleted(false);
+          setOpen(true);
+        }}
+      >
+        Delete project
+      </DialogTrigger>
+      <Dialog
+        alert
+        id="delete-project"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete project?"
+        description="The project and its 24 files are deleted for good."
+        cancelLabel="Keep project"
+      >
+        <button type="button" className={BUTTON_CLASS} onClick={handleDelete}>
+          Delete project
+        </button>
+      </Dialog>
+      <output className="text-sm text-fd-muted-foreground">
+        {isDeleted ? 'Project deleted.' : ''}
+      </output>
+    </>
+  );
+}
+
 export function DialogNoBackdropDismissDemo() {
   const [open, setOpen] = useState(false);
 
