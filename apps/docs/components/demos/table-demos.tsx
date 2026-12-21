@@ -1,39 +1,93 @@
 'use client';
 
-import { type SortDirection, Table } from '@artui/registry';
-import { createElement, useState } from 'react';
+import { Pagination, Table, type TableSort } from '@artui/registry';
+import { useEffect, useId, useState } from 'react';
 
-interface Planet {
+export interface Planet {
   name: string;
+  type: 'Rocky' | 'Gas giant' | 'Ice giant';
   moons: number;
   /** Mean distance from the Sun, in millions of km. */
   distance: number;
-  /** ISO date and how it reads, for the planets found with a telescope. */
-  discovered: { date: string; text: string } | null;
+  /** Equatorial diameter, in km. */
+  diameter: number;
+  /** Hours in one turn. */
+  day: number;
+  /** Earth days in one orbit. */
+  year: number;
 }
 
-const PLANETS: Planet[] = [
-  { name: 'Mercury', moons: 0, distance: 57.9, discovered: null },
-  { name: 'Venus', moons: 0, distance: 108.2, discovered: null },
-  { name: 'Earth', moons: 1, distance: 149.6, discovered: null },
-  { name: 'Mars', moons: 2, distance: 227.9, discovered: null },
-  { name: 'Jupiter', moons: 95, distance: 778.5, discovered: null },
-  { name: 'Saturn', moons: 146, distance: 1432, discovered: null },
+export const PLANETS: Planet[] = [
+  {
+    name: 'Mercury',
+    type: 'Rocky',
+    moons: 0,
+    distance: 57.9,
+    diameter: 4879,
+    day: 4222.6,
+    year: 88,
+  },
+  {
+    name: 'Venus',
+    type: 'Rocky',
+    moons: 0,
+    distance: 108.2,
+    diameter: 12104,
+    day: 2802,
+    year: 224.7,
+  },
+  {
+    name: 'Earth',
+    type: 'Rocky',
+    moons: 1,
+    distance: 149.6,
+    diameter: 12756,
+    day: 24,
+    year: 365.2,
+  },
+  { name: 'Mars', type: 'Rocky', moons: 2, distance: 227.9, diameter: 6792, day: 24.7, year: 687 },
+  {
+    name: 'Jupiter',
+    type: 'Gas giant',
+    moons: 95,
+    distance: 778.5,
+    diameter: 142984,
+    day: 9.9,
+    year: 4331,
+  },
+  {
+    name: 'Saturn',
+    type: 'Gas giant',
+    moons: 146,
+    distance: 1432,
+    diameter: 120536,
+    day: 10.7,
+    year: 10747,
+  },
   {
     name: 'Uranus',
+    type: 'Ice giant',
     moons: 28,
     distance: 2867,
-    discovered: { date: '1781-03-13', text: '13 March 1781' },
+    diameter: 51118,
+    day: 17.2,
+    year: 30589,
   },
   {
     name: 'Neptune',
+    type: 'Ice giant',
     moons: 16,
     distance: 4515,
-    discovered: { date: '1846-09-23', text: '23 September 1846' },
+    diameter: 49528,
+    day: 16.1,
+    year: 59800,
   },
 ];
 
-const NUMBER = new Intl.NumberFormat('en');
+export const NUMBER = new Intl.NumberFormat('en');
+
+const BUTTON =
+  'inline-flex min-h-11 items-center rounded-md border border-fd-border bg-fd-background px-3 text-sm hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary';
 
 export function TableUsageDemo() {
   return (
@@ -47,79 +101,6 @@ export function TableUsageDemo() {
       <Table.Body>
         {PLANETS.slice(2, 5).map((planet) => (
           <Table.Row key={planet.name}>
-            <Table.Cell>{planet.name}</Table.Cell>
-            <Table.Cell numeric>{planet.moons}</Table.Cell>
-          </Table.Row>
-        ))}
-      </Table.Body>
-    </Table>
-  );
-}
-
-export function TableRowHeadersDemo() {
-  return (
-    <Table caption="Opening hours" hideCaption>
-      <Table.Head>
-        <Table.Row>
-          <Table.ColumnHeader>Day</Table.ColumnHeader>
-          <Table.ColumnHeader>Shop</Table.ColumnHeader>
-          <Table.ColumnHeader>Workshop</Table.ColumnHeader>
-        </Table.Row>
-      </Table.Head>
-      <Table.Body>
-        <Table.Row>
-          <Table.RowHeader>Monday</Table.RowHeader>
-          <Table.Cell>Closed</Table.Cell>
-          <Table.Cell>Closed</Table.Cell>
-        </Table.Row>
-        <Table.Row>
-          <Table.RowHeader>Tuesday to Friday</Table.RowHeader>
-          <Table.Cell>9:00 to 18:00</Table.Cell>
-          <Table.Cell>8:00 to 16:00</Table.Cell>
-        </Table.Row>
-        <Table.Row>
-          <Table.RowHeader>Saturday</Table.RowHeader>
-          <Table.Cell>10:00 to 17:00</Table.Cell>
-          <Table.Cell>By appointment</Table.Cell>
-        </Table.Row>
-      </Table.Body>
-    </Table>
-  );
-}
-
-type SortColumn = 'name' | 'moons';
-
-export function TableSortableDemo() {
-  const [sort, setSort] = useState<{ column: SortColumn; direction: SortDirection }>({
-    column: 'name',
-    direction: 'ascending',
-  });
-  const rows = [...PLANETS].sort((a, b) => {
-    const order = sort.column === 'name' ? a.name.localeCompare(b.name) : a.moons - b.moons;
-    return sort.direction === 'ascending' ? order : -order;
-  });
-
-  function getHeaderProps(column: SortColumn) {
-    return {
-      sortable: true as const,
-      sortDirection: sort.column === column ? sort.direction : undefined,
-      onSortChange: (direction: SortDirection) => setSort({ column, direction }),
-    };
-  }
-
-  return (
-    <Table caption="Planets">
-      <Table.Head>
-        <Table.Row>
-          <Table.ColumnHeader {...getHeaderProps('name')}>Planet</Table.ColumnHeader>
-          <Table.ColumnHeader numeric {...getHeaderProps('moons')}>
-            Moons
-          </Table.ColumnHeader>
-        </Table.Row>
-      </Table.Head>
-      <Table.Body>
-        {rows.map((planet) => (
-          <Table.Row key={planet.name}>
             <Table.RowHeader>{planet.name}</Table.RowHeader>
             <Table.Cell numeric>{planet.moons}</Table.Cell>
           </Table.Row>
@@ -129,62 +110,229 @@ export function TableSortableDemo() {
   );
 }
 
-/**
- * The element markup as plain HTML writes it: the element sorts the rows
- * itself. React hydrates this markup, so what the element adds before that
- * is written out (aria-description, the caption id) or allowed (the scroll
- * region on the host).
- */
-export function TableSortRowsDemo() {
-  return createElement(
-    'artui-table',
-    { 'sort-rows': '', suppressHydrationWarning: true },
-    <table>
-      <caption id="sort-rows-demo-caption">Planets</caption>
-      <thead>
-        <tr>
-          <th scope="col">
-            <button type="button" aria-description="Sortable">
-              Planet
-            </button>
-          </th>
-          <th scope="col" data-numeric="">
-            <button type="button" aria-description="Sortable">
-              Distance from the Sun
-            </button>
-          </th>
-          <th scope="col">
-            <button type="button" aria-description="Sortable">
-              Discovered
-            </button>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
+export function TableSortableDemo() {
+  return (
+    <Table caption="Planets" sortable>
+      <Table.Head>
+        <Table.Row>
+          <Table.ColumnHeader>Planet</Table.ColumnHeader>
+          <Table.ColumnHeader>Type</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
         {PLANETS.map((planet) => (
-          <tr key={planet.name}>
-            <th scope="row">{planet.name}</th>
-            <td data-numeric="" data-sort-value={planet.distance}>
+          <Table.Row key={planet.name}>
+            <Table.RowHeader>{planet.name}</Table.RowHeader>
+            <Table.Cell>{planet.type}</Table.Cell>
+            <Table.Cell numeric>{planet.moons}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.distance}>
               {NUMBER.format(planet.distance)} million km
-            </td>
-            {/* Known since antiquity: sorts before every date. */}
-            <td data-sort-value={planet.discovered ? undefined : '0'}>
-              {planet.discovered ? (
-                <time dateTime={planet.discovered.date}>{planet.discovered.text}</time>
-              ) : (
-                'In antiquity'
-              )}
-            </td>
-          </tr>
+            </Table.Cell>
+          </Table.Row>
         ))}
-      </tbody>
-    </table>,
+      </Table.Body>
+    </Table>
+  );
+}
+
+const PAGE_SIZE = 3;
+
+/** Stands in for a server: sorts and pages after a short wait. */
+function fetchPlanets(sort: TableSort | null, page: number): Promise<Planet[]> {
+  const factor = sort?.direction === 'descending' ? -1 : 1;
+  const sorted = [...PLANETS].sort((a, b) =>
+    sort?.column === 'moons' ? factor * (a.moons - b.moons) : factor * a.name.localeCompare(b.name),
+  );
+  const rows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  return new Promise((resolve) => setTimeout(() => resolve(rows), 400));
+}
+
+export function TableServerDemo() {
+  const headingId = useId();
+  const [sort, setSort] = useState<TableSort | null>({ column: 'name', direction: 'ascending' });
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<Planet[]>(PLANETS.slice(0, PAGE_SIZE));
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
+    fetchPlanets(sort, page).then((next) => {
+      if (!isCurrent) return;
+      setRows(next);
+      setIsLoading(false);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [sort, page]);
+
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <h3 id={headingId} tabIndex={-1} className="m-0 text-base font-semibold">
+        Planets, page {page} of {Math.ceil(PLANETS.length / PAGE_SIZE)}
+      </h3>
+      <Table
+        aria-labelledby={headingId}
+        sortable
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
+        busy={isLoading}
+      >
+        <Table.Head>
+          <Table.Row>
+            <Table.ColumnHeader column="name">Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric column="moons">
+              Moons
+            </Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {rows.map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <Pagination
+        aria-label="Planet pages"
+        page={page}
+        pageCount={Math.ceil(PLANETS.length / PAGE_SIZE)}
+        onPageChange={setPage}
+        results={headingId}
+      />
+    </div>
+  );
+}
+
+export function TableSelectionDemo() {
+  const [selected, setSelected] = useState<string[]>(['Earth']);
+
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <Table caption="Planets" selectedRows={selected} onSelectionChange={setSelected}>
+        <Table.Head>
+          <Table.Row>
+            <Table.SelectAllHeader />
+            <Table.ColumnHeader>Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {PLANETS.slice(0, 5).map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.SelectCell rowKey={planet.name} />
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <div className="flex items-center gap-3 text-sm">
+        <span>{selected.length} selected</span>
+        <button type="button" className={BUTTON} onClick={() => setSelected([])}>
+          Clear selection
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function TableActionsDemo() {
+  const [message, setMessage] = useState('');
+
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <Table caption="Planets">
+        <Table.Head>
+          <Table.Row>
+            <Table.ColumnHeader>Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+            <Table.ColumnHeader>
+              <span data-visually-hidden="">Actions</span>
+            </Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {PLANETS.slice(2, 5).map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+              <Table.Cell>
+                <button
+                  type="button"
+                  className={BUTTON}
+                  onClick={() => setMessage(`Editing ${planet.name}`)}
+                >
+                  Edit <span data-visually-hidden="">{planet.name}</span>
+                </button>
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <p role="status" className="m-0 min-h-5 text-sm">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+export function TableFilterDemo() {
+  const inputId = useId();
+  const [query, setQuery] = useState('');
+  const rows = PLANETS.filter((planet) =>
+    planet.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex flex-col gap-1 self-stretch sm:self-center">
+        <label htmlFor={inputId} className="text-sm font-medium">
+          Filter planets
+        </label>
+        <input
+          id={inputId}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="min-h-11 rounded-md border border-fd-border bg-fd-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+        />
+      </div>
+      <Table caption="Planets" sortable>
+        <Table.Head>
+          <Table.Row>
+            <Table.ColumnHeader>Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {rows.length === 0 ? (
+            <Table.Empty>No planet matches “{query}”</Table.Empty>
+          ) : (
+            rows.map((planet) => (
+              <Table.Row key={planet.name}>
+                <Table.RowHeader>{planet.name}</Table.RowHeader>
+                <Table.Cell numeric>{planet.moons}</Table.Cell>
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+    </div>
   );
 }
 
 export function TableWideDemo() {
   return (
-    <Table caption="Planets in numbers" stickyHeader>
+    <Table caption="Planets in numbers" sortable stickyHeader stickyFirstColumn>
       <Table.Head>
         <Table.Row>
           <Table.ColumnHeader>Planet</Table.ColumnHeader>
@@ -196,29 +344,25 @@ export function TableWideDemo() {
         </Table.Row>
       </Table.Head>
       <Table.Body>
-        {WIDE_ROWS.map(([name, ...values]) => (
-          <Table.Row key={name}>
-            <Table.RowHeader>{name}</Table.RowHeader>
-            {values.map((value, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the columns are fixed
-              <Table.Cell key={index} numeric>
-                {NUMBER.format(value)}
-              </Table.Cell>
-            ))}
+        {PLANETS.map((planet) => (
+          <Table.Row key={planet.name}>
+            <Table.RowHeader>{planet.name}</Table.RowHeader>
+            <Table.Cell numeric>{planet.moons}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.distance}>
+              {NUMBER.format(planet.distance)}
+            </Table.Cell>
+            <Table.Cell numeric sortValue={planet.diameter}>
+              {NUMBER.format(planet.diameter)}
+            </Table.Cell>
+            <Table.Cell numeric sortValue={planet.day}>
+              {NUMBER.format(planet.day)}
+            </Table.Cell>
+            <Table.Cell numeric sortValue={planet.year}>
+              {NUMBER.format(planet.year)}
+            </Table.Cell>
           </Table.Row>
         ))}
       </Table.Body>
     </Table>
   );
 }
-
-const WIDE_ROWS: [string, number, number, number, number, number][] = [
-  ['Mercury', 0, 57.9, 4879, 4222.6, 88],
-  ['Venus', 0, 108.2, 12104, 2802, 224.7],
-  ['Earth', 1, 149.6, 12756, 24, 365.2],
-  ['Mars', 2, 227.9, 6792, 24.7, 687],
-  ['Jupiter', 95, 778.5, 142984, 9.9, 4331],
-  ['Saturn', 146, 1432, 120536, 10.7, 10747],
-  ['Uranus', 28, 2867, 51118, 17.2, 30589],
-  ['Neptune', 16, 4515, 49528, 16.1, 59800],
-];

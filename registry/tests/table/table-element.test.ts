@@ -5,7 +5,7 @@ import { installResizeObserver, resize } from './resize-observer';
 
 import '../../components/table/table-element';
 
-import type { TableSortChangeDetail } from '../../components/table/table-element';
+import type { ArtuiTableElement, TableSelectionChangeDetail, TableSortChangeDetail } from '../../components/table/table-element';
 
 const ERROR = 'data-artui-error';
 
@@ -36,8 +36,35 @@ function row(name: string, moons: string, discovered = ''): string {
 
 const SORT_BODY = `<tbody>${row('mars', '2')}${row('Zoë', '10')}${row('Émile', '-3')}${row('earth', '1')}</tbody>`;
 
-function sortable(host = ' sort-rows', head = sortHead(), body = SORT_BODY): string {
+const MANUAL = ' manual-sorting';
+
+const PLAIN_HEAD = '<thead><tr><th scope="col">Name</th><th scope="col">Moons</th><th scope="col">Discovered</th></tr></thead>';
+
+function sortable(host = '', head = sortHead(), body = SORT_BODY): string {
   return page(table(head + body), host);
+}
+
+const SELECT_HEAD =
+  '<thead><tr><th scope="col"><input type="checkbox"></th><th scope="col">Name</th><th scope="col">Moons</th></tr></thead>';
+
+function selectRow(name: string, isChecked = false): string {
+  return `<tr><td><input type="checkbox" value="${name}"${isChecked ? ' checked' : ''}></td><th scope="row">${name}</th><td>1</td></tr>`;
+}
+
+function selectable(rows: string, host = ''): string {
+  return page(table(`${SELECT_HEAD}<tbody>${rows}</tbody>`), host);
+}
+
+function getSelectAll(host: HTMLElement): HTMLInputElement {
+  return host.querySelector('thead input') as HTMLInputElement;
+}
+
+function getRowCheckbox(host: HTMLElement, index: number): HTMLInputElement {
+  return host.querySelectorAll<HTMLInputElement>('tbody input')[index] as HTMLInputElement;
+}
+
+function getCheckedValues(host: HTMLElement): string[] {
+  return Array.from(host.querySelectorAll<HTMLInputElement>('tbody input:checked'), (input) => input.value);
 }
 
 function getHeader(host: HTMLElement, index: number): HTMLTableCellElement {
@@ -182,27 +209,76 @@ describe('<artui-table>', () => {
     });
 
     it('takes the description from sortable-description', async () => {
-      const host = await mount(sortable(' sort-rows sortable-description="Sorteerbaar"'), 'artui-table');
+      const host = await mount(sortable(' sortable-description="Sorteerbaar"'), 'artui-table');
 
       expect(getButton(host, 0).getAttribute('aria-description')).toBe('Sorteerbaar');
     });
 
     it('keeps a description the button has', async () => {
       const head = sortHead().replace('<button type="button">Name', '<button type="button" aria-description="Sort by name">Name');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(getButton(host, 0).getAttribute('aria-description')).toBe('Sort by name');
     });
 
     it('adds type="button" to a sort button without a type', async () => {
       const head = sortHead().replace('<button type="button">Name', '<button>Name');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(getButton(host, 0).type).toBe('button');
     });
   });
 
-  describe('sorting the rows itself (sort-rows)', () => {
+  describe('every column sortable (sortable on the host)', () => {
+    it('puts a sort button in each column header', async () => {
+      const host = await mount(sortable(' sortable', PLAIN_HEAD), 'artui-table');
+
+      expect(Array.from(host.querySelectorAll('thead th > button'), (button) => button.textContent)).toEqual(['Name', 'Moons', 'Discovered']);
+    });
+
+    it('moves the header content into the button, markup included', async () => {
+      const head = PLAIN_HEAD.replace('>Moons<', '><abbr title="Number of moons">Moons</abbr><');
+      const host = await mount(sortable(' sortable', head), 'artui-table');
+
+      expect(getButton(host, 1).innerHTML).toBe('<abbr title="Number of moons">Moons</abbr>');
+    });
+
+    it('gives the buttons it makes type="button"', async () => {
+      const host = await mount(sortable(' sortable', PLAIN_HEAD), 'artui-table');
+
+      expect(getButton(host, 0).getAttribute('type')).toBe('button');
+    });
+
+    it('leaves a header with data-sortable="false" without a button', async () => {
+      const head = PLAIN_HEAD.replace('<th scope="col">Discovered', '<th scope="col" data-sortable="false">Discovered');
+      const host = await mount(sortable(' sortable', head), 'artui-table');
+
+      expect(getHeader(host, 2).querySelector('button')).toBeNull();
+    });
+
+    it('leaves a header that holds a checkbox without a button', async () => {
+      const head = PLAIN_HEAD.replace('<th scope="col">Discovered', '<th scope="col"><input type="checkbox" aria-label="Select all rows">');
+      const host = await mount(sortable(' sortable', head), 'artui-table');
+
+      expect(getHeader(host, 2).querySelector('button')).toBeNull();
+    });
+
+    it('sorts by a column it made sortable', async () => {
+      const host = await mount(sortable(' sortable', PLAIN_HEAD), 'artui-table');
+
+      await press(getButton(host, 1));
+
+      expect(getRowNames(host)).toEqual(['Émile', 'earth', 'mars', 'Zoë']);
+    });
+
+    it('reports nothing for a table it made sortable', async () => {
+      const host = await mount(sortable(' sortable', PLAIN_HEAD), 'artui-table');
+
+      expect(host.hasAttribute(ERROR)).toBe(false);
+    });
+  });
+
+  describe('sorting the rows itself', () => {
     it('sorts ascending on the first press', async () => {
       const host = await mount(sortable(), 'artui-table');
 
@@ -231,7 +307,7 @@ describe('<artui-table>', () => {
     });
 
     it('starts a column sorted descending in the markup at ascending', async () => {
-      const host = await mount(sortable(' sort-rows', sortHead(' aria-sort="descending"')), 'artui-table');
+      const host = await mount(sortable('', sortHead(' aria-sort="descending"')), 'artui-table');
 
       await press(getButton(host, 0));
 
@@ -274,7 +350,7 @@ describe('<artui-table>', () => {
 
     it('orders decimals as numbers', async () => {
       const body = `<tbody>${row('a', '1.5')}${row('b', '1.25')}${row('c', '0.9')}</tbody>`;
-      const host = await mount(sortable(' sort-rows', sortHead(), body), 'artui-table');
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
 
       await press(getButton(host, 1));
 
@@ -287,7 +363,7 @@ describe('<artui-table>', () => {
         '<tr><th scope="row">a</th><td data-sort-value="12104">12,104</td><td></td></tr>' +
         '<tr><th scope="row">b</th><td data-sort-value="980">980</td><td></td></tr>' +
         '</tbody>';
-      const host = await mount(sortable(' sort-rows', sortHead(), body), 'artui-table');
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
 
       await press(getButton(host, 1));
 
@@ -298,7 +374,7 @@ describe('<artui-table>', () => {
       const discovered = (date: string, text: string): string => `<time datetime="${date}">${text}</time>`;
       const head = sortHead().replace('<th scope="col">Discovered</th>', '<th scope="col"><button type="button">Discovered</button></th>');
       const body = `<tbody>${row('a', '1', discovered('2024-11-02', '2 November'))}${row('b', '1', discovered('2024-03-01', '1 March'))}</tbody>`;
-      const host = await mount(sortable(' sort-rows', head, body), 'artui-table');
+      const host = await mount(sortable('', head, body), 'artui-table');
 
       await press(getButton(host, 2));
 
@@ -307,11 +383,66 @@ describe('<artui-table>', () => {
 
     it('keeps the order of equal rows', async () => {
       const body = `<tbody>${row('first', '1')}${row('second', '1')}${row('third', '0')}</tbody>`;
-      const host = await mount(sortable(' sort-rows', sortHead(), body), 'artui-table');
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
 
       await press(getButton(host, 1));
 
       expect(getRowNames(host)).toEqual(['third', 'first', 'second']);
+    });
+
+    it('puts empty cells last when sorting descending', async () => {
+      const body = `<tbody>${row('a', '')}${row('b', '3')}${row('c', '1')}</tbody>`;
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
+      await press(getButton(host, 1));
+
+      await press(getButton(host, 1));
+
+      expect(getRowNames(host)).toEqual(['b', 'c', 'a']);
+    });
+
+    it('orders date-times in different time zones by the moment they name', async () => {
+      const at = (value: string): string => `<time datetime="${value}">${value}</time>`;
+      const head = sortHead().replace('<th scope="col">Discovered</th>', '<th scope="col"><button type="button">Discovered</button></th>');
+      const body = `<tbody>${row('a', '1', at('2024-03-01T23:00:00+05:00'))}${row('b', '1', at('2024-03-01T20:00:00Z'))}</tbody>`;
+      const host = await mount(sortable('', head, body), 'artui-table');
+
+      await press(getButton(host, 2));
+
+      expect(getRowNames(host)).toEqual(['a', 'b']);
+    });
+
+    it('leaves the rows in their order until a press, even with aria-sort in the markup', async () => {
+      const host = await mount(sortable('', sortHead(' aria-sort="ascending"')), 'artui-table');
+
+      expect(getRowNames(host)).toEqual(['mars', 'Zoë', 'Émile', 'earth']);
+    });
+
+    it('sorts a row added after a press into place', async () => {
+      const host = await mount(sortable(), 'artui-table');
+      await press(getButton(host, 0));
+
+      host.querySelector('tbody')?.insertAdjacentHTML('afterbegin', row('venus', '0'));
+      await flush();
+
+      expect(getRowNames(host)).toEqual(['earth', 'Émile', 'mars', 'venus', 'Zoë']);
+    });
+
+    it('keeps the nodes around the rows where they are', async () => {
+      const body = `<tbody><!--start-->${row('b', '1')}${row('a', '2')}<!--end--></tbody>`;
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
+
+      await press(getButton(host, 0));
+
+      expect(host.querySelector('tbody')?.lastChild?.textContent).toBe('end');
+    });
+
+    it('leaves the empty-state row out of the sort', async () => {
+      const body = `<tbody><tr data-empty><td>No planets</td></tr>${row('b', '1')}${row('a', '2')}</tbody>`;
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
+
+      await press(getButton(host, 0));
+
+      expect(host.querySelector('tbody tr')?.hasAttribute('data-empty')).toBe(true);
     });
 
     it('keeps focus on the pressed button', async () => {
@@ -336,7 +467,7 @@ describe('<artui-table>', () => {
     });
 
     it('names the column after data-column when the header has one', async () => {
-      const host = await mount(sortable(' sort-rows', sortHead(' data-column="name"')), 'artui-table');
+      const host = await mount(sortable('', sortHead(' data-column="name"')), 'artui-table');
       let column = '';
       host.addEventListener('artui-sort-change', (event) => {
         column = (event as CustomEvent<TableSortChangeDetail>).detail.column;
@@ -357,7 +488,7 @@ describe('<artui-table>', () => {
     });
 
     it('announces with descending-message', async () => {
-      const host = await mount(sortable(' sort-rows descending-message="Gesorteerd op {column}, aflopend"'), 'artui-table');
+      const host = await mount(sortable(' descending-message="Gesorteerd op {column}, aflopend"'), 'artui-table');
       await press(getButton(host, 0));
 
       await press(getButton(host, 0));
@@ -367,9 +498,9 @@ describe('<artui-table>', () => {
     });
   });
 
-  describe('sorting by the app (without sort-rows)', () => {
+  describe('sorting by the app (manual-sorting)', () => {
     it('leaves the rows where they are', async () => {
-      const host = await mount(sortable(''), 'artui-table');
+      const host = await mount(sortable(MANUAL), 'artui-table');
 
       await press(getButton(host, 0));
 
@@ -377,7 +508,7 @@ describe('<artui-table>', () => {
     });
 
     it('leaves aria-sort to the app', async () => {
-      const host = await mount(sortable(''), 'artui-table');
+      const host = await mount(sortable(MANUAL), 'artui-table');
 
       await press(getButton(host, 0));
 
@@ -385,7 +516,7 @@ describe('<artui-table>', () => {
     });
 
     it('asks for the next direction of the sorted column', async () => {
-      const host = await mount(sortable('', sortHead(' aria-sort="ascending"')), 'artui-table');
+      const host = await mount(sortable(MANUAL, sortHead(' aria-sort="ascending"')), 'artui-table');
       let direction = '';
       host.addEventListener('artui-sort-change', (event) => {
         direction = (event as CustomEvent<TableSortChangeDetail>).detail.direction;
@@ -397,7 +528,7 @@ describe('<artui-table>', () => {
     });
 
     it('announces once the app sets aria-sort after a press', async () => {
-      const host = await mount(sortable(''), 'artui-table');
+      const host = await mount(sortable(MANUAL), 'artui-table');
       await press(getButton(host, 0));
 
       getHeader(host, 0).setAttribute('aria-sort', 'ascending');
@@ -408,13 +539,193 @@ describe('<artui-table>', () => {
     });
 
     it('stays silent when aria-sort changes without a press', async () => {
-      const host = await mount(sortable(''), 'artui-table');
+      const host = await mount(sortable(MANUAL), 'artui-table');
 
       getHeader(host, 0).setAttribute('aria-sort', 'ascending');
       await flush();
       await flush();
 
       expect(getAnnouncement(host)).toBe('');
+    });
+  });
+
+  describe('row selection', () => {
+    it('names the select-all checkbox', async () => {
+      const host = await mount(selectable(selectRow('Mars')), 'artui-table');
+
+      expect(getSelectAll(host).getAttribute('aria-label')).toBe('Select all rows');
+    });
+
+    it('names the select-all checkbox with select-all-label', async () => {
+      const host = await mount(selectable(selectRow('Mars'), ' select-all-label="Alles selecteren"'), 'artui-table');
+
+      expect(getSelectAll(host).getAttribute('aria-label')).toBe('Alles selecteren');
+    });
+
+    it('keeps a name the select-all checkbox has', async () => {
+      const html = selectable(selectRow('Mars')).replace('<input type="checkbox">', '<input type="checkbox" aria-label="Select every planet">');
+      const host = await mount(html, 'artui-table');
+
+      expect(getSelectAll(host).getAttribute('aria-label')).toBe('Select every planet');
+    });
+
+    it('labels a row checkbox "Select"', async () => {
+      const host = await mount(selectable(selectRow('Mars')), 'artui-table');
+
+      expect(getRowCheckbox(host, 0).getAttribute('aria-label')).toBe('Select');
+    });
+
+    it('names a row checkbox after its label and its row header', async () => {
+      const host = await mount(selectable(selectRow('Mars')), 'artui-table');
+      const checkbox = getRowCheckbox(host, 0);
+
+      expect(checkbox.getAttribute('aria-labelledby')).toBe(`${checkbox.id} ${host.querySelector('tbody th')?.id}`);
+    });
+
+    it('takes the row checkbox label from select-row-label', async () => {
+      const host = await mount(selectable(selectRow('Mars'), ' select-row-label="Selecteer"'), 'artui-table');
+
+      expect(getRowCheckbox(host, 0).getAttribute('aria-label')).toBe('Selecteer');
+    });
+
+    it('checks select-all when every row is selected', async () => {
+      const host = await mount(selectable(selectRow('Mars', true) + selectRow('Venus', true)), 'artui-table');
+
+      expect(getSelectAll(host).checked).toBe(true);
+    });
+
+    it('makes select-all mixed when some rows are selected', async () => {
+      const host = await mount(selectable(selectRow('Mars', true) + selectRow('Venus')), 'artui-table');
+
+      expect(getSelectAll(host).indeterminate).toBe(true);
+    });
+
+    it('clears select-all when no row is selected', async () => {
+      const host = await mount(selectable(selectRow('Mars', true) + selectRow('Venus')), 'artui-table');
+
+      getRowCheckbox(host, 0).click();
+      await flush();
+
+      expect([getSelectAll(host).checked, getSelectAll(host).indeterminate]).toEqual([false, false]);
+    });
+
+    it('selects every row when select-all is pressed', async () => {
+      const host = await mount(selectable(selectRow('Mars') + selectRow('Venus')), 'artui-table');
+
+      getSelectAll(host).click();
+      await flush();
+
+      expect(getCheckedValues(host)).toEqual(['Mars', 'Venus']);
+    });
+
+    it('selects every row when a mixed select-all is pressed', async () => {
+      const host = await mount(selectable(selectRow('Mars', true) + selectRow('Venus')), 'artui-table');
+
+      getSelectAll(host).click();
+      await flush();
+
+      expect(getCheckedValues(host)).toEqual(['Mars', 'Venus']);
+    });
+
+    it('clears every row when a checked select-all is pressed', async () => {
+      const host = await mount(selectable(selectRow('Mars', true) + selectRow('Venus', true)), 'artui-table');
+
+      getSelectAll(host).click();
+      await flush();
+
+      expect(getCheckedValues(host)).toEqual([]);
+    });
+
+    it('fires artui-selection-change with the selected rows when a row is pressed', async () => {
+      const host = await mount(selectable(selectRow('Mars') + selectRow('Venus', true)), 'artui-table');
+      let selected: string[] = [];
+      host.addEventListener('artui-selection-change', (event) => {
+        selected = (event as CustomEvent<TableSelectionChangeDetail>).detail.selected;
+      });
+
+      getRowCheckbox(host, 0).click();
+      await flush();
+
+      expect(selected).toEqual(['Mars', 'Venus']);
+    });
+
+    it('fires artui-selection-change once when select-all is pressed', async () => {
+      const host = await mount(selectable(selectRow('Mars') + selectRow('Venus')), 'artui-table');
+      const details: TableSelectionChangeDetail[] = [];
+      host.addEventListener('artui-selection-change', (event) => details.push((event as CustomEvent<TableSelectionChangeDetail>).detail));
+
+      getSelectAll(host).click();
+      await flush();
+
+      expect(details).toEqual([{ selected: ['Mars', 'Venus'] }]);
+    });
+
+    it('gives the selected rows as selectedRows', async () => {
+      const host = await mount<ArtuiTableElement>(selectable(selectRow('Mars') + selectRow('Venus', true)), 'artui-table');
+
+      expect(host.selectedRows).toEqual(['Venus']);
+    });
+
+    it('selects the rows set as selectedRows', async () => {
+      const host = await mount<ArtuiTableElement>(selectable(selectRow('Mars') + selectRow('Venus', true)), 'artui-table');
+
+      host.selectedRows = ['Mars'];
+
+      expect(getCheckedValues(host)).toEqual(['Mars']);
+    });
+
+    it('updates select-all when selectedRows is set', async () => {
+      const host = await mount<ArtuiTableElement>(selectable(selectRow('Mars') + selectRow('Venus')), 'artui-table');
+
+      host.selectedRows = ['Mars', 'Venus'];
+
+      expect(getSelectAll(host).checked).toBe(true);
+    });
+
+    it('reports nothing for a selectable table', async () => {
+      const host = await mount(selectable(selectRow('Mars') + selectRow('Venus')), 'artui-table');
+
+      expect(host.hasAttribute(ERROR)).toBe(false);
+    });
+
+    it('reports a row checkbox without a value', async () => {
+      const host = await mount(selectable(selectRow('Mars').replace(' value="Mars"', '')), 'artui-table');
+
+      expect(host.getAttribute(ERROR)).toMatch(/^The checkbox of row 1 has no value/);
+    });
+
+    it('reports a row checkbox in a row without a row header', async () => {
+      const rowWithoutHeader = '<tr><td><input type="checkbox" value="Mars"></td><td>Mars</td><td>1</td></tr>';
+      const host = await mount(selectable(rowWithoutHeader), 'artui-table');
+
+      expect(host.getAttribute(ERROR)).toMatch(/^The checkbox of row 1 has no name/);
+    });
+
+    it('reports nothing for a row checkbox with its own label', async () => {
+      const labelled = '<tr><td><input type="checkbox" value="Mars" aria-label="Select Mars"></td><td>Mars</td><td>1</td></tr>';
+      const host = await mount(selectable(labelled), 'artui-table');
+
+      expect(host.hasAttribute(ERROR)).toBe(false);
+    });
+  });
+
+  describe('empty state', () => {
+    it('spans the empty-state cell across every column', async () => {
+      const host = await mount(page(table(`${HEAD}<tbody><tr data-empty><td>No planets</td></tr></tbody>`)), 'artui-table');
+
+      expect(host.querySelector<HTMLTableCellElement>('tr[data-empty] td')?.colSpan).toBe(2);
+    });
+
+    it('reports nothing for an empty-state row in a table it sorts', async () => {
+      const host = await mount(sortable('', sortHead(), '<tbody><tr data-empty><td>No planets</td></tr></tbody>'), 'artui-table');
+
+      expect(host.hasAttribute(ERROR)).toBe(false);
+    });
+
+    it('leaves select-all clear and enabled over an empty-state row', async () => {
+      const host = await mount(selectable('<tr data-empty><td>No planets</td></tr>'), 'artui-table');
+
+      expect(getSelectAll(host).checked).toBe(false);
     });
   });
 
@@ -561,64 +872,70 @@ describe('<artui-table>', () => {
     });
 
     it('reports aria-sort="none"', async () => {
-      const host = await mount(sortable(' sort-rows', sortHead(' aria-sort="none"')), 'artui-table');
+      const host = await mount(sortable('', sortHead(' aria-sort="none"')), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^Header "Name" has aria-sort="none"/);
     });
 
     it('reports aria-sort on two headers', async () => {
       const head = sortHead(' aria-sort="ascending"').replace('<th scope="col"><button type="button">Moons', '<th scope="col" aria-sort="descending"><button type="button">Moons');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^Two headers have aria-sort/);
     });
 
     it('reports aria-sort on a sort button', async () => {
       const head = sortHead().replace('<button type="button">Name', '<button type="button" aria-sort="ascending">Name');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^The sort button "Name" has aria-sort/);
     });
 
     it('reports aria-sort on a header without a sort button', async () => {
       const head = sortHead().replace('<th scope="col">Discovered', '<th scope="col" aria-sort="ascending">Discovered');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^Header "Discovered" has aria-sort but no sort button/);
     });
 
     it('reports a sort button named by an id that does not exist', async () => {
       const head = sortHead().replace('<button type="button">Name', '<button type="button" aria-labelledby="nope">Name');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^Sort button 1 has aria-labelledby="nope", but no element has that id/);
     });
 
     it('reports a sort button that submits', async () => {
       const head = sortHead().replace('<button type="button">Name', '<button type="submit">Name');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^The sort button "Name" has type="submit"/);
     });
 
     it('reports a header that is a clickable cell', async () => {
       const head = sortHead().replace('<th scope="col">Discovered', '<th scope="col" role="button" tabindex="0">Discovered');
-      const host = await mount(sortable(' sort-rows', head), 'artui-table');
+      const host = await mount(sortable('', head), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^Header "Discovered" has role="button"/);
     });
 
     it('reports a message pattern without {column}', async () => {
-      const host = await mount(sortable(' sort-rows ascending-message="Sorted"'), 'artui-table');
+      const host = await mount(sortable(' ascending-message="Sorted"'), 'artui-table');
 
       expect(host.getAttribute(ERROR)).toMatch(/^ascending-message="Sorted" has no \{column\}/);
     });
 
+    it('reports a header without data-column in a table the app sorts', async () => {
+      const host = await mount(sortable(MANUAL), 'artui-table');
+
+      expect(host.getAttribute(ERROR)).toMatch(/^Sortable header "Name" has no data-column/);
+    });
+
     it('reports cells that span columns in a table it sorts', async () => {
       const body = '<tbody><tr><th scope="row">Mars</th><td colspan="2">2</td></tr></tbody>';
-      const host = await mount(sortable(' sort-rows', sortHead(), body), 'artui-table');
+      const host = await mount(sortable('', sortHead(), body), 'artui-table');
 
-      expect(host.getAttribute(ERROR)).toMatch(/^sort-rows sorts by cell position/);
+      expect(host.getAttribute(ERROR)).toMatch(/^The element sorts rows by cell position/);
     });
 
     it('logs the problem with its WCAG criterion', async () => {

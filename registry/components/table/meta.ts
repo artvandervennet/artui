@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Table",
   description:
-    "The <artui-table> custom element wraps one native <table>, which stays readable without script. It adds a missing scope where the header cell's place settles it, and while the table is wider than its container it makes the host a focusable role=\"region\" named after the caption, so keyboard users can scroll it. A header cell holding a <button> is sortable: a press asks for ascending, or descending when the column is sorted ascending, fires artui-sort-change from the <th>, and the new order is announced once through a polite live region. With sort-rows the element sets aria-sort and moves the body rows itself; otherwise the app does. In React and Vue a table without a name, a caption next to aria-labelledby, an empty header, sortDirection without sortable and a sortable column without onSortChange are compile errors; in development the element reports missing headers, layout tables and other broken markup in every framework.",
+    "The <artui-table> custom element wraps one native <table>, which stays readable without script. One attribute, sortable, makes every column sort: the element puts a button in each header, sorts the rows itself (numbers, ISO dates and text in the page's language, data-sort-value for formatted cells, empty cells last), sets aria-sort and announces the new order once. With manual-sorting, or sort and onSortChange in React and Vue, your app sorts paged or server data instead. A checkbox column gives row selection with a select-all in the mixed state; a data-empty row is the empty state; busy dims the rows while they load; sticky-header and sticky-first-column keep the headers in view. While the table is wider than its container the host is a focusable, named scroll region. In React and Vue a table without a name, a sort or selection the app holds without its handler, a row checkbox without a rowKey and an empty header are compile errors; in development the element reports broken markup in every framework.",
   status: "beta",
   files: ["table-element.ts", "table.css"],
   frameworks: {
@@ -17,6 +17,9 @@ export const meta: ComponentMeta = {
         "vue/table-column-header.vue",
         "vue/table-row-header.vue",
         "vue/table-cell.vue",
+        "vue/table-select-all-header.vue",
+        "vue/table-select-cell.vue",
+        "vue/table-empty.vue",
       ],
       registryDependencies: ["lib/vue/use-required-inject.ts"],
     },
@@ -57,6 +60,41 @@ export const meta: ComponentMeta = {
       description: "Id of the visible heading that names the table.",
     },
     {
+      name: "sortable",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "Makes every column sortable; the element sorts the rows it holds.",
+    },
+    {
+      name: "sort",
+      type: "TableSort | null",
+      required: false,
+      description: "The order your app shows the rows in, { column, direction }; null before it sorts. Your app sorts the rows.",
+    },
+    {
+      name: "onSortChange",
+      type: "(sort: TableSort) => void",
+      required: true,
+      when: "with sort",
+      description: "Runs with the order the user asks for; without sort, after the table sorted.",
+      vue: "@sort-change",
+    },
+    {
+      name: "selectedRows",
+      type: "readonly string[]",
+      required: false,
+      description: "The rowKeys of the selected rows.",
+    },
+    {
+      name: "onSelectionChange",
+      type: "(selected: string[]) => void",
+      required: true,
+      when: "with selectedRows",
+      description: "Runs with the rowKeys of the selected rows after each change.",
+      vue: "@selection-change",
+    },
+    {
       name: "hideCaption",
       type: "boolean",
       required: false,
@@ -70,6 +108,20 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "false",
       description: "Keeps the header row in view; the table scrolls within --artui-table-max-block-size.",
+    },
+    {
+      name: "stickyFirstColumn",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "Keeps the first column in view while the table scrolls sideways.",
+    },
+    {
+      name: "busy",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "Sets aria-busy while new rows load; the rows dim and keep their place.",
     },
     {
       name: "ascendingMessage",
@@ -91,6 +143,20 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: '"Sortable"',
       description: "What screen readers add to each sort button, as aria-description.",
+    },
+    {
+      name: "selectAllLabel",
+      type: "AccessibleText",
+      required: false,
+      defaultValue: '"Select all rows"',
+      description: "Name of the select-all checkbox.",
+    },
+    {
+      name: "selectRowLabel",
+      type: "AccessibleText",
+      required: false,
+      defaultValue: '"Select"',
+      description: "Said before the row header to name a row checkbox, as in \"Select Mars\".",
     },
     {
       name: "className",
@@ -138,23 +204,15 @@ export const meta: ComponentMeta = {
       name: "ColumnHeader.sortable",
       type: "boolean",
       required: false,
-      defaultValue: "false",
-      description: "Renders the name as a sort button.",
+      defaultValue: "the Table's sortable",
+      description: "Makes this column sortable, or with false keeps it plain in a sortable Table.",
     },
     {
-      name: "ColumnHeader.sortDirection",
-      type: '"ascending" | "descending"',
+      name: "ColumnHeader.column",
+      type: "string",
       required: false,
-      when: "sortable only",
-      description: "The order the rows are in by this column; leave it out on the others.",
-    },
-    {
-      name: "ColumnHeader.onSortChange",
-      type: '(direction: "ascending" | "descending") => void',
-      required: true,
-      when: "sortable only",
-      description: "Called with the order the user asks for; sort the rows and pass sortDirection.",
-      vue: "@sort-change",
+      defaultValue: "the header text",
+      description: "The column's key in onSortChange and sort; pass it when the header is not plain text.",
     },
     {
       name: "RowHeader.children",
@@ -171,6 +229,12 @@ export const meta: ComponentMeta = {
       description: "Aligns a number on its last digit.",
     },
     {
+      name: "RowHeader.sortValue",
+      type: "string | number",
+      required: false,
+      description: "The value to sort by when the text is formatted.",
+    },
+    {
       name: "Cell.children",
       type: "ReactNode",
       required: false,
@@ -183,6 +247,25 @@ export const meta: ComponentMeta = {
       required: false,
       defaultValue: "false",
       description: "Aligns a number on its last digit.",
+    },
+    {
+      name: "Cell.sortValue",
+      type: "string | number",
+      required: false,
+      description: "The value to sort by when the text is formatted, such as 1200 for \"€ 1.200\".",
+    },
+    {
+      name: "SelectCell.rowKey",
+      type: "string | number",
+      required: true,
+      description: "The row's key: the value of its checkbox and what selectedRows holds.",
+    },
+    {
+      name: "Empty.children",
+      type: "ReactNode",
+      required: true,
+      description: "What to say while there are no rows, such as \"No planets match\".",
+      vue: "default slot",
     },
   ],
   parts: [
@@ -197,18 +280,46 @@ export const meta: ComponentMeta = {
       in: ["Row"],
       description: "A <th scope=\"col\">, with a sort button when sortable.",
     },
+    {
+      key: "SelectAllHeader",
+      react: "Table.SelectAllHeader",
+      vue: "TableSelectAllHeader",
+      in: ["Row"],
+      description: "The selection column's header, with the select-all checkbox.",
+    },
+    {
+      key: "SelectCell",
+      react: "Table.SelectCell",
+      vue: "TableSelectCell",
+      in: ["Row"],
+      description: "A row's checkbox, named \"Select\" and the row header.",
+    },
     { key: "RowHeader", react: "Table.RowHeader", vue: "TableRowHeader", in: ["Row"], description: "A <th scope=\"row\">." },
     { key: "Cell", react: "Table.Cell", vue: "TableCell", in: ["Row"], description: "A <td>." },
+    {
+      key: "Empty",
+      react: "Table.Empty",
+      vue: "TableEmpty",
+      in: ["Body"],
+      description: "The row shown while there are none; its cell spans every column.",
+    },
   ],
   element: {
     tag: "artui-table",
     attributes: [
       {
-        name: "sort-rows",
+        name: "sortable",
         type: "boolean",
         required: false,
         defaultValue: "false",
-        description: "The element sets aria-sort and moves the body rows itself; without it the app does.",
+        description: "Puts a sort button in every column header without data-sortable=\"false\".",
+      },
+      {
+        name: "manual-sorting",
+        type: "boolean",
+        required: false,
+        defaultValue: "false",
+        description: "Your app sorts the rows and sets aria-sort; the element only fires artui-sort-change.",
       },
       {
         name: "sticky-header",
@@ -216,6 +327,13 @@ export const meta: ComponentMeta = {
         required: false,
         defaultValue: "false",
         description: "Keeps the header row in view; the table scrolls within --artui-table-max-block-size.",
+      },
+      {
+        name: "sticky-first-column",
+        type: "boolean",
+        required: false,
+        defaultValue: "false",
+        description: "Keeps the first column in view while the table scrolls sideways.",
       },
       {
         name: "ascending-message",
@@ -237,6 +355,20 @@ export const meta: ComponentMeta = {
         required: false,
         defaultValue: '"Sortable"',
         description: "The aria-description the element gives each sort button that has none.",
+      },
+      {
+        name: "select-all-label",
+        type: "string",
+        required: false,
+        defaultValue: '"Select all rows"',
+        description: "The name the element gives the select-all checkbox when it has none.",
+      },
+      {
+        name: "select-row-label",
+        type: "string",
+        required: false,
+        defaultValue: '"Select"',
+        description: "Said before the row header to name a row checkbox that has no name.",
       },
     ],
     markup: [
@@ -272,7 +404,14 @@ export const meta: ComponentMeta = {
         placement: "only child of a <th> in <thead>",
         required: false,
         needs: ["text"],
-        description: "Makes the column sortable.",
+        description: "Makes the column sortable; sortable on the host adds it.",
+      },
+      {
+        element: "data-sortable=\"false\"",
+        placement: "on a <th> in <thead>",
+        required: false,
+        when: "sortable",
+        description: "Keeps that column plain.",
       },
       {
         element: 'aria-sort="ascending" | "descending"',
@@ -284,14 +423,39 @@ export const meta: ComponentMeta = {
         element: "data-column",
         placement: "on a sortable <th>",
         required: false,
+        when: "required with manual-sorting",
         description: "The column's key in artui-sort-change; its text by default.",
       },
       {
         element: "data-sort-value",
         placement: "on a <td> or <th>",
         required: false,
-        when: "sort-rows",
         description: "The value to sort by when the text is formatted, such as 12104 for \"12,104\".",
+      },
+      {
+        element: "<input type=\"checkbox\">",
+        placement: "in a <th> in <thead>",
+        required: false,
+        description: "Makes its column the selection column and selects or clears every row.",
+      },
+      {
+        element: "<input type=\"checkbox\" value>",
+        placement: "in the selection column of each body row",
+        required: false,
+        needs: ["value"],
+        description: "A row's checkbox; its value is the row's key. Wrap it in a <label> to make the cell its target.",
+      },
+      {
+        element: "data-empty",
+        placement: "on a <tr> in <tbody> with one <td>",
+        required: false,
+        description: "The empty state; the element spans its cell across every column.",
+      },
+      {
+        element: "aria-busy=\"true\"",
+        placement: "on the <table>",
+        required: false,
+        description: "While new rows load; the rows dim and keep their place.",
       },
       {
         element: "data-numeric",
@@ -316,25 +480,25 @@ export const meta: ComponentMeta = {
     {
       wcag: "1.4.1",
       description:
-        "The sort order is a shape, a triangle up or down, next to the name; unsorted sortable columns show a hollow diamond. Characters, so forced colours keep them.",
+        "The sort order is a shape, a triangle up or down, next to the name; unsorted sortable columns show a hollow diamond. Characters, so forced colours keep them. A selected row is tinted and its checkbox is checked.",
     },
     {
       wcag: "2.1.1",
       description:
-        "A table wider than its container makes the host a Tab stop, so the arrow keys scroll it. Sort buttons are real buttons: Enter and Space press them.",
+        "A table wider than its container makes the host a Tab stop, so the arrow keys scroll it. Sort buttons are real buttons and selection uses native checkboxes: Enter or Space press them.",
     },
     {
       wcag: "2.4.7",
-      description: "The scroll region and the sort buttons show var(--artui-focus-ring) on keyboard focus.",
+      description: "The scroll region, the sort buttons and the checkboxes show var(--artui-focus-ring) on keyboard focus.",
     },
     {
       wcag: "2.5.8",
-      description: "Sort buttons fill their header cell and are at least 44px high.",
+      description: "Sort buttons fill their header cell and are at least 44px high; the label around each checkbox fills its cell, at least 44px each way.",
     },
     {
       wcag: "4.1.2",
       description:
-        "aria-sort sits on the sorted <th> only, and each sort button keeps the column's name, with aria-description \"Sortable\". The scroll region takes its name from the caption.",
+        "aria-sort sits on the sorted <th> only, and each sort button keeps the column's name, with aria-description \"Sortable\". Row checkboxes are named \"Select\" and their row header, such as \"Select Mars\"; select-all is mixed while some rows are selected. aria-busy marks a loading table. The scroll region takes its name from the caption.",
     },
     {
       wcag: "4.1.3",
@@ -362,30 +526,62 @@ export const meta: ComponentMeta = {
 </Table>`,
     },
     {
-      name: "Sortable",
+      name: "Every column sortable",
       description:
-        "The app holds the sort and sorts its rows; the column it sorts by gets sortDirection, and onSortChange asks for the next order.",
-      code: `const [sort, setSort] = useState<{ column: string; direction: SortDirection }>();
-
-<Table.ColumnHeader
-  sortable
-  sortDirection={sort?.column === 'moons' ? sort.direction : undefined}
-  onSortChange={(direction) => setSort({ column: 'moons', direction })}
->
-  Moons
-</Table.ColumnHeader>`,
+        "One prop: every column sorts, and the element moves the rows. sortValue gives formatted cells the value to sort by.",
+      code: `<Table caption="Planets" sortable>
+  <Table.Head>
+    <Table.Row>
+      <Table.ColumnHeader>Name</Table.ColumnHeader>
+      <Table.ColumnHeader numeric>Distance</Table.ColumnHeader>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    {planets.map((planet) => (
+      <Table.Row key={planet.name}>
+        <Table.RowHeader>{planet.name}</Table.RowHeader>
+        <Table.Cell numeric sortValue={planet.distance}>{format(planet.distance)} km</Table.Cell>
+      </Table.Row>
+    ))}
+  </Table.Body>
+</Table>`,
     },
     {
-      name: "Plain HTML that sorts itself",
+      name: "Sorted by your app",
+      description: "For paged or server data: pass sort and onSortChange, and load the rows in that order.",
+      code: `const [sort, setSort] = useState<TableSort | null>(null);
+
+<Table caption="Planets" sortable sort={sort} onSortChange={setSort}>…</Table>`,
+    },
+    {
+      name: "Row selection",
       description:
-        "With sort-rows the element sorts the body rows by the text, data-sort-value or <time datetime> of the pressed column, as numbers when every value is one.",
-      code: `<artui-table sort-rows>
+        "A SelectAllHeader and a SelectCell per row; each row checkbox is named \"Select\" and its row header.",
+      code: `<Table caption="Planets" selectedRows={selected} onSelectionChange={setSelected}>
+  <Table.Head>
+    <Table.Row>
+      <Table.SelectAllHeader />
+      <Table.ColumnHeader>Name</Table.ColumnHeader>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.SelectCell rowKey="mars" />
+      <Table.RowHeader>Mars</Table.RowHeader>
+    </Table.Row>
+  </Table.Body>
+</Table>`,
+    },
+    {
+      name: "Plain HTML",
+      description: "sortable on the host adds the sort buttons; the same markup works in Svelte and Angular.",
+      code: `<artui-table sortable>
   <table>
     <caption>Planets</caption>
     <thead>
       <tr>
-        <th scope="col"><button type="button">Name</button></th>
-        <th scope="col" data-numeric><button type="button">Moons</button></th>
+        <th scope="col">Name</th>
+        <th scope="col" data-numeric>Moons</th>
       </tr>
     </thead>
     <tbody>
@@ -410,6 +606,10 @@ export const meta: ComponentMeta = {
       code: `<th onClick={sortByName}>Name</th>`,
       reason:
         "A clickable header cell. Keyboard users cannot reach it and screen readers do not call it a button. Use a sortable ColumnHeader, which renders a <button>.",
+    },
+    {
+      code: `<button>Edit</button>`,
+      reason: "The same name in every row. Name each row action after its row: Edit <span data-visually-hidden>Mars</span>.",
     },
   ],
 };

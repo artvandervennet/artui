@@ -15,18 +15,20 @@ import TableHead from '../../../components/table/vue/table-head.vue';
 import TableRow from '../../../components/table/vue/table-row.vue';
 import TableRowHeader from '../../../components/table/vue/table-row-header.vue';
 
-function renderPage(props: Record<string, unknown> = { caption: 'Planets' }): Promise<string> {
+const SORTED = { caption: 'Planets', sortable: true, sort: { column: 'moons', direction: 'descending' }, onSortChange: () => {} };
+
+function renderPage(props: Record<string, unknown> = SORTED): Promise<string> {
   return renderToString(
     createSSRApp(() =>
       h(Table, props as never, () => [
         h(TableHead, () =>
           h(TableRow, () => [
-            h(TableColumnHeader, () => 'Name'),
-            h(TableColumnHeader, { numeric: true, sortable: true, sortDirection: 'descending', onSortChange: () => {} }, () => 'Moons'),
+            h(TableColumnHeader, { sortable: false }, () => 'Name'),
+            h(TableColumnHeader, { numeric: true, column: 'moons' }, () => 'Moons'),
           ]),
         ),
         h(TableBody, () =>
-          h(TableRow, () => [h(TableRowHeader, () => 'Mars'), h(TableCell, { numeric: true }, () => '2')]),
+          h(TableRow, () => [h(TableRowHeader, () => 'Mars'), h(TableCell, { numeric: true, sortValue: 2 }, () => '2 moons')]),
         ),
       ]),
     ),
@@ -38,15 +40,15 @@ describe('Table (Vue) on the server', () => {
     const html = await renderPage();
 
     expect(html).toBe(
-      '<artui-table><table>' +
+      '<artui-table manual-sorting><table>' +
         '<caption id="v-0-caption">Planets</caption><!--[-->' +
         '<thead><!--[--><tr><!--[-->' +
         '<th scope="col"><!--[-->Name<!--]--></th>' +
-        '<th scope="col" aria-sort="descending" data-numeric><button type="button" aria-description="Sortable"><!--[-->Moons<!--]--></button></th>' +
+        '<th scope="col" aria-sort="descending" data-numeric data-column="moons"><button type="button" aria-description="Sortable"><!--[-->Moons<!--]--></button></th>' +
         '<!--]--></tr><!--]--></thead>' +
         '<tbody><!--[--><tr><!--[-->' +
-        '<th scope="row"><!--[-->Mars<!--]--></th>' +
-        '<td data-numeric><!--[-->2<!--]--></td>' +
+        '<th id="v-2-row" scope="row"><!--[-->Mars<!--]--></th>' +
+        '<td data-numeric data-sort-value="2"><!--[-->2 moons<!--]--></td>' +
         '<!--]--></tr><!--]--></tbody>' +
         '<!--]--></table></artui-table>',
     );

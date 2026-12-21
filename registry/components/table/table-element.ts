@@ -21,9 +21,16 @@ export interface TableSortChangeDetail {
   direction: SortDirection;
 }
 
+/** `detail` of `artui-selection-change`: the values of the checked row checkboxes, in row order. */
+export interface TableSelectionChangeDetail {
+  selected: string[];
+}
+
 export const DEFAULT_ASCENDING_MESSAGE = 'Sorted by {column}, ascending';
 export const DEFAULT_DESCENDING_MESSAGE = 'Sorted by {column}, descending';
 export const DEFAULT_SORTABLE_DESCRIPTION = 'Sortable';
+export const DEFAULT_SELECT_ALL_LABEL = 'Select all rows';
+export const DEFAULT_SELECT_ROW_LABEL = 'Select';
 
 const MESSAGE_ATTRIBUTES = { ascending: 'ascending-message', descending: 'descending-message' } as const;
 const DEFAULT_MESSAGES = { ascending: DEFAULT_ASCENDING_MESSAGE, descending: DEFAULT_DESCENDING_MESSAGE };
@@ -33,7 +40,7 @@ const DEFAULT_MESSAGES = { ascending: DEFAULT_ASCENDING_MESSAGE, descending: DEF
  * script:
  *
  * ```html
- * <artui-table>
+ * <artui-table sortable>
  *   <table>
  *     <caption>Planets</caption>
  *     <thead><tr><th scope="col">Name</th><th scope="col">Moons</th></tr></thead>
@@ -47,12 +54,21 @@ const DEFAULT_MESSAGES = { ascending: DEFAULT_ASCENDING_MESSAGE, descending: DEF
  * `role="region"` named after the table, with `tabindex="0"`, so keyboard
  * users can scroll it; once the table fits, those go again.
  *
- * A header cell whose only child is a `<button>` is sortable. A press asks
- * for ascending, or descending when the column is sorted ascending, and fires
- * `artui-sort-change` from the `<th>`. With `sort-rows` the element also sets
- * `aria-sort` and moves the body rows itself; without it the app sorts and
- * sets `aria-sort`. Either way the new order is announced once, through a
- * polite live region (`ascending-message`, `descending-message`).
+ * Sorting: a header cell whose only child is a `<button>` is sortable, and
+ * `sortable` on the host puts that button in every column header without
+ * `data-sortable="false"`. A press asks for ascending, or descending when the
+ * column is sorted ascending, and fires `artui-sort-change` from the `<th>`.
+ * The element sets `aria-sort` and moves the body rows itself, and keeps them
+ * in that order when rows change; with `manual-sorting` the app does both.
+ * Either way the new order is announced once, through a polite live region.
+ *
+ * Selection: a column whose header holds a checkbox is the selection column.
+ * The element names the checkboxes, keeps the header one checked, mixed or
+ * clear, makes it select or clear every row, and fires
+ * `artui-selection-change`. `selectedRows` reads and sets the selection.
+ *
+ * A body row with `data-empty` is the empty state: its one cell spans every
+ * column, and sorting and selection leave it out.
  */
 export class ArtuiTableElement extends ArtuiElement {
   #resizeObserver: ResizeObserver | null = null;
@@ -62,8 +78,26 @@ export class ArtuiTableElement extends ArtuiElement {
   #written = new Map<string, string>();
   /** Descriptions this element wrote on sort buttons, so a button's own is kept. */
   #writtenDescriptions = new WeakMap<HTMLButtonElement, string>();
-  #sorted: { header: HTMLTableCellElement; direction: SortDirection } | null = null;
+  /** Checkbox names this element wrote, so a checkbox's own name is kept. */
+  #writtenLabels = new WeakMap<HTMLInputElement, string>();
+  #sorted: SortState | null = null;
+  /** The order the element sorted the rows in, kept while rows come and go. */
+  #ownSort: SortState | null = null;
   #isAwaitingSort = false;
+
+  /** The values of the checked row checkboxes, in row order. */
+  get selectedRows(): string[] {
+    const table = getTables(this)[0];
+    return table ? getSelectedValues(table) : [];
+  }
+
+  /** Checks the row checkboxes with these values and clears the others. */
+  set selectedRows(values: readonly string[]) {
+    const table = getTables(this)[0];
+    if (!table) return;
+    for (const checkbox of getRowCheckboxes(table)) checkbox.checked = values.includes(checkbox.value);
+    this.#syncSelectAll(table);
+  }
 
   override connectedCallback(): void {
     // Created here, not as a field, so the module loads where there is no DOM.
@@ -86,9 +120,13 @@ export class ArtuiTableElement extends ArtuiElement {
     if (!table) return;
 
     addScopes(table);
+    if (this.hasAttribute('sortable')) addSortButtons(table);
     const buttons = getSortButtons(table);
     for (const button of buttons) this.#syncSortButton(button);
     if (buttons.length > 0) this.#liveRegion ??= createLiveRegion(attachSlottedShadow(this));
+    spanEmptyRows(table);
+    this.#syncSelection(table);
+    this.#keepSorted(table);
     this.#announceSortChange(table);
   }
 
@@ -97,6 +135,8 @@ export class ArtuiTableElement extends ArtuiElement {
   }
 
   protected override listen(signal: AbortSignal): void {
+    // Checkboxes too are handled on click, where their new state is already
+    // set: before change fires, a queued sync could put select-all back.
     this.addEventListener('click', (event) => this.#handleClick(event), { signal });
     // The region keeps its tabindex while focused; drop it once focus leaves.
     this.addEventListener('focusout', () => this.requestUpdate(), { signal });
@@ -142,6 +182,56 @@ export class ArtuiTableElement extends ArtuiElement {
     this.#writtenDescriptions.set(button, description);
   }
 
+  #syncSelection(table: HTMLTableElement): void {
+    const selectAll = getSelectAll(table);
+    if (!selectAll) return;
+    this.#writeLabel(selectAll, this.getAttribute('select-all-label') ?? DEFAULT_SELECT_ALL_LABEL);
+
+    // "Select" and the row header, as in "Select Mars": the checkbox names
+    // itself first through its own aria-label.
+    const label = this.getAttribute('select-row-label') ?? DEFAULT_SELECT_ROW_LABEL;
+    for (const checkbox of getRowCheckboxes(table)) {
+      const rowHeader = getRowHeader(checkbox);
+      if (!rowHeader || !this.#writeLabel(checkbox, label)) continue;
+      setAttribute(checkbox, 'aria-labelledby', `${ensureId(checkbox, 'artui-table-select')} ${ensureId(rowHeader, 'artui-table-row')}`);
+    }
+    this.#syncSelectAll(table);
+  }
+
+  /** Writes aria-label unless the checkbox has a name of its own; true when it wrote. */
+  #writeLabel(checkbox: HTMLInputElement, label: string): boolean {
+    const current = checkbox.getAttribute('aria-label');
+    const isOwnName =
+      (current !== null && current !== this.#writtenLabels.get(checkbox)) ||
+      (!this.#writtenLabels.has(checkbox) && (checkbox.hasAttribute('aria-labelledby') || hasLabelText(checkbox)));
+    if (isOwnName) return false;
+    setAttribute(checkbox, 'aria-label', label);
+    this.#writtenLabels.set(checkbox, label);
+    return true;
+  }
+
+  #syncSelectAll(table: HTMLTableElement): void {
+    const selectAll = getSelectAll(table);
+    if (!selectAll) return;
+    const checkboxes = getRowCheckboxes(table);
+    const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+    selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+    selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+  }
+
+  // After a press the element owns the order: a row the app adds or changes
+  // moves into place. Before a press it moves nothing, so server HTML and
+  // what a framework hydrates stay as they are.
+  #keepSorted(table: HTMLTableElement): void {
+    if (!this.#ownSort) return;
+    const { header, direction } = this.#ownSort;
+    if (this.hasAttribute('manual-sorting') || !table.contains(header) || header.getAttribute('aria-sort') !== direction) {
+      this.#ownSort = null;
+      return;
+    }
+    sortRows(table, header.cellIndex, direction, this.#getCollator());
+  }
+
   // Announced only after a press, so the order the page loads with, or one
   // the app sets by itself, stays silent; and only once aria-sort changed,
   // so a press the app refuses stays silent too.
@@ -158,6 +248,10 @@ export class ArtuiTableElement extends ArtuiElement {
   }
 
   #handleClick(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.#handleCheckbox(event.target);
+      return;
+    }
     const table = getTables(this)[0];
     const button = event.target instanceof Element ? event.target.closest('button') : null;
     if (!table || !button || !getSortButtons(table).includes(button as HTMLButtonElement)) return;
@@ -165,10 +259,10 @@ export class ArtuiTableElement extends ArtuiElement {
     const header = button.parentElement as HTMLTableCellElement;
     const direction: SortDirection = header.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
     this.#isAwaitingSort = true;
-    if (this.hasAttribute('sort-rows')) {
+    if (!this.hasAttribute('manual-sorting')) {
       for (const other of table.tHead?.querySelectorAll('th[aria-sort]') ?? []) other.removeAttribute('aria-sort');
       header.setAttribute('aria-sort', direction);
-      sortRows(table, header.cellIndex, direction, this.#getCollator());
+      this.#ownSort = { header, direction };
       this.update();
     }
 
@@ -182,6 +276,20 @@ export class ArtuiTableElement extends ArtuiElement {
     );
   }
 
+  #handleCheckbox(input: HTMLInputElement): void {
+    const table = getTables(this)[0];
+    const selectAll = table ? getSelectAll(table) : null;
+    if (!table || !selectAll) return;
+    const checkboxes = getRowCheckboxes(table);
+    if (input === selectAll) {
+      for (const checkbox of checkboxes) checkbox.checked = selectAll.checked;
+    } else if (!checkboxes.includes(input)) {
+      return;
+    }
+    this.#syncSelectAll(table);
+    this.emit<TableSelectionChangeDetail>('artui-selection-change', { selected: getSelectedValues(table) });
+  }
+
   #getCollator(): Intl.Collator {
     const language = this.closest('[lang]')?.getAttribute('lang') || undefined;
     return new Intl.Collator(language, { numeric: true, sensitivity: 'base' });
@@ -189,6 +297,13 @@ export class ArtuiTableElement extends ArtuiElement {
 }
 
 defineElement('artui-table', ArtuiTableElement);
+
+interface SortState {
+  header: HTMLTableCellElement;
+  direction: SortDirection;
+}
+
+const INTERACTIVE = 'a[href], button, input, select, textarea';
 
 function getTables(host: HTMLElement): HTMLTableElement[] {
   return Array.from(host.querySelectorAll<HTMLTableElement>(':scope > table'));
@@ -220,8 +335,24 @@ function getInferredScope(
   index: number,
 ): 'col' | 'row' | null {
   if (row.parentElement?.localName === 'thead') return cell.colSpan === 1 ? 'col' : null;
-  const isRowStart = index === 0 && cell.rowSpan === 1 && cells.slice(1).every((other) => other.localName === 'td');
+  // Only a selection checkbox may come before it.
+  const isRowStart =
+    cell.rowSpan === 1 &&
+    cells.slice(0, index).every((other) => other.localName === 'td' && other.querySelector('input[type="checkbox"]')) &&
+    cells.slice(index + 1).every((other) => other.localName === 'td');
   return isRowStart ? 'row' : null;
+}
+
+// The header's content moves into the button, so the button keeps the
+// column's name and any markup in it, such as an <abbr>.
+function addSortButtons(table: HTMLTableElement): void {
+  for (const header of table.tHead?.querySelectorAll<HTMLTableCellElement>('th') ?? []) {
+    if (header.dataset.sortable === 'false' || header.querySelector(INTERACTIVE)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(...Array.from(header.childNodes));
+    header.append(button);
+  }
 }
 
 function getSortButtons(table: HTMLTableElement): HTMLButtonElement[] {
@@ -237,19 +368,88 @@ function getSorted(table: HTMLTableElement): { header: HTMLTableCellElement; dir
 }
 
 // Moves the existing rows, never copies, so whatever they hold keeps its
-// state. append() and not moveBefore(): Safari has no moveBefore.
+// state, and only when the order changes, so sync stays idempotent. The rows
+// go back before the node that followed the last one: Vue marks the ends of
+// a list with nodes of its own, and rows moved past them would be left
+// behind when Vue removes the list.
 function sortRows(table: HTMLTableElement, index: number, direction: SortDirection, collator: Intl.Collator): void {
   const factor = direction === 'ascending' ? 1 : -1;
   for (const body of Array.from(table.tBodies)) {
-    const entries = Array.from(body.rows, (row) => ({ row, value: getSortValue(row, index) }));
-    const isNumeric = entries.every(({ value }) => value === '' || Number.isFinite(Number(value)));
-    entries.sort((a, b) => {
+    const rows = getDataRows(body);
+    const entries = rows.map((row) => ({ row, value: getSortValue(row, index) }));
+    const compare = getComparison(
+      entries.map(({ value }) => value),
+      collator,
+    );
+    const sorted = [...entries].sort((a, b) => {
       // Empty cells go last in both orders: they hold nothing to compare.
       if (a.value === '' || b.value === '') return Number(a.value === '') - Number(b.value === '');
-      return factor * (isNumeric ? Number(a.value) - Number(b.value) : collator.compare(a.value, b.value));
+      return factor * compare(a.value, b.value);
     });
-    for (const { row } of entries) body.append(row);
+    if (sorted.every(({ row }, position) => row === rows[position])) continue;
+
+    const end = rows.at(-1)?.nextSibling ?? null;
+    for (const { row } of sorted) moveBefore(body, row, end);
   }
+}
+
+// Numbers when every value is one, moments in time when every value is an
+// ISO date, else text in the page's language.
+function getComparison(values: string[], collator: Intl.Collator): (a: string, b: string) => number {
+  const filled = values.filter((value) => value !== '');
+  if (filled.every((value) => Number.isFinite(Number(value)))) return (a, b) => Number(a) - Number(b);
+  if (filled.every(isIsoDate)) return (a, b) => Date.parse(a) - Date.parse(b);
+  return (a, b) => collator.compare(a, b);
+}
+
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}/.test(value) && Number.isFinite(Date.parse(value));
+}
+
+// moveBefore() keeps focus and state in the row; Safari has none yet.
+function moveBefore(parent: Element, node: Element, reference: Node | null): void {
+  const element = parent as Element & { moveBefore?: (node: Node, reference: Node | null) => void };
+  if (element.moveBefore) element.moveBefore(node, reference);
+  else parent.insertBefore(node, reference);
+}
+
+function getDataRows(body: HTMLTableSectionElement): HTMLTableRowElement[] {
+  return Array.from(body.rows).filter((row) => !row.hasAttribute('data-empty'));
+}
+
+function spanEmptyRows(table: HTMLTableElement): void {
+  const width = getWidth(Array.from(table.tHead?.rows ?? []));
+  for (const row of table.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr[data-empty]')) {
+    const cell = row.cells[0];
+    if (row.cells.length === 1 && cell && width > 0 && cell.colSpan !== width) cell.colSpan = width;
+  }
+}
+
+function getSelectAll(table: HTMLTableElement): HTMLInputElement | null {
+  return table.tHead?.querySelector<HTMLInputElement>('th input[type="checkbox"]') ?? null;
+}
+
+/** The checkboxes in the selection column of the body rows. */
+function getRowCheckboxes(table: HTMLTableElement): HTMLInputElement[] {
+  const header = getSelectAll(table)?.closest('th');
+  if (!header) return [];
+  return Array.from(table.tBodies)
+    .flatMap(getDataRows)
+    .flatMap((row) => row.cells[header.cellIndex]?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? []);
+}
+
+function getSelectedValues(table: HTMLTableElement): string[] {
+  return getRowCheckboxes(table)
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.value);
+}
+
+function getRowHeader(checkbox: HTMLInputElement): HTMLTableCellElement | null {
+  return checkbox.closest('tr')?.querySelector<HTMLTableCellElement>(':scope > th[scope="row"]') ?? null;
+}
+
+function hasLabelText(checkbox: HTMLInputElement): boolean {
+  return Array.from(checkbox.labels ?? []).some((label) => getText(label) !== '');
 }
 
 // data-sort-value for formatted text such as "12,104", else the datetime of
@@ -275,7 +475,8 @@ function getMisuse(host: HTMLElement): Problem | null {
     getStructureMisuse(table) ??
     getHeaderMisuse(table) ??
     getColumnMisuse(table) ??
-    getSortMisuse(host, table)
+    getSortMisuse(host, table) ??
+    getSelectionMisuse(table)
   );
 }
 
@@ -358,7 +559,7 @@ function getHeaderMisuse(table: HTMLTableElement): Problem | null {
   const headRows = Array.from(table.tHead?.rows ?? []);
   for (const row of headRows) {
     for (const [index, cell] of Array.from(row.cells).entries()) {
-      if (getAccessibleName(cell, 'text') !== '') continue;
+      if (getAccessibleName(cell, 'text') !== '' || isSelectHeader(cell)) continue;
       return {
         wcag: WCAG_INFO_AND_RELATIONSHIPS,
         message: `Header cell ${index + 1} of <thead> is empty. Write the name of its column; wrap it in <span data-visually-hidden> if it must not show.`,
@@ -374,7 +575,7 @@ function getHeaderMisuse(table: HTMLTableElement): Problem | null {
         message: `Header "${getText(header)}" has role="${role}". Remove it and put a <button type="button"> inside the header cell instead.`,
       };
     }
-    if (getAccessibleName(header, 'text') === '') {
+    if (getAccessibleName(header, 'text') === '' && !isSelectHeader(header)) {
       return {
         wcag: WCAG_INFO_AND_RELATIONSHIPS,
         message: 'A row header is empty. Write the name of its row; wrap it in <span data-visually-hidden> if it must not show.',
@@ -392,7 +593,7 @@ function getHeaderMisuse(table: HTMLTableElement): Problem | null {
 
 function getColumnMisuse(table: HTMLTableElement): Problem | null {
   const headWidth = getWidth(Array.from(table.tHead?.rows ?? []));
-  const bodyRows = [...Array.from(table.tBodies).flatMap((body) => Array.from(body.rows)), ...Array.from(table.tFoot?.rows ?? [])];
+  const bodyRows = [...Array.from(table.tBodies).flatMap(getDataRows), ...Array.from(table.tFoot?.rows ?? [])];
   const bodyWidth = getWidth(bodyRows);
   if (bodyWidth > headWidth) {
     return {
@@ -463,15 +664,47 @@ function getSortMisuse(host: HTMLElement, table: HTMLTableElement): Problem | nu
     }
   }
 
-  if (!host.hasAttribute('sort-rows') || buttons.length === 0) return null;
-  const hasSpans = Array.from(table.rows).some((row) => Array.from(row.cells).some((cell) => cell.colSpan > 1 || cell.rowSpan > 1));
+  if (buttons.length === 0) return null;
+  if (host.hasAttribute('manual-sorting')) {
+    const unkeyed = buttons.find((button) => !(button.parentElement as HTMLElement).hasAttribute('data-column'));
+    return unkeyed
+      ? {
+          message: `Sortable header "${getText(unkeyed)}" has no data-column. With manual-sorting your app sorts by that key: write it, such as data-column="name".`,
+        }
+      : null;
+  }
+  const rows = Array.from(table.tBodies).flatMap(getDataRows);
+  const hasSpans = rows.some((row) => Array.from(row.cells).some((cell) => cell.colSpan > 1 || cell.rowSpan > 1));
   if (hasSpans || (table.tHead?.rows.length ?? 0) > 1) {
     return {
       message:
-        'sort-rows sorts by cell position, which cells that span rows or columns and a second header row break. Remove colspan, rowspan and the extra header row, or sort in your app without sort-rows.',
+        'The element sorts rows by cell position, which cells that span rows or columns and a second header row break. Remove colspan, rowspan and the extra header row, or sort in your app with manual-sorting.',
     };
   }
   return null;
+}
+
+function getSelectionMisuse(table: HTMLTableElement): Problem | null {
+  for (const [index, checkbox] of getRowCheckboxes(table).entries()) {
+    if (isPlaceholderText(getAccessibleName(checkbox, 'label')) && !getRowHeader(checkbox)) {
+      return {
+        wcag: WCAG_NAME_ROLE_VALUE,
+        message: `The checkbox of row ${index + 1} has no name. Start the row with a <th scope="row">, which names it, or give the checkbox aria-label.`,
+      };
+    }
+    const nameProblem = getNameProblem(checkbox, { subject: `The checkbox of row ${index + 1}`, source: 'label' });
+    if (nameProblem) return nameProblem;
+    if (!checkbox.hasAttribute('value')) {
+      return {
+        message: `The checkbox of row ${index + 1} has no value. Write the row's key in value, so the selection says which rows are chosen.`,
+      };
+    }
+  }
+  return null;
+}
+
+function isSelectHeader(cell: HTMLTableCellElement): boolean {
+  return cell.localName === 'th' && cell.closest('thead') !== null && cell.querySelector('input[type="checkbox"]') !== null;
 }
 
 /** The number of columns of the widest row. */

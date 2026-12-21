@@ -1,6 +1,6 @@
 ---
 title: Table
-description: A native data table with a required name and header cells, that keyboard users can scroll when it is too wide and that can sort by column.
+description: A native data table that sorts by every column, selects rows and stays readable without script.
 ---
 
 <PageTabs>
@@ -16,11 +16,11 @@ description: A native data table with a required name and header cells, that key
 npx @artui/cli@latest add table
 ```
 
-A table is for data people compare across rows and columns. It is not a grid: there is no moving between cells with the arrow keys, no editing and no row selection. Lay out a page with CSS grid, never with a table.
+A data table stays a table: screen readers move through it with their own table commands, and the arrow keys do not move between cells. Lay out a page with CSS grid, never with a table.
 
 <Only framework="html">
 
-Import `table-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one `<table>` in `<artui-table>`. Name it with a `<caption>`, and give every column a `<th scope="col">` in `<thead>`.
+Import `table-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one `<table>` in `<artui-table>`. Name it with a `<caption>`, give every column a `<th scope="col">` in `<thead>`, and start each row with a `<th scope="row">`.
 
 </Only>
 
@@ -32,7 +32,7 @@ Pass `Table` a `caption` (or `aria-labelledby` for a heading on the page), then 
 
 <Only framework="vue">
 
-Import `Table`, `TableHead`, `TableBody`, `TableRow`, `TableColumnHeader`, `TableRowHeader` and `TableCell` from their `.vue` files and pass `Table` a `caption` or `aria-labelledby`. Other attributes, `class` included, go to the `<table>`.
+Import `Table` and its parts (`TableHead`, `TableBody`, `TableRow`, `TableColumnHeader`, `TableRowHeader`, `TableCell`) from their `.vue` files and pass `Table` a `caption` or `aria-labelledby`. Other attributes, `class` included, go to the `<table>`.
 
 </Only>
 
@@ -54,9 +54,8 @@ Import `table-element.ts` once in your app's [entry file](/docs/how-to/framework
       <tr><th scope="col">Planet</th><th scope="col" data-numeric>Moons</th></tr>
     </thead>
     <tbody>
-      <tr><td>Earth</td><td data-numeric>1</td></tr>
-      <tr><td>Mars</td><td data-numeric>2</td></tr>
-      <tr><td>Jupiter</td><td data-numeric>95</td></tr>
+      <tr><th scope="row">Earth</th><td data-numeric>1</td></tr>
+      <tr><th scope="row">Mars</th><td data-numeric>2</td></tr>
     </tbody>
   </table>
 </artui-table>
@@ -78,7 +77,7 @@ export function MoonsTable({ planets }: { planets: { name: string; moons: number
       <Table.Body>
         {planets.map((planet) => (
           <Table.Row key={planet.name}>
-            <Table.Cell>{planet.name}</Table.Cell>
+            <Table.RowHeader>{planet.name}</Table.RowHeader>
             <Table.Cell numeric>{planet.moons}</Table.Cell>
           </Table.Row>
         ))}
@@ -97,6 +96,7 @@ import TableCell from '@/components/ui/vue/table-cell.vue';
 import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
 import TableHead from '@/components/ui/vue/table-head.vue';
 import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
 
 defineProps<{ planets: { name: string; moons: number }[] }>();
 </script>
@@ -111,7 +111,7 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
     </TableHead>
     <TableBody>
       <TableRow v-for="planet in planets" :key="planet.name">
-        <TableCell>{{ planet.name }}</TableCell>
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
         <TableCell numeric>{{ planet.moons }}</TableCell>
       </TableRow>
     </TableBody>
@@ -125,24 +125,35 @@ defineProps<{ planets: { name: string; moons: number }[] }>();
 
 ## Examples
 
-### Row headers
+### Sort by every column
 
-When the first cell names its row, make it a row header: screen readers then read "Saturday" with each cell of that row. A caption the page does not need to show can be hidden; screen readers still read it.
+`sortable` makes every column sortable, and the table sorts its own rows. The first press sorts ascending and the next descending; there is no unsorted third state. Numbers sort as numbers, ISO dates and `<time datetime>` in time order, and text in the page's language. A formatted cell such as "1,432 million km" needs its raw value in `sortValue`. Empty cells go last.
 
-<Example title="Row headers" demo={<TableRowHeadersDemo />}>
+<Example title="Sort by every column" demo={<TableSortableDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-table>
+<artui-table sortable>
   <table>
-    <caption data-visually-hidden>Opening hours</caption>
+    <caption>Planets</caption>
     <thead>
-      <tr><th scope="col">Day</th><th scope="col">Shop</th><th scope="col">Workshop</th></tr>
+      <tr>
+        <th scope="col">Planet</th>
+        <th scope="col">Type</th>
+        <th scope="col" data-numeric>Moons</th>
+        <th scope="col" data-numeric>Distance from the Sun</th>
+        <th scope="col" data-sortable="false">Notes</th>
+      </tr>
     </thead>
     <tbody>
-      <tr><th scope="row">Monday</th><td>Closed</td><td>Closed</td></tr>
-      <tr><th scope="row">Saturday</th><td>10:00 to 17:00</td><td>By appointment</td></tr>
+      <tr>
+        <th scope="row">Saturn</th>
+        <td>Gas giant</td>
+        <td data-numeric>146</td>
+        <td data-numeric data-sort-value="1432">1,432 million km</td>
+        <td>Rings</td>
+      </tr>
     </tbody>
   </table>
 </artui-table>
@@ -150,20 +161,26 @@ When the first cell names its row, make it a row header: screen readers then rea
 </Only>
 <Only framework="react">
 ```tsx
-<Table caption="Opening hours" hideCaption>
+<Table caption="Planets" sortable>
   <Table.Head>
     <Table.Row>
-      <Table.ColumnHeader>Day</Table.ColumnHeader>
-      <Table.ColumnHeader>Shop</Table.ColumnHeader>
-      <Table.ColumnHeader>Workshop</Table.ColumnHeader>
+      <Table.ColumnHeader>Planet</Table.ColumnHeader>
+      <Table.ColumnHeader>Type</Table.ColumnHeader>
+      <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+      <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>
+      <Table.ColumnHeader sortable={false}>Notes</Table.ColumnHeader>
     </Table.Row>
   </Table.Head>
   <Table.Body>
-    <Table.Row>
-      <Table.RowHeader>Saturday</Table.RowHeader>
-      <Table.Cell>10:00 to 17:00</Table.Cell>
-      <Table.Cell>By appointment</Table.Cell>
-    </Table.Row>
+    {planets.map((planet) => (
+      <Table.Row key={planet.name}>
+        <Table.RowHeader>{planet.name}</Table.RowHeader>
+        <Table.Cell>{planet.type}</Table.Cell>
+        <Table.Cell numeric>{planet.moons}</Table.Cell>
+        <Table.Cell numeric sortValue={planet.distance}>{format(planet.distance)} million km</Table.Cell>
+        <Table.Cell>{planet.notes}</Table.Cell>
+      </Table.Row>
+    ))}
   </Table.Body>
 </Table>
 ```
@@ -171,19 +188,23 @@ When the first cell names its row, make it a row header: screen readers then rea
 <Only framework="vue">
 ```vue
 <template>
-  <Table caption="Opening hours" hide-caption>
+  <Table caption="Planets" sortable>
     <TableHead>
       <TableRow>
-        <TableColumnHeader>Day</TableColumnHeader>
-        <TableColumnHeader>Shop</TableColumnHeader>
-        <TableColumnHeader>Workshop</TableColumnHeader>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader>Type</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+        <TableColumnHeader numeric>Distance from the Sun</TableColumnHeader>
+        <TableColumnHeader :sortable="false">Notes</TableColumnHeader>
       </TableRow>
     </TableHead>
     <TableBody>
-      <TableRow>
-        <TableRowHeader>Saturday</TableRowHeader>
-        <TableCell>10:00 to 17:00</TableCell>
-        <TableCell>By appointment</TableCell>
+      <TableRow v-for="planet in planets" :key="planet.name">
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell>{{ planet.type }}</TableCell>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+        <TableCell numeric :sort-value="planet.distance">{{ format(planet.distance) }} million km</TableCell>
+        <TableCell>{{ planet.notes }}</TableCell>
       </TableRow>
     </TableBody>
   </Table>
@@ -194,72 +215,153 @@ When the first cell names its row, make it a row header: screen readers then rea
 
 </Example>
 
-### Sortable
+### Sorted by your app, page by page
 
-A `<button>` in a header cell makes the column sortable. The first press sorts ascending, the next one descending. The sorted column's `<th>` gets `aria-sort` and an arrow, and screen readers hear "Sorted by Planet, ascending" once. Focus stays on the button.
+For paged or server data your app sorts. A press then only reports the column and direction; load the rows in that order. The pagination sits next to the table, with no import between the two.
 
-In plain HTML, Svelte and Angular, `sort-rows` lets the element move the rows itself. It sorts by the cell's `data-sort-value`, else the `datetime` of a `<time>`, else the text, as numbers when every value in the column is one. In React and Vue your app sorts its rows, because the framework owns them: pass `sortDirection` to the column they are sorted by.
-
-<Example title="Sortable" demo={<TableSortRowsDemo />}>
+<Example title="Sorted by your app, page by page" demo={<TableServerDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-table sort-rows>
+<artui-table sortable manual-sorting>
   <table>
     <caption>Planets</caption>
     <thead>
       <tr>
-        <th scope="col"><button type="button">Planet</button></th>
-        <th scope="col" data-numeric><button type="button">Distance from the Sun</button></th>
-        <th scope="col"><button type="button">Discovered</button></th>
+        <th scope="col" data-column="name" aria-sort="ascending">Planet</th>
+        <th scope="col" data-column="moons" data-numeric>Moons</th>
       </tr>
     </thead>
-    <tbody>
-      <tr>
-        <th scope="row">Mars</th>
-        <td data-numeric data-sort-value="227.9">227.9 million km</td>
-        <td data-sort-value="0">In antiquity</td>
-      </tr>
-      <tr>
-        <th scope="row">Uranus</th>
-        <td data-numeric data-sort-value="2867">2,867 million km</td>
-        <td><time datetime="1781-03-13">13 March 1781</time></td>
-      </tr>
-    </tbody>
+    <tbody>…</tbody>
   </table>
 </artui-table>
+<artui-pagination page-count="3">…</artui-pagination>
+
+<script type="module">
+  // The server renders the page in this order, with aria-sort on its column.
+  document.querySelector('artui-table').addEventListener('artui-sort-change', (event) => {
+    const { column, direction } = event.detail;
+    location.search = new URLSearchParams({ sort: column, direction, page: '1' }).toString();
+  });
+</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [sort, setSort] = useState<{ column: 'name' | 'moons'; direction: SortDirection }>({
-  column: 'name',
-  direction: 'ascending',
-});
-const rows = [...planets].sort((a, b) => {
-  const order = sort.column === 'name' ? a.name.localeCompare(b.name) : a.moons - b.moons;
-  return sort.direction === 'ascending' ? order : -order;
-});
+const [sort, setSort] = useState<TableSort | null>({ column: 'name', direction: 'ascending' });
+const [page, setPage] = useState(1);
+const { rows, isLoading } = usePlanets({ sort, page }); // your data hook
 
-function sortBy(column: 'name' | 'moons') {
-  return {
-    sortable: true as const,
-    sortDirection: sort.column === column ? sort.direction : undefined,
-    onSortChange: (direction: SortDirection) => setSort({ column, direction }),
-  };
-}
-
-<Table caption="Planets">
+<h2 id="planets-heading" tabIndex={-1}>Planets, page {page}</h2>
+<Table
+  aria-labelledby="planets-heading"
+  sortable
+  sort={sort}
+  onSortChange={(next) => {
+    setSort(next);
+    setPage(1);
+  }}
+  busy={isLoading}
+>
   <Table.Head>
     <Table.Row>
-      <Table.ColumnHeader {...sortBy('name')}>Planet</Table.ColumnHeader>
-      <Table.ColumnHeader numeric {...sortBy('moons')}>Moons</Table.ColumnHeader>
+      <Table.ColumnHeader column="name">Planet</Table.ColumnHeader>
+      <Table.ColumnHeader column="moons" numeric>Moons</Table.ColumnHeader>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>…</Table.Body>
+</Table>
+<Pagination aria-label="Planet pages" page={page} pageCount={3} onPageChange={setPage} results="planets-heading" />
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TableSort } from '@/components/ui/vue/table.vue';
+
+const sort = ref<TableSort | null>({ column: 'name', direction: 'ascending' });
+const page = ref(1);
+const { rows, isLoading } = usePlanets(sort, page); // your data composable
+
+function sortBy(next: TableSort) {
+  sort.value = next;
+  page.value = 1;
+}
+</script>
+
+<template>
+  <h2 id="planets-heading" tabindex="-1">Planets, page {{ page }}</h2>
+  <Table aria-labelledby="planets-heading" sortable :sort="sort" :busy="isLoading" @sort-change="sortBy">
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader column="name">Planet</TableColumnHeader>
+        <TableColumnHeader column="moons" numeric>Moons</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>…</TableBody>
+  </Table>
+  <Pagination aria-label="Planet pages" :page="page" :page-count="3" results="planets-heading" @page-change="page = $event" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Row selection
+
+A checkbox column selects rows. Select-all in the header is checked, mixed or clear, and each row checkbox is named "Select" and its row header, such as "Select Mars". The selection is a list of row keys.
+
+<Example title="Row selection" demo={<TableSelectionDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form action="/planets/archive" method="post">
+  <artui-table>
+    <table>
+      <caption>Planets</caption>
+      <thead>
+        <tr>
+          <th scope="col"><label><input type="checkbox"></label></th>
+          <th scope="col">Planet</th>
+          <th scope="col" data-numeric>Moons</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><label><input type="checkbox" name="planets" value="mars"></label></td>
+          <th scope="row">Mars</th>
+          <td data-numeric>2</td>
+        </tr>
+      </tbody>
+    </table>
+  </artui-table>
+  <button type="submit">Archive selected</button>
+</form>
+```
+
+The element names the checkboxes and fires `artui-selection-change`; `selectedRows` reads and sets the selection. In a form the checked rows submit without script.
+</Only>
+<Only framework="react">
+```tsx
+const [selected, setSelected] = useState<string[]>([]);
+
+<Table caption="Planets" selectedRows={selected} onSelectionChange={setSelected}>
+  <Table.Head>
+    <Table.Row>
+      <Table.SelectAllHeader />
+      <Table.ColumnHeader>Planet</Table.ColumnHeader>
+      <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
     </Table.Row>
   </Table.Head>
   <Table.Body>
-    {rows.map((planet) => (
-      <Table.Row key={planet.name}>
+    {planets.map((planet) => (
+      <Table.Row key={planet.id}>
+        <Table.SelectCell rowKey={planet.id} />
         <Table.RowHeader>{planet.name}</Table.RowHeader>
         <Table.Cell numeric>{planet.moons}</Table.Cell>
       </Table.Row>
@@ -270,39 +372,18 @@ function sortBy(column: 'name' | 'moons') {
 </Only>
 <Only framework="vue">
 ```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue';
-
-import type { SortDirection } from '@/components/ui/table-element';
-
-const props = defineProps<{ planets: { name: string; moons: number }[] }>();
-const sort = ref<{ column: 'name' | 'moons'; direction: SortDirection }>({ column: 'name', direction: 'ascending' });
-const rows = computed(() =>
-  [...props.planets].sort((a, b) => {
-    const order = sort.value.column === 'name' ? a.name.localeCompare(b.name) : a.moons - b.moons;
-    return sort.value.direction === 'ascending' ? order : -order;
-  }),
-);
-
-function directionOf(column: 'name' | 'moons') {
-  return sort.value.column === column ? sort.value.direction : undefined;
-}
-</script>
-
 <template>
-  <Table caption="Planets">
+  <Table caption="Planets" :selected-rows="selected" @selection-change="selected = $event">
     <TableHead>
       <TableRow>
-        <TableColumnHeader sortable :sort-direction="directionOf('name')" @sort-change="sort = { column: 'name', direction: $event }">
-          Planet
-        </TableColumnHeader>
-        <TableColumnHeader numeric sortable :sort-direction="directionOf('moons')" @sort-change="sort = { column: 'moons', direction: $event }">
-          Moons
-        </TableColumnHeader>
+        <TableSelectAllHeader />
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
       </TableRow>
     </TableHead>
     <TableBody>
-      <TableRow v-for="planet in rows" :key="planet.name">
+      <TableRow v-for="planet in planets" :key="planet.id">
+        <TableSelectCell :row-key="planet.id" />
         <TableRowHeader>{{ planet.name }}</TableRowHeader>
         <TableCell numeric>{{ planet.moons }}</TableCell>
       </TableRow>
@@ -315,73 +396,110 @@ function directionOf(column: 'name' | 'moons') {
 
 </Example>
 
-### Sorted on the server
+### Row actions
 
-For a long list sorted by the server, leave `sort-rows` off. A press then only fires `artui-sort-change` from the `<th>`, with `detail.column` (its `data-column`, else its text) and `detail.direction`. Load the rows in that order and set `aria-sort`; the element announces the order once `aria-sort` changes, and stays silent when the request fails.
+Put the actions in their own column, under a header with hidden text. Name each button after its row, so a screen reader hears "Edit Mars", not "Edit" eight times.
 
-<Example title="Sorted on the server" demo={<TableSortableDemo />}>
+<Example title="Row actions" demo={<TableActionsDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-table id="planets">
-  <table>
-    <caption>Planets</caption>
-    <thead>
-      <tr>
-        <th scope="col" data-column="name" aria-sort="ascending"><button type="button">Planet</button></th>
-        <th scope="col" data-column="moons" data-numeric><button type="button">Moons</button></th>
-      </tr>
-    </thead>
-    <tbody>…</tbody>
-  </table>
-</artui-table>
-
-<script type="module">
-  const host = document.getElementById('planets');
-
-  host.addEventListener('artui-sort-change', async (event) => {
-    const { column, direction } = event.detail;
-    const response = await fetch(`/planets/rows?sort=${column}&direction=${direction}`);
-    if (!response.ok) return;
-    host.querySelector('tbody').innerHTML = await response.text();
-    for (const header of host.querySelectorAll('th[aria-sort]')) header.removeAttribute('aria-sort');
-    event.target.setAttribute('aria-sort', direction);
-  });
-</script>
+<thead>
+  <tr>
+    <th scope="col">Planet</th>
+    <th scope="col" data-numeric>Moons</th>
+    <th scope="col"><span data-visually-hidden>Actions</span></th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row">Mars</th>
+    <td data-numeric>2</td>
+    <td><button type="button">Edit <span data-visually-hidden>Mars</span></button></td>
+  </tr>
+</tbody>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [sort, setSort] = useState<{ column: string; direction: SortDirection }>({ column: 'name', direction: 'ascending' });
-const { data: rows } = usePlanets(sort); // your data hook, keyed by the sort
-
-function sortBy(column: string) {
-  return {
-    sortable: true as const,
-    sortDirection: sort.column === column ? sort.direction : undefined,
-    onSortChange: (direction: SortDirection) => setSort({ column, direction }),
-  };
-}
-
-<Table.ColumnHeader {...sortBy('name')}>Planet</Table.ColumnHeader>
+<Table.ColumnHeader>
+  <span data-visually-hidden="">Actions</span>
+</Table.ColumnHeader>
+…
+<Table.Cell>
+  <button type="button" onClick={() => edit(planet)}>
+    Edit <span data-visually-hidden="">{planet.name}</span>
+  </button>
+</Table.Cell>
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<script setup lang="ts">
-const sort = ref<{ column: string; direction: SortDirection }>({ column: 'name', direction: 'ascending' });
-const { data: rows } = usePlanets(sort); // your data composable, keyed by the sort
-</script>
-
 <template>
-  <TableColumnHeader
-    sortable
-    :sort-direction="sort.column === 'name' ? sort.direction : undefined"
-    @sort-change="sort = { column: 'name', direction: $event }"
-  >
-    Planet
-  </TableColumnHeader>
+  <TableColumnHeader><span data-visually-hidden>Actions</span></TableColumnHeader>
+  …
+  <TableCell>
+    <button type="button" @click="edit(planet)">Edit <span data-visually-hidden>{{ planet.name }}</span></button>
+  </TableCell>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+In a sortable table, give the actions column `sortable={false}` (`data-sortable="false"` in HTML).
+
+</Example>
+
+### Filter, empty and loading
+
+Filter in your app, with a field above the table, and render only the rows that match. When none do, `Table.Empty` (`<tr data-empty>`) says so in one cell across every column. While rows load, `busy` sets `aria-busy` and dims the rows in place, so nothing jumps.
+
+<Example title="Filter, empty and loading" demo={<TableFilterDemo />}>
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="filter">Filter planets</label>
+<input id="filter" type="search">
+
+<artui-table sortable>
+  <table aria-busy="true">
+    <caption>Planets</caption>
+    <thead>…</thead>
+    <tbody>
+      <tr data-empty><td>No planet matches “pluto”</td></tr>
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="react">
+```tsx
+const rows = planets.filter((planet) => planet.name.toLowerCase().includes(query.toLowerCase()));
+
+<Table caption="Planets" sortable busy={isLoading}>
+  <Table.Head>…</Table.Head>
+  <Table.Body>
+    {rows.length === 0 ? (
+      <Table.Empty>No planet matches “{query}”</Table.Empty>
+    ) : (
+      rows.map((planet) => <Table.Row key={planet.name}>…</Table.Row>)
+    )}
+  </Table.Body>
+</Table>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Table caption="Planets" sortable :busy="isLoading">
+    <TableHead>…</TableHead>
+    <TableBody>
+      <TableEmpty v-if="rows.length === 0">No planet matches “{{ query }}”</TableEmpty>
+      <TableRow v-for="planet in rows" v-else :key="planet.name">…</TableRow>
+    </TableBody>
+  </Table>
 </template>
 ```
 </Only>
@@ -391,60 +509,32 @@ const { data: rows } = usePlanets(sort); // your data composable, keyed by the s
 
 ### Wide table
 
-A table wider than its container scrolls sideways inside `<artui-table>`. While it does, the element makes the host a region named after the caption, with `tabindex="0"`, so keyboard users can Tab to it and scroll with the arrow keys. `stickyHeader` keeps the header row in view; the table then scrolls within `--artui-table-max-block-size`.
+A table wider than its container scrolls sideways inside `<artui-table>`. While it does, the host is a region named after the caption that keyboard users can Tab to and scroll with the arrow keys. `stickyHeader` keeps the header row in view, within `--artui-table-max-block-size`; `stickyFirstColumn` keeps the first column in view.
 
 <Example title="Wide table" demo={<TableWideDemo />}>
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-table sticky-header>
+<artui-table sortable sticky-header sticky-first-column>
   <table>
     <caption>Planets in numbers</caption>
-    <thead>
-      <tr>
-        <th scope="col">Planet</th>
-        <th scope="col" data-numeric>Moons</th>
-        <th scope="col" data-numeric>Distance from the Sun (million km)</th>
-        <th scope="col" data-numeric>Diameter (km)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Mercury</th><td data-numeric>0</td><td data-numeric>57.9</td><td data-numeric>4,879</td></tr>
-    </tbody>
+    …
   </table>
 </artui-table>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Table caption="Planets in numbers" stickyHeader>
-  <Table.Head>
-    <Table.Row>
-      <Table.ColumnHeader>Planet</Table.ColumnHeader>
-      <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
-      <Table.ColumnHeader numeric>Distance from the Sun (million km)</Table.ColumnHeader>
-      <Table.ColumnHeader numeric>Diameter (km)</Table.ColumnHeader>
-    </Table.Row>
-  </Table.Head>
-  <Table.Body>…</Table.Body>
+<Table caption="Planets in numbers" sortable stickyHeader stickyFirstColumn>
+  …
 </Table>
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <template>
-  <Table caption="Planets in numbers" sticky-header>
-    <TableHead>
-      <TableRow>
-        <TableColumnHeader>Planet</TableColumnHeader>
-        <TableColumnHeader numeric>Moons</TableColumnHeader>
-        <TableColumnHeader numeric>Distance from the Sun (million km)</TableColumnHeader>
-        <TableColumnHeader numeric>Diameter (km)</TableColumnHeader>
-      </TableRow>
-    </TableHead>
-    <TableBody>…</TableBody>
-  </Table>
+  <Table caption="Planets in numbers" sortable sticky-header sticky-first-column>…</Table>
 </template>
 ```
 </Only>
@@ -454,28 +544,10 @@ A table wider than its container scrolls sideways inside `<artui-table>`. While 
 
 ## Do and don't
 
-<Do title="Name an icon column in hidden text">
-<FrameworkExamples>
-<Only framework="html svelte angular">
+<Do title="Name each row's button after its row">
 ```html
-<th scope="col"><span data-visually-hidden>Actions</span></th>
+<button type="button">Edit <span data-visually-hidden>Mars</span></button>
 ```
-</Only>
-<Only framework="react">
-```tsx
-<Table.ColumnHeader>
-  <span data-visually-hidden="">Actions</span>
-</Table.ColumnHeader>
-```
-</Only>
-<Only framework="vue">
-```vue
-<template>
-  <TableColumnHeader><span data-visually-hidden>Actions</span></TableColumnHeader>
-</template>
-```
-</Only>
-</FrameworkExamples>
 </Do>
 
 <Dont title="Make the header cell clickable">
@@ -483,7 +555,7 @@ A table wider than its container scrolls sideways inside `<artui-table>`. While 
 <th scope="col" onclick="sortBy('name')">Name</th>
 ```
 
-Keyboard users cannot reach it and screen readers do not call it a button. Put a `<button type="button">` in the cell, or use `sortable`.
+Keyboard users cannot reach it and screen readers do not call it a button. Use `sortable`, which puts a `<button>` in the cell.
 </Dont>
 
 <Dont title="Use a table for layout">
@@ -503,11 +575,13 @@ Screen readers announce rows and columns that mean nothing. Lay out the page wit
 
 <RegistryApi component="Table" />
 
-### Events
+### Events and properties
 
-| Event | `detail` | When |
+| Name | Type | When |
 | --- | --- | --- |
-| `artui-sort-change` | `{ column: string, direction: "ascending" \| "descending" }` | A sort button is pressed. Fired from the `<th>` and bubbles. `column` is the header's `data-column`, else its text. |
+| `artui-sort-change` | event, `detail: { column, direction }` | A sort button is pressed. Fired from the `<th>`; bubbles. `column` is the header's `data-column`, else its text. |
+| `artui-selection-change` | event, `detail: { selected: string[] }` | A row checkbox or select-all is pressed. Fired from `<artui-table>`. |
+| `selectedRows` | property, `string[]` | The values of the checked row checkboxes. Setting it checks those rows. |
 
 ### Styling
 
@@ -518,13 +592,18 @@ All of it is light DOM: plain selectors reach the table and its cells.
 | `artui-table` | The scroll container. `[role="region"]` while it scrolls, `:focus-visible` for its focus ring. |
 | `artui-table th > button` | A sort button. Its `::after` is the order: a hollow diamond, or a triangle up or down. |
 | `th[aria-sort]` | The sorted column's header. |
+| `tr[data-empty] > td` | The empty state. |
+| `table[aria-busy="true"] > tbody` | The rows while they load. |
 | `[data-numeric]` | A cell aligned to the end. |
 | `[data-visually-hidden]` | A caption or header text hidden from sight. |
 | `--artui-table-cell-padding` | Cell padding. Default `10px 12px`. |
 | `--artui-table-row-rule`, `--artui-table-header-rule` | The line under each row and under the header row. |
 | `--artui-table-header-font-weight` | Header and caption weight. Default `600`. |
 | `--artui-table-stripe-bg` | Background of every other body row. Default `transparent`. |
-| `--artui-table-header-bg` | Background of a sticky header. Default `var(--artui-bg)`. |
+| `--artui-table-selected-bg` | Background of a selected row. Default `var(--artui-selected-bg)`. |
+| `--artui-table-select-size` | Width of the selection column, at least the 44px target. Default `44px`. |
+| `--artui-table-busy-opacity` | How far the rows fade while busy. Default `0.5`. |
+| `--artui-table-header-bg` | Background of the sticky header and first column. Default `var(--artui-bg)`. |
 | `--artui-table-max-block-size` | Height a sticky-header table scrolls within. Default `24rem`. |
 | `--artui-table-sort-gap` | Space between a sort button's text and its arrow. |
 
@@ -533,14 +612,15 @@ All of it is light DOM: plain selectors reach the table and its cells.
 
 ## Accessibility
 
-A native `<table>` with a `<caption>` and `<th scope>`, as the [table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/) asks; screen readers move through it with their own table commands. Sorting follows the [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/): a button in the header cell, `aria-sort` on the sorted column only.
+A native `<table>` with a `<caption>` and `<th scope>`, as the [table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/) asks; screen readers move through it with their own table commands. Sorting follows the [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/): a button in the header cell, `aria-sort` on the sorted column only. Selection uses native checkboxes, whose checked state screen readers read with the row; `aria-selected` on a table row is left out, because screen readers do not announce it there.
 
 ### Keyboard
 
 <KeyTable
   rows={[
-    { keys: ['Tab'], action: 'Move to the next sort button, and to the table itself while it is too wide to show' },
+    { keys: ['Tab'], action: 'Move to the next sort button or checkbox, and to the table itself while it is too wide to show' },
     { keys: ['Enter', 'Space'], action: 'Sort by the focused column: ascending first, then descending' },
+    { keys: ['Space'], action: 'Select or clear the focused row; on select-all, every row' },
     { keys: ['ArrowLeft', 'ArrowRight'], action: 'Scroll the focused table sideways' },
     { keys: ['ArrowUp', 'ArrowDown'], action: 'Scroll a sticky-header table up and down' },
   ]}
@@ -552,11 +632,11 @@ A native `<table>` with a `<caption>` and `<th scope>`, as the [table pattern](h
 
 ### Without JavaScript
 
-The table is complete in the HTML: the caption, the headers and every row. The sort buttons do nothing until the script runs, and a wide table scrolls with the mouse and touch but takes no keyboard focus.
+The table is complete in the HTML: the caption, the headers and every row. `sortable` adds its buttons from script, so without it the headers are plain text. Checkboxes still check and submit with a form, but select-all does nothing. A wide table scrolls with the mouse and touch but takes no keyboard focus.
 
 ### Development checks
 
-<Reference summary="Development checks: 25 messages">
+<Reference summary="Development checks: 28 messages">
 
 | Message | WCAG | When |
 | --- | --- | --- |
@@ -572,7 +652,7 @@ The table is complete in the HTML: the caption, the headers and every row. The s
 | `The table has no header cells. …` | 1.3.1 | No `<th>`. |
 | `The table has no <thead>. …` | 1.3.1 | Header cells, but no `<thead>`. |
 | `<thead> holds a <td> ("Name"). Make it a <th scope="col">: …` | 1.3.1 | A data cell in `<thead>`. |
-| `Header cell 2 of <thead> is empty. …` | 1.3.1 | A column header without text; a row header without text is reported too. |
+| `Header cell 2 of <thead> is empty. …` | 1.3.1 | A column header without text or a checkbox; a row header without text is reported too. |
 | `Header "Name" has role="button". …` | 4.1.2 | A role on a `<th>`. |
 | `Header cell "2" has no scope, and its place does not say whether it heads a row or a column. …` | 1.3.1 | A `<th>` in the middle of a body row, or spanning columns in `<thead>`, without `scope`. |
 | `Column 3 has no header cell in <thead>. …` | 1.3.1 | A body row wider than the header row. |
@@ -584,7 +664,10 @@ The table is complete in the HTML: the caption, the headers and every row. The s
 | `The sort button "Name" has aria-sort. …` | 4.1.2 | `aria-sort` on the button, not the `<th>`. |
 | `Sort button 1 has aria-labelledby="nope", but no element has that id. …` | 4.1.2 | A sort button with a broken or meaningless name; the other name checks of buttons apply too. |
 | `The sort button "Name" has type="submit". …` | 4.1.2 | A sort button that submits a form. |
-| `sort-rows sorts by cell position, which cells that span rows or columns and a second header row break. …` | None | `colspan`, `rowspan` or two header rows with `sort-rows`. |
+| `Sortable header "Name" has no data-column. …` | None | `manual-sorting` and a sortable header without `data-column`. |
+| `The element sorts rows by cell position, which cells that span rows or columns and a second header row break. …` | None | `colspan`, `rowspan` or two header rows in a table the element sorts. |
+| `The checkbox of row 1 has no name. …` | 4.1.2 | A row checkbox without a name, in a row without a `<th scope="row">`. |
+| `The checkbox of row 1 has no value. …` | None | A row checkbox without `value`. |
 
 </Reference>
 

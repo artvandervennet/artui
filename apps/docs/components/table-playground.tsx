@@ -1,8 +1,9 @@
 'use client';
 
-import { type SortDirection, Table } from '@artui/registry';
+import { Table } from '@artui/registry';
 import { useState } from 'react';
 
+import { NUMBER, PLANETS } from '@/components/demos/table-demos';
 import {
   Playground,
   type PlaygroundCode,
@@ -12,28 +13,24 @@ import {
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 
-const PLANETS = [
-  { name: 'Mercury', moons: 0 },
-  { name: 'Earth', moons: 1 },
-  { name: 'Mars', moons: 2 },
-  { name: 'Jupiter', moons: 95 },
-];
+const ROWS = PLANETS.slice(0, 6);
 
 interface Settings {
   caption: string;
   hideCaption: boolean;
   sortable: boolean;
-  stickyHeader: boolean;
+  selectable: boolean;
+  busy: boolean;
 }
 
 export function TablePlayground() {
-  const [caption, setCaption] = useState('Moons per planet');
+  const [caption, setCaption] = useState('Planets');
   const [hideCaption, setHideCaption] = useState(false);
   const [sortable, setSortable] = useState(true);
-  const [stickyHeader, setStickyHeader] = useState(false);
-  const [direction, setDirection] = useState<SortDirection | undefined>(undefined);
+  const [selectable, setSelectable] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const settings: Settings = { caption, hideCaption, sortable, stickyHeader };
+  const settings: Settings = { caption, hideCaption, sortable, selectable, busy };
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
     html: markup,
@@ -42,32 +39,41 @@ export function TablePlayground() {
     svelte: markup,
     angular: getAngularCode(markup),
   };
-  const rows = direction
-    ? [...PLANETS].sort((a, b) => (direction === 'ascending' ? 1 : -1) * (a.moons - b.moons))
-    : PLANETS;
-  const sortProps = sortable
-    ? { sortable: true as const, sortDirection: direction, onSortChange: setDirection }
-    : {};
 
   return (
     <Playground
-      previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
+      isStacked
+      previewClass="bg-fd-card p-4 sm:p-8 min-h-[200px] flex items-center justify-center"
       preview={
-        <div className="w-full max-w-sm">
-          <Table caption={caption} hideCaption={hideCaption} stickyHeader={stickyHeader}>
+        // A new table when sorting or selection is switched, so the order the
+        // element gave the rows does not outlive its sort buttons.
+        <div className="w-full max-w-2xl" key={`${sortable}-${selectable}`}>
+          <Table
+            caption={caption}
+            hideCaption={hideCaption}
+            sortable={sortable}
+            busy={busy}
+            onSelectionChange={selectable ? () => {} : undefined}
+          >
             <Table.Head>
               <Table.Row>
+                {selectable ? <Table.SelectAllHeader /> : null}
                 <Table.ColumnHeader>Planet</Table.ColumnHeader>
-                <Table.ColumnHeader numeric {...sortProps}>
-                  Moons
-                </Table.ColumnHeader>
+                <Table.ColumnHeader>Type</Table.ColumnHeader>
+                <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+                <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>
               </Table.Row>
             </Table.Head>
             <Table.Body>
-              {rows.map((planet) => (
+              {ROWS.map((planet) => (
                 <Table.Row key={planet.name}>
+                  {selectable ? <Table.SelectCell rowKey={planet.name} /> : null}
                   <Table.RowHeader>{planet.name}</Table.RowHeader>
+                  <Table.Cell>{planet.type}</Table.Cell>
                   <Table.Cell numeric>{planet.moons}</Table.Cell>
+                  <Table.Cell numeric sortValue={planet.distance}>
+                    {NUMBER.format(planet.distance)} million km
+                  </Table.Cell>
                 </Table.Row>
               ))}
             </Table.Body>
@@ -84,17 +90,11 @@ export function TablePlayground() {
             placeholder="Name the table…"
             hint={
               caption.trim() === '' ? (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-amber-800 dark:text-amber-400">
                   &#9888; No name: the error overlay appears in development
                 </p>
               ) : undefined
             }
-          />
-          <PlaygroundToggle
-            label="hideCaption"
-            options={BOOLEAN_OPTIONS}
-            value={hideCaption ? 'true' : 'false'}
-            onChange={(value) => setHideCaption(value === 'true')}
           />
           <PlaygroundToggle
             label="sortable"
@@ -103,10 +103,22 @@ export function TablePlayground() {
             onChange={(value) => setSortable(value === 'true')}
           />
           <PlaygroundToggle
-            label="stickyHeader"
+            label="row selection"
             options={BOOLEAN_OPTIONS}
-            value={stickyHeader ? 'true' : 'false'}
-            onChange={(value) => setStickyHeader(value === 'true')}
+            value={selectable ? 'true' : 'false'}
+            onChange={(value) => setSelectable(value === 'true')}
+          />
+          <PlaygroundToggle
+            label="busy"
+            options={BOOLEAN_OPTIONS}
+            value={busy ? 'true' : 'false'}
+            onChange={(value) => setBusy(value === 'true')}
+          />
+          <PlaygroundToggle
+            label="hideCaption"
+            options={BOOLEAN_OPTIONS}
+            value={hideCaption ? 'true' : 'false'}
+            onChange={(value) => setHideCaption(value === 'true')}
           />
         </>
       }
@@ -117,32 +129,31 @@ export function TablePlayground() {
 function getReactCode(settings: Settings): string {
   const tableProps = [`caption="${settings.caption}"`];
   if (settings.hideCaption) tableProps.push('hideCaption');
-  if (settings.stickyHeader) tableProps.push('stickyHeader');
-  const moonsHeader = settings.sortable
-    ? [
-        '<Table.ColumnHeader',
-        '  numeric',
-        '  sortable',
-        '  sortDirection={direction}',
-        '  onSortChange={setDirection}',
-        '>',
-        '  Moons',
-        '</Table.ColumnHeader>',
-      ]
-    : ['<Table.ColumnHeader numeric>Moons</Table.ColumnHeader>'];
+  if (settings.sortable) tableProps.push('sortable');
+  if (settings.busy) tableProps.push('busy');
+  if (settings.selectable)
+    tableProps.push('selectedRows={selected}', 'onSelectionChange={setSelected}');
   return [
     `<Table ${tableProps.join(' ')}>`,
     '  <Table.Head>',
     '    <Table.Row>',
+    ...(settings.selectable ? ['      <Table.SelectAllHeader />'] : []),
     '      <Table.ColumnHeader>Planet</Table.ColumnHeader>',
-    indent(moonsHeader.join('\n'), 3),
+    '      <Table.ColumnHeader>Type</Table.ColumnHeader>',
+    '      <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>',
+    '      <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>',
     '    </Table.Row>',
     '  </Table.Head>',
     '  <Table.Body>',
     '    {planets.map((planet) => (',
     '      <Table.Row key={planet.name}>',
+    ...(settings.selectable ? ['        <Table.SelectCell rowKey={planet.name} />'] : []),
     '        <Table.RowHeader>{planet.name}</Table.RowHeader>',
+    '        <Table.Cell>{planet.type}</Table.Cell>',
     '        <Table.Cell numeric>{planet.moons}</Table.Cell>',
+    '        <Table.Cell numeric sortValue={planet.distance}>',
+    '          {format(planet.distance)} million km',
+    '        </Table.Cell>',
     '      </Table.Row>',
     '    ))}',
     '  </Table.Body>',
@@ -153,23 +164,29 @@ function getReactCode(settings: Settings): string {
 function getVueCode(settings: Settings): string {
   const tableProps = [`caption="${settings.caption}"`];
   if (settings.hideCaption) tableProps.push('hide-caption');
-  if (settings.stickyHeader) tableProps.push('sticky-header');
-  const moonsHeader = settings.sortable
-    ? '<TableColumnHeader numeric sortable :sort-direction="direction" @sort-change="direction = $event">Moons</TableColumnHeader>'
-    : '<TableColumnHeader numeric>Moons</TableColumnHeader>';
+  if (settings.sortable) tableProps.push('sortable');
+  if (settings.busy) tableProps.push('busy');
+  if (settings.selectable)
+    tableProps.push(':selected-rows="selected"', '@selection-change="selected = $event"');
   return [
     '<template>',
     `  <Table ${tableProps.join(' ')}>`,
     '    <TableHead>',
     '      <TableRow>',
+    ...(settings.selectable ? ['        <TableSelectAllHeader />'] : []),
     '        <TableColumnHeader>Planet</TableColumnHeader>',
-    `        ${moonsHeader}`,
+    '        <TableColumnHeader>Type</TableColumnHeader>',
+    '        <TableColumnHeader numeric>Moons</TableColumnHeader>',
+    '        <TableColumnHeader numeric>Distance from the Sun</TableColumnHeader>',
     '      </TableRow>',
     '    </TableHead>',
     '    <TableBody>',
     '      <TableRow v-for="planet in planets" :key="planet.name">',
+    ...(settings.selectable ? ['        <TableSelectCell :row-key="planet.name" />'] : []),
     '        <TableRowHeader>{{ planet.name }}</TableRowHeader>',
+    '        <TableCell>{{ planet.type }}</TableCell>',
     '        <TableCell numeric>{{ planet.moons }}</TableCell>',
+    '        <TableCell numeric :sort-value="planet.distance">{{ format(planet.distance) }} million km</TableCell>',
     '      </TableRow>',
     '    </TableBody>',
     '  </Table>',
@@ -179,29 +196,42 @@ function getVueCode(settings: Settings): string {
 
 /** The element markup, the same in plain HTML and in Svelte and Angular templates. */
 function getMarkup(settings: Settings): string {
-  const hostAttributes = [
-    ...(settings.sortable ? ['sort-rows'] : []),
-    ...(settings.stickyHeader ? ['sticky-header'] : []),
-  ];
+  const hostAttributes = settings.sortable ? ' sortable' : '';
+  const tableAttributes = settings.busy ? ' aria-busy="true"' : '';
   const captionAttribute = settings.hideCaption ? ' data-visually-hidden' : '';
-  const moonsHeader = settings.sortable
-    ? '<th scope="col" data-numeric><button type="button">Moons</button></th>'
-    : '<th scope="col" data-numeric>Moons</th>';
+  const selectHeader = settings.selectable
+    ? ['        <th scope="col"><label><input type="checkbox"></label></th>']
+    : [];
+  const rows = ROWS.slice(0, 2).map((planet) => {
+    const select = settings.selectable
+      ? `<td><label><input type="checkbox" name="planets" value="${planet.name}"></label></td>`
+      : '';
+    return [
+      '      <tr>',
+      ...(select ? [`        ${select}`] : []),
+      `        <th scope="row">${planet.name}</th>`,
+      `        <td>${planet.type}</td>`,
+      `        <td data-numeric>${planet.moons}</td>`,
+      `        <td data-numeric data-sort-value="${planet.distance}">${NUMBER.format(planet.distance)} million km</td>`,
+      '      </tr>',
+    ].join('\n');
+  });
   return [
-    hostAttributes.length > 0 ? `<artui-table ${hostAttributes.join(' ')}>` : '<artui-table>',
-    '  <table>',
+    `<artui-table${hostAttributes}>`,
+    `  <table${tableAttributes}>`,
     `    <caption${captionAttribute}>${settings.caption}</caption>`,
     '    <thead>',
     '      <tr>',
+    ...selectHeader,
     '        <th scope="col">Planet</th>',
-    `        ${moonsHeader}`,
+    '        <th scope="col">Type</th>',
+    '        <th scope="col" data-numeric>Moons</th>',
+    '        <th scope="col" data-numeric>Distance from the Sun</th>',
     '      </tr>',
     '    </thead>',
     '    <tbody>',
-    ...PLANETS.map(
-      (planet) =>
-        `      <tr><th scope="row">${planet.name}</th><td data-numeric>${planet.moons}</td></tr>`,
-    ),
+    ...rows,
+    '      …',
     '    </tbody>',
     '  </table>',
     '</artui-table>',

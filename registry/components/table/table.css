@@ -10,6 +10,12 @@
   /* How tall a sticky-header table grows before it scrolls. */
   --artui-table-max-block-size: 24rem;
   --artui-table-sort-gap: 6px;
+  /* Behind a selected row. */
+  --artui-table-selected-bg: var(--artui-selected-bg);
+  /* The width of the selection column, at least the 44px target. */
+  --artui-table-select-size: 44px;
+  /* How far the rows fade while the table is busy. */
+  --artui-table-busy-opacity: 0.5;
 }
 
 /* Styled by structure, so hand-written markup looks the same. :where()
@@ -165,6 +171,119 @@ artui-table[sticky-header] {
 :where(artui-table) :where(thead th[aria-sort="descending"]) > :where(button)::after {
   content: "\25BC" / "";
   color: inherit;
+}
+
+/* The first column stays in view while the table scrolls sideways. Each
+ * cell gets the header background so the columns pass under it unseen, with
+ * the row's selection tint on top. When the first column holds the selection
+ * checkboxes, the column after it, which names the row, sticks too. The empty
+ * row spans every column, so it stays as it is. */
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :is(:first-child, :first-child:has(> label > input[type="checkbox"]) + *) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: linear-gradient(var(--artui-table-row-tint, transparent) 0 0), var(--artui-table-header-bg);
+  box-shadow: inset -1px 0 var(--artui-border);
+}
+
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :first-child:has(> label > input[type="checkbox"]) {
+  box-shadow: none;
+}
+
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :first-child:has(> label > input[type="checkbox"])
+  + * {
+  inset-inline-start: var(--artui-table-select-size);
+}
+
+/* The corner cells stay above both the header row and the first column. */
+artui-table[sticky-first-column][sticky-header]
+  > table
+  > thead
+  > tr
+  > :is(:first-child, :first-child:has(> label > input[type="checkbox"]) + *) {
+  z-index: 2;
+}
+
+/* The selection column: the label around each checkbox fills its cell, so
+ * the whole cell is the target, at least 44px each way. */
+:where(artui-table) :where(th:has(> label > input[type="checkbox"]), td:has(> label > input[type="checkbox"])) {
+  inline-size: 1px;
+  padding: 0;
+  vertical-align: middle;
+}
+
+:where(artui-table) :where(th, td) > :where(label:has(> input[type="checkbox"])) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* A fixed width, so a sticky row header can start right after it. */
+  inline-size: var(--artui-table-select-size);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+:where(artui-table) :where(th, td) :where(input[type="checkbox"]) {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--artui-accent);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A selected row is tinted; the checked box says it too, so the tint is
+ * never the only sign (WCAG 1.4.1). */
+:where(artui-table) :where(tbody > tr:has(> td > label > input[type="checkbox"]:checked, > td > input[type="checkbox"]:checked)) {
+  --artui-table-row-tint: var(--artui-table-selected-bg);
+  background: var(--artui-table-row-tint);
+}
+
+/* A row with a button or checkbox in it centres its cells on the control,
+ * and a cell holding only a button drops its padding, so the row does not
+ * grow taller than the control. */
+:where(artui-table) :where(tbody tr:has(> td > button, > td > label > input)) > :where(th, td) {
+  vertical-align: middle;
+}
+
+:where(artui-table) :where(tbody td:has(> button:only-child)) {
+  padding-block: 0;
+}
+
+/* The empty state: one cell across every column. */
+:where(artui-table) :where(tbody > tr[data-empty] > td) {
+  padding-block: 32px;
+  color: var(--artui-fg-muted);
+  text-align: center;
+}
+
+/* While new rows load the old ones fade and keep their place, so nothing
+ * jumps; aria-busy tells screen readers the table is changing. */
+:where(artui-table) > :where(table[aria-busy="true"]) > :where(tbody) {
+  opacity: var(--artui-table-busy-opacity);
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-table) > :where(table) > :where(tbody) {
+    transition: opacity 150ms ease-out;
+  }
 }
 
 @media (forced-colors: active) {
