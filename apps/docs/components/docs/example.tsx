@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { OpenInStackblitz } from '@/components/docs/open-in-stackblitz';
 import { PreviewIframe } from '@/components/preview/preview-iframe';
 
 /**
@@ -35,6 +36,7 @@ export function Example({
         <PreviewIframe name={demo} title={`${title}: live example`} />
       </div>
       <div className="example-code border-t border-fd-border">{children}</div>
+      <OpenInStackblitz title={title} />
     </figure>
   );
 }
