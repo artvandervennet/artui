@@ -314,7 +314,12 @@ function CodeBlock({ code }: { code: string }) {
 
   return (
     <div className="relative">
-      <pre className="m-0 overflow-x-auto p-4 pr-20 font-mono text-xs leading-relaxed whitespace-pre">
+      {/* Long lines scroll sideways: the keyboard reaches them only when the box takes focus. */}
+      <pre
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region needs focus to scroll by keyboard
+        tabIndex={0}
+        className="m-0 overflow-x-auto p-4 pr-20 font-mono text-xs leading-relaxed whitespace-pre focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-primary"
+      >
         {highlightCode(code)}
       </pre>
       <button
