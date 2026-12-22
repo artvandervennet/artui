@@ -334,16 +334,21 @@ export class ArtuiNavElement extends ArtuiElement {
     this.#visibleSections = new Set([...this.#visibleSections].filter((section) => sections.includes(section)));
     this.#inViewSections = new Set([...this.#inViewSections].filter((section) => sections.includes(section)));
     this.#viewObserver?.disconnect();
-    this.#viewObserver = new IntersectionObserver((entries) => {
-      track(this.#inViewSections, entries);
-      this.#pickCurrent();
-    });
+    // The document as root, not the default: inside a frame the default is the window of the
+    // page around it, and the reading area would be measured there.
+    this.#viewObserver = new IntersectionObserver(
+      (entries) => {
+        track(this.#inViewSections, entries);
+        this.#pickCurrent();
+      },
+      { root: document },
+    );
     this.#sectionObserver = new IntersectionObserver(
       (entries) => {
         track(this.#visibleSections, entries);
         this.#pickCurrent();
       },
-      { rootMargin: READING_AREA },
+      { root: document, rootMargin: READING_AREA },
     );
     for (const section of sections) {
       this.#viewObserver.observe(section);

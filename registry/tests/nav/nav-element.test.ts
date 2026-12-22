@@ -539,6 +539,14 @@ describe('<artui-nav>', () => {
       expect(margins).toContain('0px 0px -75% 0px');
     });
 
+    it('measures the reading area in its own document, also inside a frame', async () => {
+      await mount(page({ host: 'spy' }), 'artui-nav');
+
+      const roots = FakeIntersectionObserver.instances.map((observer) => observer.options?.root);
+
+      expect(roots).toEqual([document, document]);
+    });
+
     it('picks the later section in the page when two are in the reading area', async () => {
       await mount(page({ host: 'spy' }), 'artui-nav');
 

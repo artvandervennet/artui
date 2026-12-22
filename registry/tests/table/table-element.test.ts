@@ -202,6 +202,16 @@ describe('<artui-table>', () => {
   });
 
   describe('sort buttons', () => {
+    // Out of the flow, the region stands where it would have been. After a table that scrolls
+    // inside the host that is below the host's end, outside what it clips: the page would scroll.
+    it('keeps its announcements before the table, not after it', async () => {
+      const host = await mount(sortable(), 'artui-table');
+
+      const first = host.shadowRoot?.firstElementChild;
+
+      expect(first?.querySelector('[role="status"]')).not.toBeNull();
+    });
+
     it('describes each sort button as sortable', async () => {
       const host = await mount(sortable(), 'artui-table');
 
