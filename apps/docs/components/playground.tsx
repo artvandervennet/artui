@@ -213,15 +213,15 @@ interface PlaygroundProps {
   /** The live component. Rendered in the preview frame only, where the docs' CSS cannot reach. */
   preview: ReactNode;
   /**
-   * Generated code for the Code tab. A string is React code; an object gives
-   * code per framework, and the Code tab shows the one the framework menu picks.
+   * Generated code, shown under the preview. A string is React code; an object gives
+   * code per framework, and the one the framework menu picks is shown.
    */
   code: string | PlaygroundCode;
-  /** Control rows rendered in the Controls tab (PlaygroundToggle, PlaygroundTextField, etc.) */
+  /** Control rows beside the preview (PlaygroundToggle, PlaygroundTextField, etc.) */
   controls: ReactNode;
   /** Full className for the preview pane; replaces the default when provided */
   previewClass?: string;
-  /** Optional note rendered below the code block in the Code tab */
+  /** Optional note rendered below the code block */
   codeNote?: ReactNode;
   /** Puts the preview above the controls at every width, for a component that needs the full width. */
   isStacked?: boolean;
@@ -238,7 +238,6 @@ export function Playground({
   codeNote,
   isStacked = false,
 }: PlaygroundProps) {
-  const [tab, setTab] = useState<'controls' | 'code'>('controls');
   const isInPreviewFrame = useIsInPreviewFrame();
 
   if (isInPreviewFrame) {
@@ -251,53 +250,25 @@ export function Playground({
   return (
     <div className="not-prose rounded-xl border border-fd-border">
       <div className={isStacked ? 'flex flex-col' : 'flex flex-col md:flex-row'}>
-        {/* Preview: always visible, grows to fill its half.
-         * Stacked (mobile) → top corners; side-by-side (desktop) → left corners. */}
         {/* The frame fills the pane when the controls beside it are taller. */}
         <div
-          className={`demo-stage flex overflow-hidden rounded-t-xl bg-fd-card ${isStacked ? '' : 'md:rounded-t-none md:rounded-l-xl md:flex-1 md:min-w-0'}`}
+          className={`demo-stage flex overflow-hidden rounded-t-xl bg-fd-card ${isStacked ? '' : 'md:rounded-tr-none md:flex-1 md:min-w-0'}`}
         >
           <PreviewIframe name={name} title="Live preview" minHeight={200} />
         </div>
 
-        {/* Controls / Code panel.
-         * Stacked (mobile) → bottom corners; side-by-side (desktop) → right corners. */}
         <div
-          className={`rounded-b-xl border-t bg-fd-muted/50 flex flex-col ${isStacked ? '' : 'md:rounded-b-none md:rounded-r-xl md:border-t-0 md:border-l md:flex-1 md:min-w-0'}`}
+          className={`border-t border-fd-border bg-fd-muted/50 ${isStacked ? '' : 'md:rounded-tr-xl md:border-t-0 md:border-l md:flex-1 md:min-w-0'}`}
         >
-          {/* Tab bar: bg-fd-card header, visually distinct from the control rows below.
-           * Without shell clipping, round the bar's top-right corner on desktop so
-           * its background doesn't bleed past the panel's rounded outer corner. */}
-          <div
-            className={`flex shrink-0 items-center bg-fd-card border-b border-fd-border px-4 gap-2 ${isStacked ? '' : 'md:rounded-tr-xl'}`}
-          >
-            {(['controls', 'code'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                className={[
-                  'py-2.5 px-1 text-xs font-medium border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-fd-primary focus-visible:ring-offset-1',
-                  tab === t
-                    ? 'border-fd-primary text-fd-foreground'
-                    : 'border-transparent text-fd-muted-foreground hover:text-fd-foreground',
-                ].join(' ')}
-              >
-                {t === 'controls' ? 'Controls' : 'Code'}
-              </button>
-            ))}
-          </div>
-
-          {/* Tab content */}
-          {tab === 'controls' ? (
-            <div className="divide-y divide-fd-border">{controls}</div>
-          ) : (
-            <div className="px-4 py-3">
-              <PlaygroundCodeVariants code={code} />
-              {codeNote}
-            </div>
-          )}
+          <div className="divide-y divide-fd-border">{controls}</div>
         </div>
+      </div>
+
+      {/* Under both, at the full width: beside the preview the code had half the page, and its
+          lines ran off the edge. It follows the controls as they change. */}
+      <div className="rounded-b-xl border-t border-fd-border bg-fd-card">
+        <PlaygroundCodeVariants code={code} />
+        {codeNote ? <div className="px-4 pb-3">{codeNote}</div> : null}
       </div>
     </div>
   );
@@ -343,14 +314,14 @@ function CodeBlock({ code }: { code: string }) {
 
   return (
     <div className="relative">
-      <pre className="rounded-md bg-fd-muted p-4 pr-20 text-xs font-mono overflow-x-auto whitespace-pre">
+      <pre className="m-0 overflow-x-auto p-4 pr-20 font-mono text-xs leading-relaxed whitespace-pre">
         {highlightCode(code)}
       </pre>
       <button
         type="button"
         onClick={handleCopy}
         aria-label="Copy code"
-        className="absolute right-2 top-2 rounded px-2 py-1 text-xs font-medium transition-colors bg-fd-muted-foreground/10 text-fd-muted-foreground hover:bg-fd-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
+        className="absolute top-2 right-2 min-h-6 rounded border border-fd-border bg-fd-card px-2 py-0.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary pointer-coarse:min-h-11"
       >
         {copied ? 'Copied!' : 'Copy'}
       </button>
