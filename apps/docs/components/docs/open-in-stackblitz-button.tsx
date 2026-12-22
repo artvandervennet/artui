@@ -1,58 +1,42 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 
 import { FRAMEWORK_LABELS, getFramework, getServerFramework, isFramework } from '@/lib/framework';
 import { buildProject } from '@/lib/stackblitz/build-project';
-import { getRefusal } from '@/lib/stackblitz/can-run';
-import { indexRegistry, type KnownNames } from '@/lib/stackblitz/collect-components';
-import {
-  isRunnableFramework,
-  type Registry,
-  type RunnableFramework,
-  type SampleBlock,
-  selectBlocks,
-} from '@/lib/stackblitz/sample';
-
-interface Runnable {
-  slug: string;
-  framework: RunnableFramework;
-  block: SampleBlock;
-}
+import { indexRegistry } from '@/lib/stackblitz/collect-components';
+import type { FullSources } from '@/lib/stackblitz/full-source';
+import { pickSource, type Registry, type SampleBlock } from '@/lib/stackblitz/sample';
 
 let registryRequest: Promise<Registry> | undefined;
+const fullSourceRequests = new Map<string, Promise<FullSources>>();
 
-export function OpenInStackblitzButton({ title, known }: { title: string; known: KnownNames }) {
+/**
+ * Opens an example in StackBlitz, in the framework the reader picked. Every example has the
+ * button: scripts/check-stackblitz.mjs fails when one of them would open a project that does not
+ * run. `demo` names the example's complete files (content/stackblitz), which stand in for the
+ * fragment on the page where that fragment cannot run alone.
+ */
+export function OpenInStackblitzButton({ title, demo }: { title: string; demo: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const framework = useSyncExternalStore(
     subscribeToFrameworkAttribute,
     getFramework,
     getServerFramework,
   );
-  const [runnable, setRunnable] = useState<Runnable | null>(null);
   const [isOpening, setIsOpening] = useState(false);
   const [status, setStatus] = useState('');
 
-  useEffect(() => {
-    const example = ref.current?.closest('figure');
-    const slug = window.location.pathname.match(/\/docs\/components\/([\w-]+)/)?.[1];
-    const blocks = example ? readBlocks(example) : [];
-    setStatus('');
-    if (!slug || !isRunnableFramework(framework) || getRefusal(framework, blocks, known)) {
-      setRunnable(null);
-      return;
-    }
-    const [block] = selectBlocks(blocks, framework);
-    setRunnable(block ? { slug, framework, block } : null);
-  }, [framework, known]);
-
   async function handleClick() {
-    if (!runnable || isOpening) return;
+    const slug = getSlug();
+    const example = ref.current?.closest('figure');
+    if (!slug || !example || isOpening) return;
     setIsOpening(true);
     setStatus('');
     try {
-      const [registry, { default: sdk }] = await Promise.all([
+      const [registry, fullSources, { default: sdk }] = await Promise.all([
         fetchRegistry(),
+        fetchFullSources(slug),
         import('@stackblitz/sdk'),
       ]);
       // A browser opens a new tab only shortly after a press. If loading took longer than that,
@@ -61,16 +45,18 @@ export function OpenInStackblitzButton({ title, known }: { title: string; known:
         setStatus('Ready. Press again to open StackBlitz.');
         return;
       }
+      const block = pickSource(readBlocks(example), framework, fullSources[demo]?.[framework]);
+      if (!block) throw new Error(`this example has no ${FRAMEWORK_LABELS[framework]} code`);
       const index = indexRegistry(registry);
-      const { files, openFile } = buildProject({ registry, index, ...runnable });
+      const { files, openFile } = buildProject({ registry, index, slug, framework, block });
       const component =
         registry.components.find((item) =>
-          item.fileContents.some((file) => file.path.startsWith(`components/${runnable.slug}/`)),
-        )?.name ?? runnable.slug;
+          item.fileContents.some((file) => file.path.startsWith(`components/${slug}/`)),
+        )?.name ?? slug;
       sdk.openProject(
         {
           title: `artui: ${component} – ${title}`,
-          description: `The "${title}" example from the artui docs, in ${FRAMEWORK_LABELS[runnable.framework]}.`,
+          description: `The "${title}" example from the artui docs, in ${FRAMEWORK_LABELS[framework]}.`,
           template: 'node',
           files,
         },
@@ -88,29 +74,29 @@ export function OpenInStackblitzButton({ title, known }: { title: string; known:
   return (
     <div
       ref={ref}
-      className="flex items-center justify-end gap-3 border-t border-fd-border px-3 py-2 empty:hidden"
+      className="flex items-center justify-end gap-3 border-t border-fd-border px-3 py-2"
     >
-      {runnable ? (
-        <>
-          <span role="status" className="text-xs text-fd-muted-foreground">
-            {status}
-          </span>
-          <button
-            type="button"
-            onClick={handleClick}
-            onPointerEnter={prefetch}
-            onFocus={prefetch}
-            aria-busy={isOpening}
-            className="inline-flex min-h-6 items-center gap-1.5 rounded-md border border-fd-border bg-fd-card px-2.5 py-0.5 text-xs font-medium text-fd-foreground transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring pointer-coarse:min-h-11"
-          >
-            <span aria-hidden="true">↗</span>
-            {isOpening ? 'Opening…' : 'Open in StackBlitz'}
-            <span className="sr-only">: {title}</span>
-          </button>
-        </>
-      ) : null}
+      <span role="status" className="text-xs text-fd-muted-foreground">
+        {status}
+      </span>
+      <button
+        type="button"
+        onClick={handleClick}
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
+        aria-busy={isOpening}
+        className="inline-flex min-h-6 items-center gap-1.5 rounded-md border border-fd-border bg-fd-card px-2.5 py-0.5 text-xs font-medium text-fd-foreground transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring pointer-coarse:min-h-11"
+      >
+        <span aria-hidden="true">↗</span>
+        {isOpening ? 'Opening…' : 'Open in StackBlitz'}
+        <span className="sr-only">: {title}</span>
+      </button>
     </div>
   );
+}
+
+function getSlug(): string | undefined {
+  return window.location.pathname.match(/\/docs\/components\/([\w-]+)/)?.[1];
 }
 
 function subscribeToFrameworkAttribute(onChange: () => void): () => void {
@@ -139,12 +125,26 @@ function readBlocks(example: Element): SampleBlock[] {
 // Started when the pointer or focus reaches the button, so the click rarely waits: the browser
 // lets the new tab open only shortly after the click.
 function prefetch(): void {
-  fetchRegistry().catch(() => {
-    // The click reports the failure, and fetches again.
-  });
-  import('@stackblitz/sdk').catch(() => {
-    // The click imports it again and reports the failure.
-  });
+  const slug = getSlug();
+  const ignore = () => {
+    // The click fetches again and reports the failure.
+  };
+  fetchRegistry().catch(ignore);
+  if (slug) fetchFullSources(slug).catch(ignore);
+  import('@stackblitz/sdk').catch(ignore);
+}
+
+function fetchFullSources(slug: string): Promise<FullSources> {
+  let request = fullSourceRequests.get(slug);
+  if (!request) {
+    request = fetch(`/stackblitz/${slug}`).then((response) => {
+      if (!response.ok) throw new Error(`the example files answered ${response.status}`);
+      return response.json() as Promise<FullSources>;
+    });
+    request.catch(() => fullSourceRequests.delete(slug));
+    fullSourceRequests.set(slug, request);
+  }
+  return request;
 }
 
 function fetchRegistry(): Promise<Registry> {

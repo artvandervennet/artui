@@ -1,0 +1,57 @@
+<h2 id="results">Painters, page 1 of 4</h2>
+<ul id="painters">
+  <li>Bruegel</li>
+  <li>Van Eyck</li>
+  <li>Rubens</li>
+</ul>
+<artui-pagination results="results">
+  <nav aria-label="Pagination">
+    <button type="button" aria-label="Previous page" aria-disabled="true"></button>
+    <ul>
+      <li><button type="button" aria-label="Page 1" aria-current="page">1</button></li>
+      <li><button type="button" aria-label="Page 2">2</button></li>
+      <li><button type="button" aria-label="Page 3">3</button></li>
+      <li><button type="button" aria-label="Page 4">4</button></li>
+    </ul>
+    <button type="button" aria-label="Next page"></button>
+  </nav>
+</artui-pagination>
+
+<script type="module">
+  const PAINTERS = [
+    'Bruegel',
+    'Van Eyck',
+    'Rubens',
+    'Memling',
+    'Bosch',
+    'Ensor',
+    'Magritte',
+    'Delvaux',
+    'Permeke',
+    'Van Dyck',
+    'Jordaens',
+    'Khnopff',
+  ];
+  const nav = document.querySelector('artui-pagination nav');
+  const [previous, next] = nav.querySelectorAll(':scope > button');
+
+  function showPage(page) {
+    document.getElementById('results').textContent = `Painters, page ${page} of 4`;
+    document.getElementById('painters').replaceChildren(
+      ...PAINTERS.slice((page - 1) * 3, page * 3).map((name) => {
+        const item = document.createElement('li');
+        item.textContent = name;
+        return item;
+      }),
+    );
+    for (const button of nav.querySelectorAll('li button')) {
+      button.ariaCurrent = button.textContent === String(page) ? 'page' : null;
+    }
+    previous.ariaDisabled = page === 1 ? 'true' : null;
+    next.ariaDisabled = page === 4 ? 'true' : null;
+  }
+
+  document.querySelector('artui-pagination').addEventListener('artui-page-change', (event) => {
+    showPage(event.detail.page); // re-render the results and the list
+  });
+</script>

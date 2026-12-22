@@ -1,3 +1,4 @@
+import type { Framework } from '../framework';
 import { analyzeReact, analyzeVue } from './analyze-sample';
 import {
   collectComponents,
@@ -17,8 +18,8 @@ export interface ProjectInput {
   index: RegistryIndex;
   /** The kebab-case component name in the page URL. */
   slug: string;
-  framework: RunnableFramework;
-  /** The one block `getRefusal` accepted. */
+  framework: Framework;
+  /** The code `pickSource` chose and `getRefusal` accepted. */
   block: SampleBlock;
 }
 

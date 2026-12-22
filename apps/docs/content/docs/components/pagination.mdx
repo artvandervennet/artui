@@ -78,7 +78,7 @@ export function ResultsPages({ page }: { page: number }) {
 <script setup lang="ts">
 import Pagination from '@/components/ui/vue/pagination.vue';
 
-defineProps<{ page: number }>();
+const page = Number(new URLSearchParams(location.search).get('page') ?? 1);
 </script>
 
 <template>

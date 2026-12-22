@@ -60,11 +60,11 @@ import { SkipLink } from '@/components/ui/react/skip-link';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <body>
+    <>
       <SkipLink href="#main">Skip to main content</SkipLink>
       <header>…</header>
       <main id="main">{children}</main>
-    </body>
+    </>
   );
 }
 ```
@@ -78,7 +78,7 @@ import SkipLink from '@/components/ui/vue/skip-link.vue';
 <template>
   <SkipLink href="#main" label="Skip to main content" />
   <header>…</header>
-  <main id="main"><RouterView /></main>
+  <main id="main">…</main>
 </template>
 ```
 </Only>

@@ -1,0 +1,52 @@
+<artui-button rollback-message="Like not saved">
+  <button type="button" aria-pressed="false" aria-label="Like">
+    <span data-artui-icon="unpressed">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      </svg>
+    </span>
+    <span data-artui-icon="pressed">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      </svg>
+    </span>
+  </button>
+  <span data-artui-count>12 <span class="artui-button-count-label">likes</span></span>
+</artui-button>
+
+<script type="module">
+  const like = document.querySelector('artui-button');
+  let likes = 12;
+  let saveCount = 0;
+
+  // Stands in for a request to your server. Every second save fails, to show the rollback.
+  function save(pressed) {
+    saveCount += 1;
+    const isFailing = saveCount % 2 === 0;
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (isFailing) reject(new Error(`Could not save pressed: ${pressed}`));
+        else resolve();
+      }, 1000);
+    });
+  }
+
+  function addLikes(change) {
+    likes += change;
+    // The first child is the number; the words after it stay.
+    like.querySelector('[data-artui-count]').firstChild.textContent = `${likes} `;
+  }
+
+  like.addEventListener('artui-pressed-change', async (event) => {
+    addLikes(event.detail.pressed ? 1 : -1);
+    like.pending = true;
+    try {
+      await save(event.detail.pressed);
+    } catch {
+      like.pressed = !event.detail.pressed;
+      addLikes(event.detail.pressed ? -1 : 1);
+    } finally {
+      like.pending = false;
+    }
+  });
+</script>

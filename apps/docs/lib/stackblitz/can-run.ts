@@ -1,11 +1,10 @@
 import type { Framework } from '../framework';
 import { analyzeHtmlScripts, analyzeReact, analyzeVue, type SampleNames } from './analyze-sample';
 import type { KnownNames } from './collect-components';
-import { isRunnableFramework, type SampleBlock, selectBlocks } from './sample';
+import { pickSource, type SampleBlock, selectBlocks } from './sample';
 
-/** Why an example gets no "Open in StackBlitz" button. */
+/** Why an example's code cannot run in StackBlitz as it is. */
 export type Refusal =
-  | 'framework'
   | 'no-code'
   | 'several-blocks'
   | 'placeholder'
@@ -15,7 +14,6 @@ export type Refusal =
   | 'unreadable';
 
 export const REFUSAL_LABELS: Record<Refusal, string> = {
-  framework: 'framework not supported',
   'no-code': 'no code block for the framework',
   'several-blocks': 'more than one code block',
   placeholder: 'code left out with an ellipsis',
@@ -61,17 +59,22 @@ const BROWSER_GLOBALS = new Set([
 
 const REACT_GLOBALS = new Set([...BROWSER_GLOBALS, ...REACT_HOOKS]);
 
+/**
+ * Checks the code StackBlitz would run: the example's complete file when it has one, otherwise
+ * the block the page shows. Svelte and Angular code is not read for names: their build is the
+ * check.
+ */
 export function getRefusal(
   framework: Framework,
   blocks: readonly SampleBlock[],
   known: KnownNames,
+  fullSource?: string,
 ): Refusal | null {
-  if (!isRunnableFramework(framework)) return 'framework';
-  const own = selectBlocks(blocks, framework);
-  if (own.length === 0) return 'no-code';
-  if (own.length > 1) return 'several-blocks';
-  const code = own[0]?.code ?? '';
+  const source = pickSource(blocks, framework, fullSource);
+  if (!source) return selectBlocks(blocks, framework).length === 0 ? 'no-code' : 'several-blocks';
+  const { code } = source;
   if (hasPlaceholder(code)) return 'placeholder';
+  if (framework === 'svelte' || framework === 'angular') return null;
 
   if (framework === 'html') {
     const scripts = analyzeHtmlScripts(code);

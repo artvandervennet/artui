@@ -277,19 +277,18 @@ Bind `[attr.value]`, not `[value]`, and write `event.detail.value` back to it.
 </Only>
 <Only framework="react">
 ```tsx title="page-sections.tsx"
-'use client';
-
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 import { Tabs } from '@/components/ui/react/tabs';
 
 export function PageSections() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const tab = useSearchParams().get('tab') ?? 'usage';
+  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') ?? 'usage');
 
   function handleValueChange(value: string) {
-    router.replace(`${pathname}?tab=${value}`, { scroll: false });
+    setTab(value);
+    const url = new URL(location.href);
+    url.searchParams.set('tab', value);
+    history.replaceState(null, '', url);
   }
 
   return (
@@ -312,19 +311,19 @@ export function PageSections() {
 <Only framework="vue">
 ```vue title="PageSections.vue"
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref, watch } from 'vue';
 
 import Tab from '@/components/ui/vue/tab.vue';
 import TabList from '@/components/ui/vue/tab-list.vue';
 import TabPanel from '@/components/ui/vue/tab-panel.vue';
 import Tabs from '@/components/ui/vue/tabs.vue';
 
-const route = useRoute();
-const router = useRouter();
-const tab = computed({
-  get: () => (typeof route.query.tab === 'string' ? route.query.tab : 'usage'),
-  set: (value) => router.replace({ query: { ...route.query, tab: value } }),
+const tab = ref(new URLSearchParams(location.search).get('tab') ?? 'usage');
+
+watch(tab, (value) => {
+  const url = new URL(location.href);
+  url.searchParams.set('tab', value);
+  history.replaceState(null, '', url);
 });
 </script>
 

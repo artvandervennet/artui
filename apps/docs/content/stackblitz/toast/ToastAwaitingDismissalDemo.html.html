@@ -1,0 +1,27 @@
+<button type="button" id="save-draft">Save draft</button>
+<output id="next-step"></output>
+
+<artui-toaster></artui-toaster>
+
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
+
+  const nextStep = document.getElementById('next-step');
+
+  function saveDraft() {
+    return new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+
+  function showNextStep() {
+    nextStep.textContent = 'Next step.';
+  }
+
+  document.getElementById('save-draft').addEventListener('click', async () => {
+    nextStep.textContent = '';
+    const handle = toast.warning('Saving draft…', { duration: null });
+    await saveDraft();
+    handle.dismiss();
+    await handle.done;
+    showNextStep();
+  });
+</script>

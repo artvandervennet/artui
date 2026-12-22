@@ -1,0 +1,26 @@
+<button type="button" commandfor="confirm-delete" command="show-modal">Delete item</button>
+
+<artui-dialog>
+  <dialog id="confirm-delete">
+    <h2>Confirm deletion</h2>
+    <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
+    <p>This action cannot be undone.</p>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="delete">Delete</button>
+    </form>
+  </dialog>
+</artui-dialog>
+
+<output id="delete-status"></output>
+
+<script type="module">
+  function deleteItem() {
+    document.getElementById('delete-status').textContent = 'Item deleted.';
+  }
+
+  const dialog = document.getElementById('confirm-delete');
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'delete') deleteItem();
+  });
+</script>

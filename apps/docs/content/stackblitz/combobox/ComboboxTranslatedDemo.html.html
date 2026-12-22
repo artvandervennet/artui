@@ -1,0 +1,23 @@
+<div lang="nl">
+  <artui-combobox
+    filter
+    results-message="{count} resultaten beschikbaar."
+    one-result-message="1 resultaat beschikbaar."
+    no-results-message="Geen resultaten."
+    loading-message="Laden…"
+    invalid-message="Kies een van de suggesties."
+  >
+    <label for="stad">Stad</label>
+    <input id="stad" name="stad" autocomplete="off">
+    <button aria-label="Wissen">×</button>
+    <div role="listbox" aria-label="Stad" popover="manual">
+      <div role="option" data-value="ant">Antwerp</div>
+      <div role="option" data-value="bru">Bruges</div>
+      <div role="option" data-value="bxl">Brussels</div>
+      <div role="option" data-value="ghe">Ghent</div>
+      <div role="option" data-value="leu">Leuven</div>
+      <div role="option" data-value="lie">Liège</div>
+      <div role="option" data-value="nam">Namur</div>
+    </div>
+  </artui-combobox>
+</div>

@@ -96,7 +96,7 @@ import TableHead from '@/components/ui/vue/table-head.vue';
 import TableRow from '@/components/ui/vue/table-row.vue';
 import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
 
-defineProps<{ planets: { name: string; moons: number }[] }>();
+const planets = [{ name: 'Earth', moons: 1 }, { name: 'Mars', moons: 2 }];
 </script>
 
 <template>

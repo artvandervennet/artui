@@ -78,7 +78,7 @@ export function Storage({ used }: { used: number }) {
 <script setup lang="ts">
 import Meter from '@/components/ui/vue/meter.vue';
 
-defineProps<{ used: number }>();
+const { used = 80 } = defineProps<{ used?: number }>();
 </script>
 
 <template>

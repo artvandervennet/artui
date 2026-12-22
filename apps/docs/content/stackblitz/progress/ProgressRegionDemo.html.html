@@ -1,0 +1,26 @@
+<label for="loading">Loading results</label>
+<artui-progress region="results">
+  <progress id="loading" max="4"></progress>
+</artui-progress>
+<section id="results" aria-label="Results">
+  <ul id="result-list"></ul>
+</section>
+
+<script type="module">
+  const RESULTS = ['Oak table', 'Walnut chair', 'Linen lamp', 'Wool rug'];
+  const bar = document.getElementById('loading');
+  const list = document.getElementById('result-list');
+
+  // A stand-in for a search: half a second before the size is known, then one result every 500 ms.
+  let loaded = -1;
+  const timer = setInterval(() => {
+    loaded += 1;
+    bar.value = loaded;
+    if (loaded > 0) {
+      const item = document.createElement('li');
+      item.textContent = RESULTS[loaded - 1];
+      list.append(item);
+    }
+    if (loaded === RESULTS.length) clearInterval(timer);
+  }, 500);
+</script>

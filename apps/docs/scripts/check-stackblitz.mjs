@@ -1,14 +1,17 @@
 /**
- * Checks the "Open in StackBlitz" projects without a browser. Reads every example on the
- * component pages, decides per framework whether it gets a button (lib/stackblitz/can-run.ts),
- * builds the project for each that does, and runs `vite build` on a sample of them (on all of
- * them with --all). Prints how many examples get a button, why the others do not, and the builds.
+ * Checks that every example on the component pages opens a StackBlitz project that runs, in every
+ * framework. The code of a project is the example's complete file (content/stackblitz) when it
+ * has one, and otherwise the block the page shows.
  *
- *   node scripts/check-stackblitz.mjs <out-dir> [--all]
+ *   node scripts/check-stackblitz.mjs                 the code alone: fast, no install
+ *   node scripts/check-stackblitz.mjs <out-dir>       also builds every project and loads it
  *
+ * Options: --only=<slug>[,<slug>] and --frameworks=<name>[,<name>] narrow the run.
  * The out dir receives the projects and one shared node_modules; it must be outside the repo.
+ * Exits with 1 when an example cannot run, a complete file has drifted from the page, or a
+ * project fails to build or load.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -18,8 +21,10 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { createServer } from 'node:http';
 import { registerHooks } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { availableParallelism } from 'node:os';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The lib files import each other without extensions, as the Next.js app expects.
@@ -38,100 +43,285 @@ registerHooks({
 });
 
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(docs);
 const lib = (name) => import(pathToFileURL(join(docs, 'lib/stackblitz', `${name}.ts`)).href);
-const { getRefusal, REFUSAL_LABELS } = await lib('can-run');
+const { getRefusal, hasPlaceholder, REFUSAL_LABELS } = await lib('can-run');
 const { buildProject } = await lib('build-project');
 const { getKnownNames, indexRegistry } = await lib('collect-components');
-const { selectBlocks } = await lib('sample');
+const { pickSource, usesPlainElements } = await lib('sample');
+const { loadFullSources } = await lib('full-source');
 
 const FRAMEWORKS = ['html', 'react', 'vue', 'svelte', 'angular'];
-const SAMPLE_SIZE = 8;
 
-const [outArgument, ...flags] = process.argv.slice(2);
-if (!outArgument) throw new Error('Usage: node scripts/check-stackblitz.mjs <out-dir> [--all]');
-const out = resolve(outArgument);
-const shouldBuildAll = flags.includes('--all');
+const args = process.argv.slice(2);
+const option = (name) =>
+  args
+    .find((arg) => arg.startsWith(`--${name}=`))
+    ?.slice(name.length + 3)
+    .split(',');
+const outArgument = args.find((arg) => !arg.startsWith('--'));
+const out = outArgument ? resolve(outArgument) : null;
+const onlySlugs = option('only');
+const frameworks = option('frameworks') ?? FRAMEWORKS;
 
 const registry = JSON.parse(readFileSync(join(docs, 'public/registry.json'), 'utf8'));
 const index = indexRegistry(registry);
 const known = getKnownNames(index);
-const examples = readExamples(join(docs, 'content/docs/components'));
+const examples = readExamples(join(docs, 'content/docs/components')).filter(
+  (example) => !onlySlugs || onlySlugs.includes(example.slug),
+);
 
+const problems = [];
 const results = [];
 for (const example of examples) {
-  for (const framework of FRAMEWORKS) {
-    const { blocks } = example;
-    const refusal = getRefusal(framework, blocks, known);
-    const result = { ...example, framework, refusal, project: null };
-    if (!refusal) {
-      const [block] = selectBlocks(blocks, framework);
-      result.project = buildProject({ registry, index, slug: example.slug, framework, block });
-    }
+  const fullSources = loadFullSources(example.slug)[example.demo] ?? {};
+  for (const framework of frameworks) {
+    const fullSource = fullSources[framework];
+    const result = { ...example, framework, hasFullSource: fullSource !== undefined };
     results.push(result);
+    const refusal = getRefusal(framework, example.blocks, known, fullSource);
+    if (refusal) {
+      problems.push(`${describe(result)}: ${REFUSAL_LABELS[refusal]}`);
+      continue;
+    }
+    if (fullSource !== undefined) {
+      const missing = findDrift(example.blocks, framework, fullSource);
+      if (missing)
+        problems.push(`${describe(result)}: the complete file lacks the page's line "${missing}"`);
+    }
+    const block = pickSource(example.blocks, framework, fullSource);
+    result.project = buildProject({ registry, index, slug: example.slug, framework, block });
   }
 }
+problems.push(...findStrayFiles());
 
-rmSync(join(out, 'projects'), { recursive: true, force: true });
-const accepted = results.filter((result) => result.project);
-for (const result of accepted) {
-  result.dir = join(out, 'projects', result.framework, `${result.slug}--${result.number}`);
-  for (const [path, content] of Object.entries(result.project.files)) {
-    mkdirSync(dirname(join(result.dir, path)), { recursive: true });
-    writeFileSync(join(result.dir, path), content);
-  }
-}
-
-const sampled = shouldBuildAll ? accepted : pickSample(accepted);
-installShared(out);
-for (const result of sampled) {
-  symlinkSync(join(out, 'shared/node_modules'), join(result.dir, 'node_modules'), 'dir');
-  const run = spawnSync('npx', ['vite', 'build', '--logLevel', 'error'], {
-    cwd: result.dir,
-    encoding: 'utf8',
-  });
-  result.build =
-    run.status === 0 ? 'ok' : `FAILED\n${(run.stderr || run.stdout).trim().slice(0, 1500)}`;
-}
-
-printSummary();
-
-function printSummary() {
-  console.log('\nButtons per framework');
-  console.log('framework  examples  button  refused  reasons');
-  for (const framework of FRAMEWORKS) {
-    const own = results.filter((result) => result.framework === framework);
-    const refused = own.filter((result) => result.refusal);
-    const reasons = Object.entries(countBy(refused, (result) => result.refusal))
-      .map(([reason, count]) => `${REFUSAL_LABELS[reason]}: ${count}`)
-      .join('; ');
-    console.log(
-      `${framework.padEnd(10)} ${String(own.length).padStart(8)}  ${String(own.length - refused.length).padStart(6)}  ${String(refused.length).padStart(7)}  ${reasons}`,
-    );
-  }
-
-  console.log('\nRefused for HTML, React or Vue');
-  for (const result of results.filter(
-    (result) => result.refusal && result.refusal !== 'framework',
-  )) {
-    console.log(
-      `  ${result.framework.padEnd(6)} ${result.slug} / ${result.title}: ${REFUSAL_LABELS[result.refusal]}`,
-    );
-  }
-
+console.log('framework  examples  from the page  complete file  cannot run');
+for (const framework of frameworks) {
+  const own = results.filter((result) => result.framework === framework);
+  const runnable = own.filter((result) => result.project);
+  const full = runnable.filter((result) => result.hasFullSource).length;
   console.log(
-    `\nvite build (${shouldBuildAll ? 'every project' : 'sample'}), projects in ${join(out, 'projects')}`,
+    `${framework.padEnd(10)} ${String(own.length).padStart(8)}  ${String(runnable.length - full).padStart(13)}  ${String(full).padStart(13)}  ${String(own.length - runnable.length).padStart(10)}`,
   );
-  for (const result of sampled) {
-    const components = Object.keys(result.project.files).filter((path) =>
-      /-element\.ts$/.test(path),
-    ).length;
-    console.log(
-      `  ${result.framework.padEnd(6)} ${`${result.slug} / ${result.title}`.padEnd(55)} ${String(components).padStart(2)} element files  ${result.build}`,
-    );
+}
+
+if (out) await buildAndLoad(results.filter((result) => result.project));
+
+if (problems.length > 0) {
+  console.log(`\n${problems.length} problems`);
+  for (const problem of problems) console.log(`  ${problem}`);
+  process.exitCode = 1;
+} else {
+  console.log(
+    `\nNo problems${out ? '' : ' in the code. Pass an out dir to build and load the projects.'}`,
+  );
+}
+
+function describe(result) {
+  return `${result.framework.padEnd(7)} ${result.slug} / ${result.title}`;
+}
+
+/**
+ * The first line the page shows for the framework that the complete file does not have, in
+ * order. Lines with left-out code cannot match, and neither can the inline script of markup that
+ * a Svelte or Angular file has to write its own way.
+ */
+function findDrift(blocks, framework, fullSource) {
+  const fullLines = fullSource.split('\n').map((line) => line.trim());
+  let from = 0;
+  for (const block of blocks) {
+    const isShown = block.frameworks === null || block.frameworks.includes(framework);
+    if (!isShown) continue;
+    // Markup shown to everyone is no React or Vue code: those write the same thing their own way.
+    const isMarkup = block.code.trimStart().startsWith('<');
+    if (block.frameworks === null && isMarkup && !usesPlainElements(framework)) continue;
+    const isOwn = block.frameworks?.length === 1 || framework === 'html';
+    const code =
+      !isOwn && usesPlainElements(framework)
+        ? block.code.replace(/<script\b[\s\S]*?<\/script>/g, '')
+        : block.code;
+    for (const line of code.split('\n').map((item) => item.trim())) {
+      if (line === '' || hasPlaceholder(line)) continue;
+      const at = fullLines.indexOf(line, from);
+      if (at === -1) return line;
+      from = at + 1;
+    }
   }
-  const failed = sampled.filter((result) => result.build !== 'ok').length;
-  console.log(`\n${sampled.length - failed} of ${sampled.length} builds passed.`);
-  if (failed > 0) process.exitCode = 1;
+  return null;
+}
+
+/** Complete files that no example on the pages names. */
+function findStrayFiles() {
+  const root = join(docs, 'content/stackblitz');
+  const stray = [];
+  for (const slug of readdirSync(root)) {
+    if (onlySlugs && !onlySlugs.includes(slug)) continue;
+    for (const name of readdirSync(join(root, slug))) {
+      const [demo, framework] = name.split('.');
+      const example = examples.find((item) => item.slug === slug && item.demo === demo);
+      if (!example || !FRAMEWORKS.includes(framework)) {
+        stray.push(`content/stackblitz/${slug}/${name}: no example on the page has this name`);
+      }
+    }
+  }
+  return stray;
+}
+
+async function buildAndLoad(runnable) {
+  rmSync(join(out, 'projects'), { recursive: true, force: true });
+  for (const result of runnable) {
+    result.dir = join(out, 'projects', result.framework, `${result.slug}--${result.number}`);
+    for (const [path, content] of Object.entries(result.project.files)) {
+      mkdirSync(dirname(join(result.dir, path)), { recursive: true });
+      writeFileSync(join(result.dir, path), content);
+    }
+  }
+  installShared(runnable);
+
+  await inParallel(runnable, async (result) => {
+    symlinkSync(join(out, 'shared/node_modules'), join(result.dir, 'node_modules'), 'dir');
+    // The types catch what the page never runs into on load: a handler nobody defined. The build
+    // is a development one, as StackBlitz runs it, so the frameworks' own warnings are logged.
+    const checker = { react: 'tsc', vue: 'vue-tsc' }[result.framework];
+    const steps = [
+      ...(checker ? [{ name: 'types', command: [checker, '--noEmit'] }] : []),
+      { name: 'build', command: ['vite', 'build', '--base', './', '--logLevel', 'error'] },
+    ];
+    for (const step of steps) {
+      const run = await execute('npx', step.command, result.dir);
+      if (run.status === 0) continue;
+      problems.push(
+        `${describe(result)}: ${step.name} failed\n${run.output.trim().slice(0, 1200)}`,
+      );
+      result.project = null;
+      return;
+    }
+  });
+  const built = runnable.filter((result) => result.project);
+  console.log(`\nBuilt ${built.length} of ${runnable.length} projects in ${join(out, 'projects')}`);
+
+  const loaded = await loadAll(built);
+  console.log(`Loaded ${loaded} of ${built.length} built projects without an error`);
+}
+
+/** One install for every framework: the projects share it through a link. */
+function installShared(runnable) {
+  const shared = join(out, 'shared');
+  const all = {};
+  for (const result of runnable) {
+    const manifest = JSON.parse(result.project.files['package.json']);
+    Object.assign(all, manifest.dependencies, manifest.devDependencies);
+  }
+  all['vue-tsc'] = '^3.4.4';
+  const manifest = `${JSON.stringify({ name: 'artui-stackblitz-check', private: true, type: 'module', dependencies: all }, null, 2)}\n`;
+  const path = join(shared, 'package.json');
+  if (
+    existsSync(path) &&
+    readFileSync(path, 'utf8') === manifest &&
+    existsSync(join(shared, 'node_modules'))
+  )
+    return;
+  mkdirSync(shared, { recursive: true });
+  writeFileSync(path, manifest);
+  execFileSync('npm', ['install', '--no-audit', '--no-fund', '--loglevel', 'error'], {
+    cwd: shared,
+    stdio: 'inherit',
+  });
+}
+
+/**
+ * Opens every built project in a browser, with artui's development checks on. A build passes
+ * code that uses a name nobody defined; loading it does not.
+ */
+async function loadAll(built) {
+  const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
+  const server = createServer((request, response) => {
+    const path = join(out, decodeURIComponent(new URL(request.url, 'http://x').pathname));
+    // A browser asks for it by itself; a 404 would count as the project's error.
+    if (request.url === '/favicon.ico') {
+      response.writeHead(204).end();
+      return;
+    }
+    if (!path.startsWith(out) || !existsSync(path)) {
+      response.writeHead(404).end();
+      return;
+    }
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+    response.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
+    response.end(readFileSync(path));
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const { port } = server.address();
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    globalThis.ARTUI_DEV = true;
+  });
+
+  let clean = 0;
+  await inParallel(built, async (result) => {
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    const relative = result.dir.slice(out.length);
+    await page.goto(`http://127.0.0.1:${port}${relative}/dist/index.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    errors.push(
+      ...(await page.evaluate(() => {
+        const found = [];
+        for (const element of document.querySelectorAll('[data-artui-error]')) {
+          found.push(
+            `artui reports: ${element.getAttribute('data-artui-error') || element.tagName.toLowerCase()}`,
+          );
+        }
+        const tags = new Set(
+          [...document.querySelectorAll('*')]
+            .map((element) => element.localName)
+            .filter((name) => name.startsWith('artui-') && !customElements.get(name)),
+        );
+        for (const tag of tags) found.push(`<${tag}> is not defined`);
+        const isDrawn = [...document.body.querySelectorAll('*')].some(
+          (element) => element.getBoundingClientRect().height > 0,
+        );
+        if (!isDrawn) found.push('the page is empty');
+        return found;
+      })),
+    );
+    await page.close();
+    if (errors.length === 0) clean += 1;
+    else problems.push(`${describe(result)}: ${[...new Set(errors)].join(' | ').slice(0, 600)}`);
+  });
+  await browser.close();
+  server.close();
+  return clean;
+}
+
+function execute(command, commandArgs, cwd) {
+  return new Promise((done) => {
+    const child = spawn(command, commandArgs, {
+      cwd,
+      env: { ...process.env, NODE_ENV: 'development' },
+    });
+    let output = '';
+    child.stdout.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.stderr.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.on('close', (status) => done({ status, output }));
+  });
+}
+
+async function inParallel(items, work) {
+  const queue = [...items];
+  const workers = Array.from({ length: Math.min(8, availableParallelism()) }, async () => {
+    for (let item = queue.shift(); item; item = queue.shift()) await work(item);
+  });
+  await Promise.all(workers);
 }
 
 /** Every <Example> on the component pages with its code blocks and their <Only> variants. */
@@ -143,8 +333,8 @@ function readExamples(dir) {
     const slug = file.slice(0, -'.mdx'.length);
     const source = readFileSync(join(dir, file), 'utf8');
     let number = 0;
-    for (const [, title, body] of source.matchAll(
-      /<Example\s+title="([^"]*)"[^>]*>([\s\S]*?)<\/Example>/g,
+    for (const [, title, demo, body] of source.matchAll(
+      /<Example\s+title="([^"]*)"\s+demo="(\w+)"[^>]*>([\s\S]*?)<\/Example>/g,
     )) {
       number += 1;
       const variants = [...body.matchAll(/<Only framework="([^"]+)">([\s\S]*?)<\/Only>/g)];
@@ -153,7 +343,7 @@ function readExamples(dir) {
         variants.length > 0
           ? variants.flatMap(([, list, content]) => readBlocks(content, list.split(/\s+/)))
           : readBlocks(body, null);
-      found.push({ slug, title, number, blocks });
+      found.push({ slug, title, demo, number, blocks });
     }
   }
   return found;
@@ -165,83 +355,4 @@ function readBlocks(content, frameworks) {
     title: meta.match(/title="([^"]+)"/)?.[1],
     frameworks,
   }));
-}
-
-/** Per framework: different components, plus the cases most likely to break. */
-function pickSample(candidates) {
-  const picked = new Set();
-  for (const framework of ['html', 'react', 'vue']) {
-    const own = candidates.filter((result) => result.framework === framework);
-    const elementCount = (result) =>
-      Object.keys(result.project.files).filter((path) => /-element\.ts$/.test(path)).length;
-    const pageElements = (result) =>
-      registry.components
-        .find((component) =>
-          component.fileContents.some((file) => file.path.startsWith(`components/${result.slug}/`)),
-        )
-        ?.fileContents.filter((file) => /-element\.ts$/.test(file.path)).length ?? 0;
-    const special = [
-      own.find((result) => elementCount(result) > pageElements(result)),
-      own.find((result) => framework === 'react' && !/^export /m.test(sampleCode(result))),
-      own.find(
-        (result) =>
-          framework === 'react' &&
-          !/^export /m.test(sampleCode(result)) &&
-          /^const /m.test(sampleCode(result)),
-      ),
-      own.find((result) => framework === 'vue' && !/<script/.test(sampleCode(result))),
-      own.find(
-        (result) =>
-          framework === 'vue' && /<script/.test(sampleCode(result)) && hasAddedImports(result),
-      ),
-      own.find(
-        (result) => framework === 'html' && /<script type="module">/.test(sampleCode(result)),
-      ),
-    ];
-    for (const result of special) if (result) picked.add(result);
-    const seen = new Set(
-      [...picked].filter((result) => result.framework === framework).map((result) => result.slug),
-    );
-    for (const result of own) {
-      if ([...picked].filter((item) => item.framework === framework).length >= SAMPLE_SIZE) break;
-      if (seen.has(result.slug)) continue;
-      seen.add(result.slug);
-      picked.add(result);
-    }
-  }
-  return [...picked];
-}
-
-function sampleCode(result) {
-  return selectBlocks(result.blocks, result.framework)[0]?.code ?? '';
-}
-
-function hasAddedImports(result) {
-  return result.project.files[result.project.openFile].trim() !== sampleCode(result).trim();
-}
-
-function installShared(root) {
-  const shared = join(root, 'shared');
-  if (existsSync(join(shared, 'node_modules/.package-lock.json'))) return;
-  mkdirSync(shared, { recursive: true });
-  const all = {};
-  for (const framework of ['react', 'vue']) {
-    const result = accepted.find((item) => item.framework === framework);
-    const manifest = JSON.parse(result.project.files['package.json']);
-    Object.assign(all, manifest.dependencies, manifest.devDependencies);
-  }
-  writeFileSync(
-    join(shared, 'package.json'),
-    `${JSON.stringify({ name: 'artui-stackblitz-check', private: true, type: 'module', dependencies: all }, null, 2)}\n`,
-  );
-  execFileSync('npm', ['install', '--no-audit', '--no-fund', '--loglevel', 'error'], {
-    cwd: shared,
-    stdio: 'inherit',
-  });
-}
-
-function countBy(items, key) {
-  const counts = {};
-  for (const item of items) counts[key(item)] = (counts[key(item)] ?? 0) + 1;
-  return counts;
 }

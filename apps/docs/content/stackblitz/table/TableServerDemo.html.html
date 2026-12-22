@@ -1,0 +1,77 @@
+<artui-table sortable manual-sorting>
+  <table>
+    <caption>Planets</caption>
+    <thead>
+      <tr>
+        <th scope="col" data-column="name" aria-sort="ascending">Planet</th>
+        <th scope="col" data-column="moons" data-numeric>Moons</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Earth</th><td data-numeric>1</td></tr>
+      <tr><th scope="row">Jupiter</th><td data-numeric>95</td></tr>
+      <tr><th scope="row">Mars</th><td data-numeric>2</td></tr>
+    </tbody>
+  </table>
+</artui-table>
+<artui-pagination page-count="3">
+  <nav aria-label="Planet pages">
+    <span></span>
+    <ul>
+      <li><a href="?sort=name&amp;direction=ascending&amp;page=1" aria-current="page">1</a></li>
+      <li><a href="?sort=name&amp;direction=ascending&amp;page=2">2</a></li>
+      <li><a href="?sort=name&amp;direction=ascending&amp;page=3">3</a></li>
+    </ul>
+    <a href="?sort=name&amp;direction=ascending&amp;page=2" rel="next" aria-label="Next page"></a>
+  </nav>
+</artui-pagination>
+
+<script type="module">
+  const PLANETS = [
+    { name: 'Mercury', moons: 0 },
+    { name: 'Venus', moons: 0 },
+    { name: 'Earth', moons: 1 },
+    { name: 'Mars', moons: 2 },
+    { name: 'Jupiter', moons: 95 },
+    { name: 'Saturn', moons: 146 },
+    { name: 'Uranus', moons: 28 },
+    { name: 'Neptune', moons: 16 },
+  ];
+  const PAGE_SIZE = 3;
+
+  // Stands in for the server: renders the rows, the sorted column and the page links of the URL.
+  const params = new URLSearchParams(location.search);
+  const sort = params.get('sort') ?? 'name';
+  const order = params.get('direction') ?? 'ascending';
+  const current = Number(params.get('page') ?? '1');
+  const pageCount = Math.ceil(PLANETS.length / PAGE_SIZE);
+
+  const factor = order === 'descending' ? -1 : 1;
+  const rows = [...PLANETS]
+    .sort((a, b) => factor * (sort === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+    .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  document.querySelector('tbody').innerHTML = rows
+    .map((planet) => `<tr><th scope="row">${planet.name}</th><td data-numeric>${planet.moons}</td></tr>`)
+    .join('');
+
+  for (const header of document.querySelectorAll('th[data-column]')) {
+    if (header.dataset.column === sort) header.setAttribute('aria-sort', order);
+    else header.removeAttribute('aria-sort');
+  }
+
+  const href = (page) => `?${new URLSearchParams({ sort, direction: order, page: String(page) })}`;
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+    .map((page) => `<li><a href="${href(page)}"${page === current ? ' aria-current="page"' : ''}>${page}</a></li>`)
+    .join('');
+  document.querySelector('artui-pagination nav').innerHTML = [
+    current > 1 ? `<a href="${href(current - 1)}" rel="prev" aria-label="Previous page"></a>` : '<span></span>',
+    `<ul>${pages}</ul>`,
+    current < pageCount ? `<a href="${href(current + 1)}" rel="next" aria-label="Next page"></a>` : '<span></span>',
+  ].join('');
+
+  // The server renders the page in this order, with aria-sort on its column.
+  document.querySelector('artui-table').addEventListener('artui-sort-change', (event) => {
+    const { column, direction } = event.detail;
+    location.search = new URLSearchParams({ sort: column, direction, page: '1' }).toString();
+  });
+</script>

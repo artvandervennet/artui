@@ -1,0 +1,21 @@
+<artui-tree aria-label="Project files" selection-mode="single">
+  <ul>
+    <li data-value="src" aria-expanded="true">src
+      <ul>
+        <li data-value="src/index.ts" aria-selected="true">index.ts</li>
+      </ul>
+    </li>
+    <li data-value="README.md">README.md</li>
+  </ul>
+</artui-tree>
+<p id="open-file">Open: src/index.ts</p>
+
+<script type="module">
+  function openFile(file) {
+    document.getElementById('open-file').textContent = `Open: ${file}`;
+  }
+
+  document.querySelector('artui-tree').addEventListener('artui-selection-change', (event) => {
+    openFile(event.detail.value[0]);
+  });
+</script>

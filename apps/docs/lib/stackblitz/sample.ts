@@ -32,15 +32,36 @@ export function isRunnableFramework(framework: Framework): framework is Runnable
   return framework === 'html' || framework === 'react' || framework === 'vue';
 }
 
+/** The frameworks that use the custom elements as they are, in HTML markup. */
+export function usesPlainElements(framework: Framework): boolean {
+  return framework === 'html' || framework === 'svelte' || framework === 'angular';
+}
+
 /**
  * The blocks written for `framework`. A block outside any variant is shown for every framework,
- * but it is code for one of them: only HTML markup counts, and only for HTML. A variant shown as
- * the fallback for a framework it does not list is not that framework's code either.
+ * but it is code for some of them: only HTML markup counts, and only where the elements are
+ * written as markup. A variant shown as the fallback for a framework it does not list is not that
+ * framework's code either.
  */
 export function selectBlocks(blocks: readonly SampleBlock[], framework: Framework): SampleBlock[] {
   return blocks.filter((block) =>
     block.frameworks === null
-      ? framework === 'html' && block.code.trimStart().startsWith('<')
+      ? usesPlainElements(framework) && block.code.trimStart().startsWith('<')
       : block.frameworks.includes(framework),
   );
+}
+
+/**
+ * The code StackBlitz runs for an example: the complete file when the example has one, and
+ * otherwise the one block the page shows for the framework. Null when the page shows none, or
+ * several.
+ */
+export function pickSource(
+  blocks: readonly SampleBlock[],
+  framework: Framework,
+  fullSource: string | undefined,
+): SampleBlock | null {
+  if (fullSource !== undefined) return { code: fullSource, frameworks: [framework] };
+  const own = selectBlocks(blocks, framework);
+  return own.length === 1 ? (own[0] ?? null) : null;
 }

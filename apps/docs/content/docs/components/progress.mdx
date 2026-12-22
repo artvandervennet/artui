@@ -75,9 +75,11 @@ export function UploadProgress({ done }: { done: number }) {
 <Only framework="vue">
 ```vue title="UploadProgress.vue"
 <script setup lang="ts">
+import { ref } from 'vue';
+
 import Progress from '@/components/ui/vue/progress.vue';
 
-defineProps<{ done: number }>();
+const done = ref(0);
 </script>
 
 <template>
