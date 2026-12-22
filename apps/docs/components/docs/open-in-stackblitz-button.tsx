@@ -2,22 +2,40 @@
 
 import { useRef, useState, useSyncExternalStore } from 'react';
 
-import { FRAMEWORK_LABELS, getFramework, getServerFramework, isFramework } from '@/lib/framework';
+import {
+  FRAMEWORK_LABELS,
+  type Framework,
+  getFramework,
+  getServerFramework,
+  isFramework,
+} from '@/lib/framework';
 import { buildProject } from '@/lib/stackblitz/build-project';
 import { indexRegistry } from '@/lib/stackblitz/collect-components';
 import type { FullSources } from '@/lib/stackblitz/full-source';
-import { pickSource, type Registry, type SampleBlock } from '@/lib/stackblitz/sample';
+import {
+  pickSource,
+  type Registry,
+  type SampleBlock,
+  usesPlainElements,
+} from '@/lib/stackblitz/sample';
 
 let registryRequest: Promise<Registry> | undefined;
 const fullSourceRequests = new Map<string, Promise<FullSources>>();
 
+interface OpenInStackblitzButtonProps {
+  title: string;
+  /** An example: names its complete files (content/stackblitz), for a fragment that cannot run alone. */
+  demo?: string;
+  /** A playground: the code it shows now, per framework. */
+  code?: Partial<Record<Framework, string>>;
+}
+
 /**
- * Opens an example in StackBlitz, in the framework the reader picked. Every example has the
- * button: scripts/check-stackblitz.mjs fails when one of them would open a project that does not
- * run. `demo` names the example's complete files (content/stackblitz), which stand in for the
- * fragment on the page where that fragment cannot run alone.
+ * Opens an example or a playground's code in StackBlitz, in the framework the reader picked.
+ * Every example has the button: scripts/check-stackblitz.mjs fails when one of them would open a
+ * project that does not run.
  */
-export function OpenInStackblitzButton({ title, demo }: { title: string; demo: string }) {
+export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const framework = useSyncExternalStore(
     subscribeToFrameworkAttribute,
@@ -30,7 +48,7 @@ export function OpenInStackblitzButton({ title, demo }: { title: string; demo: s
   async function handleClick() {
     const slug = getSlug();
     const example = ref.current?.closest('figure');
-    if (!slug || !example || isOpening) return;
+    if (!slug || isOpening) return;
     setIsOpening(true);
     setStatus('');
     try {
@@ -45,7 +63,9 @@ export function OpenInStackblitzButton({ title, demo }: { title: string; demo: s
         setStatus('Ready. Press again to open StackBlitz.');
         return;
       }
-      const block = pickSource(readBlocks(example), framework, fullSources[demo]?.[framework]);
+      const block = code
+        ? pickPlaygroundCode(code, framework)
+        : example && pickSource(readBlocks(example), framework, demo ? fullSources[demo] : {});
       if (!block) throw new Error(`this example has no ${FRAMEWORK_LABELS[framework]} code`);
       const index = indexRegistry(registry);
       const { files, openFile } = buildProject({ registry, index, slug, framework, block });
@@ -93,6 +113,18 @@ export function OpenInStackblitzButton({ title, demo }: { title: string; demo: s
       </button>
     </div>
   );
+}
+
+/** A playground without code for a framework shows its HTML there, which Svelte and Angular can run. */
+function pickPlaygroundCode(
+  code: Partial<Record<Framework, string>>,
+  framework: Framework,
+): SampleBlock | null {
+  const own = code[framework];
+  if (own !== undefined) return { code: own, frameworks: [framework] };
+  return usesPlainElements(framework) && code.html !== undefined
+    ? { code: code.html, frameworks: ['html', framework] }
+    : null;
 }
 
 function getSlug(): string | undefined {

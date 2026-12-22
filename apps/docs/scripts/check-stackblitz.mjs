@@ -53,6 +53,36 @@ const { loadFullSources } = await lib('full-source');
 
 const FRAMEWORKS = ['html', 'react', 'vue', 'svelte', 'angular'];
 
+const VITE_BUILD = {
+  name: 'build',
+  command: ['vite', 'build', '--base', './', '--logLevel', 'error'],
+};
+const STEPS = {
+  html: [VITE_BUILD],
+  react: [{ name: 'types', command: ['tsc', '--noEmit'] }, VITE_BUILD],
+  vue: [{ name: 'types', command: ['vue-tsc', '--noEmit'] }, VITE_BUILD],
+  // Only names nobody defined count: the samples are not written to pass strict types, and a
+  // Svelte build does not notice a missing name.
+  svelte: [
+    {
+      name: 'names',
+      command: ['svelte-check', '--no-tsconfig', '--threshold', 'error'],
+      hasFailed: (run) => /Cannot find name/.test(run.output),
+    },
+    VITE_BUILD,
+  ],
+  // The Angular build checks the templates' types itself.
+  angular: [
+    {
+      name: 'build',
+      command: ['ng', 'build', '--configuration', 'development', '--base-href', './'],
+    },
+  ],
+};
+// Tools the check runs that a project does not list.
+const CHECKERS = { vue: { 'vue-tsc': '^3.4.4' }, svelte: { 'svelte-check': '^4.8.2' } };
+const BUILT_DIR = { angular: 'dist/artui-example/browser' };
+
 const args = process.argv.slice(2);
 const option = (name) =>
   args
@@ -64,7 +94,8 @@ const out = outArgument ? resolve(outArgument) : null;
 const onlySlugs = option('only');
 const frameworks = option('frameworks') ?? FRAMEWORKS;
 
-const registry = JSON.parse(readFileSync(join(docs, 'public/registry.json'), 'utf8'));
+// The registry's own build output: the copy in public/ only exists after a docs build.
+const registry = JSON.parse(readFileSync(join(docs, '../../registry/registry.json'), 'utf8'));
 const index = indexRegistry(registry);
 const known = getKnownNames(index);
 const examples = readExamples(join(docs, 'content/docs/components')).filter(
@@ -76,20 +107,21 @@ const results = [];
 for (const example of examples) {
   const fullSources = loadFullSources(example.slug)[example.demo] ?? {};
   for (const framework of frameworks) {
-    const fullSource = fullSources[framework];
-    const result = { ...example, framework, hasFullSource: fullSource !== undefined };
+    const result = { ...example, framework, hasFullSource: false };
     results.push(result);
-    const refusal = getRefusal(framework, example.blocks, known, fullSource);
+    const refusal = getRefusal(framework, example.blocks, known, fullSources);
     if (refusal) {
       problems.push(`${describe(result)}: ${REFUSAL_LABELS[refusal]}`);
       continue;
     }
+    const fullSource = fullSources[framework];
     if (fullSource !== undefined) {
       const missing = findDrift(example.blocks, framework, fullSource);
       if (missing)
         problems.push(`${describe(result)}: the complete file lacks the page's line "${missing}"`);
     }
-    const block = pickSource(example.blocks, framework, fullSource);
+    const block = pickSource(example.blocks, framework, fullSources);
+    result.hasFullSource = !example.blocks.includes(block);
     result.project = buildProject({ registry, index, slug: example.slug, framework, block });
   }
 }
@@ -173,23 +205,26 @@ async function buildAndLoad(runnable) {
     result.dir = join(out, 'projects', result.framework, `${result.slug}--${result.number}`);
     for (const [path, content] of Object.entries(result.project.files)) {
       mkdirSync(dirname(join(result.dir, path)), { recursive: true });
-      writeFileSync(join(result.dir, path), content);
+      writeFileSync(
+        join(result.dir, path),
+        path.endsWith('.svelte') ? toCheckedSvelte(content) : content,
+      );
     }
   }
   installShared(runnable);
 
   await inParallel(runnable, async (result) => {
-    symlinkSync(join(out, 'shared/node_modules'), join(result.dir, 'node_modules'), 'dir');
+    symlinkSync(
+      join(out, 'shared', result.framework, 'node_modules'),
+      join(result.dir, 'node_modules'),
+      'dir',
+    );
     // The types catch what the page never runs into on load: a handler nobody defined. The build
     // is a development one, as StackBlitz runs it, so the frameworks' own warnings are logged.
-    const checker = { react: 'tsc', vue: 'vue-tsc' }[result.framework];
-    const steps = [
-      ...(checker ? [{ name: 'types', command: [checker, '--noEmit'] }] : []),
-      { name: 'build', command: ['vite', 'build', '--base', './', '--logLevel', 'error'] },
-    ];
+    const steps = STEPS[result.framework];
     for (const step of steps) {
       const run = await execute('npx', step.command, result.dir);
-      if (run.status === 0) continue;
+      if (step.hasFailed ? !step.hasFailed(run) : run.status === 0) continue;
       problems.push(
         `${describe(result)}: ${step.name} failed\n${run.output.trim().slice(0, 1200)}`,
       );
@@ -204,29 +239,45 @@ async function buildAndLoad(runnable) {
   console.log(`Loaded ${loaded} of ${built.length} built projects without an error`);
 }
 
-/** One install for every framework: the projects share it through a link. */
+/** svelte-check reads a file's names only when its script is TypeScript, so the copy gets one. */
+function toCheckedSvelte(content) {
+  if (!/<script\b/.test(content)) return `<script lang="ts"></script>\n${content}`;
+  return content.replace(/<script>/, '<script lang="ts">');
+}
+
+/** One install per framework: its projects share it through a link. */
 function installShared(runnable) {
-  const shared = join(out, 'shared');
-  const all = {};
-  for (const result of runnable) {
-    const manifest = JSON.parse(result.project.files['package.json']);
-    Object.assign(all, manifest.dependencies, manifest.devDependencies);
+  for (const framework of new Set(runnable.map((result) => result.framework))) {
+    const shared = join(out, 'shared', framework);
+    const first = runnable.find((result) => result.framework === framework);
+    const project = JSON.parse(first.project.files['package.json']);
+    const manifest = `${JSON.stringify(
+      {
+        name: 'artui-stackblitz-check',
+        private: true,
+        type: 'module',
+        dependencies: {
+          ...project.dependencies,
+          ...project.devDependencies,
+          ...CHECKERS[framework],
+        },
+      },
+      null,
+      2,
+    )}\n`;
+    const path = join(shared, 'package.json');
+    const isInstalled =
+      existsSync(path) &&
+      readFileSync(path, 'utf8') === manifest &&
+      existsSync(join(shared, 'node_modules'));
+    if (isInstalled) continue;
+    mkdirSync(shared, { recursive: true });
+    writeFileSync(path, manifest);
+    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--loglevel', 'error'], {
+      cwd: shared,
+      stdio: 'inherit',
+    });
   }
-  all['vue-tsc'] = '^3.4.4';
-  const manifest = `${JSON.stringify({ name: 'artui-stackblitz-check', private: true, type: 'module', dependencies: all }, null, 2)}\n`;
-  const path = join(shared, 'package.json');
-  if (
-    existsSync(path) &&
-    readFileSync(path, 'utf8') === manifest &&
-    existsSync(join(shared, 'node_modules'))
-  )
-    return;
-  mkdirSync(shared, { recursive: true });
-  writeFileSync(path, manifest);
-  execFileSync('npm', ['install', '--no-audit', '--no-fund', '--loglevel', 'error'], {
-    cwd: shared,
-    stdio: 'inherit',
-  });
 }
 
 /**
@@ -236,7 +287,10 @@ function installShared(runnable) {
 async function loadAll(built) {
   const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
   const server = createServer((request, response) => {
-    const path = join(out, decodeURIComponent(new URL(request.url, 'http://x').pathname));
+    // A project is opened at its folder, as a dev server serves it: a link to "#section" then
+    // points at the page itself, whatever <base> the build wrote.
+    const pathname = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    const path = join(out, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
     // A browser asks for it by itself; a 404 would count as the project's error.
     if (request.url === '/favicon.ico') {
       response.writeHead(204).end();
@@ -267,7 +321,10 @@ async function loadAll(built) {
       if (message.type() === 'error') errors.push(message.text());
     });
     const relative = result.dir.slice(out.length);
-    await page.goto(`http://127.0.0.1:${port}${relative}/dist/index.html`, { waitUntil: 'load' });
+    await page.goto(
+      `http://127.0.0.1:${port}${relative}/${BUILT_DIR[result.framework] ?? 'dist'}/`,
+      { waitUntil: 'load' },
+    );
     await page.waitForTimeout(400);
     errors.push(
       ...(await page.evaluate(() => {

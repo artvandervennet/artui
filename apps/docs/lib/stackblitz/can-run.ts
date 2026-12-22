@@ -1,7 +1,7 @@
 import type { Framework } from '../framework';
 import { analyzeHtmlScripts, analyzeReact, analyzeVue, type SampleNames } from './analyze-sample';
 import type { KnownNames } from './collect-components';
-import { pickSource, type SampleBlock, selectBlocks } from './sample';
+import { type ExampleSources, pickSource, type SampleBlock, selectBlocks } from './sample';
 
 /** Why an example's code cannot run in StackBlitz as it is. */
 export type Refusal =
@@ -68,9 +68,9 @@ export function getRefusal(
   framework: Framework,
   blocks: readonly SampleBlock[],
   known: KnownNames,
-  fullSource?: string,
+  fullSources?: ExampleSources,
 ): Refusal | null {
-  const source = pickSource(blocks, framework, fullSource);
+  const source = pickSource(blocks, framework, fullSources);
   if (!source) return selectBlocks(blocks, framework).length === 0 ? 'no-code' : 'several-blocks';
   const { code } = source;
   if (hasPlaceholder(code)) return 'placeholder';

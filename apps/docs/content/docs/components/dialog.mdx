@@ -128,11 +128,11 @@ function handleDelete() {
 <Only framework="svelte">
 ```svelte title="DeleteItem.svelte"
 <script lang="ts">
-  let { onDelete }: { onDelete: () => void } = $props();
+  let { onDelete }: { onDelete?: () => void } = $props();
   let open = $state(false);
 
   function handleDelete() {
-    onDelete();
+    onDelete?.();
     open = false;
   }
 </script>

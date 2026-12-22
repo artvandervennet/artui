@@ -388,6 +388,8 @@ import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
 </Only>
 <Only framework="angular">
 ```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
 @Component({
   selector: 'app-alignment',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

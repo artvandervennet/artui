@@ -11,7 +11,7 @@
     "start": "next start",
     "pretypecheck": "pnpm copy-registry",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check app lib mdx-components.tsx",
+    "lint": "biome check app lib mdx-components.tsx && node scripts/check-stackblitz.mjs",
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {

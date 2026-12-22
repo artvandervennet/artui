@@ -51,17 +51,30 @@ export function selectBlocks(blocks: readonly SampleBlock[], framework: Framewor
   );
 }
 
+/** The complete files of one example, per framework. */
+export type ExampleSources = Partial<Record<Framework, string>>;
+
 /**
  * The code StackBlitz runs for an example: the complete file when the example has one, and
- * otherwise the one block the page shows for the framework. Null when the page shows none, or
+ * otherwise the one block the page shows for the framework. Where Svelte and Angular share the
+ * page's HTML, they share its complete file too. Null when the page shows no block, or
  * several.
  */
 export function pickSource(
   blocks: readonly SampleBlock[],
   framework: Framework,
-  fullSource: string | undefined,
+  fullSources: ExampleSources = {},
 ): SampleBlock | null {
+  const fullSource = fullSources[framework];
   if (fullSource !== undefined) return { code: fullSource, frameworks: [framework] };
   const own = selectBlocks(blocks, framework);
-  return own.length === 1 ? (own[0] ?? null) : null;
+  if (own.length > 1) return null;
+  const block = own[0];
+  // No block of its own also covers an example the page shows as CSS or script alone.
+  const isSharedMarkup = block
+    ? block.frameworks === null || block.frameworks.includes('html')
+    : usesPlainElements(framework);
+  return isSharedMarkup && fullSources.html !== undefined
+    ? { code: fullSources.html, frameworks: ['html', framework] }
+    : (block ?? null);
 }

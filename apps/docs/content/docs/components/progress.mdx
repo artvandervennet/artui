@@ -90,7 +90,7 @@ const done = ref(0);
 <Only framework="svelte">
 ```svelte title="UploadProgress.svelte"
 <script lang="ts">
-  let { done }: { done: number } = $props();
+  let done = $state(0);
 </script>
 
 <label for="upload">Uploading files</label>

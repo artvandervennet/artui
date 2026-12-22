@@ -1,5 +1,7 @@
 import type { Framework } from '../framework';
 import { analyzeReact, analyzeVue } from './analyze-sample';
+import { buildAngular } from './build-angular';
+import { buildSvelte } from './build-svelte';
 import {
   collectComponents,
   collectFiles,
@@ -43,6 +45,8 @@ const PAGE_STYLE =
 export function buildProject(input: ProjectInput): StackblitzFiles {
   if (input.framework === 'html') return buildHtml(input);
   if (input.framework === 'react') return buildReact(input);
+  if (input.framework === 'svelte') return buildSvelte(input);
+  if (input.framework === 'angular') return buildAngular(input);
   return buildVue(input);
 }
 

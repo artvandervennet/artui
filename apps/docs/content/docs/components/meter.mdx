@@ -97,7 +97,7 @@ const { used = 80 } = defineProps<{ used?: number }>();
 <Only framework="svelte">
 ```svelte title="Storage.svelte"
 <script lang="ts">
-  let { used }: { used: number } = $props();
+  let { used = 80 }: { used?: number } = $props();
 </script>
 
 <label for="videos">Videos</label>

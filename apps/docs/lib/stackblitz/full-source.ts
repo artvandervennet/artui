@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { type Framework, isFramework } from '../framework';
+import { isFramework } from '../framework';
+import type { ExampleSources } from './sample';
 
 /** Per demo name, the complete file of an example for the frameworks that have one. */
-export type FullSources = Record<string, Partial<Record<Framework, string>>>;
+export type FullSources = Record<string, ExampleSources>;
 
 const ROOT = join(process.cwd(), 'content/stackblitz');
 
