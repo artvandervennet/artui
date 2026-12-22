@@ -5,9 +5,6 @@ import { ErrorSummary, Field, OptionGroup } from '@artui/registry';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-const SUBMIT_CLASS =
-  'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
-
 export function ErrorSummaryUsageDemo() {
   const [isSent, setIsSent] = useState(false);
 
@@ -32,9 +29,7 @@ export function ErrorSummaryUsageDemo() {
         <OptionGroup.Option value="email">Email</OptionGroup.Option>
         <OptionGroup.Option value="phone">Phone</OptionGroup.Option>
       </OptionGroup>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Continue
-      </button>
+      <button type="submit">Continue</button>
       <p className="m-0 text-sm" role="status">
         {isSent ? 'Sent.' : ''}
       </p>
@@ -72,9 +67,7 @@ export function ErrorSummaryServerDemo() {
       >
         <input type="email" name="email" autoComplete="email" defaultValue="ada@example.com" />
       </Field>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Create account
-      </button>
+      <button type="submit">Create account</button>
     </form>
   );
 }

@@ -129,10 +129,10 @@ export function DatepickerPlayground() {
             required={required}
             error={error}
           />
-          <p className="text-xs text-fd-muted-foreground mt-2">
+          <p className="text-xs text-fd-muted-foreground mt-2 mb-0">
             Selected: <span className="font-mono text-fd-foreground">{displayValue}</span>
           </p>
-          <p className="text-xs text-fd-muted-foreground">
+          <p className="m-0 text-xs text-fd-muted-foreground">
             The selected day uses the themeable <span className="font-mono">--artui-accent</span>{' '}
             color.
           </p>

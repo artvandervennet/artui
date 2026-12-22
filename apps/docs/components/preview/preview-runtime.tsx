@@ -11,26 +11,59 @@ export function useIsInPreviewFrame(): boolean {
 
 // Open overlays sit in the top layer and do not make the page taller, so the frame has to
 // make room for them itself.
-const OVERLAYS = ':popover-open, dialog[open], artui-toaster > *';
+const OVERLAYS = ':popover-open, dialog[open]';
 const OVERLAY_MARGIN = 16;
 const MODAL_MARGIN = 48;
 
-function getNeededHeight(root: HTMLElement): number {
-  // The root, not <body>: the body fills the frame to centre the root in it, so it can only
-  // say how tall the frame already is.
-  let height = root.offsetHeight;
-  for (const overlay of document.querySelectorAll<HTMLElement>(OVERLAYS)) {
+/** The document and every open shadow root in it: several components keep their popup there. */
+function getRoots(): (Document | ShadowRoot)[] {
+  const roots: (Document | ShadowRoot)[] = [document];
+  for (const element of document.querySelectorAll('*')) {
+    if (element.shadowRoot) roots.push(element.shadowRoot);
+  }
+  return roots;
+}
+
+function getOpenOverlays(roots: (Document | ShadowRoot)[]): HTMLElement[] {
+  return roots
+    .flatMap((root) => [
+      ...root.querySelectorAll<HTMLElement>(OVERLAYS),
+      // Select keeps its list in its shadow root and marks itself open, without a popover.
+      ...(root instanceof ShadowRoot && root.host.hasAttribute('data-open')
+        ? root.querySelectorAll<HTMLElement>('[role="listbox"]')
+        : []),
+    ])
+    .filter((overlay) => overlay.getBoundingClientRect().height > 0);
+}
+
+function getNeededHeight(root: HTMLElement, overlays: HTMLElement[]): number {
+  // The root, not <body>: the body fills the frame, so it can only say how tall the frame
+  // already is.
+  let height = root.offsetTop + root.offsetHeight;
+  for (const overlay of overlays) {
     const rect = overlay.getBoundingClientRect();
-    if (rect.height === 0) continue;
-    // A modal dialog centres itself in the frame, so its place depends on the height being
-    // worked out here: give it its own height plus a margin on both sides.
-    const isModal = overlay.matches('dialog:modal');
-    const bottom = isModal
-      ? rect.height + MODAL_MARGIN * 2
-      : rect.bottom + window.scrollY + OVERLAY_MARGIN;
-    height = Math.max(height, bottom);
+    // A popup the frame is too short for is clamped and scrolls: its content says how tall it
+    // wants to be.
+    const fullHeight = Math.max(rect.height, overlay.scrollHeight);
+    height = Math.max(height, rect.top + window.scrollY + fullHeight + OVERLAY_MARGIN);
+    // A centred modal moves as the frame grows, so its place says nothing: give it its own
+    // height plus a margin on both sides.
+    if (overlay.matches('dialog:modal')) height = Math.max(height, fullHeight + MODAL_MARGIN * 2);
   }
   return Math.ceil(height);
+}
+
+/** A link to another page opens in the docs window, not inside the frame. */
+function sendLinkToTop(event: MouseEvent): void {
+  const link = event
+    .composedPath()
+    .find(
+      (node): node is HTMLAnchorElement =>
+        node instanceof HTMLAnchorElement && node.hasAttribute('href'),
+    );
+  if (!link || link.target) return;
+  const isSamePage = link.origin === location.origin && link.pathname === location.pathname;
+  if (!isSamePage) link.target = '_top';
 }
 
 /**
@@ -45,30 +78,80 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
     const root = rootRef.current;
     if (!frame || !root) return;
     const host = window.parent.document.documentElement;
+    const { body } = document;
 
+    // "This page" in a demo means the docs page the reader is on, not the frame's own address.
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    const pageUrl = new URL(window.parent.location.href);
+    pageUrl.hash = '';
+    canonical.href = pageUrl.href;
+    document.head.append(canonical);
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const watchedRoots = new WeakSet<ShadowRoot>();
+    const mutations = new MutationObserver(() => fit());
+    const sizes = new ResizeObserver(() => fit());
+    sizes.observe(root);
+
+    // A demo about scrolling asks for a frame of a fixed height that scrolls inside.
+    const fixedHeight =
+      root.querySelector<HTMLElement>('[data-preview-height]')?.dataset.previewHeight;
+
+    let isPinned = false;
     let pending = 0;
-    const fit = () => {
-      cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(() => {
-        frame.style.blockSize = `${getNeededHeight(root)}px`;
-      });
+    const measure = () => {
+      if (fixedHeight) {
+        frame.style.blockSize = `${fixedHeight}px`;
+        return;
+      }
+      const roots = getRoots();
+      for (const shadow of roots) {
+        if (shadow instanceof Document || watchedRoots.has(shadow)) continue;
+        watchedRoots.add(shadow);
+        mutations.observe(shadow, { subtree: true, childList: true, attributes: true });
+        // toggle neither bubbles nor leaves a shadow root.
+        shadow.addEventListener('toggle', fit, { capture: true, signal });
+      }
+      const overlays = getOpenOverlays(roots);
+      // A clamped popup grows once the frame does: measure again when it has.
+      for (const overlay of overlays) sizes.observe(overlay);
+
+      // The demo sits in the middle of a frame that is taller than it. It must not move down
+      // when the frame grows for a popup, so it is held where it was while one is open.
+      if (overlays.length > 0 && !isPinned) {
+        body.style.paddingBlockStart = `${root.offsetTop}px`;
+        body.style.alignContent = 'start';
+        isPinned = true;
+      } else if (overlays.length === 0 && isPinned) {
+        body.style.paddingBlockStart = '';
+        body.style.alignContent = '';
+        isPinned = false;
+      }
+      const height = isPinned ? getNeededHeight(root, overlays) : Math.ceil(root.offsetHeight);
+      frame.style.blockSize = `${height}px`;
     };
+    function fit() {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(measure);
+    }
     const followScheme = () => {
       document.documentElement.className = host.classList.contains('dark') ? 'dark' : 'light';
     };
 
-    const resize = new ResizeObserver(fit);
-    resize.observe(root);
-    const overlays = new MutationObserver(fit);
-    overlays.observe(document.body, {
+    mutations.observe(body, {
       subtree: true,
       childList: true,
       attributes: true,
       attributeFilter: ['open', 'popover', 'hidden', 'data-open', 'aria-expanded'],
     });
     // toggle does not bubble; capture hears every popover and <details>.
-    document.addEventListener('toggle', fit, true);
-    document.addEventListener('transitionend', fit, true);
+    document.addEventListener('toggle', fit, { capture: true, signal });
+    document.addEventListener('transitionend', fit, { capture: true, signal });
+    // A popup places itself again when the frame has grown.
+    window.addEventListener('resize', fit, { signal });
+    document.addEventListener('click', sendLinkToTop, { capture: true, signal });
     const scheme = new MutationObserver(followScheme);
     scheme.observe(host, { attributes: true, attributeFilter: ['class'] });
 
@@ -76,11 +159,11 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
     fit();
     return () => {
       cancelAnimationFrame(pending);
-      resize.disconnect();
-      overlays.disconnect();
+      controller.abort();
+      sizes.disconnect();
+      mutations.disconnect();
       scheme.disconnect();
-      document.removeEventListener('toggle', fit, true);
-      document.removeEventListener('transitionend', fit, true);
+      canonical.remove();
     };
   }, []);
 

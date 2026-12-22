@@ -106,7 +106,8 @@ export function SliderPlayground() {
       previewClass={
         orientation === 'vertical'
           ? 'bg-fd-card p-8 min-h-[280px] flex items-center justify-center'
-          : 'bg-fd-card p-8 min-h-[180px] flex items-center justify-center'
+          : // Narrow sides: with values shown, the slider is about as wide as the frame.
+            'bg-fd-card px-4 py-8 min-h-[180px] flex items-center justify-center'
       }
       preview={
         mode === 'single' ? (

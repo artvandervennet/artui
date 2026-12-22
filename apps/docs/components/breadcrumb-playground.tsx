@@ -82,7 +82,7 @@ export function BreadcrumbPlayground() {
           />
         </>
       }
-      codeNote={collapse ? 'collapse acts below 40rem: narrow the window to see it.' : undefined}
+      codeNote={collapse ? 'collapse acts below 40rem.' : undefined}
     />
   );
 }

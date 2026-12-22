@@ -23,6 +23,8 @@ function isForbidden(value: string): boolean {
 const IMG_STYLE: React.CSSProperties = {
   borderRadius: '0.5rem',
   maxWidth: '100%',
+  // The frame has no reset: without it the height attribute holds while the width shrinks.
+  height: 'auto',
   display: 'block',
 };
 

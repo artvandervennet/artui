@@ -63,7 +63,7 @@ export function SkipLinkPlayground() {
             <a href="/docs/getting-started">Getting started</a>
             <a href="/docs/faq">FAQ</a>
           </div>
-          <p id="skip-link-playground-content" className="m-0 pt-3 text-sm">
+          <p id="skip-link-playground-content" className="m-0 scroll-mt-24 pt-3 text-sm">
             The main content starts here.
           </p>
         </div>

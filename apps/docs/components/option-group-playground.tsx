@@ -141,12 +141,7 @@ export function OptionGroupPlayground() {
               {options}
             </OptionGroup>
           )}
-          <button
-            type="submit"
-            className="min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer"
-          >
-            Send
-          </button>
+          <button type="submit">Send</button>
           <p className="m-0 text-xs opacity-70" aria-live="polite">
             onValueChange: {isMultiple ? JSON.stringify(values) : value}
           </p>

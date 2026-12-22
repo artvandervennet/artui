@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 // the page. The handlers the code only names (handleDelete, handleDiscard) close the dialog.
 
 const TRIGGER_CLASS =
-  'min-h-11 px-4 rounded-md bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity';
+  'min-h-11 px-4 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity';
 const BUTTON_CLASS =
   'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)] transition-colors';
 
@@ -127,7 +127,7 @@ export function DialogExternalLabelDemo() {
 
   return (
     <>
-      <h2 id="dialog-heading" className="text-base font-semibold">
+      <h2 id="dialog-heading" className="m-0 text-base font-semibold">
         Account settings
       </h2>
       <DialogTrigger

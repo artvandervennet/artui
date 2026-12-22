@@ -9,8 +9,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The few docs colours the demos' own text and borders use, at the values the stage had. */
+/* The docs colours the demos' own boxes, text and buttons use, at the values the stage had. */
 @theme inline {
+  --color-fd-background: var(--preview-bg);
+  --color-fd-accent: var(--preview-accent);
+  --color-fd-primary: var(--preview-fg);
+  --color-fd-primary-foreground: var(--preview-bg);
   --color-fd-card: var(--preview-stage);
   --color-fd-foreground: var(--preview-fg);
   --color-fd-muted: var(--preview-muted);
@@ -19,6 +23,8 @@
 }
 
 :root {
+  --preview-bg: hsl(0 0% 100%);
+  --preview-accent: hsl(0 0% 92%);
   --preview-stage: hsl(0 0% 99%);
   --preview-fg: hsl(0 0% 3.9%);
   --preview-muted: hsl(0 0% 95%);
@@ -27,6 +33,8 @@
 }
 
 .dark {
+  --preview-bg: hsl(0 0% 7%);
+  --preview-accent: hsl(0 0% 18%);
   --preview-stage: hsl(0 0% 9.8%);
   --preview-fg: hsl(0 0% 92%);
   --preview-muted: hsl(0 0% 12.9%);
@@ -43,10 +51,13 @@
 }
 
 /* The frame can be taller than the demo, next to a long list of controls: the demo sits in the
-   middle of it. */
+   middle of it. The one column may not grow past the frame, or a demo that scrolls sideways
+   inside itself would widen the page. */
 body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  box-sizing: border-box;
   min-block-size: 100vh;
   margin: 0;
   background: var(--preview-stage);

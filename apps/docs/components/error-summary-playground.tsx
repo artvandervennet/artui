@@ -12,9 +12,6 @@ import {
 import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const LEVELS = ['1', '2', '3', '4', '5', '6'] as const;
-const SUBMIT_CLASS =
-  'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
-
 interface Settings {
   heading: string;
   level: (typeof LEVELS)[number];
@@ -57,9 +54,7 @@ export function ErrorSummaryPlayground() {
           >
             <input name="name" autoComplete="name" required />
           </Field>
-          <button type="submit" className={SUBMIT_CLASS}>
-            Continue
-          </button>
+          <button type="submit">Continue</button>
         </form>
       }
       code={code}

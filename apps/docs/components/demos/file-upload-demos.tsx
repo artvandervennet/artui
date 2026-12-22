@@ -43,18 +43,13 @@ export function FileUploadFormDemo() {
   }
 
   return (
-    <form className="grid gap-3" onSubmit={handleSubmit}>
+    <form className="grid gap-3 justify-items-start" onSubmit={handleSubmit}>
       <Field label="Your CV" hint="PDF or Word, up to 1 MB.">
         {(control) => (
           <FileUpload {...control} name="cv" accept=".pdf,.docx" maxSize={1_000_000} required />
         )}
       </Field>
-      <button
-        type="submit"
-        className="justify-self-start rounded-md border border-fd-border px-3 py-1.5 text-sm"
-      >
-        Apply
-      </button>
+      <button type="submit">Apply</button>
       <p role="status" className="m-0 font-mono text-sm">
         {submitted}
       </p>

@@ -3,11 +3,11 @@
 import { toast } from '@artui/registry';
 import { useState } from 'react';
 
-// The page's one toaster is the playground's ToastProvider; these only call the toast API, as
-// the examples' code does.
+// These only call the toast API, as the examples' code does: in its own frame, the first toast
+// adds the frame's toaster.
 
 const BUTTON_CLASS =
-  'min-h-11 px-4 rounded-md bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity';
+  'min-h-11 px-4 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity';
 
 export function ToastUsageDemo() {
   return (

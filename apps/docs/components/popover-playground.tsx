@@ -80,7 +80,8 @@ export function PopoverPlayground() {
   return (
     <Playground
       name="PopoverPlayground"
-      previewClass="bg-fd-card p-6 min-h-[280px]"
+      // The trigger sits in the middle of the frame, so a top placement has room to open above it.
+      previewClass="bg-fd-card p-6 min-h-[280px] flex items-center justify-center"
       preview={
         // The key renders a fresh panel per kind, as the panel's element changes with it.
         <div key={kind} className="flex justify-center">

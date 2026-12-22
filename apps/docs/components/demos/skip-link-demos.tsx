@@ -17,7 +17,7 @@ export function SkipLinkUsageDemo() {
         <a href="/docs/principles/native-elements-first">Principles</a>
         <a href="/docs/faq">FAQ</a>
       </div>
-      <div id="skip-link-demo-content" className="pt-3 text-sm">
+      <div id="skip-link-demo-content" className="scroll-mt-24 pt-3 text-sm">
         <p className="m-0">The main content starts here.</p>
         <a href="/docs/components/nav">Next: the nav</a>
       </div>

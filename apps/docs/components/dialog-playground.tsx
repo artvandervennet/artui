@@ -111,11 +111,11 @@ export function DialogPlayground() {
             controls={DIALOG_ID}
             open={open}
             onClick={() => setOpen(true)}
-            className="px-4 py-2 rounded-md bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity"
+            className="px-4 py-2 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity"
           >
             Open dialog
           </DialogTrigger>
-          <p className="text-xs text-fd-muted-foreground">
+          <p className="m-0 text-xs text-fd-muted-foreground">
             Try <kbd className="font-mono">Esc</kbd>, <kbd className="font-mono">Tab</kbd>, and
             clicking the backdrop.
           </p>

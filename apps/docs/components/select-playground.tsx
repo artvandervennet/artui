@@ -222,7 +222,7 @@ export function SelectPlayground() {
             </Select>
           )}
           {isMulti && (
-            <p className="text-xs text-fd-muted-foreground">
+            <p className="m-0 text-xs text-fd-muted-foreground">
               Try <kbd className="font-mono">Space</kbd> / <kbd className="font-mono">Enter</kbd> to
               toggle, <kbd className="font-mono">Backspace</kbd> on the trigger to remove the last
               tag, <kbd className="font-mono">Escape</kbd> to close.
