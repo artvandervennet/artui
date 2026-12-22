@@ -39,7 +39,7 @@ function getOpenOverlays(roots: (Document | ShadowRoot)[]): HTMLElement[] {
 function getNeededHeight(root: HTMLElement, overlays: HTMLElement[]): number {
   // The root, not <body>: the body fills the frame, so it can only say how tall the frame
   // already is.
-  let height = root.offsetTop + root.offsetHeight;
+  let height = root.getBoundingClientRect().top + window.scrollY + root.offsetHeight;
   for (const overlay of overlays) {
     const rect = overlay.getBoundingClientRect();
     // A popup the frame is too short for is clamped and scrolls: its content says how tall it
@@ -126,7 +126,7 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
       // The demo sits in the middle of a frame that is taller than it. It must not move down
       // when the frame grows for a popup, so it is held where it was while one is open.
       if (overlays.length > 0 && !isPinned) {
-        body.style.paddingBlockStart = `${root.offsetTop}px`;
+        body.style.paddingBlockStart = `${root.getBoundingClientRect().top + window.scrollY}px`;
         body.style.alignContent = 'start';
         isPinned = true;
       } else if (overlays.length === 0 && isPinned) {
@@ -137,9 +137,11 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
       const height = isPinned ? getNeededHeight(root, overlays) : Math.ceil(root.offsetHeight);
       frame.style.blockSize = `${height}px`;
     };
+    // A timer, not an animation frame: Safari holds the animation frames of a frame that is
+    // scrolled out of view, and the frame would keep a stale height until the reader reached it.
     function fit() {
-      cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(measure);
+      window.clearTimeout(pending);
+      pending = window.setTimeout(measure);
     }
     const followScheme = () => {
       document.documentElement.className = host.classList.contains('dark') ? 'dark' : 'light';
@@ -163,7 +165,7 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
     followScheme();
     fit();
     return () => {
-      cancelAnimationFrame(pending);
+      window.clearTimeout(pending);
       controller.abort();
       sizes.disconnect();
       mutations.disconnect();
