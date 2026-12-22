@@ -169,7 +169,10 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
 
   return (
     <InPreviewFrame.Provider value={true}>
-      <div ref={rootRef}>{children}</div>
+      {/* data-preview-root: the layout's inline script sizes the frame by it before this runs. */}
+      <div ref={rootRef} data-preview-root="">
+        {children}
+      </div>
     </InPreviewFrame.Provider>
   );
 }
