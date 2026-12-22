@@ -74,6 +74,7 @@ export class ArtuiMenuElement extends ArtuiElement {
   /** The trigger a pointer pressed, until its click. */
   #pressedTrigger: Element | null = null;
   #isWindowBlurred = false;
+  #windowWidth = 0;
   /** Whether the root trigger has been in view since its menu opened. */
   #hasSeenTrigger = false;
   /** A pointer button or finger is down, so a context menu waits for its release. */
@@ -134,7 +135,8 @@ export class ArtuiMenuElement extends ArtuiElement {
       passive: true,
       signal,
     });
-    window.addEventListener('resize', () => this.#closeAll(), { passive: true, signal });
+    this.#windowWidth = window.innerWidth;
+    window.addEventListener('resize', () => this.#handleResize(), { passive: true, signal });
     window.addEventListener('blur', () => this.#handleWindowBlur(), { signal });
     window.addEventListener('focus', () => this.#handleWindowFocus(), { signal });
   }
@@ -525,6 +527,18 @@ export class ArtuiMenuElement extends ArtuiElement {
     setTimeout(() => {
       this.#isWindowBlurred = false;
     });
+  }
+
+  // Only a change in width moves the trigger away from its menu. The height alone changes
+  // all the time on a phone, as the address bar hides or the keyboard opens: the menu stays,
+  // and takes the room there is now.
+  #handleResize(): void {
+    if (window.innerWidth === this.#windowWidth) {
+      this.#placeOpenMenus();
+      return;
+    }
+    this.#windowWidth = window.innerWidth;
+    this.#closeAll();
   }
 
   #closeAll(): void {

@@ -376,13 +376,24 @@ describe('<artui-menu>', () => {
       expect(byId('account')).not.toHaveAttribute(POPOVER_OPEN);
     });
 
-    it('closes when the window is resized', async () => {
+    it('closes when the window changes width', async () => {
       await mount(MENU, 'artui-menu');
       await userEvent.click(getButton('Account'));
 
+      setViewport(1124, 768);
       window.dispatchEvent(new Event('resize'));
 
       expect(byId('account')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('stays open when only the height of the window changes', async () => {
+      await mount(MENU, 'artui-menu');
+      await userEvent.click(getButton('Account'));
+
+      setViewport(1024, 868);
+      window.dispatchEvent(new Event('resize'));
+
+      expect(byId('account')).toHaveAttribute(POPOVER_OPEN);
     });
 
     it('stays open when the page scrolls', async () => {
@@ -488,6 +499,19 @@ describe('<artui-menu>', () => {
       await userEvent.click(getButton('Account'));
 
       expect(byId('account')).toHaveStyle({ maxHeight: '246px' });
+    });
+
+    it('lifts the height limit when the window gets tall enough for the menu', async () => {
+      setViewport(1024, 400);
+      await mount(MENU, 'artui-menu');
+      setBox(getButton('Account'), { top: 150 });
+      setBox(byId('account'), { height: 300 });
+      await userEvent.click(getButton('Account'));
+
+      setViewport(1024, 800);
+      window.dispatchEvent(new Event('resize'));
+
+      expect(byId('account').style.maxHeight).toBe('');
     });
 
     it('lifts the height limit once the menu fits again', async () => {

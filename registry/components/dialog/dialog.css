@@ -9,6 +9,8 @@
 /* Styled by structure, not class names, so hand-written markup gets the
    same look as the React layer. */
 artui-dialog > dialog {
+  /* The widths below are those of the whole box, on a page with or without a reset. */
+  box-sizing: border-box;
   width: var(--artui-dialog-width);
   min-width: min(320px, calc(100vw - 32px));
   max-width: var(--artui-dialog-max-width);

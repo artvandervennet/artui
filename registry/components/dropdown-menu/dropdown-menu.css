@@ -104,6 +104,7 @@
   position: fixed;
   inset: auto;
   margin: 0;
+  box-sizing: border-box;
   min-width: max(160px, var(--artui-dropdown-trigger-width, 0px));
   padding: var(--artui-dropdown-content-padding);
   background: var(--artui-bg);

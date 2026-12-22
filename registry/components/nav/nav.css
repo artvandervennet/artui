@@ -44,6 +44,7 @@ artui-nav > nav :where(ul, ol) {
 artui-nav > nav a {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   /* 44px minimum touch target (WCAG 2.5.8). */
   min-block-size: 44px;
   padding: var(--artui-nav-link-padding);
