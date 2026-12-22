@@ -66,6 +66,12 @@ body {
   line-height: 1.5;
 }
 
+/* The frame is as tall as this box, so the margins of a demo's first and last child must stay
+   inside it. */
+[data-preview-root] {
+  display: flow-root;
+}
+
 /* A demo form's submit button is the page's own, not a component. */
 :where(form button[type="submit"]:not([class])) {
   min-block-size: 2.75rem;

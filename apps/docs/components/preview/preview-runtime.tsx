@@ -46,6 +46,11 @@ function getNeededHeight(root: HTMLElement, overlays: HTMLElement[]): number {
     // wants to be.
     const fullHeight = Math.max(rect.height, overlay.scrollHeight);
     height = Math.max(height, rect.top + window.scrollY + fullHeight + OVERLAY_MARGIN);
+    // A menu that a script cut short for lack of room, on the side its own placement chose:
+    // only more room lifts the limit, wherever the menu sits now.
+    if (overlay.style.maxHeight !== '') {
+      height = Math.max(height, window.innerHeight + overlay.scrollHeight - overlay.clientHeight);
+    }
     // A centred modal moves as the frame grows, so its place says nothing: give it its own
     // height plus a margin on both sides.
     if (overlay.matches('dialog:modal')) height = Math.max(height, fullHeight + MODAL_MARGIN * 2);
