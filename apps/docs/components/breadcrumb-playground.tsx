@@ -27,7 +27,7 @@ export function BreadcrumbPlayground() {
   const [label, setLabel] = usePlaygroundState('breadcrumb:label', 'Breadcrumb');
   const [collapse, setCollapse] = usePlaygroundState('breadcrumb:collapse', false);
 
-  const settings: Settings = { label, collapse };
+  const settings: Settings = { label: escapeHtml(label), collapse };
   const isUnnamed = label.trim() === '';
   const isRoleName = ROLE_NAMES.includes(label.trim().toLowerCase());
   const markup = getMarkup(settings);
@@ -152,4 +152,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

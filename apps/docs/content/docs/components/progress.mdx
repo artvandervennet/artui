@@ -47,28 +47,56 @@ Import `progress-element.ts` once in your app's [entry file](/docs/how-to/framew
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
+<button type="button" id="upload-files">Upload 8 files</button>
 <label for="upload">Uploading files</label>
 <artui-progress>
   <progress id="upload" max="8" value="0"></progress>
-  <span data-artui-value>0 of 8 files</span>
+  <span id="upload-text" data-artui-value>0 of 8 files</span>
 </artui-progress>
 
 <script type="module">
+  function uploadFile() {
+    return new Promise((resolve) => setTimeout(resolve, 600));
+  }
+
   const bar = document.getElementById('upload');
-  const text = bar.nextElementSibling;
-  uploader.addEventListener('file', (event) => {
-    bar.value = event.detail.done;
-    text.textContent = `${event.detail.done} of 8 files`;
+  const text = document.getElementById('upload-text');
+  document.getElementById('upload-files').addEventListener('click', async () => {
+    for (let done = 0; done <= 8; done += 1) {
+      if (done > 0) await uploadFile();
+      bar.value = done;
+      text.textContent = `${done} of 8 files`;
+    }
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="upload-progress.tsx"
+import { useState } from 'react';
+
 import { Progress } from '@/components/ui/react/progress';
 
-export function UploadProgress({ done }: { done: number }) {
-  return <Progress label="Uploading files" value={done} max={8} valueText={`${done} of 8 files`} />;
+function uploadFile(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 600));
+}
+
+export function UploadProgress() {
+  const [done, setDone] = useState(0);
+
+  async function handleUpload() {
+    for (let count = 0; count <= 8; count += 1) {
+      if (count > 0) await uploadFile();
+      setDone(count);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={handleUpload}>Upload 8 files</button>
+      <Progress label="Uploading files" value={done} max={8} valueText={`${done} of 8 files`} />
+    </>
+  );
 }
 ```
 </Only>
@@ -79,10 +107,22 @@ import { ref } from 'vue';
 
 import Progress from '@/components/ui/vue/progress.vue';
 
+function uploadFile(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 600));
+}
+
 const done = ref(0);
+
+async function upload() {
+  for (let count = 0; count <= 8; count += 1) {
+    if (count > 0) await uploadFile();
+    done.value = count;
+  }
+}
 </script>
 
 <template>
+  <button type="button" @click="upload">Upload 8 files</button>
   <Progress label="Uploading files" :value="done" :max="8" :value-text="`${done} of 8 files`" />
 </template>
 ```
@@ -91,8 +131,20 @@ const done = ref(0);
 ```svelte title="UploadProgress.svelte"
 <script lang="ts">
   let done = $state(0);
+
+  function uploadFile(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 600));
+  }
+
+  async function upload() {
+    for (let count = 0; count <= 8; count += 1) {
+      if (count > 0) await uploadFile();
+      done = count;
+    }
+  }
 </script>
 
+<button type="button" onclick={upload}>Upload 8 files</button>
 <label for="upload">Uploading files</label>
 <artui-progress>
   <progress id="upload" max="8" value={done}></progress>
@@ -102,12 +154,17 @@ const done = ref(0);
 </Only>
 <Only framework="angular">
 ```ts title="upload-progress.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+function uploadFile(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 600));
+}
 
 @Component({
   selector: 'app-upload-progress',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
+    <button type="button" (click)="upload()">Upload 8 files</button>
     <label for="upload">Uploading files</label>
     <artui-progress>
       <progress id="upload" max="8" [value]="done()"></progress>
@@ -116,7 +173,14 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
   `,
 })
 export class UploadProgress {
-  done = input.required<number>();
+  protected readonly done = signal(0);
+
+  protected async upload(): Promise<void> {
+    for (let count = 0; count <= 8; count += 1) {
+      if (count > 0) await uploadFile();
+      this.done.set(count);
+    }
+  }
 }
 ```
 </Only>
@@ -137,22 +201,34 @@ Pass `region` the id of what the progress loads, and make that a named landmark 
 ```html
 <label for="loading">Loading results</label>
 <artui-progress region="results">
-  <progress id="loading" max="4"></progress>
+  <progress id="loading"></progress>
 </artui-progress>
-<section id="results" aria-label="Results">…</section>
+<section id="results" aria-label="Results"></section>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Progress label="Loading results" value={loaded} max={total} region="results" />
-<section id="results" aria-label="Results">…</section>
+import { Progress } from '@/components/ui/react/progress';
+
+export function Results() {
+  return (
+    <>
+      <Progress label="Loading results" region="results" />
+      <section id="results" aria-label="Results" />
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Progress from '@/components/ui/vue/progress.vue';
+</script>
+
 <template>
-  <Progress label="Loading results" :value="loaded" :max="total" region="results" />
-  <section id="results" aria-label="Results">…</section>
+  <Progress label="Loading results" region="results" />
+  <section id="results" aria-label="Results"></section>
 </template>
 ```
 </Only>

@@ -36,7 +36,15 @@ export function FieldPlayground() {
   const [marker, setMarker] = usePlaygroundState<Marker>('field:marker', 'required');
   const [counter, setCounter] = usePlaygroundState('field:counter', false);
 
-  const settings: Settings = { label, hint, error, validate, required, marker, counter };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    hint: escapeHtml(hint),
+    error: escapeHtml(error),
+    validate,
+    required,
+    marker,
+    counter,
+  };
   const isUnlabelled = label.trim() === '';
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
@@ -218,4 +226,8 @@ function getAngularCode(markup: string): string {
     '})',
     'export class EmailField {}',
   ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

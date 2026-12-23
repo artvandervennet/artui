@@ -83,11 +83,7 @@ function getMarkup(mode: TreeSelectionMode): string {
 }
 
 function getReactCode(mode: TreeSelectionMode): string {
-  const modeProps = {
-    none: '',
-    single: ' selectionMode="single" value={file} onValueChange={setFile}',
-    multiple: ' selectionMode="multiple" value={files} onValueChange={setFiles}',
-  }[mode];
+  const modeProps = mode === 'none' ? '' : ` selectionMode="${mode}"`;
   return [
     `<Tree aria-label="Files"${modeProps}>`,
     '  <Tree.Item value="src" label="src" defaultExpanded>',
@@ -100,22 +96,11 @@ function getReactCode(mode: TreeSelectionMode): string {
 }
 
 function getVueCode(mode: TreeSelectionMode): string {
-  const script = {
-    none: [],
-    single: ["const file = ref('');"],
-    multiple: ['const files = ref<string[]>([]);'],
-  }[mode];
-  const modeProps = {
-    none: '',
-    single: ' v-model="file" selection-mode="single"',
-    multiple: ' v-model="files" selection-mode="multiple"',
-  }[mode];
+  const modeProps = mode === 'none' ? '' : ` selection-mode="${mode}"`;
   return [
     '<script setup lang="ts">',
-    ...(script.length > 0 ? ["import { ref } from 'vue';", ''] : []),
     "import Tree from '@/components/ui/vue/tree.vue';",
     "import TreeItem from '@/components/ui/vue/tree-item.vue';",
-    ...(script.length > 0 ? ['', ...script] : []),
     '</script>',
     '',
     '<template>',

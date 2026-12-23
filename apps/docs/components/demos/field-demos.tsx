@@ -1,12 +1,12 @@
 'use client';
 
 import { Field, Password } from '@artui/registry';
-import type { FormEvent } from 'react';
-import { useState } from 'react';
 
 export function FieldUsageDemo() {
   return (
     <form
+      method="post"
+      action="/order"
       onSubmit={(event) => event.preventDefault()}
       className="grid w-full max-w-xs gap-4 justify-items-start"
     >
@@ -28,28 +28,10 @@ export function FieldUsageDemo() {
 }
 
 export function FieldServerErrorDemo() {
-  const [error, setError] = useState<string>();
-
-  // The demo's stand-in for a request: the server always says the address is taken.
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError('This address already has an account.');
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>('#server-error-email')?.focus(),
-    );
-  }
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="grid w-full max-w-xs gap-4 justify-items-start"
-    >
-      <Field className="justify-self-stretch" label="Email" id="server-error-email" error={error}>
-        <input type="email" name="email" autoComplete="email" onInput={() => setError(undefined)} />
-      </Field>
-      <button type="submit">Create account</button>
-    </form>
+    <Field className="w-full max-w-xs" label="Email" error="This address already has an account.">
+      <input type="email" name="email" autoComplete="email" />
+    </Field>
   );
 }
 
@@ -65,8 +47,8 @@ export function FieldPasswordDemo() {
       {(control) => (
         <Password
           {...control}
-          autoComplete="new-password"
           name="new-password"
+          autoComplete="new-password"
           minLength={12}
           required
         />

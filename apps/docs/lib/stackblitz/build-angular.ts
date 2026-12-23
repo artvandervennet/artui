@@ -1,5 +1,6 @@
 import type { ProjectInput, StackblitzFiles } from './build-project';
 import { collectComponents, collectFiles, findElementFiles } from './collect-components';
+import { getIconDependencies } from './icons';
 
 const VERSIONS = {
   '@angular/common': '^22.3.4',
@@ -34,11 +35,6 @@ const CORE_NAMES = [
   'signal',
 ];
 
-/** False for a whole HTML document: its `<head>` has no place in a component. */
-export function canWrapHtml(code: string): boolean {
-  return !/<!doctype|<html[\s>]|<head[\s>]/i.test(code);
-}
-
 /**
  * An Angular CLI project that bootstraps the example as a standalone component, zoneless as
  * Angular 22 is by default. The elements are the plain custom elements, as in an HTML project.
@@ -58,7 +54,7 @@ export function buildAngular({ registry, index, slug, block }: ProjectInput): St
   return {
     files: {
       ...registryFiles,
-      ...shell(Object.keys(registryFiles)),
+      ...shell(Object.keys(registryFiles), block.code),
       ...app.files,
       'src/index.html': `<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>artui example</title>\n  <style>${PAGE_STYLE}</style>\n</head>\n<body>\n  <${app.selector}></${app.selector}>\n</body>\n</html>\n`,
       'src/main.ts': [
@@ -173,7 +169,7 @@ function wrapHtml(html: string): App {
  * The Angular CLI ignores CSS that TypeScript imports, so `angular.json` lists every stylesheet:
  * the tokens first, as an installed project lists them.
  */
-function shell(registryPaths: readonly string[]): Record<string, string> {
+function shell(registryPaths: readonly string[], code: string): Record<string, string> {
   const styles = registryPaths
     .filter((path) => path.endsWith('.css'))
     .sort(
@@ -191,6 +187,7 @@ function shell(registryPaths: readonly string[]): Record<string, string> {
       '@angular/platform-browser': VERSIONS['@angular/platform-browser'],
       rxjs: VERSIONS.rxjs,
       tslib: VERSIONS.tslib,
+      ...getIconDependencies('angular', code),
     },
     devDependencies: {
       '@angular/build': VERSIONS['@angular/build'],

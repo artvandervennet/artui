@@ -50,7 +50,8 @@ export function SchemePlayground() {
     html: markup,
     react: getReactCode(options),
     vue: getVueCode(options),
-    svelte: markup,
+    // Svelte reads the braces of {scheme} and {next} as expressions, so the label is a string.
+    svelte: markup.replace(/ button-label="([^"]*)"/, " button-label={'$1'}"),
     angular: getAngularCode(markup),
   };
 

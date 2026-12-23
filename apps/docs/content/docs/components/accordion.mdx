@@ -39,7 +39,7 @@ Import each part from its own `.vue` file; `accordion.vue` loads the element.
 <Example title="Usage" demo="AccordionUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-accordion>
   <h3>
@@ -117,51 +117,6 @@ import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="Faq.svelte"
-<artui-accordion>
-  <h3>
-    <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
-  </h3>
-  <div id="shipping-panel" data-value="shipping" hidden="until-found">
-    <p>Orders ship within 2 business days.</p>
-  </div>
-  <h3>
-    <button type="button" commandfor="returns-panel" command="--toggle">Returns and refunds</button>
-  </h3>
-  <div id="returns-panel" data-value="returns" hidden="until-found">
-    <p>Return any item within 30 days of delivery for a full refund.</p>
-  </div>
-</artui-accordion>
-```
-</Only>
-<Only framework="angular">
-```ts title="faq.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-faq',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-accordion>
-      <h3>
-        <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
-      </h3>
-      <div id="shipping-panel" data-value="shipping" hidden="until-found">
-        <p>Orders ship within 2 business days.</p>
-      </div>
-      <h3>
-        <button type="button" commandfor="returns-panel" command="--toggle">Returns and refunds</button>
-      </h3>
-      <div id="returns-panel" data-value="returns" hidden="until-found">
-        <p>Return any item within 30 days of delivery for a full refund.</p>
-      </div>
-    </artui-accordion>
-  `,
-})
-export class Faq {}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -195,28 +150,42 @@ export class Faq {}
 </Only>
 <Only framework="react">
 ```tsx
-<Accordion type="multiple" headingLevel={3}>
-  <Accordion.Item value="keyboard">
-    <Accordion.Header>
-      <Accordion.Trigger>Keyboard navigation</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Tab moves between headers. The arrow keys scroll the page.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-  <Accordion.Item value="screen-readers">
-    <Accordion.Header>
-      <Accordion.Trigger>Screen readers</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Each item is a heading, so screen reader users can move between items by heading.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-</Accordion>
+import { Accordion } from '@/components/ui/react/accordion';
+
+export function Accessibility() {
+  return (
+    <Accordion type="multiple" headingLevel={3}>
+      <Accordion.Item value="keyboard">
+        <Accordion.Header>
+          <Accordion.Trigger>Keyboard navigation</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Tab moves between headers. The arrow keys scroll the page.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="screen-readers">
+        <Accordion.Header>
+          <Accordion.Trigger>Screen readers</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Each item is a heading, so screen reader users can move between items by heading.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
+
 <template>
   <Accordion type="multiple" :heading-level="3">
     <AccordionItem value="keyboard">
@@ -278,28 +247,42 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 </Only>
 <Only framework="react">
 ```tsx
-<Accordion headingLevel={3}>
-  <Accordion.Item value="account">
-    <Accordion.Header>
-      <Accordion.Trigger>Account</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Change your email address and password.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-  <Accordion.Item value="billing" disabled>
-    <Accordion.Header>
-      <Accordion.Trigger>Billing (upgrade required)</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Available on Pro and Enterprise plans.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-</Accordion>
+import { Accordion } from '@/components/ui/react/accordion';
+
+export function Settings() {
+  return (
+    <Accordion headingLevel={3}>
+      <Accordion.Item value="account">
+        <Accordion.Header>
+          <Accordion.Trigger>Account</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Change your email address and password.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="billing" disabled>
+        <Accordion.Header>
+          <Accordion.Trigger>Billing (upgrade required)</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Available on Pro and Enterprise plans.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
+
 <template>
   <Accordion :heading-level="3">
     <AccordionItem value="account">

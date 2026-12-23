@@ -99,26 +99,37 @@ import CardLink from '@/components/ui/vue/card-link.vue';
 </Only>
 <Only framework="react">
 ```tsx
-<Card>
-  <h3>
-    <Card.Link href="/work/solid-notes">Solid notes</Card.Link>
-  </h3>
-  <p>A notes app that keeps your data in your own pod.</p>
-  <p>
-    Made with <a href="https://solidproject.org">the Solid community</a>
-  </p>
-  <button type="button" onClick={copyTitle}>Copy title</button>
-</Card>
+import { Card } from '@/components/ui/react/card';
+
+export function ProjectCard() {
+  return (
+    <Card>
+      <h3>
+        <Card.Link href="/work/solid-notes">Solid notes</Card.Link>
+      </h3>
+      <p>A notes app that keeps your data in your own pod.</p>
+      <p>
+        Made with <a href="https://solidproject.org">the Solid community</a>
+      </p>
+      <button type="button">Copy title</button>
+    </Card>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Card from '@/components/ui/vue/card.vue';
+import CardLink from '@/components/ui/vue/card-link.vue';
+</script>
+
 <template>
   <Card>
     <h3><CardLink href="/work/solid-notes">Solid notes</CardLink></h3>
     <p>A notes app that keeps your data in your own pod.</p>
     <p>Made with <a href="https://solidproject.org">the Solid community</a></p>
-    <button type="button" @click="copyTitle">Copy title</button>
+    <button type="button">Copy title</button>
   </Card>
 </template>
 ```
@@ -151,21 +162,32 @@ Mark the link with `data-card-link` and write the subject into its name.
 <artui-card>
   <h3>Poached eggs</h3>
   <p>Two poached eggs served on toasted sourdough.</p>
-  <a href="/recipes/poached-eggs" data-card-link>Read more<span class="visually-hidden"> about poached eggs</span></a>
+  <a href="/recipes/poached-eggs" data-card-link>Read more about poached eggs</a>
 </artui-card>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Card>
-  <h3>Poached eggs</h3>
-  <p>Two poached eggs served on toasted sourdough.</p>
-  <Card.Link href="/recipes/poached-eggs">Read more about poached eggs</Card.Link>
-</Card>
+import { Card } from '@/components/ui/react/card';
+
+export function RecipeCard() {
+  return (
+    <Card>
+      <h3>Poached eggs</h3>
+      <p>Two poached eggs served on toasted sourdough.</p>
+      <Card.Link href="/recipes/poached-eggs">Read more about poached eggs</Card.Link>
+    </Card>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Card from '@/components/ui/vue/card.vue';
+import CardLink from '@/components/ui/vue/card-link.vue';
+</script>
+
 <template>
   <Card>
     <h3>Poached eggs</h3>

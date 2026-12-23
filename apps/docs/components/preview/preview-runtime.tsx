@@ -1,6 +1,8 @@
 'use client';
 
+import type { ToastHandle, ToastOptions } from '@artui/registry';
 import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
+import { PREVIEW_TOAST_EVENT, type PreviewToastDetail } from '@/components/preview/preview-toasts';
 
 const InPreviewFrame = createContext(false);
 
@@ -56,6 +58,25 @@ function getNeededHeight(root: HTMLElement, overlays: HTMLElement[]): number {
     if (overlay.matches('dialog:modal')) height = Math.max(height, fullHeight + MODAL_MARGIN * 2);
   }
   return Math.ceil(height);
+}
+
+const TOASTER_ATTRIBUTES = ['position', 'max-visible', 'default-duration'];
+
+/** Toasts of this frame show on the docs page around it, which has the room a toast needs. */
+function sendToastsToTop(): void {
+  customElements.whenDefined('artui-toaster').then((Toaster) => {
+    Toaster.prototype.show = function show(this: HTMLElement, options: ToastOptions): ToastHandle {
+      const detail: PreviewToastDetail = {
+        options,
+        attributes: Object.fromEntries(
+          TOASTER_ATTRIBUTES.map((name) => [name, this.getAttribute(name)]),
+        ),
+      };
+      window.parent.document.dispatchEvent(new CustomEvent(PREVIEW_TOAST_EVENT, { detail }));
+      if (!detail.handle) throw new Error('The docs page did not show the toast.');
+      return detail.handle;
+    };
+  });
 }
 
 /** A link to another page opens in the docs window, not inside the frame. */
@@ -162,6 +183,7 @@ export function PreviewRuntime({ children }: { children: ReactNode }) {
     const scheme = new MutationObserver(followScheme);
     scheme.observe(host, { attributes: true, attributeFilter: ['class'] });
 
+    sendToastsToTop();
     followScheme();
     fit();
     return () => {

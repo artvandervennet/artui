@@ -16,7 +16,6 @@
       "!**/coverage",
       "!**/registry.json",
       "!registry",
-      "!apps/docs/content/stackblitz",
       "!.claude/worktrees"
     ]
   },

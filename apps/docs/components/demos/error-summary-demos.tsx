@@ -1,21 +1,10 @@
 'use client';
 
-import type { ErrorSummaryError } from '@artui/registry';
 import { ErrorSummary, Field, OptionGroup } from '@artui/registry';
-import type { FormEvent } from 'react';
-import { useState } from 'react';
 
 export function ErrorSummaryUsageDemo() {
-  const [isSent, setIsSent] = useState(false);
-
   return (
-    <form
-      className="grid w-full max-w-sm gap-4 justify-items-start"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setIsSent(true);
-      }}
-    >
+    <form className="grid w-full max-w-sm gap-4 justify-items-start">
       <ErrorSummary className="justify-self-stretch" heading="There is a problem" />
       <Field
         className="justify-self-stretch"
@@ -30,40 +19,23 @@ export function ErrorSummaryUsageDemo() {
         <OptionGroup.Option value="phone">Phone</OptionGroup.Option>
       </OptionGroup>
       <button type="submit">Continue</button>
-      <p className="m-0 text-sm" role="status">
-        {isSent ? 'Sent.' : ''}
-      </p>
     </form>
   );
 }
 
-const TAKEN: ErrorSummaryError = {
-  href: '#server-email',
-  message: 'This email address already has an account',
-};
-
 export function ErrorSummaryServerDemo() {
-  const [errors, setErrors] = useState<ErrorSummaryError[]>([]);
-
-  // The demo's stand-in for a request: the server always says the address is taken.
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrors([]);
-    setTimeout(() => setErrors([TAKEN]), 400);
-  }
-
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="grid w-full max-w-sm gap-4 justify-items-start"
-    >
-      <ErrorSummary className="justify-self-stretch" heading="There is a problem" errors={errors} />
+    <form className="grid w-full max-w-sm gap-4 justify-items-start">
+      <ErrorSummary
+        className="justify-self-stretch"
+        heading="There is a problem"
+        errors={[{ href: '#email', message: 'This email address already has an account' }]}
+      />
       <Field
         className="justify-self-stretch"
         label="Email address"
-        id="server-email"
-        error={errors.length > 0 ? TAKEN.message : undefined}
+        id="email"
+        error="This email address already has an account"
       >
         <input type="email" name="email" autoComplete="email" defaultValue="ada@example.com" />
       </Field>

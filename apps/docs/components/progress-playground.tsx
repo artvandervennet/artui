@@ -26,7 +26,11 @@ export function ProgressPlayground() {
   const [isUnknown, setIsUnknown] = usePlaygroundState('progress:isUnknown', false);
   const [showValueText, setShowValueText] = usePlaygroundState('progress:showValueText', true);
 
-  const settings: Settings = { label, value: isUnknown ? null : value, showValueText };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    value: isUnknown ? null : value,
+    showValueText,
+  };
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
     html: markup,
@@ -157,4 +161,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

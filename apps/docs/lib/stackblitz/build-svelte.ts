@@ -1,5 +1,6 @@
 import type { ProjectInput, StackblitzFiles } from './build-project';
 import { collectComponents, collectFiles, findElementFiles } from './collect-components';
+import { getIconDependencies } from './icons';
 
 const VERSIONS = {
   svelte: '^5.63.0',
@@ -10,11 +11,6 @@ const VERSIONS = {
 
 const PAGE_STYLE =
   'body { margin: 0; padding: 1.5rem; font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }';
-
-/** False for a whole HTML document: its `<head>` has no place in a component. */
-export function canWrapHtml(code: string): boolean {
-  return !/<!doctype|<html[\s>]|<head[\s>]/i.test(code);
-}
 
 /**
  * A Vite project that mounts the example as a Svelte 5 component. The elements are the plain
@@ -35,7 +31,7 @@ export function buildSvelte({ registry, index, slug, block }: ProjectInput): Sta
   return {
     files: {
       ...collectFiles(components, 'html'),
-      ...shell(),
+      ...shell(block.code),
       'index.html': `<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>artui example</title>\n  <style>${PAGE_STYLE}</style>\n  <script type="module" src="/src/main.ts"></script>\n</head>\n<body>\n  <div id="app"></div>\n</body>\n</html>\n`,
       [`src/${fileName}`]: `${isSharedHtml ? toComponent(code) : code}\n`,
       'src/main.ts': [
@@ -110,13 +106,13 @@ function toComponent(html: string): string {
   return parts.join('\n\n');
 }
 
-function shell(): Record<string, string> {
+function shell(code: string): Record<string, string> {
   const packageJson = {
     name: 'artui-example',
     private: true,
     type: 'module',
     scripts: { dev: 'vite', build: 'vite build' },
-    dependencies: { svelte: VERSIONS.svelte },
+    dependencies: { svelte: VERSIONS.svelte, ...getIconDependencies('svelte', code) },
     devDependencies: {
       '@sveltejs/vite-plugin-svelte': VERSIONS['@sveltejs/vite-plugin-svelte'],
       typescript: VERSIONS.typescript,

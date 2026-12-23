@@ -2,6 +2,7 @@ import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import type { ReactNode } from 'react';
 
 import { FrameworkSelect } from '@/components/framework-select';
+import { PreviewToasts } from '@/components/preview/preview-toasts';
 import { SidebarSeparator } from '@/components/sidebar-separator';
 import { GITHUB_URL } from '@/lib/site';
 import { source } from '@/lib/source';
@@ -33,6 +34,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       ]}
     >
       {children}
+      <PreviewToasts />
     </DocsLayout>
   );
 }

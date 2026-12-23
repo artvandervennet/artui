@@ -30,7 +30,7 @@ Spread the `control` of a [Field](/docs/components/field) on `NumberField` and p
 
 <Only framework="vue">
 
-Import `NumberField` from `number-field.vue`, bind the `control` of a [Field](/docs/components/field) on it and the number with `v-model`.
+Import `NumberField` from `number-field.vue`, bind the `control` of a [Field](/docs/components/field) on it, and the number with `v-model` or `default-value`.
 
 </Only>
 
@@ -43,8 +43,8 @@ Import `field-element.ts` and `number-field-element.ts` once in your app's [entr
 <Example title="Usage" demo="NumberFieldUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-field>
   <label for="quantity">Quantity</label>
   <p data-artui-hint>Up to 10 per order.</p>
@@ -74,68 +74,22 @@ export function QuantityField() {
 <Only framework="vue">
 ```vue title="QuantityField.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Field from '@/components/ui/vue/field.vue';
 import NumberField from '@/components/ui/vue/number-field.vue';
-
-const quantity = ref<number | null>(1);
 </script>
 
 <template>
   <Field v-slot="{ control }" label="Quantity" hint="Up to 10 per order.">
-    <NumberField v-bind="control" v-model="quantity" name="quantity" :min="1" :max="10" step-buttons />
+    <NumberField
+      v-bind="control"
+      name="quantity"
+      :min="1"
+      :max="10"
+      :default-value="1"
+      step-buttons
+    />
   </Field>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="QuantityField.svelte"
-<script lang="ts">
-  let quantity = $state<number | null>(1);
-</script>
-
-<artui-field>
-  <label for="quantity">Quantity</label>
-  <p data-artui-hint>Up to 10 per order.</p>
-  <p data-artui-error-message></p>
-  <artui-number-field
-    min="1"
-    max="10"
-    step-buttons
-    onartui-change={(event) => (quantity = event.detail.value)}
-  >
-    <input id="quantity" name="quantity" value="1">
-  </artui-number-field>
-</artui-field>
-```
-</Only>
-<Only framework="angular">
-```ts title="quantity-field.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-quantity-field',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-field>
-      <label for="quantity">Quantity</label>
-      <p data-artui-hint>Up to 10 per order.</p>
-      <p data-artui-error-message></p>
-      <artui-number-field
-        min="1"
-        max="10"
-        step-buttons
-        (artui-change)="quantity.set($any($event).detail.value)"
-      >
-        <input id="quantity" name="quantity" value="1">
-      </artui-number-field>
-    </artui-field>
-  `,
-})
-export class QuantityField {
-  quantity = signal<number | null>(1);
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -165,16 +119,35 @@ export class QuantityField {
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="Price">
-  {(control) => <NumberField {...control} name="price" min={0} step={0.01} unit="€" defaultValue={1234.5} />}
-</Field>
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function PriceField() {
+  return (
+    <Field label="Price">
+      {(control) => <NumberField {...control} name="price" min={0} step={0.01} unit="€" defaultValue={1234.5} />}
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+</script>
+
 <template>
   <Field v-slot="{ control }" label="Price">
-    <NumberField v-bind="control" v-model="price" name="price" :min="0" :step="0.01" unit="€" />
+    <NumberField
+      v-bind="control"
+      name="price"
+      :min="0"
+      :step="0.01"
+      unit="€"
+      :default-value="1234.5"
+    />
   </Field>
 </template>
 ```
@@ -188,7 +161,7 @@ export class QuantityField {
 <Example title="Controlled" demo="NumberFieldControlledDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <artui-field>
   <label for="weight-input">Weight</label>
@@ -198,41 +171,126 @@ export class QuantityField {
     <span data-artui-unit>kg</span>
   </artui-number-field>
 </artui-field>
+<p>The app holds: <span id="weight-value">2.5</span></p>
 
 <script type="module">
-  const field = document.getElementById('weight');
-  field.addEventListener('artui-change', (event) => console.log(event.detail.value));
-  field.value = 5; // writes "5" in the person's language
+  document.getElementById('weight').addEventListener('artui-change', (event) => {
+    document.getElementById('weight-value').textContent = String(event.detail.value);
+  });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [weight, setWeight] = useState<number | null>(2.5);
+import { useState } from 'react';
 
-<Field label="Weight">
-  {(control) => (
-    <NumberField
-      {...control}
-      unit="kg"
-      min={0}
-      max={30}
-      step={0.5}
-      value={weight}
-      onValueChange={setWeight}
-      stepButtons
-    />
-  )}
-</Field>
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function WeightField() {
+  const [weight, setWeight] = useState<number | null>(2.5);
+
+  return (
+    <>
+      <Field label="Weight">
+        {(control) => (
+          <NumberField
+            {...control}
+            unit="kg"
+            min={0}
+            max={30}
+            step={0.5}
+            value={weight}
+            onValueChange={setWeight}
+            stepButtons
+          />
+        )}
+      </Field>
+      <p>The app holds: {String(weight)}</p>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+
+const weight = ref<number | null>(2.5);
+</script>
+
 <template>
   <Field v-slot="{ control }" label="Weight">
-    <NumberField v-bind="control" v-model="weight" unit="kg" :min="0" :max="30" :step="0.5" step-buttons />
+    <NumberField
+      v-bind="control"
+      v-model="weight"
+      unit="kg"
+      :min="0"
+      :max="30"
+      :step="0.5"
+      step-buttons
+    />
   </Field>
+  <p>The app holds: {{ String(weight) }}</p>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let weight = $state<number | null>(2.5);
+</script>
+
+<artui-field>
+  <label for="weight-input">Weight</label>
+  <p data-artui-error-message></p>
+  <artui-number-field
+    min="0"
+    max="30"
+    step="0.5"
+    step-buttons
+    onartui-change={(event) => (weight = event.detail.value)}
+  >
+    <input id="weight-input" name="weight" value="2.5">
+    <span data-artui-unit>kg</span>
+  </artui-number-field>
+</artui-field>
+<p>The app holds: {String(weight)}</p>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-weight-field',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-field>
+      <label for="weight-input">Weight</label>
+      <p data-artui-error-message></p>
+      <artui-number-field
+        min="0"
+        max="30"
+        step="0.5"
+        step-buttons
+        (artui-change)="weight.set($any($event).detail.value)"
+      >
+        <input id="weight-input" name="weight" value="2.5">
+        <span data-artui-unit>kg</span>
+      </artui-number-field>
+    </artui-field>
+    <p>The app holds: {{ String(weight()) }}</p>
+  `,
+})
+export class WeightField {
+  protected readonly String = String;
+  protected readonly weight = signal<number | null>(2.5);
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -246,9 +304,9 @@ The form submits the plain number, whatever the language it was typed in.
 <Example title="In a form" demo="NumberFieldFormDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
-<form>
+<form id="transfer">
   <artui-field>
     <label for="amount">Amount</label>
     <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
@@ -259,29 +317,70 @@ The form submits the plain number, whatever the language it was typed in.
     </artui-number-field>
   </artui-field>
   <button type="submit">Transfer</button>
+  <p id="submitted" role="status"></p>
 </form>
+
+<script type="module">
+  const form = document.getElementById('transfer');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    document.getElementById('submitted').textContent = `amount=${String(data.get('amount'))}`;
+  });
+</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<form onSubmit={handleSubmit}>
-  <Field label="Amount" hint="From 10 to 5,000, in steps of 10.">
-    {(control) => (
-      <NumberField {...control} name="amount" min={10} max={5000} step={10} unit="€" required />
-    )}
-  </Field>
-  <button type="submit">Transfer</button>
-</form>
+import { type FormEvent, useState } from 'react';
+
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function TransferForm() {
+  const [submitted, setSubmitted] = useState('');
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setSubmitted(`amount=${String(data.get('amount'))}`);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="Amount" hint="From 10 to 5,000, in steps of 10.">
+        {(control) => (
+          <NumberField {...control} name="amount" min={10} max={5000} step={10} unit="€" required />
+        )}
+      </Field>
+      <button type="submit">Transfer</button>
+      <p role="status">{submitted}</p>
+    </form>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+
+const submitted = ref('');
+
+function handleSubmit(event: Event) {
+  const data = new FormData(event.currentTarget as HTMLFormElement);
+  submitted.value = `amount=${String(data.get('amount'))}`;
+}
+</script>
+
 <template>
   <form @submit.prevent="handleSubmit">
     <Field v-slot="{ control }" label="Amount" hint="From 10 to 5,000, in steps of 10.">
       <NumberField
         v-bind="control"
-        v-model="amount"
         name="amount"
         :min="10"
         :max="5000"
@@ -291,8 +390,70 @@ The form submits the plain number, whatever the language it was typed in.
       />
     </Field>
     <button type="submit">Transfer</button>
+    <p role="status">{{ submitted }}</p>
   </form>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let submitted = $state('');
+
+  function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    submitted = `amount=${String(data.get('amount'))}`;
+  }
+</script>
+
+<form onsubmit={handleSubmit}>
+  <artui-field>
+    <label for="amount">Amount</label>
+    <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+    <p data-artui-error-message></p>
+    <artui-number-field min="10" max="5000" step="10">
+      <input id="amount" name="amount" required>
+      <span data-artui-unit>€</span>
+    </artui-number-field>
+  </artui-field>
+  <button type="submit">Transfer</button>
+  <p role="status">{submitted}</p>
+</form>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-transfer-form',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <form (submit)="handleSubmit($event)">
+      <artui-field>
+        <label for="amount">Amount</label>
+        <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+        <p data-artui-error-message></p>
+        <artui-number-field min="10" max="5000" step="10">
+          <input id="amount" name="amount" required>
+          <span data-artui-unit>€</span>
+        </artui-number-field>
+      </artui-field>
+      <button type="submit">Transfer</button>
+      <p role="status">{{ submitted() }}</p>
+    </form>
+  `,
+})
+export class TransferForm {
+  protected readonly submitted = signal('');
+
+  protected handleSubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    this.submitted.set(`amount=${String(data.get('amount'))}`);
+  }
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -306,7 +467,7 @@ The form submits the plain number, whatever the language it was typed in.
 <Example title="Translated" demo="NumberFieldTranslatedDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html angular">
 ```html
 <artui-field style='--artui-field-error-label: "Fout:"'>
   <label for="persons">Aantal personen</label>
@@ -329,39 +490,74 @@ The form submits the plain number, whatever the language it was typed in.
 </artui-field>
 ```
 </Only>
+<Only framework="svelte">
+```svelte
+<artui-field style='--artui-field-error-label: "Fout:"'>
+  <label for="persons">Aantal personen</label>
+  <p data-artui-error-message></p>
+  <artui-number-field
+    locale="nl-BE"
+    min="1"
+    max="12"
+    step-buttons
+    decrease-label="Minder"
+    increase-label="Meer"
+    value-missing-message="Vul een aantal in."
+    bad-input-message={'Vul een getal in, zoals {example}.'}
+    range-underflow-message={'Vul {min} of meer in.'}
+    range-overflow-message={'Vul {max} of minder in.'}
+    step-mismatch-message={'Vul {lower} of {upper} in.'}
+  >
+    <input id="persons" name="persons" value="2">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
 <Only framework="react">
 ```tsx
-<Field label="Aantal personen" errorLabel="Fout:">
-  {(control) => (
-    <NumberField
-      {...control}
-      locale="nl-BE"
-      min={1}
-      max={12}
-      defaultValue={2}
-      stepButtons={{ decrease: 'Minder', increase: 'Meer' }}
-      messages={{
-        valueMissing: 'Vul een aantal in.',
-        badInput: 'Vul een getal in, zoals {example}.',
-        rangeUnderflow: 'Vul {min} of meer in.',
-        rangeOverflow: 'Vul {max} of minder in.',
-        stepMismatch: 'Vul {lower} of {upper} in.',
-      }}
-    />
-  )}
-</Field>
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function PersonsField() {
+  return (
+    <Field label="Aantal personen" errorLabel="Fout:">
+      {(control) => (
+        <NumberField
+          {...control}
+          locale="nl-BE"
+          min={1}
+          max={12}
+          defaultValue={2}
+          stepButtons={{ decrease: 'Minder', increase: 'Meer' }}
+          messages={{
+            valueMissing: 'Vul een aantal in.',
+            badInput: 'Vul een getal in, zoals {example}.',
+            rangeUnderflow: 'Vul {min} of meer in.',
+            rangeOverflow: 'Vul {max} of minder in.',
+            stepMismatch: 'Vul {lower} of {upper} in.',
+          }}
+        />
+      )}
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+</script>
+
 <template>
   <Field v-slot="{ control }" label="Aantal personen" error-label="Fout:">
     <NumberField
       v-bind="control"
-      v-model="persons"
       locale="nl-BE"
       :min="1"
       :max="12"
+      :default-value="2"
       :step-buttons="{ decrease: 'Minder', increase: 'Meer' }"
       :messages="{
         valueMissing: 'Vul een aantal in.',

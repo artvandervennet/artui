@@ -1,67 +1,45 @@
 'use client';
 
 import { OptionGroup } from '@artui/registry';
-import { useState } from 'react';
 
 export function OptionGroupUsageDemo() {
-  const [delivery, setDelivery] = useState('standard');
   return (
-    <div className="flex flex-col gap-3">
-      <OptionGroup legend="Delivery" value={delivery} onValueChange={setDelivery}>
-        <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
-        <OptionGroup.Option value="express">Express</OptionGroup.Option>
-        <OptionGroup.Option value="pickup">Pick up in a shop</OptionGroup.Option>
-      </OptionGroup>
-      <p className="m-0 text-sm" aria-live="polite">
-        Chosen: {delivery}
-      </p>
-    </div>
+    <OptionGroup legend="Delivery" defaultValue="standard">
+      <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+      <OptionGroup.Option value="express">Express</OptionGroup.Option>
+      <OptionGroup.Option value="pickup">Pick up in a shop</OptionGroup.Option>
+    </OptionGroup>
   );
 }
 
 export function OptionGroupMultipleDemo() {
-  const [sent, setSent] = useState<string[] | null>(null);
   return (
-    <form
-      className="flex flex-col gap-3 items-start"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(new FormData(event.currentTarget).getAll('toppings').map(String));
-      }}
-    >
+    <form className="flex flex-col gap-3 items-start">
       <OptionGroup legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
         <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
         <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
         <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
       </OptionGroup>
       <button type="submit">Order</button>
-      <p role="status" className="m-0 text-sm">
-        {sent ? `Sent: ${sent.join(', ')}` : ''}
-      </p>
     </form>
   );
 }
 
 export function OptionGroupLimitDemo() {
-  const [toppings, setToppings] = useState<string[]>(['cheese']);
   return (
-    <div className="flex flex-col gap-3 items-start">
-      <OptionGroup
-        legend="Toppings"
-        multiple
-        name="toppings"
-        hint="Choose up to 2."
-        max={2}
-        value={toppings}
-        onValueChange={setToppings}
-      >
-        <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
-        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
-        <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
-        <OptionGroup.Option value="pineapple">Pineapple</OptionGroup.Option>
-      </OptionGroup>
-      <p className="m-0 text-sm">Chosen: {toppings.join(', ') || 'none'}</p>
-    </div>
+    <OptionGroup
+      legend="Toppings"
+      multiple
+      name="toppings"
+      hint="Choose up to 2."
+      max={2}
+      defaultValue={['cheese']}
+    >
+      <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
+      <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+      <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
+      <OptionGroup.Option value="pineapple">Pineapple</OptionGroup.Option>
+    </OptionGroup>
   );
 }
 
@@ -108,23 +86,18 @@ export function OptionGroupHorizontalDemo() {
 }
 
 export function OptionGroupRequiredDemo() {
-  const [isSent, setIsSent] = useState(false);
   return (
-    <form
-      className="flex flex-col items-start gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setIsSent(true);
-      }}
-    >
-      <OptionGroup legend="Delivery" required requiredMessage="Choose how we deliver your order.">
+    <form className="flex flex-col items-start gap-3">
+      <OptionGroup
+        legend="Delivery"
+        name="delivery"
+        required
+        requiredMessage="Choose how we deliver your order."
+      >
         <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
         <OptionGroup.Option value="express">Express</OptionGroup.Option>
       </OptionGroup>
       <button type="submit">Send</button>
-      <p className="m-0 text-sm" role="status">
-        {isSent ? 'Sent.' : ''}
-      </p>
     </form>
   );
 }

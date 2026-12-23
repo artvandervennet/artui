@@ -24,43 +24,22 @@ export function TreeUsageDemo() {
   );
 }
 
-export function TreeSingleDemo() {
-  const [file, setFile] = useState('src/index.ts');
-
+export function TreeSelectionDemo() {
   return (
-    <div className="grid gap-3 w-full max-w-xs">
-      <Tree aria-label="Project files" selectionMode="single" value={file} onValueChange={setFile}>
+    <div className="flex flex-wrap items-start justify-center gap-8">
+      <Tree aria-label="Pick one file" selectionMode="single" defaultValue="src/index.ts">
         <Tree.Item value="src" label="src" defaultExpanded>
           <Tree.Item value="src/index.ts">index.ts</Tree.Item>
         </Tree.Item>
         <Tree.Item value="README.md">README.md</Tree.Item>
       </Tree>
-      <p className="m-0 text-sm opacity-75">Open: {file}</p>
-    </div>
-  );
-}
 
-export function TreeMultipleDemo() {
-  const [files, setFiles] = useState<string[]>([]);
-
-  return (
-    <div className="grid gap-3 w-full max-w-xs">
-      <Tree
-        aria-label="Files to share"
-        selectionMode="multiple"
-        value={files}
-        onValueChange={setFiles}
-      >
+      <Tree aria-label="Pick several files" selectionMode="multiple">
         <Tree.Item value="src" label="src" defaultExpanded>
           <Tree.Item value="src/index.ts">index.ts</Tree.Item>
         </Tree.Item>
         <Tree.Item value="README.md">README.md</Tree.Item>
       </Tree>
-      <p className="m-0 text-sm opacity-75">
-        {files.length === 0
-          ? 'No files selected.'
-          : `${files.length} selected: ${files.join(', ')}`}
-      </p>
     </div>
   );
 }

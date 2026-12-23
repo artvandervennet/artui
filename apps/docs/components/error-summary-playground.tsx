@@ -21,7 +21,7 @@ export function ErrorSummaryPlayground() {
   const [heading, setHeading] = usePlaygroundState('error-summary:heading', 'There is a problem');
   const [level, setLevel] = usePlaygroundState<Settings['level']>('error-summary:level', '2');
 
-  const settings: Settings = { heading, level };
+  const settings: Settings = { heading: escapeHtml(heading), level };
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
     html: markup,
@@ -92,7 +92,7 @@ export function ErrorSummaryPlayground() {
 function getReactCode({ heading, level }: Settings): string {
   const levelProp = level === '2' ? '' : ` headingLevel={${level}}`;
   return [
-    '<form noValidate onSubmit={handleSubmit}>',
+    '<form noValidate onSubmit={(event) => event.preventDefault()}>',
     `  <ErrorSummary heading="${heading}"${levelProp} />`,
     '  <Field label="Full name" validate messages={{ valueMissing: \'Enter your full name\' }}>',
     '    <input name="name" autoComplete="name" required />',
@@ -111,7 +111,7 @@ function getVueCode({ heading, level }: Settings): string {
     '</script>',
     '',
     '<template>',
-    '  <form novalidate @submit.prevent="save">',
+    '  <form novalidate @submit.prevent>',
     `    <ErrorSummary heading="${heading}"${levelProp} />`,
     '    <Field label="Full name" validate :messages="{ valueMissing: \'Enter your full name\' }">',
     '      <input name="name" autocomplete="name" required>',
@@ -160,4 +160,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

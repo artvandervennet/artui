@@ -53,15 +53,10 @@ export function SelectPlayground() {
 
   function buildReactCode(): string {
     const lines: string[] = [];
+    const disabledAttr = isDisabled ? ' disabled' : '';
 
     if (isMulti) {
-      const attrs = ['multiple', 'defaultValue={["react"]}', 'onValueChange={setFrameworks}'];
-      if (isDisabled) attrs.push('disabled');
-
-      lines.push('<Select');
-      for (const attr of attrs) lines.push(`  ${attr}`);
-      lines.push('>');
-
+      lines.push(`<Select multiple defaultValue={['react']}${disabledAttr}>`);
       const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('showClearAll', 'clearAllLabel="Clear all"');
       lines.push(`  <Select.Control ${controlAttrs.join(' ')}>Frameworks</Select.Control>`);
@@ -73,12 +68,7 @@ export function SelectPlayground() {
       return lines.join('\n');
     }
 
-    const attrs = ['label="Framework"', 'defaultValue="react"', 'onValueChange={setFramework}'];
-    if (isDisabled) attrs.push('disabled');
-
-    lines.push('<Select');
-    for (const attr of attrs) lines.push(`  ${attr}`);
-    lines.push('>');
+    lines.push(`<Select label="Framework" defaultValue="react"${disabledAttr}>`);
     pushLayerOptions(lines, '  ', 'Select.Group', 'Select.Option');
     lines.push('</Select>');
     return lines.join('\n');
@@ -92,18 +82,14 @@ export function SelectPlayground() {
     parts.sort();
     const lines = [
       '<script setup lang="ts">',
-      "import { ref } from 'vue';",
-      '',
       ...parts.map((part) => `import ${part} from '@/components/ui/vue/${toFileName(part)}.vue';`),
-      '',
-      isMulti ? "const frameworks = ref<string[]>(['react']);" : "const framework = ref('react');",
       '</script>',
       '',
       '<template>',
     ];
 
     if (isMulti) {
-      lines.push(`  <Select v-model="frameworks" multiple${isDisabled ? ' disabled' : ''}>`);
+      lines.push(`  <Select multiple :default-value="['react']"${isDisabled ? ' disabled' : ''}>`);
       const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('show-clear-all', 'clear-all-label="Clear all"');
       lines.push(`    <SelectControl ${controlAttrs.join(' ')}>Frameworks</SelectControl>`);
@@ -112,7 +98,7 @@ export function SelectPlayground() {
       lines.push('    </SelectContent>');
     } else {
       lines.push(
-        `  <Select v-model="framework" label="Framework"${isDisabled ? ' disabled' : ''}>`,
+        `  <Select label="Framework" default-value="react"${isDisabled ? ' disabled' : ''}>`,
       );
       pushLayerOptions(lines, '    ', 'SelectGroup', 'SelectOption');
     }

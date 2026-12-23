@@ -129,39 +129,46 @@ Give a `role="dialog"` panel a name and keep `open` in step with `onOpenChange` 
 <Only framework="html">
 ```html
 <button type="button" popovertarget="gift-note">Add a gift note</button>
-<artui-popover id="gift-note-popover">
+<artui-popover>
   <dialog id="gift-note" popover aria-label="Gift note">
     <label>Note <input name="note"></label>
-    <button type="button" id="save-note">Save</button>
+    <button type="button" commandfor="gift-note" command="hide-popover">Save</button>
     <button type="button" commandfor="gift-note" command="hide-popover" aria-label="Close">
       <span aria-hidden="true">×</span>
     </button>
   </dialog>
 </artui-popover>
-<script type="module">
-  const popover = document.getElementById('gift-note-popover');
-  document.getElementById('save-note').addEventListener('click', () => {
-    document.getElementById('gift-note').hidePopover();
-  });
-  popover.addEventListener('artui-open-change', (event) => {
-    console.log(event.detail.open);
-  });
-</script>
 ```
 </Only>
 <Only framework="react">
-```tsx
-const [open, setOpen] = useState(false);
+```tsx title="gift-note.tsx"
+import { useState } from 'react';
 
-<PopoverTrigger controls="gift-note">Add a gift note</PopoverTrigger>
-<Popover id="gift-note" role="dialog" aria-label="Gift note" open={open} onOpenChange={setOpen}>
-  <label>Note <input name="note" /></label>
-  <button type="button" onClick={() => setOpen(false)}>Save</button>
-</Popover>
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function GiftNote() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <PopoverTrigger controls="gift-note">Add a gift note</PopoverTrigger>
+      <Popover
+        id="gift-note"
+        role="dialog"
+        aria-label="Gift note"
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <label>Note <input name="note" /></label>
+        <button type="button" onClick={() => setOpen(false)}>Save</button>
+      </Popover>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="GiftNote.vue"
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -181,7 +188,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="svelte">
-```svelte
+```svelte title="GiftNote.svelte"
 <script lang="ts">
   let open = $state(false);
 </script>
@@ -199,7 +206,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="angular">
-```ts
+```ts title="gift-note.ts"
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 
 @Component({
@@ -236,31 +243,44 @@ Set `role="group"` and give the panel a name.
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<button type="button" popovertarget="amount">Amount: 2</button>
+<button type="button" popovertarget="columns">Columns</button>
 <artui-popover placement="bottom-end">
-  <div id="amount" popover role="group" aria-label="Amount">
-    <button type="button" aria-label="One less">−</button>
-    <button type="button" aria-label="One more">+</button>
+  <div id="columns" popover role="group" aria-label="Columns">
+    <label><input type="checkbox" name="column" value="email" checked> Email</label>
+    <label><input type="checkbox" name="column" value="phone"> Phone</label>
   </div>
 </artui-popover>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<PopoverTrigger controls="amount">Amount: 2</PopoverTrigger>
-<Popover id="amount" role="group" aria-label="Amount" placement="bottom-end">
-  <button type="button" aria-label="One less">−</button>
-  <button type="button" aria-label="One more">+</button>
-</Popover>
+```tsx title="columns.tsx"
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function Columns() {
+  return (
+    <>
+      <PopoverTrigger controls="columns">Columns</PopoverTrigger>
+      <Popover id="columns" role="group" aria-label="Columns" placement="bottom-end">
+        <label><input type="checkbox" name="column" value="email" defaultChecked /> Email</label>
+        <label><input type="checkbox" name="column" value="phone" /> Phone</label>
+      </Popover>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Columns.vue"
+<script setup lang="ts">
+import Popover from '@/components/ui/vue/popover.vue';
+import PopoverTrigger from '@/components/ui/vue/popover-trigger.vue';
+</script>
+
 <template>
-  <PopoverTrigger controls="amount">Amount: 2</PopoverTrigger>
-  <Popover id="amount" role="group" aria-label="Amount" placement="bottom-end">
-    <button type="button" aria-label="One less">−</button>
-    <button type="button" aria-label="One more">+</button>
+  <PopoverTrigger controls="columns">Columns</PopoverTrigger>
+  <Popover id="columns" role="group" aria-label="Columns" placement="bottom-end">
+    <label><input type="checkbox" name="column" value="email" checked> Email</label>
+    <label><input type="checkbox" name="column" value="phone"> Phone</label>
   </Popover>
 </template>
 ```
@@ -276,47 +296,53 @@ Point each button at the same panel and fill the panel from the button's click h
 <Example title="One panel, several buttons" demo="PopoverSharedDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
-<button type="button" popovertarget="person" data-name="Ann">Ann</button>
-<button type="button" popovertarget="person" data-name="Bob">Bob</button>
+<button type="button" popovertarget="person">Ann</button>
+<button type="button" popovertarget="person">Bob</button>
 <artui-popover>
   <dialog id="person" popover aria-labelledby="person-name">
     <h3 id="person-name"></h3>
     <p>Joined in 2024.</p>
-    <button type="button" aria-pressed="false">Follow</button>
     <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
       <span aria-hidden="true">×</span>
     </button>
   </dialog>
 </artui-popover>
+
 <script type="module">
   for (const button of document.querySelectorAll('[popovertarget="person"]')) {
     button.addEventListener('click', () => {
-      document.getElementById('person-name').textContent = button.dataset.name;
+      document.getElementById('person-name').textContent = button.textContent;
     });
   }
 </script>
 ```
 </Only>
 <Only framework="react">
-```tsx
-const [person, setPerson] = useState('Ann');
+```tsx title="people.tsx"
+import { useState } from 'react';
 
-{['Ann', 'Bob'].map((name) => (
-  <PopoverTrigger key={name} controls="person" onClick={() => setPerson(name)}>
-    {name}
-  </PopoverTrigger>
-))}
-<Popover id="person" role="dialog" aria-labelledby="person-name">
-  <h3 id="person-name">{person}</h3>
-  <p>Joined in 2024.</p>
-  <button type="button" aria-pressed={false}>Follow</button>
-</Popover>
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function People() {
+  const [person, setPerson] = useState('Ann');
+
+  return (
+    <>
+      <PopoverTrigger controls="person" onClick={() => setPerson('Ann')}>Ann</PopoverTrigger>
+      <PopoverTrigger controls="person" onClick={() => setPerson('Bob')}>Bob</PopoverTrigger>
+      <Popover id="person" role="dialog" aria-labelledby="person-name">
+        <h3 id="person-name">{person}</h3>
+        <p>Joined in 2024.</p>
+      </Popover>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="People.vue"
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -327,15 +353,58 @@ const person = ref('Ann');
 </script>
 
 <template>
-  <PopoverTrigger v-for="name in ['Ann', 'Bob']" :key="name" controls="person" @click="person = name">
-    {{ name }}
-  </PopoverTrigger>
+  <PopoverTrigger controls="person" @click="person = 'Ann'">Ann</PopoverTrigger>
+  <PopoverTrigger controls="person" @click="person = 'Bob'">Bob</PopoverTrigger>
   <Popover id="person" role="dialog" aria-labelledby="person-name">
     <h3 id="person-name">{{ person }}</h3>
     <p>Joined in 2024.</p>
-    <button type="button" aria-pressed="false">Follow</button>
   </Popover>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="People.svelte"
+<script lang="ts">
+  let person = $state('Ann');
+</script>
+
+<button type="button" popovertarget="person" onclick={() => (person = 'Ann')}>Ann</button>
+<button type="button" popovertarget="person" onclick={() => (person = 'Bob')}>Bob</button>
+<artui-popover>
+  <dialog id="person" popover aria-labelledby="person-name">
+    <h3 id="person-name">{person}</h3>
+    <p>Joined in 2024.</p>
+    <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </dialog>
+</artui-popover>
+```
+</Only>
+<Only framework="angular">
+```ts title="people.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-people',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" popovertarget="person" (click)="person.set('Ann')">Ann</button>
+    <button type="button" popovertarget="person" (click)="person.set('Bob')">Bob</button>
+    <artui-popover>
+      <dialog id="person" popover aria-labelledby="person-name">
+        <h3 id="person-name">{{ person() }}</h3>
+        <p>Joined in 2024.</p>
+        <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </dialog>
+    </artui-popover>
+  `,
+})
+export class People {
+  protected readonly person = signal('Ann');
+}
 ```
 </Only>
 </FrameworkExamples>

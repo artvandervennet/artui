@@ -1,7 +1,6 @@
 'use client';
 
 import { Field, FileUpload } from '@artui/registry';
-import { type CSSProperties, type FormEvent, useState } from 'react';
 
 export function FileUploadUsageDemo() {
   return (
@@ -32,46 +31,38 @@ export function FileUploadDropAreaDemo() {
 }
 
 export function FileUploadFormDemo() {
-  const [submitted, setSubmitted] = useState('');
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const names = new FormData(event.currentTarget)
-      .getAll('cv')
-      .map((entry) => (entry instanceof File ? entry.name : String(entry)));
-    setSubmitted(`cv=${names.join(', ')}`);
-  }
-
   return (
-    <form className="grid gap-3 justify-items-start" onSubmit={handleSubmit}>
+    <form
+      method="post"
+      encType="multipart/form-data"
+      className="grid gap-3 justify-items-start"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <Field label="Your CV" hint="PDF or Word, up to 1 MB.">
         {(control) => (
           <FileUpload {...control} name="cv" accept=".pdf,.docx" maxSize={1_000_000} required />
         )}
       </Field>
       <button type="submit">Apply</button>
-      <p role="status" className="m-0 font-mono text-sm">
-        {submitted}
-      </p>
     </form>
   );
 }
 
-// The drop texts and the mark before a refused file are CSS strings; the
-// tokens are inherited, so a wrapper can set them for one part of the page.
-const DUTCH_TEXTS = {
-  '--artui-file-upload-drop-text': '"of sleep bestanden hierheen"',
-  '--artui-file-upload-dragging-text': '"Laat los om toe te voegen"',
-  '--artui-file-upload-error-label': '"Fout:"',
-} as CSSProperties;
-
 export function FileUploadTranslatedDemo() {
   return (
-    <div style={DUTCH_TEXTS}>
+    <div lang="nl">
+      <style>{`
+        :lang(nl) {
+          --artui-file-upload-drop-text: "of sleep bestanden hierheen";
+          --artui-file-upload-dragging-text: "Laat los om toe te voegen";
+          --artui-file-upload-error-label: "Fout:";
+        }
+      `}</style>
       <Field label="Bijlagen" hint="PDF, tot 1 MB per bestand." errorLabel="Fout:">
         {(control) => (
           <FileUpload
             {...control}
+            name="attachments"
             locale="nl-BE"
             accept=".pdf"
             maxSize={1_000_000}

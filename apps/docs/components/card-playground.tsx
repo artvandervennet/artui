@@ -58,12 +58,13 @@ export function CardPlayground() {
   const problem = getTextProblem(linkText);
   // An empty name is misuse (an error); a vague one still works (a warning).
   const isError = linkText.trim() === '';
+  const text = escapeHtml(linkText);
   const code: PlaygroundCode = {
-    html: getMarkup(place, linkText, hasCredits),
-    react: getLayerCode(place, linkText, hasCredits, 'Card.Link'),
-    vue: getVueCode(getLayerCode(place, linkText, hasCredits, 'CardLink')),
-    svelte: getMarkup(place, linkText, hasCredits),
-    angular: getMarkup(place, linkText, hasCredits),
+    html: getMarkup(place, text, hasCredits),
+    react: getLayerCode(place, text, hasCredits, 'Card.Link'),
+    vue: getVueCode(getLayerCode(place, text, hasCredits, 'CardLink')),
+    svelte: getMarkup(place, text, hasCredits),
+    angular: getAngularCode(getMarkup(place, text, hasCredits)),
   };
 
   return (
@@ -199,4 +200,23 @@ function getVueCode(template: string): string {
       .join('\n'),
     '</template>',
   ].join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-work-card',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    ...markup.split('\n').map((line) => `    ${line}`),
+    '  `,',
+    '})',
+    'export class WorkCard {}',
+  ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

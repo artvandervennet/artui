@@ -45,7 +45,7 @@ Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework
 <Example title="Usage" demo="FieldUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <form method="post" action="/order">
   <artui-field
@@ -89,11 +89,7 @@ export function OrderForm() {
 <Only framework="vue">
 ```vue title="OrderForm.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Field from '@/components/ui/vue/field.vue';
-
-const email = ref('');
 </script>
 
 <template>
@@ -107,58 +103,11 @@ const email = ref('');
         typeMismatch: 'Enter an email address like name@example.com.',
       }"
     >
-      <input v-model="email" type="email" name="email" autocomplete="email" required>
+      <input type="email" name="email" autocomplete="email" required>
     </Field>
     <button type="submit">Send</button>
   </form>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="OrderForm.svelte"
-<script lang="ts">
-  let email = $state('');
-</script>
-
-<form method="post" action="/order">
-  <artui-field
-    validation
-    value-missing-message="Enter your email address."
-    type-mismatch-message="Enter an email address like name@example.com."
-  >
-    <label for="email">Email</label>
-    <p data-artui-hint>We only use it to send the receipt.</p>
-    <p data-artui-error-message></p>
-    <input id="email" name="email" type="email" autocomplete="email" required bind:value={email}>
-  </artui-field>
-  <button type="submit">Send</button>
-</form>
-```
-</Only>
-<Only framework="angular">
-```ts title="order-form.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-order-form',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <form method="post" action="/order">
-      <artui-field
-        validation
-        value-missing-message="Enter your email address."
-        type-mismatch-message="Enter an email address like name@example.com."
-      >
-        <label for="email">Email</label>
-        <p data-artui-hint>We only use it to send the receipt.</p>
-        <p data-artui-error-message></p>
-        <input id="email" name="email" type="email" autocomplete="email" required>
-      </artui-field>
-      <button type="submit">Send</button>
-    </form>
-  `,
-})
-export class OrderForm {}
 ```
 </Only>
 </FrameworkExamples>
@@ -189,18 +138,26 @@ Set `error` after a failed request and move focus to the first invalid control y
 </Only>
 <Only framework="react">
 ```tsx
-const [errors, setErrors] = useState<Record<string, string>>({});
+import { Field } from '@/components/ui/react/field';
 
-<Field label="Email" error={errors.email}>
-  <input type="email" name="email" autoComplete="email" />
-</Field>
+export function EmailField() {
+  return (
+    <Field label="Email" error="This address already has an account.">
+      <input type="email" name="email" autoComplete="email" />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
-  <Field label="Email" :error="errors.email">
-    <input v-model="email" type="email" name="email" autocomplete="email">
+  <Field label="Email" error="This address already has an account.">
+    <input type="email" name="email" autocomplete="email">
   </Field>
 </template>
 ```
@@ -223,23 +180,59 @@ Pass the field's control props to Password, NumberField, FileUpload, Datepicker 
   <p data-artui-hint>At least 12 characters.</p>
   <p data-artui-error-message></p>
   <artui-password>
-    <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="12" required>
+    <input
+      id="new-password"
+      name="new-password"
+      type="password"
+      autocomplete="new-password"
+      minlength="12"
+      required
+    >
   </artui-password>
 </artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="New password" hint="At least 12 characters." validate messages={{ tooShort: 'Use at least 12 characters.' }}>
-  {(control) => <Password {...control} autoComplete="new-password" minLength={12} required />}
-</Field>
+import { Field } from '@/components/ui/react/field';
+import { Password } from '@/components/ui/react/password';
+
+export function NewPasswordField() {
+  return (
+    <Field
+      label="New password"
+      hint="At least 12 characters."
+      validate
+      messages={{ tooShort: 'Use at least 12 characters.' }}
+    >
+      {(control) => <Password {...control} name="new-password" autoComplete="new-password" minLength={12} required />}
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import Password from '@/components/ui/vue/password.vue';
+</script>
+
 <template>
-  <Field v-slot="{ control }" label="New password" hint="At least 12 characters." validate :messages="{ tooShort: 'Use at least 12 characters.' }">
-    <Password v-bind="control" v-model="password" autocomplete="new-password" :minlength="12" required />
+  <Field
+    v-slot="{ control }"
+    label="New password"
+    hint="At least 12 characters."
+    validate
+    :messages="{ tooShort: 'Use at least 12 characters.' }"
+  >
+    <Password
+      v-bind="control"
+      name="new-password"
+      autocomplete="new-password"
+      :minlength="12"
+      required
+    />
   </Field>
 </template>
 ```
@@ -267,16 +260,26 @@ With `counter`, the field shows the count against `maxlength`.
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="Bio" hint="Shown on your profile." counter marker="optional">
-  <textarea name="bio" rows={3} maxLength={160} />
-</Field>
+import { Field } from '@/components/ui/react/field';
+
+export function BioField() {
+  return (
+    <Field label="Bio" hint="Shown on your profile." counter marker="optional">
+      <textarea name="bio" rows={3} maxLength={160} />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
   <Field label="Bio" hint="Shown on your profile." counter marker="optional">
-    <textarea v-model="bio" name="bio" rows="3" maxlength="160" />
+    <textarea name="bio" rows="3" maxlength="160" />
   </Field>
 </template>
 ```
@@ -292,13 +295,12 @@ With `counter`, the field shows the count against `maxlength`.
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<style>
-  :root:lang(nl) {
-    --artui-field-optional-text: "(optioneel)";
-    --artui-field-error-label: "Fout:";
-  }
-</style>
-<artui-field validation marker="optional" pattern-mismatch-message="Schrijf alleen cijfers, spaties en een + vooraan.">
+<artui-field
+  validation
+  marker="optional"
+  pattern-mismatch-message="Schrijf alleen cijfers, spaties en een + vooraan."
+  style='--artui-field-optional-text: "(optioneel)"; --artui-field-error-label: "Fout:"'
+>
   <label for="phone">Telefoon</label>
   <p data-artui-error-message></p>
   <input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 ]+">
@@ -307,20 +309,30 @@ With `counter`, the field shows the count against `maxlength`.
 </Only>
 <Only framework="react">
 ```tsx
-<Field
-  label="Telefoon"
-  marker="optional"
-  optionalText="(optioneel)"
-  errorLabel="Fout:"
-  validate
-  messages={{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }}
->
-  <input type="tel" name="phone" autoComplete="tel" pattern="\+?[0-9 ]+" />
-</Field>
+import { Field } from '@/components/ui/react/field';
+
+export function PhoneField() {
+  return (
+    <Field
+      label="Telefoon"
+      marker="optional"
+      optionalText="(optioneel)"
+      errorLabel="Fout:"
+      validate
+      messages={{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }}
+    >
+      <input type="tel" name="phone" autoComplete="tel" pattern="\+?[0-9 ]+" />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
   <Field
     label="Telefoon"
@@ -330,7 +342,7 @@ With `counter`, the field shows the count against `maxlength`.
     validate
     :messages="{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }"
   >
-    <input v-model="phone" type="tel" name="phone" autocomplete="tel" pattern="\+?[0-9 ]+">
+    <input type="tel" name="phone" autocomplete="tel" pattern="\+?[0-9 ]+">
   </Field>
 </template>
 ```
@@ -364,16 +376,28 @@ The field follows the `disabled` or `readonly` state of its control.
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="Account number" hint="Set when the account was opened.">
-  <input name="account" defaultValue="BE68 5390 0754 7034" disabled />
-</Field>
-<Field label="Customer number" hint="Quote it when you call us.">
-  <input name="customer" defaultValue="C-20481" readOnly />
-</Field>
+import { Field } from '@/components/ui/react/field';
+
+export function AccountFields() {
+  return (
+    <>
+      <Field label="Account number" hint="Set when the account was opened.">
+        <input name="account" defaultValue="BE68 5390 0754 7034" disabled />
+      </Field>
+      <Field label="Customer number" hint="Quote it when you call us.">
+        <input name="customer" defaultValue="C-20481" readOnly />
+      </Field>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
   <Field label="Account number" hint="Set when the account was opened.">
     <input name="account" value="BE68 5390 0754 7034" disabled>

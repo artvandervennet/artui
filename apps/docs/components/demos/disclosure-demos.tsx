@@ -69,10 +69,10 @@ export function DisclosureControlledDemo() {
 export function DisclosureGroupDemo() {
   return (
     <div className="w-full">
-      <Disclosure summary="Shipping" name="disclosure-demo-faq">
+      <Disclosure summary="Shipping" name="faq">
         <p>Orders ship within 2 business days.</p>
       </Disclosure>
-      <Disclosure summary="Returns" name="disclosure-demo-faq">
+      <Disclosure summary="Returns" name="faq">
         <p>Return any item within 30 days of delivery.</p>
       </Disclosure>
     </div>

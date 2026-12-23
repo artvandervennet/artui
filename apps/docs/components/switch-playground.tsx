@@ -27,7 +27,7 @@ export function SwitchPlayground() {
   const [pending, setPending] = usePlaygroundState('switch:pending', false);
   const [disabled, setDisabled] = usePlaygroundState('switch:disabled', false);
 
-  const settings: Settings = { label, stateText, pending, disabled };
+  const settings: Settings = { label: escapeHtml(label), stateText, pending, disabled };
   const isUnnamed = label.trim() === '';
   const isStateName = STATE_WORDS.includes(label.trim().toLowerCase());
   const markup = getMarkup(settings);
@@ -95,39 +95,27 @@ export function SwitchPlayground() {
 }
 
 function getReactCode(settings: Settings): string {
-  const lines = [
-    '<Switch',
-    `  label="${settings.label}"`,
-    '  checked={isOn}',
-    '  onCheckedChange={setIsOn}',
-  ];
-  if (settings.stateText) lines.push('  stateText');
-  if (settings.pending) lines.push('  pending={isSaving}');
-  if (settings.disabled) lines.push('  disabled');
-  lines.push('/>');
-  return lines.join('\n');
+  return getTag(settings, 'stateText');
 }
 
 function getVueCode(settings: Settings): string {
-  const lines = ['<Switch', '  v-model="isOn"', `  label="${settings.label}"`];
-  if (settings.stateText) lines.push('  state-text');
-  if (settings.pending) lines.push('  :pending="isSaving"');
-  if (settings.disabled) lines.push('  disabled');
-  lines.push('/>');
   return [
     '<script setup lang="ts">',
-    "import { ref } from 'vue';",
-    '',
     "import Switch from '@/components/ui/vue/switch.vue';",
-    '',
-    'const isOn = ref(false);',
-    ...(settings.pending ? ['const isSaving = ref(false);'] : []),
     '</script>',
     '',
     '<template>',
-    indent(lines.join('\n'), 1),
+    indent(getTag(settings, 'state-text'), 1),
     '</template>',
   ].join('\n');
+}
+
+function getTag(settings: Settings, stateTextProp: string): string {
+  const props = [`label="${settings.label}"`];
+  if (settings.stateText) props.push(stateTextProp);
+  if (settings.pending) props.push('pending');
+  if (settings.disabled) props.push('disabled');
+  return `<Switch ${props.join(' ')} />`;
 }
 
 /** The element markup, the same in plain HTML and in Svelte and Angular templates. */
@@ -169,4 +157,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

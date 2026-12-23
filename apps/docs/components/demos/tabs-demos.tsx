@@ -65,9 +65,7 @@ export function TabsControlledDemo() {
           <p>Every attribute, prop and event.</p>
         </Tabs.Panel>
       </Tabs>
-      <p className="mt-4 text-sm text-fd-muted-foreground">
-        Selected: <code>{tab}</code>
-      </p>
+      <p className="mt-4 text-sm text-fd-muted-foreground">Selected: {tab}</p>
     </div>
   );
 }

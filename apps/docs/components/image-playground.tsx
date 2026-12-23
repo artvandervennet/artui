@@ -43,11 +43,12 @@ export function ImagePlayground() {
       ? 'Alt text is empty or contains only whitespace.'
       : `'${alt}' is not meaningful alt text. Describe what the image shows.`;
 
-  const markup = getMarkup(decorative, alt, loading);
+  const text = escapeHtml(alt);
+  const markup = getMarkup(decorative, text, loading);
   const code: PlaygroundCode = {
     html: markup,
-    react: getLayerCode(decorative, alt, loading, (value) => `{${value}}`),
-    vue: getVueCode(getLayerCode(decorative, alt, loading, (value) => `"${value}"`)),
+    react: getLayerCode(decorative, text, loading, (value) => `{${value}}`),
+    vue: getVueCode(getLayerCode(decorative, text, loading, (value) => `"${value}"`)),
     svelte: markup,
     angular: getAngularCode(markup),
   };
@@ -183,4 +184,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

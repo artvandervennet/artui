@@ -65,7 +65,7 @@ export function OptionGroupPlayground() {
   const hasMax = isMultiple && limit === 'max 2';
   const hasSelectAll = isMultiple && selectAll && !hasMax;
   const settings: Settings = {
-    legend,
+    legend: escapeHtml(legend),
     isMultiple,
     variant,
     orientation,
@@ -82,7 +82,7 @@ export function OptionGroupPlayground() {
     react: getReactCode(settings),
     vue: getVueCode(settings),
     svelte: markup,
-    angular: markup,
+    angular: getAngularCode(markup),
   };
   const options = OPTIONS.map((option) => (
     <OptionGroup.Option
@@ -322,4 +322,23 @@ function getMarkup(settings: Settings): string {
   }
   lines.push('  </fieldset>', '</artui-option-group>');
   return lines.join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-delivery-options',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    ...markup.split('\n').map((line) => `    ${line}`),
+    '  `,',
+    '})',
+    'export class DeliveryOptions {}',
+  ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

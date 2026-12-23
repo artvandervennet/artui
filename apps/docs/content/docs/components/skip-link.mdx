@@ -45,25 +45,37 @@ Import `skip-link-element.ts` once in your app's [entry file](/docs/how-to/frame
 <Example title="Usage" demo="SkipLinkUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte">
-```html title="index.html"
-<body>
-  <artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
-  <header>…</header>
-  <main id="main">…</main>
-</body>
+<Only framework="html svelte angular">
+```html
+<artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
+<header>
+  <nav aria-label="Site">
+    <a href="#docs">Docs</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+<main id="main">
+  <p>The main content starts here.</p>
+</main>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="layout.tsx"
 import { SkipLink } from '@/components/ui/react/skip-link';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export function Layout() {
   return (
     <>
       <SkipLink href="#main">Skip to main content</SkipLink>
-      <header>…</header>
-      <main id="main">{children}</main>
+      <header>
+        <nav aria-label="Site">
+          <a href="#docs">Docs</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </header>
+      <main id="main">
+        <p>The main content starts here.</p>
+      </main>
     </>
   );
 }
@@ -77,25 +89,16 @@ import SkipLink from '@/components/ui/vue/skip-link.vue';
 
 <template>
   <SkipLink href="#main" label="Skip to main content" />
-  <header>…</header>
-  <main id="main">…</main>
+  <header>
+    <nav aria-label="Site">
+      <a href="#docs">Docs</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+  <main id="main">
+    <p>The main content starts here.</p>
+  </main>
 </template>
-```
-</Only>
-<Only framework="angular">
-```ts title="app.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-root',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-skip-link><a href="#main">Skip to main content</a></artui-skip-link>
-    <header>…</header>
-    <main id="main">…</main>
-  `,
-})
-export class App {}
 ```
 </Only>
 </FrameworkExamples>

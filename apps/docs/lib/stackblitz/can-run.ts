@@ -1,7 +1,7 @@
 import type { Framework } from '../framework';
 import { analyzeHtmlScripts, analyzeReact, analyzeVue, type SampleNames } from './analyze-sample';
 import type { KnownNames } from './collect-components';
-import { type ExampleSources, pickSource, type SampleBlock, selectBlocks } from './sample';
+import { pickSource, type SampleBlock, selectBlocks } from './sample';
 
 /** Why an example's code cannot run in StackBlitz as it is. */
 export type Refusal =
@@ -11,6 +11,7 @@ export type Refusal =
   | 'unknown-import'
   | 'undefined-name'
   | 'needs-props'
+  | 'not-plain'
   | 'unreadable';
 
 export const REFUSAL_LABELS: Record<Refusal, string> = {
@@ -20,13 +21,14 @@ export const REFUSAL_LABELS: Record<Refusal, string> = {
   'unknown-import': 'imports a package the project does not have',
   'undefined-name': 'uses a name it does not define',
   'needs-props': 'its component needs props nothing passes it',
+  'not-plain': 'HTML that does not work pasted into this framework: it needs its own block',
   unreadable: 'code this check cannot follow',
 };
 
 const ALLOWED_IMPORTS: Record<'html' | 'react' | 'vue', RegExp> = {
-  html: /^@\/components\/ui\//,
-  react: /^(react|react-dom|react-dom\/client|@\/components\/ui\/.+)$/,
-  vue: /^(vue|@\/components\/ui\/.+)$/,
+  html: /^(lucide|@\/components\/ui\/.+)$/,
+  react: /^(react|react-dom|react-dom\/client|lucide-react|@\/components\/ui\/.+)$/,
+  vue: /^(vue|@lucide\/vue|@\/components\/ui\/.+)$/,
 };
 
 const REACT_HOOKS = [
@@ -60,21 +62,22 @@ const BROWSER_GLOBALS = new Set([
 const REACT_GLOBALS = new Set([...BROWSER_GLOBALS, ...REACT_HOOKS]);
 
 /**
- * Checks the code StackBlitz would run: the example's complete file when it has one, otherwise
- * the block the page shows. Svelte and Angular code is not read for names: their build is the
- * check.
+ * Checks the block the page shows for the framework: pasted into a project, it must run as it
+ * is. Svelte and Angular code is not read for names: their build is the check.
  */
 export function getRefusal(
   framework: Framework,
   blocks: readonly SampleBlock[],
   known: KnownNames,
-  fullSources?: ExampleSources,
 ): Refusal | null {
-  const source = pickSource(blocks, framework, fullSources);
+  const source = pickSource(blocks, framework);
   if (!source) return selectBlocks(blocks, framework).length === 0 ? 'no-code' : 'several-blocks';
   const { code } = source;
   if (hasPlaceholder(code)) return 'placeholder';
-  if (framework === 'svelte' || framework === 'angular') return null;
+  if (framework === 'svelte' || framework === 'angular') {
+    const isOwn = source.frameworks?.length === 1;
+    return isOwn || isPlainMarkup(code, framework) ? null : 'not-plain';
+  }
 
   if (framework === 'html') {
     const scripts = analyzeHtmlScripts(code);
@@ -109,6 +112,17 @@ export function getRefusal(
  */
 export function hasPlaceholder(code: string): boolean {
   return /(^|[^\p{L}\p{N}])…/u.test(code) || /\.\.\.(?![\p{L}_$[({])/u.test(code);
+}
+
+/**
+ * HTML shared with Svelte or Angular must mean the same there. A script in a template does not
+ * run, and Svelte reads braces as an expression and an `on…` attribute as a handler.
+ */
+function isPlainMarkup(code: string, framework: 'svelte' | 'angular'): boolean {
+  if (/<script\b/i.test(code)) return false;
+  if (framework === 'angular') return true;
+  const markup = code.replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  return !/[{}]/.test(markup) && !/\son[\w-]+=/.test(markup);
 }
 
 function checkImports(sample: SampleNames, allowed: RegExp): Refusal | null {

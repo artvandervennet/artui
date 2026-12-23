@@ -121,8 +121,10 @@ function getReactCode(settings: Settings): string {
   if (settings.siblingCount !== 1) lines.push(`  siblingCount={${settings.siblingCount}}`);
   if (settings.boundaryCount !== 1) lines.push(`  boundaryCount={${settings.boundaryCount}}`);
   if (settings.mode === 'links') lines.push("  getHref={(page) => '?page=' + page}");
-  else lines.push('  onPageChange={setPage}', '  results="results"');
+  else lines.push('  onPageChange={setPage}');
   lines.push('/>');
+  if (settings.mode === 'buttons')
+    lines.unshift(`const [page, setPage] = useState(${settings.page});`, '');
   return lines.join('\n');
 }
 
@@ -135,7 +137,7 @@ function getVueCode(settings: Settings): string {
   ];
   if (settings.siblingCount !== 1) props.push(`    :sibling-count="${settings.siblingCount}"`);
   if (settings.boundaryCount !== 1) props.push(`    :boundary-count="${settings.boundaryCount}"`);
-  if (isButtons) props.push('    results="results"', '    @page-change="page = $event"');
+  if (isButtons) props.push('    @page-change="page = $event"');
   else props.push(`    :get-href="(page) => '?page=' + page"`);
   return [
     '<script setup lang="ts">',
@@ -171,14 +173,14 @@ function getMarkup(settings: Settings): string {
     return control(target, '', ` aria-label="${name}"${isOutside ? ' aria-disabled="true"' : ''}`);
   };
   const lines = [
-    `<artui-pagination page-count="${pageCount}"${isLinks ? '' : ' results="results"'}>`,
+    `<artui-pagination page-count="${pageCount}">`,
     '  <nav aria-label="Pagination">',
     `    ${step(page - 1, 'prev', 'Previous page')}`,
     '    <ul>',
   ];
   for (const item of getPageItems(settings)) {
     if (item === 'gap') {
-      lines.push('      <li>…</li>');
+      lines.push('      <li>&hellip;</li>');
       continue;
     }
     const current = item === page ? ' aria-current="page"' : '';

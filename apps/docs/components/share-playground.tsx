@@ -1,6 +1,7 @@
 'use client';
 
 import { Share } from '@artui/registry';
+import { Share2 } from 'lucide-react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
 import { usePlaygroundState } from '@/components/preview/use-playground-state';
@@ -14,27 +15,12 @@ const URL_OPTIONS: UrlOption[] = ['this page', 'path'];
 const WORDINGS = { share: 'Share', copy: 'Copy link', copied: 'Copied' } as const;
 const TEXT = 'Here is my wishlist.';
 const PATH = '/docs/components/share';
-const ICON_PATH =
-  '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>';
-
-const SHARE_ICON = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    width="1em"
-    height="1em"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="18" cy="5" r="3" />
-    <circle cx="6" cy="12" r="3" />
-    <circle cx="18" cy="19" r="3" />
-    <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-  </svg>
-);
+// The share icon as each framework writes it with Lucide.
+const ICONS = {
+  html: '<i data-lucide="share-2"></i>',
+  component: '<Share2 />',
+  angular: '<svg lucideShare2></svg>',
+};
 
 type CodeOptions = {
   nameMode: NameMode;
@@ -56,13 +42,28 @@ export function SharePlayground() {
     hasText,
     isCopyOnly,
   };
-  const markup = getMarkup(options);
+  const isIcon = nameMode !== 'text';
   const code: PlaygroundCode = {
-    html: markup,
+    html: [
+      getMarkup(options, ICONS.html),
+      ...(isIcon
+        ? [
+            '<script type="module">',
+            "  import { createIcons, Share2 } from 'lucide';",
+            '  createIcons({ icons: { Share2 } });',
+            '</script>',
+          ]
+        : []),
+    ].join('\n'),
     react: getReactCode(options),
     vue: getVueCode(options),
-    svelte: markup,
-    angular: getAngularCode(markup),
+    svelte: [
+      ...(isIcon
+        ? ['<script>', "  import Share2 from '@lucide/svelte/icons/share-2';", '</script>', '']
+        : []),
+      getMarkup(options, ICONS.component),
+    ].join('\n'),
+    angular: getAngularCode(getMarkup(options, ICONS.angular), isIcon),
   };
 
   const common = {
@@ -82,12 +83,12 @@ export function SharePlayground() {
             <Share
               {...common}
               wordings={isCopyOnly ? { copy: WORDINGS.copy, copied: WORDINGS.copied } : WORDINGS}
-              icon={SHARE_ICON}
+              icon={<Share2 />}
             />
           )}
           {nameMode === 'text' && <Share {...common}>Share this page</Share>}
           {nameMode === 'icon' && (
-            <Share {...common} aria-label="Share this page" icon={SHARE_ICON} />
+            <Share {...common} aria-label="Share this page" icon={<Share2 />} />
           )}
           <p className="text-xs text-fd-muted-foreground">
             Press it with <kbd className="font-mono">Enter</kbd> or{' '}
@@ -152,7 +153,7 @@ function getReactCode({ nameMode, url, hasText, isCopyOnly }: CodeOptions): stri
           '<Share',
           ...props.map((prop) => `  ${prop}`),
           `  wordings={{ ${wordings} }}`,
-          '  icon={<ShareIcon />}',
+          `  icon={${ICONS.component}}`,
           '/>',
         ]
       : nameMode === 'text'
@@ -161,10 +162,11 @@ function getReactCode({ nameMode, url, hasText, isCopyOnly }: CodeOptions): stri
             '<Share',
             ...props.map((prop) => `  ${prop}`),
             '  aria-label="Share this page"',
-            '  icon={<ShareIcon />}',
+            `  icon={${ICONS.component}}`,
             '/>',
           ];
   return [
+    ...(nameMode === 'text' ? [] : ["import { Share2 } from 'lucide-react';", '']),
     "import { Share } from '@/components/ui/react/share';",
     '',
     'export function ShareList() {',
@@ -184,7 +186,7 @@ function getVueCode({ nameMode, url, hasText, isCopyOnly }: CodeOptions): string
   const wordings = getWordingEntries(isCopyOnly)
     .map(([state, words]) => `${state}: '${words}'`)
     .join(', ');
-  const icon = `    <template #icon><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2">${ICON_PATH}</svg></template>`;
+  const icon = `    <template #icon>${ICONS.component}</template>`;
   const opening = ['  <Share', ...props.map((prop) => `    ${prop}`)];
   const body =
     nameMode === 'wordings'
@@ -194,6 +196,7 @@ function getVueCode({ nameMode, url, hasText, isCopyOnly }: CodeOptions): string
         : [...opening, '    aria-label="Share this page"', '  >', icon, '  </Share>'];
   return [
     '<script setup lang="ts">',
+    ...(nameMode === 'text' ? [] : ["import { Share2 } from '@lucide/vue';", '']),
     "import Share from '@/components/ui/vue/share.vue';",
     '</script>',
     '',
@@ -203,14 +206,13 @@ function getVueCode({ nameMode, url, hasText, isCopyOnly }: CodeOptions): string
   ].join('\n');
 }
 
-/** The element markup, the same in plain HTML, Svelte and Angular templates. */
-function getMarkup({ nameMode, url, hasText, isCopyOnly }: CodeOptions): string {
+/** The element markup, the same in plain HTML, Svelte and Angular templates but for the icon. */
+function getMarkup({ nameMode, url, hasText, isCopyOnly }: CodeOptions, icon: string): string {
   const attributes = [
     ...(url ? [`url="${url}"`] : []),
     ...(hasText ? [`text="${TEXT}"`] : []),
     ...(isCopyOnly ? ['copy-only'] : []),
   ];
-  const icon = `<svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2">${ICON_PATH}</svg>`;
   const button =
     nameMode === 'wordings'
       ? [
@@ -233,12 +235,14 @@ function getMarkup({ nameMode, url, hasText, isCopyOnly }: CodeOptions): string 
   ].join('\n');
 }
 
-function getAngularCode(markup: string): string {
+function getAngularCode(markup: string, isIcon: boolean): string {
   return [
     "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    ...(isIcon ? ["import { LucideShare2 } from '@lucide/angular';"] : []),
     '',
     '@Component({',
     "  selector: 'app-share-list',",
+    ...(isIcon ? ['  imports: [LucideShare2],'] : []),
     '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
     '  template: `',
     markup

@@ -45,10 +45,10 @@ Import `meter-element.ts` once in your app's [entry file](/docs/how-to/framework
 <Example title="Disk space" demo="MeterUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
-<label for="videos">Videos</label>
+<Only framework="html svelte angular">
+```html
 <artui-meter>
+  <label class="artui-meter-label" for="videos">Videos</label>
   <meter id="videos" max="100" low="70" high="90" optimum="20" value="80"></meter>
   <span data-artui-value>80 of 100 GB, almost full</span>
 </artui-meter>
@@ -58,16 +58,16 @@ Import `meter-element.ts` once in your app's [entry file](/docs/how-to/framework
 ```tsx title="storage.tsx"
 import { Meter } from '@/components/ui/react/meter';
 
-export function Storage({ used }: { used: number }) {
+export function Storage() {
   return (
     <Meter
       label="Videos"
-      value={used}
+      value={80}
       max={100}
       low={70}
       high={90}
       optimum={20}
-      valueText={`${used} of 100 GB${used > 90 ? ', full' : used > 70 ? ', almost full' : ''}`}
+      valueText="80 of 100 GB, almost full"
     />
   );
 }
@@ -77,54 +77,19 @@ export function Storage({ used }: { used: number }) {
 ```vue title="Storage.vue"
 <script setup lang="ts">
 import Meter from '@/components/ui/vue/meter.vue';
-
-const { used = 80 } = defineProps<{ used?: number }>();
 </script>
 
 <template>
   <Meter
     label="Videos"
-    :value="used"
+    :value="80"
     :max="100"
     :low="70"
     :high="90"
     :optimum="20"
-    :value-text="`${used} of 100 GB${used > 90 ? ', full' : used > 70 ? ', almost full' : ''}`"
+    value-text="80 of 100 GB, almost full"
   />
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="Storage.svelte"
-<script lang="ts">
-  let { used = 80 }: { used?: number } = $props();
-</script>
-
-<label for="videos">Videos</label>
-<artui-meter>
-  <meter id="videos" max="100" low="70" high="90" optimum="20" value={used}></meter>
-  <span data-artui-value>{used} of 100 GB{used > 90 ? ', full' : used > 70 ? ', almost full' : ''}</span>
-</artui-meter>
-```
-</Only>
-<Only framework="angular">
-```ts title="storage.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
-
-@Component({
-  selector: 'app-storage',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <label for="videos">Videos</label>
-    <artui-meter>
-      <meter id="videos" max="100" low="70" high="90" optimum="20" [value]="used()"></meter>
-      <span data-artui-value>{{ used() }} of 100 GB{{ used() > 90 ? ', full' : used() > 70 ? ', almost full' : '' }}</span>
-    </artui-meter>
-  `,
-})
-export class Storage {
-  used = input.required<number>();
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -142,22 +107,38 @@ Set `optimum` near `max` when a low value is the worse one.
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<label for="strength">Password strength</label>
 <artui-meter>
+  <label class="artui-meter-label" for="strength">Password strength</label>
   <meter id="strength" max="4" low="2" high="3" optimum="4" value="1"></meter>
   <span data-artui-value>Weak</span>
 </artui-meter>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Meter label="Password strength" value={1} max={4} low={2} high={3} optimum={4} valueText="Weak" />
+```tsx title="password-strength.tsx"
+import { Meter } from '@/components/ui/react/meter';
+
+export function PasswordStrength() {
+  return <Meter label="Password strength" value={1} max={4} low={2} high={3} optimum={4} valueText="Weak" />;
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="PasswordStrength.vue"
+<script setup lang="ts">
+import Meter from '@/components/ui/vue/meter.vue';
+</script>
+
 <template>
-  <Meter label="Password strength" :value="1" :max="4" :low="2" :high="3" :optimum="4" value-text="Weak" />
+  <Meter
+    label="Password strength"
+    :value="1"
+    :max="4"
+    :low="2"
+    :high="3"
+    :optimum="4"
+    value-text="Weak"
+  />
 </template>
 ```
 </Only>

@@ -35,7 +35,12 @@ export function PasswordPlayground() {
   );
   const [disabled, setDisabled] = usePlaygroundState('password:disabled', false);
 
-  const settings: Settings = { label, autocomplete, toggleLabel, disabled };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    autocomplete,
+    toggleLabel: escapeHtml(toggleLabel),
+    disabled,
+  };
   const isUnnamed = label.trim() === '';
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
@@ -154,4 +159,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

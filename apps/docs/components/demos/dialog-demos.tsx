@@ -3,9 +3,6 @@
 import { Dialog, DialogTrigger } from '@artui/registry';
 import { useRef, useState } from 'react';
 
-// Each demo adds the DialogTrigger that the example's code leaves out, and a dialog id unique on
-// the page. The handlers the code only names (handleDelete, handleDiscard) close the dialog.
-
 const TRIGGER_CLASS =
   'min-h-11 px-4 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity';
 const BUTTON_CLASS =
@@ -13,12 +10,6 @@ const BUTTON_CLASS =
 
 export function DialogUsageDemo() {
   const [open, setOpen] = useState(false);
-  const [isDeleted, setIsDeleted] = useState(false);
-
-  function handleDelete() {
-    setIsDeleted(true);
-    setOpen(false);
-  }
 
   return (
     <>
@@ -26,10 +17,7 @@ export function DialogUsageDemo() {
         className={TRIGGER_CLASS}
         controls="confirm-delete"
         open={open}
-        onClick={() => {
-          setIsDeleted(false);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         Delete item
       </DialogTrigger>
@@ -43,13 +31,10 @@ export function DialogUsageDemo() {
         <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
           Cancel
         </button>
-        <button type="button" className={BUTTON_CLASS} onClick={handleDelete}>
+        <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
           Delete
         </button>
       </Dialog>
-      <output className="text-sm text-fd-muted-foreground">
-        {isDeleted ? 'Item deleted.' : ''}
-      </output>
     </>
   );
 }
@@ -156,12 +141,6 @@ export function DialogExternalLabelDemo() {
 
 export function DialogAlertDemo() {
   const [open, setOpen] = useState(false);
-  const [isDeleted, setIsDeleted] = useState(false);
-
-  function handleDelete() {
-    setIsDeleted(true);
-    setOpen(false);
-  }
 
   return (
     <>
@@ -169,10 +148,7 @@ export function DialogAlertDemo() {
         className={TRIGGER_CLASS}
         controls="delete-project"
         open={open}
-        onClick={() => {
-          setIsDeleted(false);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         Delete project
       </DialogTrigger>
@@ -185,13 +161,10 @@ export function DialogAlertDemo() {
         description="The project and its 24 files are deleted for good."
         cancelLabel="Keep project"
       >
-        <button type="button" className={BUTTON_CLASS} onClick={handleDelete}>
+        <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
           Delete project
         </button>
       </Dialog>
-      <output className="text-sm text-fd-muted-foreground">
-        {isDeleted ? 'Project deleted.' : ''}
-      </output>
     </>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Zap } from 'lucide-react';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
 import {
@@ -11,7 +12,6 @@ import {
 } from '@/lib/framework';
 import { buildProject } from '@/lib/stackblitz/build-project';
 import { indexRegistry } from '@/lib/stackblitz/collect-components';
-import type { FullSources } from '@/lib/stackblitz/full-source';
 import {
   pickSource,
   type Registry,
@@ -20,14 +20,13 @@ import {
 } from '@/lib/stackblitz/sample';
 
 let registryRequest: Promise<Registry> | undefined;
-const fullSourceRequests = new Map<string, Promise<FullSources>>();
 
 interface OpenInStackblitzButtonProps {
   title: string;
-  /** An example: names its complete files (content/stackblitz), for a fragment that cannot run alone. */
-  demo?: string;
-  /** A playground: the code it shows now, per framework. */
+  /** A playground: the code it shows now, per framework. An example's code is read from the page. */
   code?: Partial<Record<Framework, string>>;
+  /** In an example's toolbar: the icon alone, with the status before it. */
+  iconOnly?: boolean;
 }
 
 /**
@@ -35,8 +34,8 @@ interface OpenInStackblitzButtonProps {
  * Every example has the button: scripts/check-stackblitz.mjs fails when one of them would open a
  * project that does not run.
  */
-export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzButtonProps) {
-  const ref = useRef<HTMLDivElement>(null);
+export function OpenInStackblitzButton({ title, code, iconOnly }: OpenInStackblitzButtonProps) {
+  const ref = useRef<HTMLSpanElement>(null);
   const framework = useSyncExternalStore(
     subscribeToFrameworkAttribute,
     getFramework,
@@ -52,9 +51,8 @@ export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzBu
     setIsOpening(true);
     setStatus('');
     try {
-      const [registry, fullSources, { default: sdk }] = await Promise.all([
+      const [registry, { default: sdk }] = await Promise.all([
         fetchRegistry(),
-        fetchFullSources(slug),
         import('@stackblitz/sdk'),
       ]);
       // A browser opens a new tab only shortly after a press. If loading took longer than that,
@@ -65,7 +63,7 @@ export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzBu
       }
       const block = code
         ? pickPlaygroundCode(code, framework)
-        : example && pickSource(readBlocks(example), framework, demo ? fullSources[demo] : {});
+        : example && pickSource(readBlocks(example), framework);
       if (!block) throw new Error(`this example has no ${FRAMEWORK_LABELS[framework]} code`);
       const index = indexRegistry(registry);
       const { files, openFile } = buildProject({ registry, index, slug, framework, block });
@@ -91,14 +89,34 @@ export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzBu
     }
   }
 
+  const statusLine = (
+    <span ref={ref} role="status" className="text-xs text-fd-muted-foreground">
+      {status}
+    </span>
+  );
+
+  if (iconOnly) {
+    return (
+      <>
+        {statusLine}
+        <button
+          type="button"
+          onClick={handleClick}
+          onPointerEnter={prefetch}
+          onFocus={prefetch}
+          aria-busy={isOpening}
+          className="example-icon-button"
+        >
+          <Zap aria-hidden="true" />
+          <span className="sr-only">Open in StackBlitz: {title}</span>
+        </button>
+      </>
+    );
+  }
+
   return (
-    <div
-      ref={ref}
-      className="flex items-center justify-end gap-3 border-t border-fd-border px-3 py-2"
-    >
-      <span role="status" className="text-xs text-fd-muted-foreground">
-        {status}
-      </span>
+    <div className="flex items-center justify-end gap-3 border-t border-fd-border px-3 py-2">
+      {statusLine}
       <button
         type="button"
         onClick={handleClick}
@@ -115,7 +133,6 @@ export function OpenInStackblitzButton({ title, demo, code }: OpenInStackblitzBu
   );
 }
 
-/** A playground without code for a framework shows its HTML there, which Svelte and Angular can run. */
 function pickPlaygroundCode(
   code: Partial<Record<Framework, string>>,
   framework: Framework,
@@ -157,26 +174,11 @@ function readBlocks(example: Element): SampleBlock[] {
 // Started when the pointer or focus reaches the button, so the click rarely waits: the browser
 // lets the new tab open only shortly after the click.
 function prefetch(): void {
-  const slug = getSlug();
   const ignore = () => {
     // The click fetches again and reports the failure.
   };
   fetchRegistry().catch(ignore);
-  if (slug) fetchFullSources(slug).catch(ignore);
   import('@stackblitz/sdk').catch(ignore);
-}
-
-function fetchFullSources(slug: string): Promise<FullSources> {
-  let request = fullSourceRequests.get(slug);
-  if (!request) {
-    request = fetch(`/stackblitz/${slug}`).then((response) => {
-      if (!response.ok) throw new Error(`the example files answered ${response.status}`);
-      return response.json() as Promise<FullSources>;
-    });
-    request.catch(() => fullSourceRequests.delete(slug));
-    fullSourceRequests.set(slug, request);
-  }
-  return request;
 }
 
 function fetchRegistry(): Promise<Registry> {

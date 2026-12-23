@@ -8,6 +8,7 @@ import {
   findElementFiles,
   type RegistryIndex,
 } from './collect-components';
+import { getIconDependencies } from './icons';
 import type { Registry, RunnableFramework, SampleBlock } from './sample';
 
 export interface StackblitzFiles {
@@ -73,7 +74,7 @@ function buildHtml({ registry, index, slug, block }: ProjectInput): StackblitzFi
   return {
     files: {
       ...collectFiles(components, 'html'),
-      ...shell('html'),
+      ...shell('html', code),
       'index.html': document,
       'src/main.ts': `${mainImports(index, code).join('\n')}\n`,
     },
@@ -125,7 +126,7 @@ function buildReact({ registry, index, slug, block }: ProjectInput): StackblitzF
   return {
     files: {
       ...collectFiles(components, 'react'),
-      ...shell('react'),
+      ...shell('react', block.code),
       'index.html': appHtml('root', '/src/main.tsx'),
       [`src/${fileName}`]: source,
       'src/main.tsx': [
@@ -171,7 +172,7 @@ function buildVue({ registry, index, slug, block }: ProjectInput): StackblitzFil
   return {
     files: {
       ...collectFiles(components, 'vue'),
-      ...shell('vue'),
+      ...shell('vue', block.code),
       'index.html': appHtml('app', '/src/main.ts'),
       [`src/${fileName}`]: `${source}\n`,
       'src/main.ts': [
@@ -218,7 +219,7 @@ function aliasOf(registryPath: string): string {
   return `@/components/ui/${rest}`;
 }
 
-function shell(framework: RunnableFramework): Record<string, string> {
+function shell(framework: RunnableFramework, code: string): Record<string, string> {
   const plugin =
     framework === 'react'
       ? { name: 'react', module: '@vitejs/plugin-react', call: 'react(),' }
@@ -245,12 +246,14 @@ function shell(framework: RunnableFramework): Record<string, string> {
     '',
   ].join('\n');
 
-  const dependencies: Record<string, string> =
-    framework === 'react'
+  const dependencies: Record<string, string> = {
+    ...(framework === 'react'
       ? { react: VERSIONS.react, 'react-dom': VERSIONS['react-dom'] }
       : framework === 'vue'
         ? { vue: VERSIONS.vue }
-        : {};
+        : {}),
+    ...getIconDependencies(framework, code),
+  };
   const devDependencies: Record<string, string> = {
     ...(framework === 'react'
       ? {

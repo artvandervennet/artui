@@ -6,29 +6,29 @@ import { Playground, type PlaygroundCode, PlaygroundTextField } from '@/componen
 import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const VAGUE_TEXTS = ['skip', 'skip link', 'click here', 'here', 'link'];
+const PAGE = [
+  '<header><a href="/docs">Docs</a> <a href="/docs/faq">FAQ</a></header>',
+  '<main id="main">The main content starts here.</main>',
+];
 
 export function SkipLinkPlayground() {
   const [label, setLabel] = usePlaygroundState('skip-link:label', 'Skip to main content');
 
   const isUnnamed = label.trim() === '';
   const isVague = VAGUE_TEXTS.includes(label.trim().toLowerCase());
-  const markup = getMarkup(label);
+  const text = escapeHtml(label);
+  const markup = getMarkup(text);
   const code: PlaygroundCode = {
     html: markup,
-    react: [
-      `<SkipLink href="#main">${label}</SkipLink>`,
-      '<header>…</header>',
-      '<main id="main">…</main>',
-    ].join('\n'),
+    react: [`<SkipLink href="#main">${text}</SkipLink>`, ...PAGE].join('\n'),
     vue: [
       '<script setup lang="ts">',
       "import SkipLink from '@/components/ui/vue/skip-link.vue';",
       '</script>',
       '',
       '<template>',
-      `  <SkipLink href="#main" label="${label}" />`,
-      '  <header>…</header>',
-      '  <main id="main">…</main>',
+      `  <SkipLink href="#main" label="${text}" />`,
+      ...PAGE.map((line) => `  ${line}`),
       '</template>',
     ].join('\n'),
     svelte: markup,
@@ -59,9 +59,9 @@ export function SkipLinkPlayground() {
             {label as 'Skip to main content'}
           </SkipLink>
           <div className="flex flex-wrap gap-3 border-b border-fd-border py-3 text-sm">
-            <a href="/docs">Docs</a>
-            <a href="/docs/getting-started">Getting started</a>
-            <a href="/docs/faq">FAQ</a>
+            <a href="#docs">Docs</a>
+            <a href="#getting-started">Getting started</a>
+            <a href="#faq">FAQ</a>
           </div>
           <p id="skip-link-playground-content" className="m-0 scroll-mt-24 pt-3 text-sm">
             The main content starts here.
@@ -91,9 +91,9 @@ export function SkipLinkPlayground() {
 
 /** The element markup, the same in plain HTML and in Svelte and Angular templates. */
 function getMarkup(label: string): string {
-  return [
-    `<artui-skip-link><a href="#main">${label}</a></artui-skip-link>`,
-    '<header>…</header>',
-    '<main id="main">…</main>',
-  ].join('\n');
+  return [`<artui-skip-link><a href="#main">${label}</a></artui-skip-link>`, ...PAGE].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

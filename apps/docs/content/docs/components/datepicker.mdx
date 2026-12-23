@@ -37,8 +37,8 @@ Import `Datepicker` from `vue/datepicker.vue` and always bind it with `v-model`,
 <Example title="Usage" demo="DatepickerUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-datepicker>
   <label for="appointment">Appointment date</label>
   <input id="appointment" type="date" name="appointment">
@@ -73,46 +73,6 @@ const date = ref<Date | null>(null);
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="AppointmentDate.svelte"
-<script lang="ts">
-  let date = $state('');
-</script>
-
-<artui-datepicker value={date}>
-  <label for="appointment">Appointment date</label>
-  <input
-    id="appointment"
-    type="date"
-    name="appointment"
-    onchange={(event) => (date = event.currentTarget.value)}
-  >
-</artui-datepicker>
-```
-</Only>
-<Only framework="angular">
-```ts title="appointment-date.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-appointment-date',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-datepicker [attr.value]="date()">
-      <label for="appointment">Appointment date</label>
-      <input id="appointment" type="date" name="appointment" (change)="handleChange($event)">
-    </artui-datepicker>
-  `,
-})
-export class AppointmentDate {
-  protected readonly date = signal('');
-
-  protected handleChange(event: Event): void {
-    this.date.set((event.target as HTMLInputElement).value);
-  }
-}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -136,18 +96,29 @@ export class AppointmentDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Datum"
-  value={date}
-  onChange={setDate}
-  locale="nl-BE"
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function DutchDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return <Datepicker label="Datum" name="datum" value={date} onChange={setDate} locale="nl-BE" />;
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Datum" locale="nl-BE" />
+  <Datepicker v-model="date" label="Datum" name="datum" locale="nl-BE" />
 </template>
 ```
 </Only>
@@ -182,18 +153,37 @@ export class AppointmentDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Check-in date"
-  value={date}
-  onChange={setDate}
-  weekStart="sunday"
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function CheckInDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Check-in date"
+      name="check-in"
+      value={date}
+      onChange={setDate}
+      weekStart="sunday"
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Check-in date" week-start="sunday" />
+  <Datepicker v-model="date" label="Check-in date" name="check-in" week-start="sunday" />
 </template>
 ```
 </Only>
@@ -216,21 +206,41 @@ export class AppointmentDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Event date"
-  value={date}
-  onChange={setDate}
-  min={new Date(2026, 0, 1)}
-  max={new Date(2026, 11, 31)}
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function EventDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Event date"
+      name="event-date"
+      value={date}
+      onChange={setDate}
+      min={new Date(2026, 0, 1)}
+      max={new Date(2026, 11, 31)}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
   <Datepicker
     v-model="date"
     label="Event date"
+    name="event-date"
     :min="new Date(2026, 0, 1)"
     :max="new Date(2026, 11, 31)"
   />
@@ -268,20 +278,40 @@ A user can still type a disabled date, so check the value again on change or sub
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Delivery date"
-  value={date}
-  onChange={setDate}
-  isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function DeliveryDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Delivery date"
+      name="delivery-date"
+      value={date}
+      onChange={setDate}
+      isDateDisabled={(day) => day.getDay() === 0 || day.getDay() === 6}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
   <Datepicker
     v-model="date"
     label="Delivery date"
+    name="delivery-date"
     :is-date-disabled="(day) => day.getDay() === 0 || day.getDay() === 6"
   />
 </template>
@@ -353,18 +383,42 @@ export class DeliveryDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Birth date"
-  value={date}
-  onChange={setDate}
-  error="This date is already booked."
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function BirthDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Birth date"
+      name="birth-date"
+      value={date}
+      onChange={setDate}
+      error="This date is already booked."
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Birth date" error="This date is already booked." />
+  <Datepicker
+    v-model="date"
+    label="Birth date"
+    name="birth-date"
+    error="This date is already booked."
+  />
 </template>
 ```
 </Only>

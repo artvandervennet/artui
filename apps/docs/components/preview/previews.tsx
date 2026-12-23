@@ -146,8 +146,8 @@ import {
   SliderVerticalDemo,
 } from '@/components/demos/slider-demos';
 import {
-  SwitchDisabledDemo,
   SwitchPendingDemo,
+  SwitchStatesDemo,
   SwitchStateTextDemo,
   SwitchUsageDemo,
 } from '@/components/demos/switch-demos';
@@ -169,6 +169,7 @@ import {
 import {
   ToastAwaitingDismissalDemo,
   ToastFullOptionsDemo,
+  ToastTypesDemo,
   ToastUsageDemo,
 } from '@/components/demos/toast-demos';
 import {
@@ -179,8 +180,7 @@ import {
 } from '@/components/demos/tooltip-demos';
 import {
   TreeControlledDemo,
-  TreeMultipleDemo,
-  TreeSingleDemo,
+  TreeSelectionDemo,
   TreeUsageDemo,
 } from '@/components/demos/tree-demos';
 import { DialogPlayground } from '@/components/dialog-playground';
@@ -347,10 +347,10 @@ export const PREVIEWS: Record<string, ComponentType> = {
   SliderRangeDemo,
   SliderUsageDemo,
   SliderVerticalDemo,
-  SwitchDisabledDemo,
   SwitchPendingDemo,
   SwitchPlayground,
   SwitchStateTextDemo,
+  SwitchStatesDemo,
   SwitchUsageDemo,
   TableActionsDemo,
   TableFilterDemo,
@@ -368,6 +368,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   ToastAwaitingDismissalDemo,
   ToastFullOptionsDemo,
   ToastPlayground,
+  ToastTypesDemo,
   ToastUsageDemo,
   TooltipDescriptionDemo,
   TooltipPlayground,
@@ -375,8 +376,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   TooltipUnavailableDemo,
   TooltipUsageDemo,
   TreeControlledDemo,
-  TreeMultipleDemo,
+  TreeSelectionDemo,
   TreePlayground,
-  TreeSingleDemo,
   TreeUsageDemo,
 };

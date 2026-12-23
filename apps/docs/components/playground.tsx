@@ -1,7 +1,9 @@
 'use client';
 
+import { Check, Clipboard } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 
+import { ExampleToolbar } from '@/components/docs/example-toolbar';
 import { FrameworkFallbackNotes } from '@/components/docs/framework-fallback-notes';
 import { PreviewIframe } from '@/components/preview/preview-iframe';
 import { useIsInPreviewFrame } from '@/components/preview/preview-runtime';
@@ -244,29 +246,37 @@ export function Playground({
     return <div className={`box-border ${previewClass ?? DEFAULT_PREVIEW_CLASS}`}>{preview}</div>;
   }
 
-  // No overflow-hidden on the shell: preview content (e.g. slider value bubbles)
-  // may legitimately extend past the panels. The rounded-card look is preserved
-  // by rounding each inner panel's outer corners to match the shell radius.
+  // No overflow-hidden on the card: preview content (e.g. slider value bubbles) may
+  // legitimately extend past the panels. Each panel rounds its own outer corners instead.
   return (
-    <div className="not-prose rounded-xl border border-fd-border">
-      <div className={isStacked ? 'flex flex-col' : 'flex flex-col md:flex-row'}>
-        {/* The frame fills the pane when the controls beside it are taller. */}
-        <div
-          className={`demo-stage flex overflow-hidden rounded-t-xl bg-fd-card ${isStacked ? '' : 'md:rounded-tr-none md:flex-1 md:min-w-0'}`}
-        >
-          <PreviewIframe name={name} title="Live preview" minHeight={200} />
+    <div className="playground not-prose">
+      <div className="rounded-xl border border-fd-border">
+        <div className="overflow-hidden rounded-t-xl">
+          <ExampleToolbar
+            title="Playground"
+            code={typeof code === 'string' ? { react: code } : code}
+            hasStackblitz={typeof code !== 'string'}
+          />
         </div>
+        <div className={isStacked ? 'flex flex-col' : 'flex flex-col md:flex-row'}>
+          {/* The frame fills the pane when the controls beside it are taller. */}
+          <div
+            className={`demo-stage flex overflow-hidden bg-fd-card ${isStacked ? '' : 'md:rounded-bl-xl md:flex-1 md:min-w-0'}`}
+          >
+            <PreviewIframe name={name} title="Live preview" minHeight={200} />
+          </div>
 
-        <div
-          className={`border-t border-fd-border bg-fd-muted/50 ${isStacked ? '' : 'md:rounded-tr-xl md:border-t-0 md:border-l md:flex-1 md:min-w-0'}`}
-        >
-          <div className="divide-y divide-fd-border">{controls}</div>
+          <div
+            className={`rounded-b-xl border-t border-fd-border bg-fd-muted/50 ${isStacked ? '' : 'md:rounded-bl-none md:border-t-0 md:border-l md:flex-1 md:min-w-0'}`}
+          >
+            <div className="divide-y divide-fd-border">{controls}</div>
+          </div>
         </div>
       </div>
 
       {/* Under both, at the full width: beside the preview the code had half the page, and its
           lines ran off the edge. It follows the controls as they change. */}
-      <div className="rounded-b-xl border-t border-fd-border bg-fd-card">
+      <div className="playground-code">
         <PlaygroundCodeVariants code={code} />
         {codeNote ? <div className="px-4 pb-3">{codeNote}</div> : null}
       </div>
@@ -318,17 +328,17 @@ function CodeBlock({ code }: { code: string }) {
       <pre
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region needs focus to scroll by keyboard
         tabIndex={0}
-        className="m-0 overflow-x-auto p-4 pr-20 font-mono text-xs leading-relaxed whitespace-pre focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-primary"
+        className="m-0 overflow-x-auto p-4 pr-14 font-mono text-xs leading-relaxed whitespace-pre focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-primary"
       >
         {highlightCode(code)}
       </pre>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label="Copy code"
-        className="absolute top-2 right-2 min-h-6 rounded border border-fd-border bg-fd-card px-2 py-0.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary pointer-coarse:min-h-11"
+        className="example-icon-button absolute top-2 right-2"
       >
-        {copied ? 'Copied!' : 'Copy'}
+        {copied ? <Check aria-hidden="true" /> : <Clipboard aria-hidden="true" />}
+        <span className="sr-only">{copied ? 'Copied' : 'Copy code'}</span>
       </button>
     </div>
   );

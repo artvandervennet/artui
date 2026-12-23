@@ -40,7 +40,17 @@ Import `Slider` from `vue/slider.vue`.
 <Only framework="html">
 ```html title="index.html"
 <artui-slider>
-  <input type="range" id="max-price" name="max-price" min="0" max="1000" step="10" value="250" aria-label="Maximum price" aria-valuetext="€250">
+  <input
+    type="range"
+    id="max-price"
+    name="max-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="250"
+    aria-label="Maximum price"
+    aria-valuetext="€250"
+  >
 </artui-slider>
 
 <script type="module">
@@ -154,28 +164,51 @@ export class PriceFilter {
 <Only framework="html svelte angular">
 ```html
 <artui-slider aria-label="Price range">
-  <input type="range" name="min-price" min="0" max="1000" step="10" value="100" aria-label="Minimum price">
-  <input type="range" name="max-price" min="0" max="1000" step="10" value="750" aria-label="Maximum price">
+  <input
+    type="range"
+    name="min-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="100"
+    aria-label="Minimum price"
+  >
+  <input
+    type="range"
+    name="max-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="750"
+    aria-label="Maximum price"
+  >
 </artui-slider>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  defaultValue={[100, 750]}
-  aria-label="Price range"
-  thumbs={[
-    { 'aria-label': 'Minimum price' },
-    { 'aria-label': 'Maximum price' },
-  ]}
-/>
+```tsx title="price-range.tsx"
+import { Slider } from '@/components/ui/react/slider';
+
+export function PriceRange() {
+  return (
+    <Slider
+      min={0}
+      max={1000}
+      step={10}
+      defaultValue={[100, 750]}
+      aria-label="Price range"
+      thumbs={[{ 'aria-label': 'Minimum price' }, { 'aria-label': 'Maximum price' }]}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="PriceRange.vue"
+<script setup lang="ts">
+import Slider from '@/components/ui/vue/slider.vue';
+</script>
+
 <template>
   <Slider
     :min="0"
@@ -212,7 +245,15 @@ Write `event.detail.value` back with `[attr.value]`, not `[value]`.
 <Only framework="html">
 ```html title="index.html"
 <artui-slider id="budget" value="500">
-  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext="€500">
+  <input
+    type="range"
+    min="0"
+    max="1000"
+    step="10"
+    value="500"
+    aria-label="Budget"
+    aria-valuetext="€500"
+  >
 </artui-slider>
 
 <script type="module">
@@ -281,7 +322,15 @@ const budget = ref(500);
 </script>
 
 <artui-slider value={budget} onartui-change={handleChange}>
-  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext={`€${budget}`}>
+  <input
+    type="range"
+    min="0"
+    max="1000"
+    step="10"
+    value="500"
+    aria-label="Budget"
+    aria-valuetext={`€${budget}`}
+  >
 </artui-slider>
 ```
 </Only>
@@ -294,7 +343,15 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <artui-slider [attr.value]="budget()" (artui-change)="handleChange($event)">
-      <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" [attr.aria-valuetext]="'€' + budget()">
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        step="10"
+        value="500"
+        aria-label="Budget"
+        [attr.aria-valuetext]="'€' + budget()"
+      >
     </artui-slider>
   `,
 })
@@ -325,19 +382,20 @@ export class Budget {
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Slider
-  min={0}
-  max={100}
-  step={1}
-  defaultValue={50}
-  orientation="vertical"
-  aria-label="Volume"
-/>
+```tsx title="volume.tsx"
+import { Slider } from '@/components/ui/react/slider';
+
+export function Volume() {
+  return <Slider min={0} max={100} step={1} defaultValue={50} orientation="vertical" aria-label="Volume" />;
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Volume.vue"
+<script setup lang="ts">
+import Slider from '@/components/ui/vue/slider.vue';
+</script>
+
 <template>
   <Slider
     :min="0"

@@ -31,7 +31,12 @@ export function MeterPlayground() {
     '80 of 100 GB, almost full',
   );
 
-  const settings: Settings = { label, value, hasThresholds, valueText };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    value,
+    hasThresholds,
+    valueText: escapeHtml(valueText),
+  };
   const isColourOnly = hasThresholds && value > THRESHOLDS.low && valueText.trim() === '';
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
@@ -180,4 +185,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

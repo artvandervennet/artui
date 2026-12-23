@@ -1,15 +1,13 @@
 /**
- * Checks that every example on the component pages opens a StackBlitz project that runs, in every
- * framework. The code of a project is the example's complete file (content/stackblitz) when it
- * has one, and otherwise the block the page shows.
+ * Checks that the code of every example on the component pages runs as the page shows it, in
+ * every framework: that is the project its "Open in StackBlitz" button opens.
  *
  *   node scripts/check-stackblitz.mjs                 the code alone: fast, no install
  *   node scripts/check-stackblitz.mjs <out-dir>       also builds every project and loads it
  *
  * Options: --only=<slug>[,<slug>] and --frameworks=<name>[,<name>] narrow the run.
- * The out dir receives the projects and one shared node_modules; it must be outside the repo.
- * Exits with 1 when an example cannot run, a complete file has drifted from the page, or a
- * project fails to build or load.
+ * The out dir receives the projects and one node_modules per framework; it must be outside the
+ * repo. Exits with 1 when an example cannot run, or a project fails to build or load.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import {
@@ -45,11 +43,10 @@ registerHooks({
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(docs);
 const lib = (name) => import(pathToFileURL(join(docs, 'lib/stackblitz', `${name}.ts`)).href);
-const { getRefusal, hasPlaceholder, REFUSAL_LABELS } = await lib('can-run');
+const { getRefusal, REFUSAL_LABELS } = await lib('can-run');
 const { buildProject } = await lib('build-project');
 const { getKnownNames, indexRegistry } = await lib('collect-components');
-const { pickSource, usesPlainElements } = await lib('sample');
-const { loadFullSources } = await lib('full-source');
+const { pickSource } = await lib('sample');
 
 const FRAMEWORKS = ['html', 'react', 'vue', 'svelte', 'angular'];
 
@@ -105,35 +102,25 @@ const examples = readExamples(join(docs, 'content/docs/components')).filter(
 const problems = [];
 const results = [];
 for (const example of examples) {
-  const fullSources = loadFullSources(example.slug)[example.demo] ?? {};
   for (const framework of frameworks) {
-    const result = { ...example, framework, hasFullSource: false };
+    const result = { ...example, framework };
     results.push(result);
-    const refusal = getRefusal(framework, example.blocks, known, fullSources);
+    const refusal = getRefusal(framework, example.blocks, known);
     if (refusal) {
       problems.push(`${describe(result)}: ${REFUSAL_LABELS[refusal]}`);
       continue;
     }
-    const fullSource = fullSources[framework];
-    if (fullSource !== undefined) {
-      const missing = findDrift(example.blocks, framework, fullSource);
-      if (missing)
-        problems.push(`${describe(result)}: the complete file lacks the page's line "${missing}"`);
-    }
-    const block = pickSource(example.blocks, framework, fullSources);
-    result.hasFullSource = !example.blocks.includes(block);
+    const block = pickSource(example.blocks, framework);
     result.project = buildProject({ registry, index, slug: example.slug, framework, block });
   }
 }
-problems.push(...findStrayFiles());
 
-console.log('framework  examples  from the page  complete file  cannot run');
+console.log('framework  examples  runs  cannot run');
 for (const framework of frameworks) {
   const own = results.filter((result) => result.framework === framework);
-  const runnable = own.filter((result) => result.project);
-  const full = runnable.filter((result) => result.hasFullSource).length;
+  const runnable = own.filter((result) => result.project).length;
   console.log(
-    `${framework.padEnd(10)} ${String(own.length).padStart(8)}  ${String(runnable.length - full).padStart(13)}  ${String(full).padStart(13)}  ${String(own.length - runnable.length).padStart(10)}`,
+    `${framework.padEnd(10)} ${String(own.length).padStart(8)}  ${String(runnable).padStart(4)}  ${String(own.length - runnable).padStart(10)}`,
   );
 }
 
@@ -151,52 +138,6 @@ if (problems.length > 0) {
 
 function describe(result) {
   return `${result.framework.padEnd(7)} ${result.slug} / ${result.title}`;
-}
-
-/**
- * The first line the page shows for the framework that the complete file does not have, in
- * order. Lines with left-out code cannot match, and neither can the inline script of markup that
- * a Svelte or Angular file has to write its own way.
- */
-function findDrift(blocks, framework, fullSource) {
-  const fullLines = fullSource.split('\n').map((line) => line.trim());
-  let from = 0;
-  for (const block of blocks) {
-    const isShown = block.frameworks === null || block.frameworks.includes(framework);
-    if (!isShown) continue;
-    // Markup shown to everyone is no React or Vue code: those write the same thing their own way.
-    const isMarkup = block.code.trimStart().startsWith('<');
-    if (block.frameworks === null && isMarkup && !usesPlainElements(framework)) continue;
-    const isOwn = block.frameworks?.length === 1 || framework === 'html';
-    const code =
-      !isOwn && usesPlainElements(framework)
-        ? block.code.replace(/<script\b[\s\S]*?<\/script>/g, '')
-        : block.code;
-    for (const line of code.split('\n').map((item) => item.trim())) {
-      if (line === '' || hasPlaceholder(line)) continue;
-      const at = fullLines.indexOf(line, from);
-      if (at === -1) return line;
-      from = at + 1;
-    }
-  }
-  return null;
-}
-
-/** Complete files that no example on the pages names. */
-function findStrayFiles() {
-  const root = join(docs, 'content/stackblitz');
-  const stray = [];
-  for (const slug of readdirSync(root)) {
-    if (onlySlugs && !onlySlugs.includes(slug)) continue;
-    for (const name of readdirSync(join(root, slug))) {
-      const [demo, framework] = name.split('.');
-      const example = examples.find((item) => item.slug === slug && item.demo === demo);
-      if (!example || !FRAMEWORKS.includes(framework)) {
-        stray.push(`content/stackblitz/${slug}/${name}: no example on the page has this name`);
-      }
-    }
-  }
-  return stray;
 }
 
 async function buildAndLoad(runnable) {
@@ -249,18 +190,18 @@ function toCheckedSvelte(content) {
 function installShared(runnable) {
   for (const framework of new Set(runnable.map((result) => result.framework))) {
     const shared = join(out, 'shared', framework);
-    const first = runnable.find((result) => result.framework === framework);
-    const project = JSON.parse(first.project.files['package.json']);
+    // Some projects add a package, such as the icons: the install holds what any of them lists.
+    const packages = {};
+    for (const result of runnable.filter((item) => item.framework === framework)) {
+      const project = JSON.parse(result.project.files['package.json']);
+      Object.assign(packages, project.dependencies, project.devDependencies);
+    }
     const manifest = `${JSON.stringify(
       {
         name: 'artui-stackblitz-check',
         private: true,
         type: 'module',
-        dependencies: {
-          ...project.dependencies,
-          ...project.devDependencies,
-          ...CHECKERS[framework],
-        },
+        dependencies: { ...packages, ...CHECKERS[framework] },
       },
       null,
       2,
@@ -375,9 +316,12 @@ function execute(command, commandArgs, cwd) {
 
 async function inParallel(items, work) {
   const queue = [...items];
-  const workers = Array.from({ length: Math.min(8, availableParallelism()) }, async () => {
-    for (let item = queue.shift(); item; item = queue.shift()) await work(item);
-  });
+  const workers = Array.from(
+    { length: Number(process.env.JOBS) || Math.min(8, availableParallelism()) },
+    async () => {
+      for (let item = queue.shift(); item; item = queue.shift()) await work(item);
+    },
+  );
   await Promise.all(workers);
 }
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@artui/registry';
+import { Trash2 } from 'lucide-react';
 
-import { TrashIcon } from '@/components/demos/button-demos';
 import {
   Playground,
   type PlaygroundCode,
@@ -16,7 +16,12 @@ const CONTENT_OPTIONS = ['text', 'icon only'] as const;
 const DISABLED_OPTIONS = ['false', 'true', 'focusable'] as const;
 const TYPE_OPTIONS = ['button', 'submit'] as const;
 const PLACEHOLDER_NAMES = ['button', 'click', 'click here', 'here', 'icon', 'image', 'logo'];
-const ICON_MARKUP = '<svg viewBox="0 0 24 24"><path d="…" /></svg>';
+// The trash icon as each framework writes it with Lucide.
+const ICONS = {
+  html: '<i data-lucide="trash-2"></i>',
+  component: '<Trash2 />',
+  angular: '<svg lucideTrash2></svg>',
+};
 
 type Content = (typeof CONTENT_OPTIONS)[number];
 type Disabled = (typeof DISABLED_OPTIONS)[number];
@@ -45,23 +50,38 @@ export function ButtonPlayground() {
   // A toggle button never submits and keeps its state while pending, so
   // type and pendingLabel do not apply to it.
   const settings: Settings = {
-    name,
+    name: escapeHtml(name),
     content,
     isToggle,
     type: isToggle ? 'button' : type,
     pending,
-    pendingLabel: isToggle ? '' : pendingLabel.trim(),
+    pendingLabel: isToggle ? '' : escapeHtml(pendingLabel.trim()),
     disabled,
   };
   const trimmed = name.trim();
   const isNameless = trimmed === '' || PLACEHOLDER_NAMES.includes(trimmed.toLowerCase());
-  const markup = getMarkup(settings);
+  const isIcon = content === 'icon only';
   const code: PlaygroundCode = {
-    html: markup,
+    html: [
+      getMarkup(settings, ICONS.html),
+      ...(isIcon
+        ? [
+            '<script type="module">',
+            "  import { createIcons, Trash2 } from 'lucide';",
+            '  createIcons({ icons: { Trash2 } });',
+            '</script>',
+          ]
+        : []),
+    ].join('\n'),
     react: getReactCode(settings),
     vue: getVueCode(settings),
-    svelte: markup,
-    angular: getAngularCode(markup),
+    svelte: [
+      ...(isIcon
+        ? ['<script>', "  import Trash2 from '@lucide/svelte/icons/trash-2';", '</script>', '']
+        : []),
+      getMarkup(settings, ICONS.component),
+    ].join('\n'),
+    angular: getAngularCode(getMarkup(settings, ICONS.angular), isIcon),
   };
   const shared = {
     pending,
@@ -136,9 +156,9 @@ export function ButtonPlayground() {
   function getPreview() {
     if (content === 'icon only') {
       return isToggle ? (
-        <Button {...shared} {...toggle} aria-label={name} icon={<TrashIcon />} />
+        <Button {...shared} {...toggle} aria-label={name} icon={<Trash2 />} />
       ) : (
-        <Button {...shared} {...plain} aria-label={name} icon={<TrashIcon />} />
+        <Button {...shared} {...plain} aria-label={name} icon={<Trash2 />} />
       );
     }
     return isToggle ? (
@@ -157,34 +177,44 @@ function getReactCode(settings: Settings): string {
   const isIcon = settings.content === 'icon only';
   const attributes = [
     ...(settings.type === 'submit' ? ['type="submit"'] : []),
-    ...(isIcon ? [`aria-label="${settings.name}"`, 'icon={<TrashIcon />}'] : []),
-    ...(settings.isToggle ? ['pressed={isPressed}', 'onPressedChange={setIsPressed}'] : []),
-    ...(settings.pending ? ['pending={isSaving}'] : []),
+    ...(isIcon ? [`aria-label="${settings.name}"`, `icon={${ICONS.component}}`] : []),
+    ...(settings.isToggle ? ['defaultPressed={false}'] : []),
+    ...(settings.pending ? ['pending'] : []),
     ...(settings.pendingLabel ? [`pendingLabel="${settings.pendingLabel}"`] : []),
     ...(settings.disabled !== 'false' ? ['disabled'] : []),
     ...(settings.disabled === 'focusable' ? ['focusableWhenDisabled'] : []),
   ];
   const open = ['<Button', ...attributes].join(' ');
-  return isIcon ? `${open} />` : `${open}>${settings.name}</Button>`;
+  if (!isIcon) return `${open}>${settings.name}</Button>`;
+  return [
+    "import { Trash2 } from 'lucide-react';",
+    '',
+    "import { Button } from '@/components/ui/react/button';",
+    '',
+    'export function SaveButton() {',
+    `  return ${open} />;`,
+    '}',
+  ].join('\n');
 }
 
 function getVueCode(settings: Settings): string {
   const isIcon = settings.content === 'icon only';
   const attributes = [
-    ...(settings.isToggle ? ['v-model:pressed="isPressed"'] : []),
+    ...(settings.isToggle ? [':pressed="false"'] : []),
     isIcon ? `aria-label="${settings.name}"` : `label="${settings.name}"`,
     ...(settings.type === 'submit' ? ['type="submit"'] : []),
-    ...(settings.pending ? [':pending="isSaving"'] : []),
+    ...(settings.pending ? ['pending'] : []),
     ...(settings.pendingLabel ? [`pending-label="${settings.pendingLabel}"`] : []),
     ...(settings.disabled !== 'false' ? ['disabled'] : []),
     ...(settings.disabled === 'focusable' ? ['focusable-when-disabled'] : []),
   ];
   const open = ['<Button', ...attributes].join(' ');
   const element = isIcon
-    ? `${open}>\n    <template #icon><TrashIcon /></template>\n  </Button>`
+    ? `${open}>\n    <template #icon>${ICONS.component}</template>\n  </Button>`
     : `${open} />`;
   return [
     '<script setup lang="ts">',
+    ...(isIcon ? ["import { Trash2 } from '@lucide/vue';", ''] : []),
     "import Button from '@/components/ui/vue/button.vue';",
     '</script>',
     '',
@@ -194,8 +224,8 @@ function getVueCode(settings: Settings): string {
   ].join('\n');
 }
 
-/** The element markup, the same in plain HTML and in Svelte and Angular templates. */
-function getMarkup(settings: Settings): string {
+/** The element markup, the same in plain HTML and in Svelte and Angular templates but for the icon. */
+function getMarkup(settings: Settings, icon: string): string {
   const isIcon = settings.content === 'icon only';
   const attributes = [
     `type="${settings.type}"`,
@@ -212,17 +242,19 @@ function getMarkup(settings: Settings): string {
   ].join(' ');
   return [
     `<${host}>`,
-    `  ${open}>${isIcon ? ICON_MARKUP : settings.name}</button>`,
+    `  ${open}>${isIcon ? icon : settings.name}</button>`,
     '</artui-button>',
   ].join('\n');
 }
 
-function getAngularCode(markup: string): string {
+function getAngularCode(markup: string, isIcon: boolean): string {
   return [
     "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    ...(isIcon ? ["import { LucideTrash2 } from '@lucide/angular';"] : []),
     '',
     '@Component({',
     "  selector: 'app-save-button',",
+    ...(isIcon ? ['  imports: [LucideTrash2],'] : []),
     '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
     '  template: `',
     indent(markup, 2),
@@ -238,4 +270,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
