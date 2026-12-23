@@ -40,7 +40,7 @@ Import `share-element.ts` once in your app's [entry file](/docs/how-to/framework
 
 </Only>
 
-<Example title="Usage" demo={<ShareUsageDemo />}>
+<Example title="Usage" demo="ShareUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -54,12 +54,6 @@ Import `share-element.ts` once in your app's [entry file](/docs/how-to/framework
     </span>
   </button>
 </artui-share>
-
-<script type="module">
-  document.querySelector('artui-share').addEventListener('artui-share', (event) => {
-    console.log(event.detail.via); // "sheet", "clipboard" or "manual"
-  });
-</script>
 ```
 </Only>
 <Only framework="react">
@@ -72,7 +66,6 @@ export function ShareList() {
       url="/lists/kerst"
       text="Here is my wishlist."
       wordings={{ share: 'Share', copy: 'Copy link', copied: 'Copied' }}
-      onShare={({ via }) => console.log(via)}
     />
   );
 }
@@ -89,7 +82,6 @@ import Share from '@/components/ui/vue/share.vue';
     url="/lists/kerst"
     text="Here is my wishlist."
     :wordings="{ share: 'Share', copy: 'Copy link', copied: 'Copied' }"
-    @share="({ via }) => console.log(via)"
   />
 </template>
 ```
@@ -102,7 +94,7 @@ import Share from '@/components/ui/vue/share.vue';
 
 ### Copy only
 
-<Example title="Copy only" demo={<ShareCopyOnlyDemo />}>
+<Example title="Copy only" demo="ShareCopyOnlyDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -119,13 +111,25 @@ import Share from '@/components/ui/vue/share.vue';
 </Only>
 <Only framework="react">
 ```tsx
-<Share url="/feeds/kerst.xml" copyOnly wordings={{ copy: 'Copy feed link', copied: 'Copied' }} />
+import { Share } from '@/components/ui/react/share';
+
+export function CopyFeedLink() {
+  return <Share url="/feeds/kerst.xml" copyOnly wordings={{ copy: 'Copy feed link', copied: 'Copied' }} />;
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Share from '@/components/ui/vue/share.vue';
+</script>
+
 <template>
-  <Share url="/feeds/kerst.xml" copy-only :wordings="{ copy: 'Copy feed link', copied: 'Copied' }" />
+  <Share
+    url="/feeds/kerst.xml"
+    copy-only
+    :wordings="{ copy: 'Copy feed link', copied: 'Copied' }"
+  />
 </template>
 ```
 </Only>
@@ -137,30 +141,80 @@ import Share from '@/components/ui/vue/share.vue';
 
 An icon-only button needs `aria-label`.
 
-<Example title="Icon button" demo={<ShareIconDemo />}>
+<Example title="Icon button" demo="ShareIconDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <artui-share>
   <button type="button" aria-label="Share this page">
-    <svg aria-hidden="true" viewBox="0 0 24 24">…</svg>
+    <i data-lucide="share-2" aria-hidden="true"></i>
   </button>
 </artui-share>
+
+<script type="module">
+  import { createIcons, Share2 } from 'lucide';
+  createIcons({ icons: { Share2 } });
+</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Share aria-label="Share this page" icon={<ShareIcon />} />
+import { Share2 } from 'lucide-react';
+
+import { Share } from '@/components/ui/react/share';
+
+export function ShareThisPage() {
+  return <Share aria-label="Share this page" icon={<Share2 aria-hidden="true" />} />;
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { Share2 } from '@lucide/vue';
+
+import Share from '@/components/ui/vue/share.vue';
+</script>
+
 <template>
   <Share aria-label="Share this page">
-    <template #icon><ShareIcon /></template>
+    <template #icon><Share2 aria-hidden="true" /></template>
   </Share>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import Share2 from '@lucide/svelte/icons/share-2';
+</script>
+
+<artui-share>
+  <button type="button" aria-label="Share this page">
+    <Share2 aria-hidden="true" />
+  </button>
+</artui-share>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideShare2 } from '@lucide/angular';
+
+@Component({
+  selector: 'app-share-this-page',
+  imports: [LucideShare2],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-share>
+      <button type="button" aria-label="Share this page">
+        <svg lucideShare2 aria-hidden="true"></svg>
+      </button>
+    </artui-share>
+  `,
+})
+export class ShareThisPage {}
 ```
 </Only>
 </FrameworkExamples>

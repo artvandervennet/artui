@@ -1,7 +1,6 @@
 'use client';
 
 import { Breadcrumb } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const ROLE_NAMES = ['nav', 'navigation'];
@@ -24,10 +24,10 @@ interface Settings {
 }
 
 export function BreadcrumbPlayground() {
-  const [label, setLabel] = useState('Breadcrumb');
-  const [collapse, setCollapse] = useState(false);
+  const [label, setLabel] = usePlaygroundState('breadcrumb:label', 'Breadcrumb');
+  const [collapse, setCollapse] = usePlaygroundState('breadcrumb:collapse', false);
 
-  const settings: Settings = { label, collapse };
+  const settings: Settings = { label: escapeHtml(label), collapse };
   const isUnnamed = label.trim() === '';
   const isRoleName = ROLE_NAMES.includes(label.trim().toLowerCase());
   const markup = getMarkup(settings);
@@ -41,6 +41,7 @@ export function BreadcrumbPlayground() {
 
   return (
     <Playground
+      name="BreadcrumbPlayground"
       previewClass="bg-fd-card p-8 min-h-[160px] flex items-center justify-center"
       preview={
         // The preview links lead nowhere, so a click on one does not leave the docs.
@@ -81,7 +82,7 @@ export function BreadcrumbPlayground() {
           />
         </>
       }
-      codeNote={collapse ? 'collapse acts below 40rem: narrow the window to see it.' : undefined}
+      codeNote={collapse ? 'collapse acts below 40rem.' : undefined}
     />
   );
 }
@@ -151,4 +152,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

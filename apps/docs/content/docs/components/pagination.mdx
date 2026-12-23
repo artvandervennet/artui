@@ -42,21 +42,21 @@ Import `pagination-element.ts` once in your app's [entry file](/docs/how-to/fram
 
 </Only>
 
-<Example title="Usage" demo={<PaginationUsageDemo />}>
+<Example title="Usage" demo="PaginationUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-pagination page-count="12">
   <nav aria-label="Pagination">
     <a href="?page=3" rel="prev" aria-label="Previous page"></a>
     <ul>
       <li><a href="?page=1" aria-label="Page 1">1</a></li>
-      <li>…</li>
+      <li><a href="?page=2" aria-label="Page 2">2</a></li>
       <li><a href="?page=3" aria-label="Page 3">3</a></li>
       <li><a href="?page=4" aria-label="Page 4" aria-current="page">4</a></li>
       <li><a href="?page=5" aria-label="Page 5">5</a></li>
-      <li>…</li>
+      <li>&hellip;</li>
       <li><a href="?page=12" aria-label="Page 12">12</a></li>
     </ul>
     <a href="?page=5" rel="next" aria-label="Next page"></a>
@@ -68,8 +68,8 @@ Import `pagination-element.ts` once in your app's [entry file](/docs/how-to/fram
 ```tsx title="results-pages.tsx"
 import { Pagination } from '@/components/ui/react/pagination';
 
-export function ResultsPages({ page }: { page: number }) {
-  return <Pagination aria-label="Pagination" page={page} pageCount={12} getHref={(target) => `?page=${target}`} />;
+export function ResultsPages() {
+  return <Pagination aria-label="Pagination" page={4} pageCount={12} getHref={(page) => `?page=${page}`} />;
 }
 ```
 </Only>
@@ -77,55 +77,16 @@ export function ResultsPages({ page }: { page: number }) {
 ```vue title="ResultsPages.vue"
 <script setup lang="ts">
 import Pagination from '@/components/ui/vue/pagination.vue';
-
-defineProps<{ page: number }>();
 </script>
 
 <template>
-  <Pagination aria-label="Pagination" :page="page" :page-count="12" :get-href="(target) => `?page=${target}`" />
+  <Pagination
+    aria-label="Pagination"
+    :page="4"
+    :page-count="12"
+    :get-href="(page) => `?page=${page}`"
+  />
 </template>
-```
-</Only>
-<Only framework="angular">
-```ts title="results-pages.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
-
-@Component({
-  selector: 'app-results-pages',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-pagination page-count="12">
-      <nav aria-label="Pagination">
-        @if (page() > 1) {
-          <a [href]="'?page=' + (page() - 1)" rel="prev" aria-label="Previous page"></a>
-        } @else {
-          <span aria-hidden="true"></span>
-        }
-        <ul>
-          @for (item of items(); track $index) {
-            @if (item === 'gap') {
-              <li>…</li>
-            } @else {
-              <li>
-                <a [href]="'?page=' + item" [attr.aria-label]="'Page ' + item" [attr.aria-current]="item === page() ? 'page' : null">{{ item }}</a>
-              </li>
-            }
-          }
-        </ul>
-        @if (page() < 12) {
-          <a [href]="'?page=' + (page() + 1)" rel="next" aria-label="Next page"></a>
-        } @else {
-          <span aria-hidden="true"></span>
-        }
-      </nav>
-    </artui-pagination>
-  `,
-})
-export class ResultsPages {
-  readonly page = input.required<number>();
-  /** The pages to show, with 'gap' for the ones left out: [1, 'gap', 3, 4, 5, 'gap', 12]. */
-  readonly items = input.required<(number | 'gap')[]>();
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -138,13 +99,17 @@ export class ResultsPages {
 
 Pass `results` the id of the results' heading, so focus moves there when the page changes.
 
-<Example title="Buttons" demo={<PaginationButtonsDemo />}>
+<Example title="Buttons" demo="PaginationButtonsDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <h2 id="results">Painters, page 1 of 4</h2>
-…
+<ul id="painters">
+  <li>Bruegel</li>
+  <li>Van Eyck</li>
+  <li>Rubens</li>
+</ul>
 <artui-pagination results="results">
   <nav aria-label="Pagination">
     <button type="button" aria-label="Previous page" aria-disabled="true"></button>
@@ -159,28 +124,156 @@ Pass `results` the id of the results' heading, so focus moves there when the pag
 </artui-pagination>
 
 <script type="module">
-  document.querySelector('artui-pagination').addEventListener('artui-page-change', (event) => {
-    showPage(event.detail.page); // re-render the results and the list
+  const PAINTERS = [
+    'Bruegel', 'Van Eyck', 'Rubens', 'Memling', 'Bosch', 'Ensor',
+    'Magritte', 'Delvaux', 'Permeke', 'Van Dyck', 'Jordaens', 'Khnopff',
+  ];
+  const pagination = document.querySelector('artui-pagination');
+  const [previous, next] = pagination.querySelectorAll('nav > button');
+
+  pagination.addEventListener('artui-page-change', (event) => {
+    const { page } = event.detail;
+    document.getElementById('results').textContent = `Painters, page ${page} of 4`;
+    document.getElementById('painters').innerHTML = PAINTERS.slice((page - 1) * 3, page * 3)
+      .map((name) => `<li>${name}</li>`)
+      .join('');
+    for (const button of pagination.querySelectorAll('li button')) {
+      button.ariaCurrent = button.textContent === String(page) ? 'page' : null;
+    }
+    previous.ariaDisabled = page === 1 ? 'true' : null;
+    next.ariaDisabled = page === 4 ? 'true' : null;
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [page, setPage] = useState(1);
+import { useState } from 'react';
 
-<h2 id="results">Painters, page {page} of 4</h2>
-…
-<Pagination aria-label="Pagination" page={page} pageCount={4} onPageChange={setPage} results="results" />
+import { Pagination } from '@/components/ui/react/pagination';
+
+const PAINTERS = [
+  'Bruegel', 'Van Eyck', 'Rubens', 'Memling', 'Bosch', 'Ensor',
+  'Magritte', 'Delvaux', 'Permeke', 'Van Dyck', 'Jordaens', 'Khnopff',
+];
+
+export function Painters() {
+  const [page, setPage] = useState(1);
+
+  return (
+    <>
+      <h2 id="results">Painters, page {page} of 4</h2>
+      <ul>
+        {PAINTERS.slice((page - 1) * 3, page * 3).map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+      <Pagination
+        aria-label="Pagination"
+        page={page}
+        pageCount={4}
+        onPageChange={setPage}
+        results="results"
+      />
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Pagination from '@/components/ui/vue/pagination.vue';
+
+const PAINTERS = [
+  'Bruegel', 'Van Eyck', 'Rubens', 'Memling', 'Bosch', 'Ensor',
+  'Magritte', 'Delvaux', 'Permeke', 'Van Dyck', 'Jordaens', 'Khnopff',
+];
+
+const page = ref(1);
+</script>
+
 <template>
   <h2 id="results">Painters, page {{ page }} of 4</h2>
-  …
-  <Pagination aria-label="Pagination" :page="page" :page-count="4" results="results" @page-change="page = $event" />
+  <ul>
+    <li v-for="name in PAINTERS.slice((page - 1) * 3, page * 3)" :key="name">{{ name }}</li>
+  </ul>
+  <Pagination
+    aria-label="Pagination"
+    :page="page"
+    :page-count="4"
+    results="results"
+    @page-change="page = $event"
+  />
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  const PAINTERS = [
+    'Bruegel', 'Van Eyck', 'Rubens', 'Memling', 'Bosch', 'Ensor',
+    'Magritte', 'Delvaux', 'Permeke', 'Van Dyck', 'Jordaens', 'Khnopff',
+  ];
+
+  let page = $state(1);
+</script>
+
+<h2 id="results">Painters, page {page} of 4</h2>
+<ul>
+  {#each PAINTERS.slice((page - 1) * 3, page * 3) as name (name)}
+    <li>{name}</li>
+  {/each}
+</ul>
+<artui-pagination results="results" onartui-page-change={(event) => (page = event.detail.page)}>
+  <nav aria-label="Pagination">
+    <button type="button" aria-label="Previous page" aria-disabled={page === 1 ? 'true' : undefined}></button>
+    <ul>
+      {#each [1, 2, 3, 4] as item (item)}
+        <li><button type="button" aria-label="Page {item}" aria-current={item === page ? 'page' : undefined}>{item}</button></li>
+      {/each}
+    </ul>
+    <button type="button" aria-label="Next page" aria-disabled={page === 4 ? 'true' : undefined}></button>
+  </nav>
+</artui-pagination>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-painters',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <h2 id="results">Painters, page {{ page() }} of 4</h2>
+    <ul>
+      @for (name of painters.slice((page() - 1) * 3, page() * 3); track name) {
+        <li>{{ name }}</li>
+      }
+    </ul>
+    <artui-pagination results="results" (artui-page-change)="page.set($any($event).detail.page)">
+      <nav aria-label="Pagination">
+        <button type="button" aria-label="Previous page" [attr.aria-disabled]="page() === 1 ? 'true' : null"></button>
+        <ul>
+          @for (item of [1, 2, 3, 4]; track item) {
+            <li><button type="button" [attr.aria-label]="'Page ' + item" [attr.aria-current]="item === page() ? 'page' : null">{{ item }}</button></li>
+          }
+        </ul>
+        <button type="button" aria-label="Next page" [attr.aria-disabled]="page() === 4 ? 'true' : null"></button>
+      </nav>
+    </artui-pagination>
+  `,
+})
+export class Painters {
+  page = signal(1);
+  painters = [
+    'Bruegel', 'Van Eyck', 'Rubens', 'Memling', 'Bosch', 'Ensor',
+    'Magritte', 'Delvaux', 'Permeke', 'Van Dyck', 'Jordaens', 'Khnopff',
+  ];
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -189,17 +282,22 @@ const [page, setPage] = useState(1);
 
 ### Translated
 
-<Example title="Translated" demo={<PaginationTranslatedDemo />}>
+<Example title="Translated" demo="PaginationTranslatedDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html angular">
 ```html
 <artui-pagination page-label="Pagina {page}">
   <nav aria-label="Paginering">
     <a href="?pagina=6" rel="prev" aria-label="Vorige pagina"></a>
     <ul>
       <li><a href="?pagina=1" aria-label="Pagina 1">1</a></li>
-      …
+      <li>&hellip;</li>
+      <li><a href="?pagina=6" aria-label="Pagina 6">6</a></li>
+      <li><a href="?pagina=7" aria-label="Pagina 7" aria-current="page">7</a></li>
+      <li><a href="?pagina=8" aria-label="Pagina 8">8</a></li>
+      <li>&hellip;</li>
+      <li><a href="?pagina=12" aria-label="Pagina 12">12</a></li>
     </ul>
     <a href="?pagina=8" rel="next" aria-label="Volgende pagina"></a>
   </nav>
@@ -208,19 +306,29 @@ const [page, setPage] = useState(1);
 </Only>
 <Only framework="react">
 ```tsx
-<Pagination
-  aria-label="Paginering"
-  page={7}
-  pageCount={12}
-  getHref={(page) => `?pagina=${page}`}
-  previousLabel="Vorige pagina"
-  nextLabel="Volgende pagina"
-  pageLabel="Pagina {page}"
-/>
+import { Pagination } from '@/components/ui/react/pagination';
+
+export function DutchPagination() {
+  return (
+    <Pagination
+      aria-label="Paginering"
+      page={7}
+      pageCount={12}
+      getHref={(page) => `?pagina=${page}`}
+      previousLabel="Vorige pagina"
+      nextLabel="Volgende pagina"
+      pageLabel="Pagina {page}"
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Pagination from '@/components/ui/vue/pagination.vue';
+</script>
+
 <template>
   <Pagination
     aria-label="Paginering"
@@ -232,6 +340,25 @@ const [page, setPage] = useState(1);
     page-label="Pagina {page}"
   />
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<artui-pagination page-label={'Pagina {page}'}>
+  <nav aria-label="Paginering">
+    <a href="?pagina=6" rel="prev" aria-label="Vorige pagina"></a>
+    <ul>
+      <li><a href="?pagina=1" aria-label="Pagina 1">1</a></li>
+      <li>&hellip;</li>
+      <li><a href="?pagina=6" aria-label="Pagina 6">6</a></li>
+      <li><a href="?pagina=7" aria-label="Pagina 7" aria-current="page">7</a></li>
+      <li><a href="?pagina=8" aria-label="Pagina 8">8</a></li>
+      <li>&hellip;</li>
+      <li><a href="?pagina=12" aria-label="Pagina 12">12</a></li>
+    </ul>
+    <a href="?pagina=8" rel="next" aria-label="Volgende pagina"></a>
+  </nav>
+</artui-pagination>
 ```
 </Only>
 </FrameworkExamples>

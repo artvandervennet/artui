@@ -1,7 +1,6 @@
 'use client';
 
 import { Field, NumberField } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const STEPS = ['1', '0.5', '0.01'] as const;
@@ -37,7 +37,7 @@ interface Settings {
 }
 
 export function NumberFieldPlayground() {
-  const [settings, setSettings] = useState<Settings>({
+  const [settings, setSettings] = usePlaygroundState<Settings>('number-field:settings', {
     label: 'Quantity',
     step: '1',
     range: '0 to 10',
@@ -51,17 +51,19 @@ export function NumberFieldPlayground() {
 
   const { min, max } = RANGE_LIMITS[settings.range];
   const isUnnamed = settings.label.trim() === '';
-  const markup = getMarkup(settings);
+  const written = { ...settings, label: escapeHtml(settings.label) };
+  const markup = getMarkup(written);
   const code: PlaygroundCode = {
     html: markup,
-    react: getReactCode(settings),
-    vue: getVueCode(settings),
+    react: getReactCode(written),
+    vue: getVueCode(written),
     svelte: markup,
     angular: getAngularCode(markup),
   };
 
   return (
     <Playground
+      name="NumberFieldPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         // A new field for each setting, so the number is written again in
@@ -155,7 +157,7 @@ function getReactCode(settings: Settings): string {
   if (settings.step !== '1') lines.push(`  step={${settings.step}}`);
   if (settings.unit !== 'none') lines.push(`  unit="${settings.unit}"`);
   if (settings.locale !== 'browser') lines.push(`  locale="${settings.locale}"`);
-  lines.push('  value={quantity}', '  onValueChange={setQuantity}');
+  lines.push('  defaultValue={1}');
   if (settings.stepButtons) lines.push('  stepButtons');
   if (settings.required) lines.push('  required');
   if (settings.disabled) lines.push('  disabled');
@@ -171,24 +173,21 @@ function getReactCode(settings: Settings): string {
 
 function getVueCode(settings: Settings): string {
   const { min, max } = RANGE_LIMITS[settings.range];
-  const lines = ['<NumberField', '  v-bind="control"', '  v-model="quantity"', '  name="quantity"'];
+  const lines = ['<NumberField', '  v-bind="control"', '  name="quantity"'];
   if (min !== undefined) lines.push(`  :min="${min}"`);
   if (max !== undefined) lines.push(`  :max="${max}"`);
   if (settings.step !== '1') lines.push(`  :step="${settings.step}"`);
   if (settings.unit !== 'none') lines.push(`  unit="${settings.unit}"`);
   if (settings.locale !== 'browser') lines.push(`  locale="${settings.locale}"`);
+  lines.push('  :default-value="1"');
   if (settings.stepButtons) lines.push('  step-buttons');
   if (settings.required) lines.push('  required');
   if (settings.disabled) lines.push('  disabled');
   lines.push('/>');
   return [
     '<script setup lang="ts">',
-    "import { ref } from 'vue';",
-    '',
     "import Field from '@/components/ui/vue/field.vue';",
     "import NumberField from '@/components/ui/vue/number-field.vue';",
-    '',
-    'const quantity = ref<number | null>(1);',
     '</script>',
     '',
     '<template>',
@@ -249,4 +248,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

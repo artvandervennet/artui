@@ -63,9 +63,7 @@ export function NumberFieldFormDemo() {
           <NumberField {...control} name="amount" min={10} max={5000} step={10} unit="€" required />
         )}
       </Field>
-      <button type="submit" className="rounded-md border border-fd-border px-3 py-1.5 text-sm">
-        Transfer
-      </button>
+      <button type="submit">Transfer</button>
       <p role="status" className="m-0 font-mono text-sm">
         {submitted}
       </p>

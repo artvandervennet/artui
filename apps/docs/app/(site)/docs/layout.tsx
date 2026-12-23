@@ -1,8 +1,11 @@
 import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
+import { Rss } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { FrameworkSelect } from '@/components/framework-select';
+import { PreviewToasts } from '@/components/preview/preview-toasts';
 import { SidebarSeparator } from '@/components/sidebar-separator';
+import { RELEASES_FEED_PATH } from '@/lib/feed';
 import { GITHUB_URL } from '@/lib/site';
 import { source } from '@/lib/source';
 
@@ -24,6 +27,14 @@ export default function Layout({ children }: { children: ReactNode }) {
       links={[
         {
           type: 'icon',
+          url: RELEASES_FEED_PATH,
+          text: 'Releases (RSS)',
+          label: 'Releases (RSS)',
+          icon: <Rss aria-hidden="true" />,
+          external: true,
+        },
+        {
+          type: 'icon',
           url: GITHUB_URL,
           text: 'GitHub',
           label: 'GitHub',
@@ -33,6 +44,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       ]}
     >
       {children}
+      <PreviewToasts />
     </DocsLayout>
   );
 }

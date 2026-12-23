@@ -36,7 +36,7 @@ Import `Button` from `button.vue` and name it with `label`, or with `aria-label`
 
 </Only>
 
-<Example title="Usage" demo={<ButtonUsageDemo />}>
+<Example title="Usage" demo="ButtonUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -44,54 +44,80 @@ Import `Button` from `button.vue` and name it with `label`, or with `aria-label`
 <artui-button>
   <button type="button" id="add">Add to basket</button>
 </artui-button>
+<p id="basket">In basket: 0</p>
 
 <script type="module">
-  document.getElementById('add').addEventListener('click', addToBasket);
+  let count = 0;
+
+  document.getElementById('add').addEventListener('click', () => {
+    count += 1;
+    document.getElementById('basket').textContent = `In basket: ${count}`;
+  });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="add-to-basket.tsx"
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/react/button';
 
 export function AddToBasket() {
-  return <Button onClick={addToBasket}>Add to basket</Button>;
+  const [count, setCount] = useState(0);
+
+  return (
+    <>
+      <Button onClick={() => setCount(count + 1)}>Add to basket</Button>
+      <p>In basket: {count}</p>
+    </>
+  );
 }
 ```
 </Only>
 <Only framework="vue">
 ```vue title="AddToBasket.vue"
 <script setup lang="ts">
+import { ref } from 'vue';
+
 import Button from '@/components/ui/vue/button.vue';
+
+const count = ref(0);
 </script>
 
 <template>
-  <Button label="Add to basket" @click="addToBasket" />
+  <Button label="Add to basket" @click="count++" />
+  <p>In basket: {{ count }}</p>
 </template>
 ```
 </Only>
 <Only framework="svelte">
 ```svelte title="AddToBasket.svelte"
+<script lang="ts">
+  let count = $state(0);
+</script>
+
 <artui-button>
-  <button type="button" onclick={addToBasket}>Add to basket</button>
+  <button type="button" onclick={() => count++}>Add to basket</button>
 </artui-button>
+<p>In basket: {count}</p>
 ```
 </Only>
 <Only framework="angular">
 ```ts title="add-to-basket.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 
 @Component({
   selector: 'app-add-to-basket',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <artui-button>
-      <button type="button" (click)="addToBasket()">Add to basket</button>
+      <button type="button" (click)="count.set(count() + 1)">Add to basket</button>
     </artui-button>
+    <p>In basket: {{ count() }}</p>
   `,
 })
 export class AddToBasket {
-  addToBasket() {}
+  count = signal(0);
 }
 ```
 </Only>
@@ -105,35 +131,93 @@ export class AddToBasket {
 
 Without text, `aria-label` names the button.
 
-<Example title="Icon button" demo={<ButtonIconDemo />}>
+<Example title="Icon button" demo="ButtonIconDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <artui-button>
-  <button type="button" aria-label="Delete list"><svg viewBox="0 0 24 24">…</svg></button>
+  <button type="button" aria-label="Delete list"><i data-lucide="trash-2" aria-hidden="true"></i></button>
 </artui-button>
 <artui-button>
-  <button type="button"><svg viewBox="0 0 24 24">…</svg>Download</button>
+  <button type="button"><i data-lucide="download" aria-hidden="true"></i>Download</button>
 </artui-button>
+
+<script type="module">
+  import { createIcons, Download, Trash2 } from 'lucide';
+
+  createIcons({ icons: { Download, Trash2 } });
+</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Button aria-label="Delete list" icon={<TrashIcon />} onClick={deleteList} />
-<Button icon={<DownloadIcon />} onClick={download}>Download</Button>
+import { Download, Trash2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/react/button';
+
+export function ListActions() {
+  return (
+    <>
+      <Button aria-label="Delete list" icon={<Trash2 aria-hidden="true" />} />
+      <Button icon={<Download aria-hidden="true" />}>Download</Button>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { Download, Trash2 } from '@lucide/vue';
+
+import Button from '@/components/ui/vue/button.vue';
+</script>
+
 <template>
-  <Button aria-label="Delete list" @click="deleteList">
-    <template #icon><TrashIcon /></template>
+  <Button aria-label="Delete list">
+    <template #icon><Trash2 aria-hidden="true" /></template>
   </Button>
-  <Button label="Download" @click="download">
-    <template #icon><DownloadIcon /></template>
+  <Button label="Download">
+    <template #icon><Download aria-hidden="true" /></template>
   </Button>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import Download from '@lucide/svelte/icons/download';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+</script>
+
+<artui-button>
+  <button type="button" aria-label="Delete list"><Trash2 aria-hidden="true" /></button>
+</artui-button>
+<artui-button>
+  <button type="button"><Download aria-hidden="true" />Download</button>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideDownload, LucideTrash2 } from '@lucide/angular';
+
+@Component({
+  selector: 'app-list-actions',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [LucideDownload, LucideTrash2],
+  template: `
+    <artui-button>
+      <button type="button" aria-label="Delete list"><svg lucideTrash2 aria-hidden="true"></svg></button>
+    </artui-button>
+    <artui-button>
+      <button type="button"><svg lucideDownload aria-hidden="true"></svg>Download</button>
+    </artui-button>
+  `,
+})
+export class ListActions {}
 ```
 </Only>
 </FrameworkExamples>
@@ -177,39 +261,134 @@ To show the name on hover, put a [Tooltip](/docs/components/tooltip) with `kind=
 
 Set `pending` while the app works on a press, and `pendingLabel` only when the wait is worth saying.
 
-<Example title="Pending" demo={<ButtonPendingDemo />}>
+<Example title="Pending" demo="ButtonPendingDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <artui-button pending-label="Saving changes">
-  <button type="button" id="save">Save changes</button>
+  <button type="button">Save changes</button>
 </artui-button>
-<p id="save-status" role="status"></p>
 
 <script type="module">
   const host = document.querySelector('artui-button');
-  document.getElementById('save').addEventListener('click', async () => {
+
+  function save() {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  host.querySelector('button').addEventListener('click', async () => {
     host.pending = true;
     await save();
     host.pending = false;
-    document.getElementById('save-status').textContent = 'Saved';
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Button pending={isSaving} pendingLabel="Saving changes" onClick={handleSave}>Save changes</Button>
-<p role="status">{message}</p>
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/react/button';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+export function SaveChanges() {
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleSave() {
+    setIsSaving(true);
+    await save();
+    setIsSaving(false);
+  }
+
+  return (
+    <Button pending={isSaving} pendingLabel="Saving changes" onClick={handleSave}>
+      Save changes
+    </Button>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Button from '@/components/ui/vue/button.vue';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+const isSaving = ref(false);
+
+async function handleSave() {
+  isSaving.value = true;
+  await save();
+  isSaving.value = false;
+}
+</script>
+
 <template>
-  <Button label="Save changes" :pending="isSaving" pending-label="Saving changes" @click="handleSave" />
-  <p role="status">{{ message }}</p>
+  <Button
+    label="Save changes"
+    :pending="isSaving"
+    pending-label="Saving changes"
+    @click="handleSave"
+  />
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let isSaving = $state(false);
+
+  function save(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  async function handleSave() {
+    isSaving = true;
+    await save();
+    isSaving = false;
+  }
+</script>
+
+<artui-button pending={isSaving} pending-label="Saving changes">
+  <button type="button" onclick={handleSave}>Save changes</button>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+@Component({
+  selector: 'app-save-changes',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-button [pending]="isSaving()" pending-label="Saving changes">
+      <button type="button" (click)="handleSave()">Save changes</button>
+    </artui-button>
+  `,
+})
+export class SaveChanges {
+  isSaving = signal(false);
+
+  async handleSave() {
+    this.isSaving.set(true);
+    await save();
+    this.isSaving.set(false);
+  }
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -220,7 +399,7 @@ Set `pending` while the app works on a press, and `pendingLabel` only when the w
 
 Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disabled button in the tab order.
 
-<Example title="Disabled but focusable" demo={<ButtonDisabledDemo />}>
+<Example title="Disabled but focusable" demo="ButtonDisabledDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -233,12 +412,26 @@ Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disa
 </Only>
 <Only framework="react">
 ```tsx
-<Button disabled focusableWhenDisabled aria-describedby="publish-why">Publish</Button>
-<p id="publish-why">Add a title before you publish.</p>
+import { Button } from '@/components/ui/react/button';
+
+export function PublishButton() {
+  return (
+    <>
+      <Button disabled focusableWhenDisabled aria-describedby="publish-why">
+        Publish
+      </Button>
+      <p id="publish-why">Add a title before you publish.</p>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Button from '@/components/ui/vue/button.vue';
+</script>
+
 <template>
   <Button label="Publish" disabled focusable-when-disabled aria-describedby="publish-why" />
   <p id="publish-why">Add a title before you publish.</p>
@@ -253,77 +446,118 @@ Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disa
 
 Pass `pressed` and `onPressedChange` (Vue: `v-model:pressed`, the element: `aria-pressed="false"` on the `<button>`).
 
-<Example title="Toggle button" demo={<ButtonToggleDemo />}>
+<Example title="Toggle button" demo="ButtonToggleDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
-<artui-button rollback-message="Like not saved">
+<artui-button>
   <button type="button" aria-pressed="false" aria-label="Like">
-    <span data-artui-icon="unpressed"><svg>…</svg></span>
-    <span data-artui-icon="pressed"><svg>…</svg></span>
+    <span data-artui-icon="unpressed"><i data-lucide="heart" aria-hidden="true"></i></span>
+    <span data-artui-icon="pressed"><i data-lucide="heart" fill="currentColor" aria-hidden="true"></i></span>
   </button>
   <span data-artui-count>12 <span class="artui-button-count-label">likes</span></span>
 </artui-button>
 
 <script type="module">
+  import { createIcons, Heart } from 'lucide';
+
+  createIcons({ icons: { Heart } });
+
   const like = document.querySelector('artui-button');
-  like.addEventListener('artui-pressed-change', async (event) => {
-    like.pending = true;
-    try {
-      await save(event.detail.pressed);
-    } catch {
-      like.pressed = !event.detail.pressed;
-    } finally {
-      like.pending = false;
-    }
+  like.addEventListener('artui-pressed-change', (event) => {
+    like.querySelector('[data-artui-count]').firstChild.textContent = event.detail.pressed ? '13 ' : '12 ';
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="like-button.tsx"
-async function like(pressed: boolean) {
-  setLiked(pressed);
-  setSaving(true);
-  try {
-    await save(pressed);
-  } catch {
-    setLiked(!pressed);
-  } finally {
-    setSaving(false);
-  }
-}
+import { Heart } from 'lucide-react';
+import { useState } from 'react';
 
-<Button
-  aria-label="Like"
-  icon={<HeartIcon />}
-  pressedIcon={<HeartSolidIcon />}
-  pressed={liked}
-  onPressedChange={like}
-  pending={saving}
-  rollbackMessage="Like not saved"
-  count={likes}
-  countLabel="likes"
-/>
+import { Button } from '@/components/ui/react/button';
+
+export function LikeButton() {
+  const [isLiked, setIsLiked] = useState(false);
+
+  return (
+    <Button
+      aria-label="Like"
+      icon={<Heart aria-hidden="true" />}
+      pressedIcon={<Heart aria-hidden="true" fill="currentColor" />}
+      pressed={isLiked}
+      onPressedChange={setIsLiked}
+      count={isLiked ? 13 : 12}
+      countLabel="likes"
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue title="LikeButton.vue"
+<script setup lang="ts">
+import { Heart } from '@lucide/vue';
+import { ref } from 'vue';
+
+import Button from '@/components/ui/vue/button.vue';
+
+const isLiked = ref(false);
+</script>
+
 <template>
   <Button
-    :pressed="liked"
+    v-model:pressed="isLiked"
     aria-label="Like"
-    :pending="saving"
-    rollback-message="Like not saved"
-    :count="likes"
+    :count="isLiked ? 13 : 12"
     count-label="likes"
-    @update:pressed="like"
   >
-    <template #icon><HeartIcon /></template>
-    <template #pressed-icon><HeartSolidIcon /></template>
+    <template #icon><Heart aria-hidden="true" /></template>
+    <template #pressed-icon><Heart aria-hidden="true" fill="currentColor" /></template>
   </Button>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="LikeButton.svelte"
+<script lang="ts">
+  import Heart from '@lucide/svelte/icons/heart';
+
+  let isLiked = $state(false);
+</script>
+
+<artui-button onartui-pressed-change={(event) => (isLiked = event.detail.pressed)}>
+  <button type="button" aria-pressed="false" aria-label="Like">
+    <span data-artui-icon="unpressed"><Heart aria-hidden="true" /></span>
+    <span data-artui-icon="pressed"><Heart aria-hidden="true" fill="currentColor" /></span>
+  </button>
+  <span data-artui-count>{isLiked ? 13 : 12} <span class="artui-button-count-label">likes</span></span>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts title="like-button.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { LucideHeart } from '@lucide/angular';
+
+@Component({
+  selector: 'app-like-button',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [LucideHeart],
+  template: `
+    <artui-button (artui-pressed-change)="isLiked.set($any($event).detail.pressed)">
+      <button type="button" aria-pressed="false" aria-label="Like">
+        <span data-artui-icon="unpressed"><svg lucideHeart aria-hidden="true"></svg></span>
+        <span data-artui-icon="pressed"><svg lucideHeart aria-hidden="true" fill="currentColor"></svg></span>
+      </button>
+      <span data-artui-count>{{ isLiked() ? 13 : 12 }} <span class="artui-button-count-label">likes</span></span>
+    </artui-button>
+  `,
+})
+export class LikeButton {
+  isLiked = signal(false);
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -334,10 +568,10 @@ async function like(pressed: boolean) {
 
 `type="single"` keeps one button pressed at most, `type="multiple"` lets each go its own way.
 
-<Example title="Button group" demo={<ButtonGroupDemo />}>
+<Example title="Button group" demo="ButtonGroupDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html
 <artui-button-group type="single" aria-label="Text alignment">
   <artui-button value="left" pressed><button type="button" aria-pressed="true">Left</button></artui-button>
@@ -348,18 +582,28 @@ async function like(pressed: boolean) {
 </Only>
 <Only framework="react">
 ```tsx
-<ButtonGroup type="single" aria-label="Text alignment" value={align} onValueChange={setAlign}>
-  <ButtonGroup.Item value="left">Left</ButtonGroup.Item>
-  <ButtonGroup.Item value="center">Center</ButtonGroup.Item>
-  <ButtonGroup.Item value="right">Right</ButtonGroup.Item>
-</ButtonGroup>
+import { ButtonGroup } from '@/components/ui/react/button';
+
+export function TextAlignment() {
+  return (
+    <ButtonGroup type="single" aria-label="Text alignment" defaultValue="left">
+      <ButtonGroup.Item value="left">Left</ButtonGroup.Item>
+      <ButtonGroup.Item value="center">Center</ButtonGroup.Item>
+      <ButtonGroup.Item value="right">Right</ButtonGroup.Item>
+    </ButtonGroup>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <script setup lang="ts">
+import { ref } from 'vue';
+
 import ButtonGroup from '@/components/ui/vue/button-group.vue';
 import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
+
+const align = ref<string | null>('left');
 </script>
 
 <template>
@@ -369,41 +613,6 @@ import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
     <ButtonGroupItem value="right" label="Right" />
   </ButtonGroup>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte
-<script lang="ts">
-  let align = $state('left');
-</script>
-
-<artui-button-group type="single" aria-label="Text alignment" onartui-value-change={(event) => (align = event.detail.value[0])}>
-  {#each [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] as [value, label]}
-    <artui-button {value} pressed={align === value || undefined}>
-      <button type="button" aria-pressed={align === value}>{label}</button>
-    </artui-button>
-  {/each}
-</artui-button-group>
-```
-</Only>
-<Only framework="angular">
-```ts
-@Component({
-  selector: 'app-alignment',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-button-group type="single" aria-label="Text alignment" (artui-value-change)="align.set($any($event).detail.value[0])">
-      @for (option of [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]; track option.value) {
-        <artui-button [attr.value]="option.value" [attr.pressed]="align() === option.value ? '' : null">
-          <button type="button" [attr.aria-pressed]="align() === option.value">{{ option.label }}</button>
-        </artui-button>
-      }
-    </artui-button-group>
-  `,
-})
-export class Alignment {
-  align = signal('left');
-}
 ```
 </Only>
 </FrameworkExamples>

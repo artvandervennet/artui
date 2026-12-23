@@ -1,7 +1,6 @@
 'use client';
 
 import { Table } from '@artui/registry';
-import { useState } from 'react';
 
 import { NUMBER, PLANETS } from '@/components/demos/table-demos';
 import {
@@ -10,10 +9,19 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 
 const ROWS = PLANETS.slice(0, 6);
+const PLANETS_CODE = [
+  'const planets = [',
+  ...ROWS.map(
+    ({ name, type, moons, distance }) =>
+      `  { name: '${name}', type: '${type}', moons: ${moons}, distance: ${distance} },`,
+  ),
+  '];',
+];
 
 interface Settings {
   caption: string;
@@ -24,13 +32,19 @@ interface Settings {
 }
 
 export function TablePlayground() {
-  const [caption, setCaption] = useState('Planets');
-  const [hideCaption, setHideCaption] = useState(false);
-  const [sortable, setSortable] = useState(true);
-  const [selectable, setSelectable] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [caption, setCaption] = usePlaygroundState('table:caption', 'Planets');
+  const [hideCaption, setHideCaption] = usePlaygroundState('table:hideCaption', false);
+  const [sortable, setSortable] = usePlaygroundState('table:sortable', true);
+  const [selectable, setSelectable] = usePlaygroundState('table:selectable', false);
+  const [busy, setBusy] = usePlaygroundState('table:busy', false);
 
-  const settings: Settings = { caption, hideCaption, sortable, selectable, busy };
+  const settings: Settings = {
+    caption: escapeHtml(caption),
+    hideCaption,
+    sortable,
+    selectable,
+    busy,
+  };
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
     html: markup,
@@ -42,6 +56,7 @@ export function TablePlayground() {
 
   return (
     <Playground
+      name="TablePlayground"
       isStacked
       previewClass="bg-fd-card p-4 sm:p-8 min-h-[200px] flex items-center justify-center"
       preview={
@@ -134,6 +149,9 @@ function getReactCode(settings: Settings): string {
   if (settings.selectable)
     tableProps.push('selectedRows={selected}', 'onSelectionChange={setSelected}');
   return [
+    ...PLANETS_CODE,
+    ...(settings.selectable ? ['const [selected, setSelected] = useState<string[]>([]);'] : []),
+    '',
     `<Table ${tableProps.join(' ')}>`,
     '  <Table.Head>',
     '    <Table.Row>',
@@ -152,7 +170,7 @@ function getReactCode(settings: Settings): string {
     '        <Table.Cell>{planet.type}</Table.Cell>',
     '        <Table.Cell numeric>{planet.moons}</Table.Cell>',
     '        <Table.Cell numeric sortValue={planet.distance}>',
-    '          {format(planet.distance)} million km',
+    "          {planet.distance.toLocaleString('en')} million km",
     '        </Table.Cell>',
     '      </Table.Row>',
     '    ))}',
@@ -168,7 +186,25 @@ function getVueCode(settings: Settings): string {
   if (settings.busy) tableProps.push('busy');
   if (settings.selectable)
     tableProps.push(':selected-rows="selected"', '@selection-change="selected = $event"');
+  const parts = [
+    'Table',
+    'TableBody',
+    'TableCell',
+    'TableColumnHeader',
+    'TableHead',
+    'TableRow',
+    'TableRowHeader',
+  ];
+  if (settings.selectable) parts.push('TableSelectAllHeader', 'TableSelectCell');
   return [
+    '<script setup lang="ts">',
+    ...(settings.selectable ? ["import { ref } from 'vue';", ''] : []),
+    ...parts.map((part) => `import ${part} from '@/components/ui/vue/${toFileName(part)}.vue';`),
+    '',
+    ...PLANETS_CODE,
+    ...(settings.selectable ? ['const selected = ref<string[]>([]);'] : []),
+    '</script>',
+    '',
     '<template>',
     `  <Table ${tableProps.join(' ')}>`,
     '    <TableHead>',
@@ -186,7 +222,7 @@ function getVueCode(settings: Settings): string {
     '        <TableRowHeader>{{ planet.name }}</TableRowHeader>',
     '        <TableCell>{{ planet.type }}</TableCell>',
     '        <TableCell numeric>{{ planet.moons }}</TableCell>',
-    '        <TableCell numeric :sort-value="planet.distance">{{ format(planet.distance) }} million km</TableCell>',
+    `        <TableCell numeric :sort-value="planet.distance">{{ planet.distance.toLocaleString('en') }} million km</TableCell>`,
     '      </TableRow>',
     '    </TableBody>',
     '  </Table>',
@@ -202,19 +238,11 @@ function getMarkup(settings: Settings): string {
   const selectHeader = settings.selectable
     ? ['        <th scope="col"><label><input type="checkbox"></label></th>']
     : [];
-  const rows = ROWS.slice(0, 2).map((planet) => {
+  const rows = ROWS.map((planet) => {
     const select = settings.selectable
       ? `<td><label><input type="checkbox" name="planets" value="${planet.name}"></label></td>`
       : '';
-    return [
-      '      <tr>',
-      ...(select ? [`        ${select}`] : []),
-      `        <th scope="row">${planet.name}</th>`,
-      `        <td>${planet.type}</td>`,
-      `        <td data-numeric>${planet.moons}</td>`,
-      `        <td data-numeric data-sort-value="${planet.distance}">${NUMBER.format(planet.distance)} million km</td>`,
-      '      </tr>',
-    ].join('\n');
+    return `      <tr>${select}<th scope="row">${planet.name}</th><td>${planet.type}</td><td data-numeric>${planet.moons}</td><td data-numeric data-sort-value="${planet.distance}">${NUMBER.format(planet.distance)} million km</td></tr>`;
   });
   return [
     `<artui-table${hostAttributes}>`,
@@ -231,7 +259,6 @@ function getMarkup(settings: Settings): string {
     '    </thead>',
     '    <tbody>',
     ...rows,
-    '      …',
     '    </tbody>',
     '  </table>',
     '</artui-table>',
@@ -259,4 +286,12 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function toFileName(part: string): string {
+  return part.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

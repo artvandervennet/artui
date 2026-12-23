@@ -406,6 +406,18 @@ describe('<artui-error-summary>', () => {
       expect(document.activeElement).toBe(getHost());
     });
 
+    it('accepts a link to the id a field has yet to give its control', async () => {
+      await mount(
+        `<form id="signup">
+          <artui-error-summary><h2>There is a problem</h2><ul><li><a href="#email">Enter your email address</a></li></ul></artui-error-summary>
+          <artui-field><label for="email">Email address</label><input name="email" type="email" autocomplete="email"></artui-field>
+        </form>`,
+        'artui-error-summary',
+      );
+
+      expect(getHost().hasAttribute(ERROR)).toBe(false);
+    });
+
     it('takes focus when errors are written into an empty list', async () => {
       await mount(form(EMAIL_FIELD), 'artui-error-summary');
 

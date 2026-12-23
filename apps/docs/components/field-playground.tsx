@@ -1,7 +1,6 @@
 'use client';
 
 import { Field } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const MARKERS = ['required', 'optional', 'none'] as const;
 type Marker = (typeof MARKERS)[number];
@@ -28,15 +28,23 @@ interface Settings {
 }
 
 export function FieldPlayground() {
-  const [label, setLabel] = useState('Email');
-  const [hint, setHint] = useState('We only use it to send the receipt.');
-  const [error, setError] = useState('');
-  const [validate, setValidate] = useState(true);
-  const [required, setRequired] = useState(true);
-  const [marker, setMarker] = useState<Marker>('required');
-  const [counter, setCounter] = useState(false);
+  const [label, setLabel] = usePlaygroundState('field:label', 'Email');
+  const [hint, setHint] = usePlaygroundState('field:hint', 'We only use it to send the receipt.');
+  const [error, setError] = usePlaygroundState('field:error', '');
+  const [validate, setValidate] = usePlaygroundState('field:validate', true);
+  const [required, setRequired] = usePlaygroundState('field:required', true);
+  const [marker, setMarker] = usePlaygroundState<Marker>('field:marker', 'required');
+  const [counter, setCounter] = usePlaygroundState('field:counter', false);
 
-  const settings: Settings = { label, hint, error, validate, required, marker, counter };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    hint: escapeHtml(hint),
+    error: escapeHtml(error),
+    validate,
+    required,
+    marker,
+    counter,
+  };
   const isUnlabelled = label.trim() === '';
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
@@ -49,6 +57,7 @@ export function FieldPlayground() {
 
   return (
     <Playground
+      name="FieldPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex items-center justify-center"
       preview={
         <form
@@ -217,4 +226,8 @@ function getAngularCode(markup: string): string {
     '})',
     'export class EmailField {}',
   ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

@@ -2,7 +2,6 @@
 
 import type { ErrorSummaryHeadingLevel } from '@artui/registry';
 import { ErrorSummary, Field } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,21 +9,19 @@ import {
   PlaygroundSelect,
   PlaygroundTextField,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const LEVELS = ['1', '2', '3', '4', '5', '6'] as const;
-const SUBMIT_CLASS =
-  'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
-
 interface Settings {
   heading: string;
   level: (typeof LEVELS)[number];
 }
 
 export function ErrorSummaryPlayground() {
-  const [heading, setHeading] = useState('There is a problem');
-  const [level, setLevel] = useState<Settings['level']>('2');
+  const [heading, setHeading] = usePlaygroundState('error-summary:heading', 'There is a problem');
+  const [level, setLevel] = usePlaygroundState<Settings['level']>('error-summary:level', '2');
 
-  const settings: Settings = { heading, level };
+  const settings: Settings = { heading: escapeHtml(heading), level };
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
     html: markup,
@@ -36,6 +33,7 @@ export function ErrorSummaryPlayground() {
 
   return (
     <Playground
+      name="ErrorSummaryPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <form
@@ -56,9 +54,7 @@ export function ErrorSummaryPlayground() {
           >
             <input name="name" autoComplete="name" required />
           </Field>
-          <button type="submit" className={SUBMIT_CLASS}>
-            Continue
-          </button>
+          <button type="submit">Continue</button>
         </form>
       }
       code={code}
@@ -96,7 +92,7 @@ export function ErrorSummaryPlayground() {
 function getReactCode({ heading, level }: Settings): string {
   const levelProp = level === '2' ? '' : ` headingLevel={${level}}`;
   return [
-    '<form noValidate onSubmit={handleSubmit}>',
+    '<form noValidate onSubmit={(event) => event.preventDefault()}>',
     `  <ErrorSummary heading="${heading}"${levelProp} />`,
     '  <Field label="Full name" validate messages={{ valueMissing: \'Enter your full name\' }}>',
     '    <input name="name" autoComplete="name" required />',
@@ -115,7 +111,7 @@ function getVueCode({ heading, level }: Settings): string {
     '</script>',
     '',
     '<template>',
-    '  <form novalidate @submit.prevent="save">',
+    '  <form novalidate @submit.prevent>',
     `    <ErrorSummary heading="${heading}"${levelProp} />`,
     '    <Field label="Full name" validate :messages="{ valueMissing: \'Enter your full name\' }">',
     '      <input name="name" autocomplete="name" required>',
@@ -164,4 +160,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

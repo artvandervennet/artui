@@ -1,7 +1,6 @@
 'use client';
 
 import { OptionGroup } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const OPTIONS = [
   { value: 'standard', label: 'Standard', description: '3 to 5 working days' },
@@ -41,25 +41,31 @@ interface Settings {
 }
 
 export function OptionGroupPlayground() {
-  const [legend, setLegend] = useState('Delivery');
-  const [isMultiple, setIsMultiple] = useState(false);
-  const [variant, setVariant] = useState<Variant>('list');
-  const [orientation, setOrientation] = useState<Orientation>('vertical');
-  const [hasDescriptions, setHasDescriptions] = useState(false);
-  const [isRequired, setIsRequired] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const [limit, setLimit] = useState<Limit>('none');
-  const [selectAll, setSelectAll] = useState(false);
-  const [isDisabled, setIsDisabled] = useState(false);
-  const [value, setValue] = useState('standard');
-  const [values, setValues] = useState<string[]>(['standard']);
+  const [legend, setLegend] = usePlaygroundState('option-group:legend', 'Delivery');
+  const [isMultiple, setIsMultiple] = usePlaygroundState('option-group:isMultiple', false);
+  const [variant, setVariant] = usePlaygroundState<Variant>('option-group:variant', 'list');
+  const [orientation, setOrientation] = usePlaygroundState<Orientation>(
+    'option-group:orientation',
+    'vertical',
+  );
+  const [hasDescriptions, setHasDescriptions] = usePlaygroundState(
+    'option-group:hasDescriptions',
+    false,
+  );
+  const [isRequired, setIsRequired] = usePlaygroundState('option-group:isRequired', false);
+  const [hasError, setHasError] = usePlaygroundState('option-group:hasError', false);
+  const [limit, setLimit] = usePlaygroundState<Limit>('option-group:limit', 'none');
+  const [selectAll, setSelectAll] = usePlaygroundState('option-group:selectAll', false);
+  const [isDisabled, setIsDisabled] = usePlaygroundState('option-group:isDisabled', false);
+  const [value, setValue] = usePlaygroundState('option-group:value', 'standard');
+  const [values, setValues] = usePlaygroundState<string[]>('option-group:values', ['standard']);
 
   // max and select-all only work with multiple, and never together: those
   // are compile errors, so the playground never renders them.
   const hasMax = isMultiple && limit === 'max 2';
   const hasSelectAll = isMultiple && selectAll && !hasMax;
   const settings: Settings = {
-    legend,
+    legend: escapeHtml(legend),
     isMultiple,
     variant,
     orientation,
@@ -76,7 +82,7 @@ export function OptionGroupPlayground() {
     react: getReactCode(settings),
     vue: getVueCode(settings),
     svelte: markup,
-    angular: markup,
+    angular: getAngularCode(markup),
   };
   const options = OPTIONS.map((option) => (
     <OptionGroup.Option
@@ -99,6 +105,7 @@ export function OptionGroupPlayground() {
 
   return (
     <Playground
+      name="OptionGroupPlayground"
       previewClass="bg-fd-card p-8 min-h-[260px] flex flex-col items-start justify-center gap-4"
       preview={
         <form
@@ -134,12 +141,7 @@ export function OptionGroupPlayground() {
               {options}
             </OptionGroup>
           )}
-          <button
-            type="submit"
-            className="min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer"
-          >
-            Send
-          </button>
+          <button type="submit">Send</button>
           <p className="m-0 text-xs opacity-70" aria-live="polite">
             onValueChange: {isMultiple ? JSON.stringify(values) : value}
           </p>
@@ -320,4 +322,23 @@ function getMarkup(settings: Settings): string {
   }
   lines.push('  </fieldset>', '</artui-option-group>');
   return lines.join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-delivery-options',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    ...markup.split('\n').map((line) => `    ${line}`),
+    '  `,',
+    '})',
+    'export class DeliveryOptions {}',
+  ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

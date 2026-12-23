@@ -36,26 +36,36 @@ Import `Tooltip` from `tooltip.vue`, put the one control in its slot and set `ki
 
 </Only>
 
-<Example title="Usage" demo={<TooltipUsageDemo />}>
+<Example title="Usage" demo="TooltipUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
 <artui-tooltip kind="label">
-  <button type="button" aria-labelledby="copy-tip"><svg aria-hidden="true">…</svg></button>
+  <button type="button" aria-labelledby="copy-tip">
+    <i data-lucide="copy" aria-hidden="true"></i>
+  </button>
   <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
 </artui-tooltip>
+
+<script type="module">
+  import { createIcons, Copy } from 'lucide';
+
+  createIcons({ icons: { Copy } });
+</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="copy-link.tsx"
+import { Copy } from 'lucide-react';
+
 import { Tooltip } from '@/components/ui/react/tooltip';
 
 export function CopyLink() {
   return (
     <Tooltip kind="label" text="Copy link">
-      <button type="button" onClick={copyLink}>
-        <CopyIcon aria-hidden="true" />
+      <button type="button">
+        <Copy aria-hidden="true" />
       </button>
     </Tooltip>
   );
@@ -65,13 +75,15 @@ export function CopyLink() {
 <Only framework="vue">
 ```vue title="CopyLink.vue"
 <script setup lang="ts">
+import { Copy } from '@lucide/vue';
+
 import Tooltip from '@/components/ui/vue/tooltip.vue';
 </script>
 
 <template>
   <Tooltip kind="label" text="Copy link">
-    <button type="button" @click="copyLink">
-      <CopyIcon aria-hidden="true" />
+    <button type="button">
+      <Copy aria-hidden="true" />
     </button>
   </Tooltip>
 </template>
@@ -79,9 +91,13 @@ import Tooltip from '@/components/ui/vue/tooltip.vue';
 </Only>
 <Only framework="svelte">
 ```svelte title="CopyLink.svelte"
+<script lang="ts">
+  import Copy from '@lucide/svelte/icons/copy';
+</script>
+
 <artui-tooltip kind="label">
-  <button type="button" aria-labelledby="copy-tip" onclick={copyLink}>
-    <CopyIcon aria-hidden="true" />
+  <button type="button" aria-labelledby="copy-tip">
+    <Copy aria-hidden="true" />
   </button>
   <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
 </artui-tooltip>
@@ -90,22 +106,22 @@ import Tooltip from '@/components/ui/vue/tooltip.vue';
 <Only framework="angular">
 ```ts title="copy-link.ts"
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideCopy } from '@lucide/angular';
 
 @Component({
   selector: 'app-copy-link',
+  imports: [LucideCopy],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <artui-tooltip kind="label">
-      <button type="button" aria-labelledby="copy-tip" (click)="copyLink()">
-        <svg aria-hidden="true">…</svg>
+      <button type="button" aria-labelledby="copy-tip">
+        <svg lucideCopy aria-hidden="true"></svg>
       </button>
       <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
     </artui-tooltip>
   `,
 })
-export class CopyLink {
-  copyLink() {}
-}
+export class CopyLink {}
 ```
 </Only>
 </FrameworkExamples>
@@ -116,7 +132,7 @@ export class CopyLink {
 
 ### Describe a named control
 
-<Example title="Describe a named control" demo={<TooltipDescriptionDemo />}>
+<Example title="Describe a named control" demo="TooltipDescriptionDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -128,14 +144,24 @@ export class CopyLink {
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Tooltip kind="description" text="Saves without publishing">
-  <button type="button">Save draft</button>
-</Tooltip>
+```tsx title="save-draft.tsx"
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function SaveDraft() {
+  return (
+    <Tooltip kind="description" text="Saves without publishing">
+      <button type="button">Save draft</button>
+    </Tooltip>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="SaveDraft.vue"
+<script setup lang="ts">
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
 <template>
   <Tooltip kind="description" text="Saves without publishing">
     <button type="button">Save draft</button>
@@ -151,35 +177,102 @@ export class CopyLink {
 
 In React and Vue, pass the tooltip's `id` to the [toggle button's](/docs/components/button#toggle-button) `aria-labelledby`.
 
-<Example title="Name a toggle button" demo={<TooltipToggleDemo />}>
+<Example title="Name a toggle button" demo="TooltipToggleDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <artui-tooltip kind="label">
   <artui-button>
-    <button type="button" aria-pressed="false" aria-labelledby="bold-tip"><svg aria-hidden="true">…</svg></button>
+    <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+      <i data-lucide="bold" aria-hidden="true"></i>
+    </button>
+  </artui-button>
+  <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
+</artui-tooltip>
+
+<script type="module">
+  import { createIcons, Bold } from 'lucide';
+
+  createIcons({ icons: { Bold } });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="bold-toggle.tsx"
+import { Bold } from 'lucide-react';
+
+import { Button } from '@/components/ui/react/button';
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function BoldToggle() {
+  return (
+    <Tooltip kind="label" text="Bold" id="bold-tip">
+      <Button
+        aria-labelledby="bold-tip"
+        icon={<Bold aria-hidden="true" />}
+        defaultPressed={false}
+      />
+    </Tooltip>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="BoldToggle.vue"
+<script setup lang="ts">
+import { Bold } from '@lucide/vue';
+
+import Button from '@/components/ui/vue/button.vue';
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
+<template>
+  <Tooltip id="bold-tip" kind="label" text="Bold">
+    <Button :pressed="false" aria-labelledby="bold-tip">
+      <template #icon><Bold aria-hidden="true" /></template>
+    </Button>
+  </Tooltip>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="BoldToggle.svelte"
+<script lang="ts">
+  import Bold from '@lucide/svelte/icons/bold';
+</script>
+
+<artui-tooltip kind="label">
+  <artui-button>
+    <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+      <Bold aria-hidden="true" />
+    </button>
   </artui-button>
   <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
 </artui-tooltip>
 ```
 </Only>
-<Only framework="react">
-```tsx
-<Tooltip kind="label" text="Bold" id="bold-tip">
-  <Button aria-labelledby="bold-tip" icon={<BoldIcon />} pressed={isBold} onPressedChange={setIsBold} />
-</Tooltip>
-```
-</Only>
-<Only framework="vue">
-```vue
-<template>
-  <Tooltip id="bold-tip" kind="label" text="Bold">
-    <Button v-model:pressed="isBold" aria-labelledby="bold-tip">
-      <template #icon><BoldIcon /></template>
-    </Button>
-  </Tooltip>
-</template>
+<Only framework="angular">
+```ts title="bold-toggle.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideBold } from '@lucide/angular';
+
+@Component({
+  selector: 'app-bold-toggle',
+  imports: [LucideBold],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-tooltip kind="label">
+      <artui-button>
+        <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+          <svg lucideBold aria-hidden="true"></svg>
+        </button>
+      </artui-button>
+      <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
+    </artui-tooltip>
+  `,
+})
+export class BoldToggle {}
 ```
 </Only>
 </FrameworkExamples>
@@ -190,7 +283,7 @@ In React and Vue, pass the tooltip's `id` to the [toggle button's](/docs/compone
 
 Use `aria-disabled="true"`, not `disabled`, and ignore presses yourself.
 
-<Example title="A control that is not available" demo={<TooltipUnavailableDemo />}>
+<Example title="A control that is not available" demo="TooltipUnavailableDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -202,19 +295,27 @@ Use `aria-disabled="true"`, not `disabled`, and ignore presses yourself.
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Tooltip kind="description" text="Add a title first">
-  <button type="button" aria-disabled="true" onClick={(event) => event.preventDefault()}>
-    Publish
-  </button>
-</Tooltip>
+```tsx title="publish.tsx"
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function Publish() {
+  return (
+    <Tooltip kind="description" text="Add a title first">
+      <button type="button" aria-disabled="true">Publish</button>
+    </Tooltip>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Publish.vue"
+<script setup lang="ts">
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
 <template>
   <Tooltip kind="description" text="Add a title first">
-    <button type="button" aria-disabled="true" @click.prevent>Publish</button>
+    <button type="button" aria-disabled="true">Publish</button>
   </Tooltip>
 </template>
 ```

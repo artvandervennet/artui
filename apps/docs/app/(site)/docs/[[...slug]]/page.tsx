@@ -7,6 +7,12 @@ import { notFound, redirect } from 'next/navigation';
 
 import { PageActions } from '@/components/docs/page-actions';
 import { PageTabTocProvider, type TabTocItem } from '@/components/docs/page-tab-toc-provider';
+import {
+  getComponentFeedPath,
+  getComponentFeedTitle,
+  RELEASES_FEED_PATH,
+  RELEASES_FEED_TITLE,
+} from '@/lib/feed';
 import { getHeadingTabs } from '@/lib/page-tabs';
 import { SITE_IMAGE_ALT, SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 import { source } from '@/lib/source';
@@ -39,6 +45,11 @@ function getSourceUrl(slug: string[]): string | undefined {
   return `${REPO_BLOB_BASE}/registry/components/${name}/react/${name}.tsx`;
 }
 
+function getFeedPath(slug: string[]): string | undefined {
+  if (slug[0] !== 'components' || !slug[1]) return undefined;
+  return getComponentFeedPath(slug[1]);
+}
+
 export default async function Page({ params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await params;
   const key = (slug ?? []).join('/');
@@ -50,6 +61,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
   const MDX = page.data.body;
   const markdown = await readMarkdownSource(slug ?? []);
   const sourceUrl = getSourceUrl(slug ?? []);
+  const feedPath = getFeedPath(slug ?? []);
   const toc = withTabs(page.data.toc, markdown);
   const jsonLd = toJsonLd({
     '@type': 'TechArticle',
@@ -69,7 +81,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <DocsTitle>{page.data.title}</DocsTitle>
-        <PageActions markdown={markdown} sourceUrl={sourceUrl} />
+        <PageActions markdown={markdown} sourceUrl={sourceUrl} feedPath={feedPath} />
       </div>
       <DocsDescription>{page.data.description}</DocsDescription>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: structured data built from the page's own front matter, escaped by toJsonLd */}
@@ -99,11 +111,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   if (FOLDER_REDIRECTS[key]) return {};
   const page = source.getPage(slug);
   if (!page) notFound();
+  const feedPath = getFeedPath(slug ?? []);
+  const feeds = [{ url: RELEASES_FEED_PATH, title: RELEASES_FEED_TITLE }];
+  if (feedPath) feeds.push({ url: feedPath, title: getComponentFeedTitle(page.data.title) });
   return {
     title: page.data.title,
     description: page.data.description,
-    // One address per page: ?tab= and ?framework= show the same document.
-    alternates: { canonical: page.url },
+    alternates: {
+      // One address per page: ?tab= and ?framework= show the same document.
+      canonical: page.url,
+      // A page that sets alternates does not inherit the site's feed, so it is named again.
+      types: { 'application/rss+xml': feeds },
+    },
     openGraph: {
       type: 'article',
       siteName: SITE_NAME,

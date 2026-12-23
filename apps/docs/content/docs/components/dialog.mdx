@@ -38,15 +38,15 @@ Import `Dialog` from `dialog.vue` and `DialogTrigger` from `dialog-trigger.vue`,
 
 <Only framework="svelte angular">
 
-Import `dialog-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and set `open` back to false on `close`.
+Import `dialog-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the markup below in your template.
 
 </Only>
 
-<Example title="Usage" demo={<DialogUsageDemo />}>
+<Example title="Usage" demo="DialogUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <button type="button" commandfor="confirm-delete" command="show-modal">Delete item</button>
 
 <artui-dialog>
@@ -60,13 +60,6 @@ Import `dialog-element.ts` once in your app's [entry file](/docs/how-to/framewor
     </form>
   </dialog>
 </artui-dialog>
-
-<script type="module">
-  const dialog = document.getElementById('confirm-delete');
-  dialog.addEventListener('close', () => {
-    if (dialog.returnValue === 'delete') deleteItem();
-  });
-</script>
 ```
 </Only>
 <Only framework="react">
@@ -75,23 +68,23 @@ import { useState } from 'react';
 
 import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
 
-export function DeleteItem({ onDelete }: { onDelete: () => void }) {
+export function DeleteItem() {
   const [open, setOpen] = useState(false);
-
-  function handleDelete() {
-    onDelete();
-    setOpen(false);
-  }
 
   return (
     <>
       <DialogTrigger controls="confirm-delete" open={open} onClick={() => setOpen(true)}>
         Delete item
       </DialogTrigger>
-      <Dialog id="confirm-delete" open={open} onClose={() => setOpen(false)} title="Confirm deletion">
+      <Dialog
+        id="confirm-delete"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Confirm deletion"
+      >
         <p>This action cannot be undone.</p>
         <button type="button" onClick={() => setOpen(false)}>Cancel</button>
-        <button type="button" onClick={handleDelete}>Delete</button>
+        <button type="button" onClick={() => setOpen(false)}>Delete</button>
       </Dialog>
     </>
   );
@@ -106,13 +99,7 @@ import { ref } from 'vue';
 import Dialog from '@/components/ui/vue/dialog.vue';
 import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
 
-const emit = defineEmits<{ delete: [] }>();
 const open = ref(false);
-
-function handleDelete() {
-  emit('delete');
-  open.value = false;
-}
 </script>
 
 <template>
@@ -120,66 +107,9 @@ function handleDelete() {
   <Dialog id="confirm-delete" :open="open" title="Confirm deletion" @close="open = false">
     <p>This action cannot be undone.</p>
     <button type="button" @click="open = false">Cancel</button>
-    <button type="button" @click="handleDelete">Delete</button>
+    <button type="button" @click="open = false">Delete</button>
   </Dialog>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="DeleteItem.svelte"
-<script lang="ts">
-  let { onDelete }: { onDelete: () => void } = $props();
-  let open = $state(false);
-
-  function handleDelete() {
-    onDelete();
-    open = false;
-  }
-</script>
-
-<button type="button" commandfor="confirm-delete" command="show-modal" onclick={() => (open = true)}>Delete item</button>
-
-<artui-dialog open={open ? '' : undefined}>
-  <dialog id="confirm-delete" onclose={() => (open = false)}>
-    <h2>Confirm deletion</h2>
-    <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
-    <p>This action cannot be undone.</p>
-    <button type="button" onclick={() => (open = false)}>Cancel</button>
-    <button type="button" onclick={handleDelete}>Delete</button>
-  </dialog>
-</artui-dialog>
-```
-</Only>
-<Only framework="angular">
-```ts title="delete-item.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, output, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-delete-item',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <button type="button" commandfor="confirm-delete" command="show-modal" (click)="open.set(true)">Delete item</button>
-
-    <artui-dialog [attr.open]="open() ? '' : null">
-      <dialog id="confirm-delete" (close)="open.set(false)">
-        <h2>Confirm deletion</h2>
-        <button type="button" commandfor="confirm-delete" command="close" aria-label="Close">×</button>
-        <p>This action cannot be undone.</p>
-        <button type="button" (click)="open.set(false)">Cancel</button>
-        <button type="button" (click)="handleDelete()">Delete</button>
-      </dialog>
-    </artui-dialog>
-  `,
-})
-export class DeleteItem {
-  readonly delete = output<void>();
-  protected readonly open = signal(false);
-
-  protected handleDelete(): void {
-    this.delete.emit();
-    this.open.set(false);
-  }
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -190,7 +120,7 @@ export class DeleteItem {
 
 ### With description
 
-<Example title="With description" demo={<DialogDescriptionDemo />}>
+<Example title="With description" demo="DialogDescriptionDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -212,21 +142,46 @@ export class DeleteItem {
 </Only>
 <Only framework="react">
 ```tsx
-<Dialog
-  id="delete-account"
-  open={open}
-  onClose={() => setOpen(false)}
-  title="Delete account"
-  description="Your data will be permanently removed after 30 days."
->
-  <button type="button" onClick={() => setOpen(false)}>Cancel</button>
-  <button type="button" onClick={handleDelete}>Delete account</button>
-</Dialog>
+import { useState } from 'react';
+
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function DeleteAccount() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger controls="delete-account" open={open} onClick={() => setOpen(true)}>
+        Delete account
+      </DialogTrigger>
+      <Dialog
+        id="delete-account"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete account"
+        description="Your data will be permanently removed after 30 days."
+      >
+        <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" onClick={() => setOpen(false)}>Delete account</button>
+      </Dialog>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
 <template>
+  <DialogTrigger controls="delete-account" :open="open" @click="open = true">Delete account</DialogTrigger>
   <Dialog
     id="delete-account"
     :open="open"
@@ -235,7 +190,7 @@ export class DeleteItem {
     @close="open = false"
   >
     <button type="button" @click="open = false">Cancel</button>
-    <button type="button" @click="handleDelete">Delete account</button>
+    <button type="button" @click="open = false">Delete account</button>
   </Dialog>
 </template>
 ```
@@ -246,7 +201,7 @@ export class DeleteItem {
 
 ### Initial focus
 
-<Example title="Initial focus" demo={<DialogInitialFocusDemo />}>
+<Example title="Initial focus" demo="DialogInitialFocusDemo">
 
 <FrameworkExamples>
 <Only framework="html angular">
@@ -267,24 +222,49 @@ export class DeleteItem {
 </Only>
 <Only framework="react">
 ```tsx
-const keepEditingRef = useRef<HTMLButtonElement>(null);
+import { useRef, useState } from 'react';
 
-<Dialog
-  open={open}
-  onClose={() => setOpen(false)}
-  title="Unsaved changes"
-  initialFocusRef={keepEditingRef}
->
-  <button type="button" onClick={handleDiscard}>Discard changes</button>
-  <button type="button" ref={keepEditingRef} onClick={() => setOpen(false)}>Keep editing</button>
-</Dialog>
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function CloseEditor() {
+  const [open, setOpen] = useState(false);
+  const keepEditingRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <>
+      <DialogTrigger controls="unsaved-changes" open={open} onClick={() => setOpen(true)}>
+        Close editor
+      </DialogTrigger>
+      <Dialog
+        id="unsaved-changes"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Unsaved changes"
+        initialFocusRef={keepEditingRef}
+      >
+        <button type="button" onClick={() => setOpen(false)}>Discard changes</button>
+        <button type="button" ref={keepEditingRef} onClick={() => setOpen(false)}>Keep editing</button>
+      </Dialog>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
 <template>
-  <Dialog :open="open" title="Unsaved changes" @close="open = false">
-    <button type="button" @click="handleDiscard">Discard changes</button>
+  <DialogTrigger controls="unsaved-changes" :open="open" @click="open = true">Close editor</DialogTrigger>
+  <Dialog id="unsaved-changes" :open="open" title="Unsaved changes" @close="open = false">
+    <button type="button" @click="open = false">Discard changes</button>
     <button type="button" autofocus @click="open = false">Keep editing</button>
   </Dialog>
 </template>
@@ -313,7 +293,7 @@ const keepEditingRef = useRef<HTMLButtonElement>(null);
 
 ### External label
 
-<Example title="External label" demo={<DialogExternalLabelDemo />}>
+<Example title="External label" demo="DialogExternalLabelDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -332,20 +312,48 @@ const keepEditingRef = useRef<HTMLButtonElement>(null);
 </Only>
 <Only framework="react">
 ```tsx
-<h2 id="dialog-heading">Account settings</h2>
+import { useState } from 'react';
 
-<Dialog open={open} onClose={() => setOpen(false)} aria-labelledby="dialog-heading">
-  <p>Manage your account details.</p>
-  <a href="/account">Open account page</a>
-</Dialog>
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function AccountSettings() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <h2 id="dialog-heading">Account settings</h2>
+      <DialogTrigger controls="account-settings" open={open} onClick={() => setOpen(true)}>
+        Edit settings
+      </DialogTrigger>
+      <Dialog
+        id="account-settings"
+        open={open}
+        onClose={() => setOpen(false)}
+        aria-labelledby="dialog-heading"
+      >
+        <p>Manage your account details.</p>
+        <a href="/account">Open account page</a>
+      </Dialog>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
 <template>
   <h2 id="dialog-heading">Account settings</h2>
-
-  <Dialog :open="open" aria-labelledby="dialog-heading" @close="open = false">
+  <DialogTrigger controls="account-settings" :open="open" @click="open = true">Edit settings</DialogTrigger>
+  <Dialog id="account-settings" :open="open" aria-labelledby="dialog-heading" @close="open = false">
     <p>Manage your account details.</p>
     <a href="/account">Open account page</a>
   </Dialog>
@@ -358,7 +366,7 @@ const keepEditingRef = useRef<HTMLButtonElement>(null);
 
 ### No backdrop dismiss
 
-<Example title="No backdrop dismiss" demo={<DialogNoBackdropDismissDemo />}>
+<Example title="No backdrop dismiss" demo="DialogNoBackdropDismissDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -379,21 +387,53 @@ const keepEditingRef = useRef<HTMLButtonElement>(null);
 </Only>
 <Only framework="react">
 ```tsx
-<Dialog
-  open={open}
-  onClose={() => setOpen(false)}
-  title="Required confirmation"
-  closeOnBackdropClick={false}
->
-  <p>Please confirm before continuing.</p>
-  <button type="button" onClick={() => setOpen(false)}>OK</button>
-</Dialog>
+import { useState } from 'react';
+
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function RequiredConfirmation() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger controls="required-confirmation" open={open} onClick={() => setOpen(true)}>
+        Continue
+      </DialogTrigger>
+      <Dialog
+        id="required-confirmation"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Required confirmation"
+        closeOnBackdropClick={false}
+      >
+        <p>Please confirm before continuing.</p>
+        <button type="button" onClick={() => setOpen(false)}>OK</button>
+      </Dialog>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
 <template>
-  <Dialog :open="open" title="Required confirmation" :close-on-backdrop-click="false" @close="open = false">
+  <DialogTrigger controls="required-confirmation" :open="open" @click="open = true">Continue</DialogTrigger>
+  <Dialog
+    id="required-confirmation"
+    :open="open"
+    title="Required confirmation"
+    :close-on-backdrop-click="false"
+    @close="open = false"
+  >
     <p>Please confirm before continuing.</p>
     <button type="button" @click="open = false">OK</button>
   </Dialog>
@@ -408,7 +448,7 @@ const keepEditingRef = useRef<HTMLButtonElement>(null);
 
 Set `alert`, a description and `cancelLabel` (the element: `data-artui-cancel` on the cancel button).
 
-<Example title="Confirm a destructive action" demo={<DialogAlertDemo />}>
+<Example title="Confirm a destructive action" demo="DialogAlertDemo">
 
 <FrameworkExamples>
 <Only framework="html angular">
@@ -429,22 +469,47 @@ Set `alert`, a description and `cancelLabel` (the element: `data-artui-cancel` o
 </Only>
 <Only framework="react">
 ```tsx
-<Dialog
-  alert
-  id="delete-project"
-  open={open}
-  onClose={() => setOpen(false)}
-  title="Delete project?"
-  description="The project and its 24 files are deleted for good."
-  cancelLabel="Keep project"
->
-  <button type="button" onClick={handleDelete}>Delete project</button>
-</Dialog>
+import { useState } from 'react';
+
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function DeleteProject() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger controls="delete-project" open={open} onClick={() => setOpen(true)}>
+        Delete project
+      </DialogTrigger>
+      <Dialog
+        alert
+        id="delete-project"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete project?"
+        description="The project and its 24 files are deleted for good."
+        cancelLabel="Keep project"
+      >
+        <button type="button" onClick={() => setOpen(false)}>Delete project</button>
+      </Dialog>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
 <template>
+  <DialogTrigger controls="delete-project" :open="open" @click="open = true">Delete project</DialogTrigger>
   <Dialog
     alert
     id="delete-project"
@@ -454,7 +519,7 @@ Set `alert`, a description and `cancelLabel` (the element: `data-artui-cancel` o
     cancel-label="Keep project"
     @close="open = false"
   >
-    <button type="button" @click="handleDelete">Delete project</button>
+    <button type="button" @click="open = false">Delete project</button>
   </Dialog>
 </template>
 ```

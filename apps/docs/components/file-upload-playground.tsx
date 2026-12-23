@@ -1,7 +1,6 @@
 'use client';
 
 import { Field, FileUpload } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const BOOLEAN_OPTIONS = ['false', 'true'] as const;
 const ACCEPTS = ['any', '.pdf', 'image/*'] as const;
@@ -33,7 +33,7 @@ interface Settings {
 }
 
 export function FileUploadPlayground() {
-  const [settings, setSettings] = useState<Settings>({
+  const [settings, setSettings] = usePlaygroundState<Settings>('file-upload:settings', {
     label: 'Documents',
     accept: '.pdf',
     maxSize: '5 MB',
@@ -47,11 +47,12 @@ export function FileUploadPlayground() {
 
   const isUnnamed = settings.label.trim() === '';
   const hint = getHint(settings);
-  const markup = getMarkup(settings);
+  const written = { ...settings, label: escapeHtml(settings.label) };
+  const markup = getMarkup(written);
   const code: PlaygroundCode = {
     html: markup,
-    react: getReactCode(settings),
-    vue: getVueCode(settings),
+    react: getReactCode(written),
+    vue: getVueCode(written),
     svelte: markup,
     angular: getAngularCode(markup),
   };
@@ -64,6 +65,7 @@ export function FileUploadPlayground() {
 
   return (
     <Playground
+      name="FileUploadPlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-md">
@@ -175,7 +177,7 @@ function getReactCode(settings: Settings): string {
   if (settings.dropArea) lines.push('  dropArea');
   if (settings.required) lines.push('  required');
   if (settings.disabled) lines.push('  disabled');
-  lines.push('  onFilesChange={setFiles}', '/>');
+  lines.push('/>');
   return [
     `<Field label="${settings.label}"${hint ? ` hint="${hint}"` : ''}>`,
     '  {(control) => (',
@@ -187,7 +189,7 @@ function getReactCode(settings: Settings): string {
 
 function getVueCode(settings: Settings): string {
   const hint = getHint(settings);
-  const lines = ['<FileUpload', '  v-bind="control"', '  v-model="files"', '  name="docs"'];
+  const lines = ['<FileUpload', '  v-bind="control"', '  name="docs"'];
   if (settings.accept !== 'any') lines.push(`  accept="${settings.accept}"`);
   if (settings.maxSize !== 'none') lines.push(`  :max-size="${SIZE_BYTES[settings.maxSize]}"`);
   if (settings.multiple) lines.push('  multiple');
@@ -199,12 +201,8 @@ function getVueCode(settings: Settings): string {
   lines.push('/>');
   return [
     '<script setup lang="ts">',
-    "import { ref } from 'vue';",
-    '',
     "import Field from '@/components/ui/vue/field.vue';",
     "import FileUpload from '@/components/ui/vue/file-upload.vue';",
-    '',
-    'const files = ref<File[]>([]);',
     '</script>',
     '',
     '<template>',
@@ -268,4 +266,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

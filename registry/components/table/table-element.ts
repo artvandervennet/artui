@@ -123,7 +123,7 @@ export class ArtuiTableElement extends ArtuiElement {
     if (this.hasAttribute('sortable')) addSortButtons(table);
     const buttons = getSortButtons(table);
     for (const button of buttons) this.#syncSortButton(button);
-    if (buttons.length > 0) this.#liveRegion ??= createLiveRegion(attachSlottedShadow(this));
+    if (buttons.length > 0) this.#liveRegion ??= createLiveRegionBefore(attachSlottedShadow(this));
     spanEmptyRows(table);
     this.#syncSelection(table);
     this.#keepSorted(table);
@@ -460,6 +460,15 @@ function getSortValue(row: HTMLTableRowElement, index: number): string {
   const value =
     cell.dataset.sortValue ?? cell.querySelector('time[datetime]')?.getAttribute('datetime') ?? cell.textContent ?? '';
   return value.trim();
+}
+
+// Before the table, not after it: the region is out of the flow and stands where it would have
+// been. After a table that scrolls inside the host that is below the host's end, outside what
+// the host clips, and the page would scroll down to it.
+function createLiveRegionBefore(root: ShadowRoot): LiveRegion {
+  const holder = document.createElement('div');
+  root.prepend(holder);
+  return createLiveRegion(holder);
 }
 
 function getMisuse(host: HTMLElement): Problem | null {

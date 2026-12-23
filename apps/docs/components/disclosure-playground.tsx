@@ -1,9 +1,9 @@
 'use client';
 
 import { Disclosure } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type Shape = 'details' | 'heading';
 type Wording = 'one' | 'per state';
@@ -20,9 +20,9 @@ interface Settings {
 }
 
 export function DisclosurePlayground() {
-  const [shape, setShape] = useState<Shape>('details');
-  const [wording, setWording] = useState<Wording>('per state');
-  const [isOpen, setIsOpen] = useState(false);
+  const [shape, setShape] = usePlaygroundState<Shape>('disclosure:shape', 'details');
+  const [wording, setWording] = usePlaygroundState<Wording>('disclosure:wording', 'per state');
+  const [isOpen, setIsOpen] = usePlaygroundState('disclosure:isOpen', false);
 
   const settings: Settings = { shape, wording, isOpen };
   const markup = getMarkup(settings);
@@ -37,6 +37,7 @@ export function DisclosurePlayground() {
 
   return (
     <Playground
+      name="DisclosurePlayground"
       previewClass="bg-fd-card p-6 min-h-[180px]"
       preview={
         // The key starts it over when a setting changes, as defaultOpen applies once.

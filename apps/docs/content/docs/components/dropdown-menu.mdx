@@ -52,7 +52,7 @@ Import the parts you use and give every `DropdownMenuItem` a `@select`.
 
 </Only>
 
-<Example title="Usage" demo={<DropdownMenuUsageDemo />}>
+<Example title="Usage" demo="DropdownMenuUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -82,22 +82,16 @@ Import the parts you use and give every `DropdownMenuItem` a `@select`.
 ```tsx title="share-menu.tsx"
 import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
 
-function copyLink() {
-  navigator.clipboard.writeText(location.href);
-}
-
-function printPage() {
-  window.print();
-}
-
 export function ShareMenu() {
   return (
     <DropdownMenu>
       <DropdownMenu.Trigger>Share</DropdownMenu.Trigger>
       <DropdownMenu.Content>
-        <DropdownMenu.Item onSelect={copyLink}>Copy link</DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={() => navigator.clipboard.writeText(location.href)}>
+          Copy link
+        </DropdownMenu.Item>
         <DropdownMenu.Separator />
-        <DropdownMenu.Item onSelect={printPage}>Print</DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={() => window.print()}>Print</DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu>
   );
@@ -197,7 +191,7 @@ export class ShareMenu {
 
 ### With submenu
 
-<Example title="With submenu" demo={<DropdownMenuSubmenuDemo />}>
+<Example title="With submenu" demo="DropdownMenuSubmenuDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -221,36 +215,54 @@ export class ShareMenu {
 </Only>
 <Only framework="react">
 ```tsx
-<DropdownMenu>
-  <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={openProfile}>Profile</DropdownMenu.Item>
-    <DropdownMenu.Sub>
-      <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent>
-        <DropdownMenu.Item onSelect={() => setTheme('light')}>Light theme</DropdownMenu.Item>
-        <DropdownMenu.Item onSelect={() => setTheme('dark')}>Dark theme</DropdownMenu.Item>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
-  </DropdownMenu.Content>
-</DropdownMenu>
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
+
+export function AccountMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={() => {}}>Profile</DropdownMenu.Item>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            <DropdownMenu.Item onSelect={() => {}}>Light theme</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => {}}>Dark theme</DropdownMenu.Item>
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<DropdownMenu>
-  <DropdownMenuTrigger>Account</DropdownMenuTrigger>
-  <DropdownMenuContent>
-    <DropdownMenuItem @select="openProfile">Profile</DropdownMenuItem>
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger>Preferences</DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>
-        <DropdownMenuItem @select="setTheme('light')">Light theme</DropdownMenuItem>
-        <DropdownMenuItem @select="setTheme('dark')">Dark theme</DropdownMenuItem>
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
-  </DropdownMenuContent>
-</DropdownMenu>
+<script setup lang="ts">
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuSub from '@/components/ui/vue/dropdown-menu-sub.vue';
+import DropdownMenuSubContent from '@/components/ui/vue/dropdown-menu-sub-content.vue';
+import DropdownMenuSubTrigger from '@/components/ui/vue/dropdown-menu-sub-trigger.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+</script>
+
+<template>
+  <DropdownMenu>
+    <DropdownMenuTrigger>Account</DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="() => {}">Profile</DropdownMenuItem>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Preferences</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem @select="() => {}">Light theme</DropdownMenuItem>
+          <DropdownMenuItem @select="() => {}">Dark theme</DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -261,7 +273,7 @@ export class ShareMenu {
 
 Wrap what the user right-clicks in `DropdownMenu.ContextTrigger` (Vue: `DropdownMenuContextTrigger`, the element: `<div data-artui-context-trigger>`).
 
-<Example title="Context menu" demo={<DropdownMenuContextDemo />}>
+<Example title="Context menu" demo="DropdownMenuContextDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -281,28 +293,43 @@ Wrap what the user right-clicks in `DropdownMenu.ContextTrigger` (Vue: `Dropdown
 </Only>
 <Only framework="react">
 ```tsx
-<DropdownMenu>
-  <DropdownMenu.ContextTrigger menuLabel="File actions">
-    <button type="button" onClick={openFile}>report.pdf</button>
-  </DropdownMenu.ContextTrigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={rename}>Rename</DropdownMenu.Item>
-    <DropdownMenu.Item onSelect={remove}>Delete</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu>
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
+
+export function FileContextMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenu.ContextTrigger menuLabel="File actions">
+        <button type="button">report.pdf</button>
+      </DropdownMenu.ContextTrigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={() => {}}>Rename</DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={() => {}}>Delete</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<DropdownMenu>
-  <DropdownMenuContextTrigger menu-label="File actions">
-    <button type="button" @click="openFile">report.pdf</button>
-  </DropdownMenuContextTrigger>
-  <DropdownMenuContent>
-    <DropdownMenuItem @select="rename">Rename</DropdownMenuItem>
-    <DropdownMenuItem @select="remove">Delete</DropdownMenuItem>
-  </DropdownMenuContent>
-</DropdownMenu>
+<script setup lang="ts">
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuContextTrigger from '@/components/ui/vue/dropdown-menu-context-trigger.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+</script>
+
+<template>
+  <DropdownMenu>
+    <DropdownMenuContextTrigger menu-label="File actions">
+      <button type="button">report.pdf</button>
+    </DropdownMenuContextTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="() => {}">Rename</DropdownMenuItem>
+      <DropdownMenuItem @select="() => {}">Delete</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -313,7 +340,7 @@ Wrap what the user right-clicks in `DropdownMenu.ContextTrigger` (Vue: `Dropdown
 
 Wrap the menus in a named `DropdownMenu.Bar` (Vue: `DropdownMenuBar`, the element: `<artui-menubar>`, importing `menubar-element.ts` as well). [How to choose an opener](/docs/how-to/which-component#menu-button-context-menu-or-menubar).
 
-<Example title="Menubar" demo={<DropdownMenuBarDemo />}>
+<Example title="Menubar" demo="DropdownMenuBarDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -338,42 +365,58 @@ Wrap the menus in a named `DropdownMenu.Bar` (Vue: `DropdownMenuBar`, the elemen
 </Only>
 <Only framework="react">
 ```tsx
-<DropdownMenu.Bar aria-label="Document">
-  <DropdownMenu>
-    <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
-    <DropdownMenu.Content>
-      <DropdownMenu.Item onSelect={newDocument}>New</DropdownMenu.Item>
-      <DropdownMenu.Item onSelect={save}>Save</DropdownMenu.Item>
-    </DropdownMenu.Content>
-  </DropdownMenu>
-  <DropdownMenu>
-    <DropdownMenu.Trigger>Edit</DropdownMenu.Trigger>
-    <DropdownMenu.Content>
-      <DropdownMenu.Item onSelect={undo}>Undo</DropdownMenu.Item>
-      <DropdownMenu.Item onSelect={redo}>Redo</DropdownMenu.Item>
-    </DropdownMenu.Content>
-  </DropdownMenu>
-</DropdownMenu.Bar>
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
+
+export function DocumentMenubar() {
+  return (
+    <DropdownMenu.Bar aria-label="Document">
+      <DropdownMenu>
+        <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item onSelect={() => {}}>New</DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={() => {}}>Save</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu>
+      <DropdownMenu>
+        <DropdownMenu.Trigger>Edit</DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item onSelect={() => {}}>Undo</DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={() => {}}>Redo</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu>
+    </DropdownMenu.Bar>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<DropdownMenuBar aria-label="Document">
-  <DropdownMenu>
-    <DropdownMenuTrigger>File</DropdownMenuTrigger>
-    <DropdownMenuContent>
-      <DropdownMenuItem @select="newDocument">New</DropdownMenuItem>
-      <DropdownMenuItem @select="save">Save</DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-  <DropdownMenu>
-    <DropdownMenuTrigger>Edit</DropdownMenuTrigger>
-    <DropdownMenuContent>
-      <DropdownMenuItem @select="undo">Undo</DropdownMenuItem>
-      <DropdownMenuItem @select="redo">Redo</DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-</DropdownMenuBar>
+<script setup lang="ts">
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuBar from '@/components/ui/vue/dropdown-menu-bar.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+</script>
+
+<template>
+  <DropdownMenuBar aria-label="Document">
+    <DropdownMenu>
+      <DropdownMenuTrigger>File</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem @select="() => {}">New</DropdownMenuItem>
+        <DropdownMenuItem @select="() => {}">Save</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+    <DropdownMenu>
+      <DropdownMenuTrigger>Edit</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem @select="() => {}">Undo</DropdownMenuItem>
+        <DropdownMenuItem @select="() => {}">Redo</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </DropdownMenuBar>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -384,7 +427,7 @@ Wrap the menus in a named `DropdownMenu.Bar` (Vue: `DropdownMenuBar`, the elemen
 
 Write the state back from `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
-<Example title="Controlled" demo={<DropdownMenuControlledDemo />}>
+<Example title="Controlled" demo="DropdownMenuControlledDemo">
 
 <Reference summary="Show the full example">
 
@@ -417,10 +460,6 @@ import { useState } from 'react';
 
 import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
 
-function copyLink() {
-  navigator.clipboard.writeText(location.href);
-}
-
 export function ShareMenu() {
   const [open, setOpen] = useState(false);
 
@@ -428,7 +467,9 @@ export function ShareMenu() {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger>Share</DropdownMenu.Trigger>
       <DropdownMenu.Content>
-        <DropdownMenu.Item onSelect={copyLink}>Copy link</DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={() => navigator.clipboard.writeText(location.href)}>
+          Copy link
+        </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu>
   );
@@ -526,7 +567,7 @@ export class ShareMenu {
 
 ### Disabled items
 
-<Example title="Disabled items" demo={<DropdownMenuDisabledItemsDemo />}>
+<Example title="Disabled items" demo="DropdownMenuDisabledItemsDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -544,24 +585,39 @@ export class ShareMenu {
 </Only>
 <Only framework="react">
 ```tsx
-<DropdownMenu>
-  <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={publish}>Publish</DropdownMenu.Item>
-    <DropdownMenu.Item onSelect={archive} disabled>Archive (unavailable)</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu>
+import { DropdownMenu } from '@/components/ui/react/dropdown-menu';
+
+export function ActionsMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={() => {}}>Publish</DropdownMenu.Item>
+        <DropdownMenu.Item onSelect={() => {}} disabled>Archive (unavailable)</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<DropdownMenu>
-  <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
-  <DropdownMenuContent>
-    <DropdownMenuItem @select="publish">Publish</DropdownMenuItem>
-    <DropdownMenuItem disabled @select="archive">Archive (unavailable)</DropdownMenuItem>
-  </DropdownMenuContent>
-</DropdownMenu>
+<script setup lang="ts">
+import DropdownMenu from '@/components/ui/vue/dropdown-menu.vue';
+import DropdownMenuContent from '@/components/ui/vue/dropdown-menu-content.vue';
+import DropdownMenuItem from '@/components/ui/vue/dropdown-menu-item.vue';
+import DropdownMenuTrigger from '@/components/ui/vue/dropdown-menu-trigger.vue';
+</script>
+
+<template>
+  <DropdownMenu>
+    <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem @select="() => {}">Publish</DropdownMenuItem>
+      <DropdownMenuItem disabled @select="() => {}">Archive (unavailable)</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
 ```
 </Only>
 </FrameworkExamples>

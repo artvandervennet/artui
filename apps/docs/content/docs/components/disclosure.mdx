@@ -36,7 +36,7 @@ Import `Disclosure` from `disclosure.vue`.
 
 </Only>
 
-<Example title="Usage" demo={<DisclosureUsageDemo />}>
+<Example title="Usage" demo="DisclosureUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -132,7 +132,7 @@ export class Filters {}
 
 ### Show more
 
-<Example title="Show more" demo={<DisclosureShowMoreDemo />}>
+<Example title="Show more" demo="DisclosureShowMoreDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -150,15 +150,27 @@ export class Filters {}
 ```
 </Only>
 <Only framework="react">
-```tsx
-<p>Our studio started in a garage in 2009, with one press and two people.</p>
-<Disclosure summary="Show more" openSummary="Show less">
-  <p>Ten years later we moved into the old print works on the canal.</p>
-</Disclosure>
+```tsx title="our-story.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function OurStory() {
+  return (
+    <>
+      <p>Our studio started in a garage in 2009, with one press and two people.</p>
+      <Disclosure summary="Show more" openSummary="Show less">
+        <p>Ten years later we moved into the old print works on the canal.</p>
+      </Disclosure>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="OurStory.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <p>Our studio started in a garage in 2009, with one press and two people.</p>
   <Disclosure summary="Show more" open-summary="Show less">
@@ -175,7 +187,7 @@ export class Filters {}
 
 A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a `<button>` inside.
 
-<Example title="With a heading" demo={<DisclosureHeadingDemo />}>
+<Example title="With a heading" demo="DisclosureHeadingDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -191,14 +203,24 @@ A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a 
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Disclosure summary="Delivery options" headingLevel={3}>
-  <p>Pick-up point, home delivery or a parcel locker.</p>
-</Disclosure>
+```tsx title="delivery-options.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function DeliveryOptions() {
+  return (
+    <Disclosure summary="Delivery options" headingLevel={3}>
+      <p>Pick-up point, home delivery or a parcel locker.</p>
+    </Disclosure>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="DeliveryOptions.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <Disclosure summary="Delivery options" :heading-level="3">
     <p>Pick-up point, home delivery or a parcel locker.</p>
@@ -214,7 +236,7 @@ A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a 
 
 Keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
-<Example title="Controlled" demo={<DisclosureControlledDemo />}>
+<Example title="Controlled" demo="DisclosureControlledDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html">
@@ -226,29 +248,34 @@ Keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artu
     <button type="button" id="apply">Apply</button>
   </details>
 </artui-disclosure>
+
 <script type="module">
-  const filters = document.getElementById('filters');
   document.getElementById('apply').addEventListener('click', () => {
-    filters.open = false;
-  });
-  filters.addEventListener('artui-open-change', (event) => {
-    console.log(event.detail.open);
+    document.getElementById('filters').open = false;
   });
 </script>
 ```
 </Only>
 <Only framework="react">
-```tsx
-const [open, setOpen] = useState(false);
+```tsx title="filters.tsx"
+import { useState } from 'react';
 
-<Disclosure summary="Show filters" open={open} onOpenChange={setOpen}>
-  <label><input type="checkbox" name="in-stock" /> In stock only</label>
-  <button type="button" onClick={() => setOpen(false)}>Apply</button>
-</Disclosure>
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Filters() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure summary="Show filters" open={open} onOpenChange={setOpen}>
+      <label><input type="checkbox" name="in-stock" /> In stock only</label>
+      <button type="button" onClick={() => setOpen(false)}>Apply</button>
+    </Disclosure>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Filters.vue"
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -266,7 +293,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="svelte">
-```svelte
+```svelte title="Filters.svelte"
 <script lang="ts">
   let open = $state(false);
 </script>
@@ -281,7 +308,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="angular">
-```ts
+```ts title="filters.ts"
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 
 @Component({
@@ -310,7 +337,7 @@ export class Filters {
 
 The same `name` on several disclosures lets one be open at a time.
 
-<Example title="Exclusive group" demo={<DisclosureGroupDemo />}>
+<Example title="Exclusive group" demo="DisclosureGroupDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -324,13 +351,25 @@ The same `name` on several disclosures lets one be open at a time.
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
-<Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+```tsx title="faq.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Faq() {
+  return (
+    <>
+      <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
+      <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Faq.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
   <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>

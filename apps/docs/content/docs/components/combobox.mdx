@@ -32,7 +32,7 @@ Pass `Combobox` a name (`label`, `aria-label` or `aria-labelledby`) and `Combobo
 
 <Only framework="vue">
 
-Import `Combobox` from `combobox.vue` and `ComboboxOption` from `combobox-option.vue`, bind the value with `v-model` and pass a name.
+Import `Combobox` from `combobox.vue` and `ComboboxOption` from `combobox-option.vue` and pass a name; bind the value with `v-model` when your code needs it.
 
 </Only>
 
@@ -42,158 +42,64 @@ Import `combobox-element.ts` once in your app's [entry file](/docs/how-to/framew
 
 </Only>
 
-<Example title="Usage" demo={<ComboboxUsageDemo />}>
+<Example title="Usage" demo="ComboboxUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
-<form method="post" action="/address">
-  <artui-combobox filter>
-    <label for="city">City</label>
-    <input id="city" name="city" autocomplete="off">
-    <button aria-label="Clear">×</button>
-    <div role="listbox" aria-label="City" popover="manual">
-      <div role="option" data-value="ant">Antwerp</div>
-      <div role="option" data-value="bru">Bruges</div>
-      <div role="option" data-value="bxl">Brussels</div>
-      <div role="option" data-value="ghe">Ghent</div>
-      <div role="option" data-value="leu">Leuven</div>
-      <div role="option" data-value="lie">Liège</div>
-      <div role="option" data-value="nam">Namur</div>
-    </div>
-  </artui-combobox>
-  <button type="submit">Save</button>
-</form>
+<artui-combobox filter>
+  <label for="city">City</label>
+  <input id="city" name="city" autocomplete="off">
+  <button aria-label="Clear">×</button>
+  <div role="listbox" aria-label="City" popover="manual">
+    <div role="option" data-value="ant">Antwerp</div>
+    <div role="option" data-value="bru">Bruges</div>
+    <div role="option" data-value="bxl">Brussels</div>
+    <div role="option" data-value="ghe">Ghent</div>
+    <div role="option" data-value="leu">Leuven</div>
+    <div role="option" data-value="lie">Liège</div>
+    <div role="option" data-value="nam">Namur</div>
+  </div>
+</artui-combobox>
 ```
 </Only>
 <Only framework="react">
-```tsx title="address-form.tsx"
+```tsx title="city-field.tsx"
 import { Combobox } from '@/components/ui/react/combobox';
 
-const CITIES = [
-  { value: 'ant', label: 'Antwerp' },
-  { value: 'bru', label: 'Bruges' },
-  { value: 'bxl', label: 'Brussels' },
-  { value: 'ghe', label: 'Ghent' },
-  { value: 'leu', label: 'Leuven' },
-  { value: 'lie', label: 'Liège' },
-  { value: 'nam', label: 'Namur' },
-];
-
-export function AddressForm() {
+export function CityField() {
   return (
-    <form method="post" action="/address">
-      <Combobox label="City" name="city" filter clearable>
-        {CITIES.map((city) => (
-          <Combobox.Option key={city.value} value={city.value}>
-            {city.label}
-          </Combobox.Option>
-        ))}
-      </Combobox>
-      <button type="submit">Save</button>
-    </form>
+    <Combobox label="City" name="city" filter clearable>
+      <Combobox.Option value="ant">Antwerp</Combobox.Option>
+      <Combobox.Option value="bru">Bruges</Combobox.Option>
+      <Combobox.Option value="bxl">Brussels</Combobox.Option>
+      <Combobox.Option value="ghe">Ghent</Combobox.Option>
+      <Combobox.Option value="leu">Leuven</Combobox.Option>
+      <Combobox.Option value="lie">Liège</Combobox.Option>
+      <Combobox.Option value="nam">Namur</Combobox.Option>
+    </Combobox>
   );
 }
 ```
 </Only>
 <Only framework="vue">
-```vue title="AddressForm.vue"
+```vue title="CityField.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Combobox from '@/components/ui/vue/combobox.vue';
 import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
-
-const CITIES = [
-  { value: 'ant', label: 'Antwerp' },
-  { value: 'bru', label: 'Bruges' },
-  { value: 'bxl', label: 'Brussels' },
-  { value: 'ghe', label: 'Ghent' },
-  { value: 'leu', label: 'Leuven' },
-  { value: 'lie', label: 'Liège' },
-  { value: 'nam', label: 'Namur' },
-];
-
-const city = ref('');
 </script>
 
 <template>
-  <form method="post" action="/address">
-    <Combobox v-model="city" label="City" name="city" filter clearable>
-      <ComboboxOption v-for="item in CITIES" :key="item.value" :value="item.value">
-        {{ item.label }}
-      </ComboboxOption>
-    </Combobox>
-    <button type="submit">Save</button>
-  </form>
+  <Combobox label="City" name="city" filter clearable>
+    <ComboboxOption value="ant">Antwerp</ComboboxOption>
+    <ComboboxOption value="bru">Bruges</ComboboxOption>
+    <ComboboxOption value="bxl">Brussels</ComboboxOption>
+    <ComboboxOption value="ghe">Ghent</ComboboxOption>
+    <ComboboxOption value="leu">Leuven</ComboboxOption>
+    <ComboboxOption value="lie">Liège</ComboboxOption>
+    <ComboboxOption value="nam">Namur</ComboboxOption>
+  </Combobox>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="AddressForm.svelte"
-<script lang="ts">
-  const cities = [
-    { value: 'ant', label: 'Antwerp' },
-    { value: 'bru', label: 'Bruges' },
-    { value: 'bxl', label: 'Brussels' },
-    { value: 'ghe', label: 'Ghent' },
-    { value: 'leu', label: 'Leuven' },
-    { value: 'lie', label: 'Liège' },
-    { value: 'nam', label: 'Namur' },
-  ];
-  let city = $state('');
-</script>
-
-<form method="post" action="/address">
-  <artui-combobox filter onartui-value-change={(event) => (city = event.detail.value)}>
-    <label for="city">City</label>
-    <input id="city" name="city" autocomplete="off">
-    <button aria-label="Clear">×</button>
-    <div role="listbox" aria-label="City" popover="manual">
-      {#each cities as item (item.value)}
-        <div role="option" data-value={item.value}>{item.label}</div>
-      {/each}
-    </div>
-  </artui-combobox>
-  <button type="submit">Save</button>
-</form>
-```
-</Only>
-<Only framework="angular">
-```ts title="address-form.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-address-form',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <form method="post" action="/address">
-      <artui-combobox filter (artui-value-change)="city = $any($event).detail.value">
-        <label for="city">City</label>
-        <input id="city" name="city" autocomplete="off">
-        <button aria-label="Clear">×</button>
-        <div role="listbox" aria-label="City" popover="manual">
-          @for (item of cities; track item.value) {
-            <div role="option" [attr.data-value]="item.value">{{ item.label }}</div>
-          }
-        </div>
-      </artui-combobox>
-      <button type="submit">Save</button>
-    </form>
-  `,
-})
-export class AddressForm {
-  city = '';
-  cities = [
-    { value: 'ant', label: 'Antwerp' },
-    { value: 'bru', label: 'Bruges' },
-    { value: 'bxl', label: 'Brussels' },
-    { value: 'ghe', label: 'Ghent' },
-    { value: 'leu', label: 'Leuven' },
-    { value: 'lie', label: 'Liège' },
-    { value: 'nam', label: 'Namur' },
-  ];
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -204,7 +110,7 @@ export class AddressForm {
 
 ### Groups
 
-<Example title="Groups" demo={<ComboboxGroupsDemo />}>
+<Example title="Groups" demo="ComboboxGroupsDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -231,24 +137,36 @@ export class AddressForm {
 </Only>
 <Only framework="react">
 ```tsx
-<Combobox label="City" name="city" filter>
-  <Combobox.Group label="Flanders">
-    <Combobox.Option value="ant">Antwerp</Combobox.Option>
-    <Combobox.Option value="bru">Bruges</Combobox.Option>
-    <Combobox.Option value="ghe">Ghent</Combobox.Option>
-    <Combobox.Option value="leu">Leuven</Combobox.Option>
-  </Combobox.Group>
-  <Combobox.Group label="Wallonia">
-    <Combobox.Option value="lie">Liège</Combobox.Option>
-    <Combobox.Option value="nam">Namur</Combobox.Option>
-  </Combobox.Group>
-</Combobox>
+import { Combobox } from '@/components/ui/react/combobox';
+
+export function CityField() {
+  return (
+    <Combobox label="City" name="city" filter>
+      <Combobox.Group label="Flanders">
+        <Combobox.Option value="ant">Antwerp</Combobox.Option>
+        <Combobox.Option value="bru">Bruges</Combobox.Option>
+        <Combobox.Option value="ghe">Ghent</Combobox.Option>
+        <Combobox.Option value="leu">Leuven</Combobox.Option>
+      </Combobox.Group>
+      <Combobox.Group label="Wallonia">
+        <Combobox.Option value="lie">Liège</Combobox.Option>
+        <Combobox.Option value="nam">Namur</Combobox.Option>
+      </Combobox.Group>
+    </Combobox>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Combobox from '@/components/ui/vue/combobox.vue';
+import ComboboxGroup from '@/components/ui/vue/combobox-group.vue';
+import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
+</script>
+
 <template>
-  <Combobox v-model="city" label="City" name="city" filter>
+  <Combobox label="City" name="city" filter>
     <ComboboxGroup label="Flanders">
       <ComboboxOption value="ant">Antwerp</ComboboxOption>
       <ComboboxOption value="bru">Bruges</ComboboxOption>
@@ -271,45 +189,31 @@ export class AddressForm {
 
 Leave `filter` off, handle `onQueryChange` (Vue: `@query-change`, the element: `artui-query-change`) and set `loading` while you fetch.
 
-<Example title="Results loaded as you type" demo={<ComboboxAsyncDemo />}>
+<Example title="Results loaded as you type" demo="ComboboxAsyncDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
-<artui-combobox id="person-picker">
+<artui-combobox>
   <label for="person">Person</label>
   <input id="person" name="person" autocomplete="off">
   <div role="listbox" aria-label="Person" popover="manual"></div>
 </artui-combobox>
 
 <script type="module">
-  const picker = document.getElementById('person-picker');
-  const listbox = picker.querySelector('[role="listbox"]');
+  const PEOPLE = ['Jane Doe', 'James Roe', 'Jürgen Peeters', 'Amélie Claes', 'Noor Janssens'];
 
-  let latestQuery = '';
+  function searchPeople(query) {
+    const matches = PEOPLE.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+    return new Promise((resolve) => setTimeout(() => resolve(matches), 400));
+  }
 
+  const picker = document.querySelector('artui-combobox');
   picker.addEventListener('artui-query-change', async (event) => {
-    const query = (latestQuery = event.detail.query);
     picker.toggleAttribute('loading', true);
-    const people = await searchPeople(query);
-    // A newer query has started: its answer replaces this one.
-    if (query !== latestQuery) return;
-    listbox.replaceChildren(
-      ...people.map((person) => {
-        const option = document.createElement('div');
-        option.role = 'option';
-        option.dataset.value = person.id;
-        option.dataset.label = person.name;
-        const initials = document.createElement('span');
-        initials.ariaHidden = 'true';
-        initials.textContent = getInitials(person.name);
-        const name = document.createElement('span');
-        name.textContent = person.name;
-        const email = document.createElement('small');
-        email.textContent = person.email;
-        option.append(initials, name, ' ', email);
-        return option;
-      }),
+    const people = await searchPeople(event.detail.query);
+    picker.querySelector('[role="listbox"]').replaceChildren(
+      ...people.map((name) => Object.assign(document.createElement('div'), { role: 'option', textContent: name })),
     );
     picker.toggleAttribute('loading', false);
   });
@@ -318,36 +222,141 @@ Leave `filter` off, handle `onQueryChange` (Vue: `@query-change`, the element: `
 </Only>
 <Only framework="react">
 ```tsx
-const [personId, setPersonId] = useState('');
-const { people, isLoading, search } = usePeopleSearch();
+import { useState } from 'react';
 
-<Combobox label="Person" name="person" loading={isLoading} onQueryChange={search} onValueChange={setPersonId}>
-  {people.map((person) => (
-    <Combobox.Option key={person.id} value={person.id} label={person.name}>
-      <span aria-hidden="true">{getInitials(person.name)}</span>
-      <span>
-        {person.name} <small>{person.email}</small>
-      </span>
-    </Combobox.Option>
-  ))}
-</Combobox>
+import { Combobox } from '@/components/ui/react/combobox';
+
+const PEOPLE = ['Jane Doe', 'James Roe', 'Jürgen Peeters', 'Amélie Claes', 'Noor Janssens'];
+
+function searchPeople(query: string): Promise<string[]> {
+  const matches = PEOPLE.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+  return new Promise((resolve) => setTimeout(() => resolve(matches), 400));
+}
+
+export function PersonPicker() {
+  const [people, setPeople] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function search(query: string) {
+    setIsLoading(true);
+    setPeople(await searchPeople(query));
+    setIsLoading(false);
+  }
+
+  return (
+    <Combobox label="Person" name="person" loading={isLoading} onQueryChange={search}>
+      {people.map((name) => (
+        <Combobox.Option key={name} value={name}>
+          {name}
+        </Combobox.Option>
+      ))}
+    </Combobox>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <script setup lang="ts">
-const personId = ref('');
-const { people, isLoading, search } = usePeopleSearch();
+import { ref } from 'vue';
+
+import Combobox from '@/components/ui/vue/combobox.vue';
+import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
+
+const PEOPLE = ['Jane Doe', 'James Roe', 'Jürgen Peeters', 'Amélie Claes', 'Noor Janssens'];
+
+function searchPeople(query: string): Promise<string[]> {
+  const matches = PEOPLE.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+  return new Promise((resolve) => setTimeout(() => resolve(matches), 400));
+}
+
+const people = ref<string[]>([]);
+const isLoading = ref(false);
+
+async function search(query: string) {
+  isLoading.value = true;
+  people.value = await searchPeople(query);
+  isLoading.value = false;
+}
 </script>
 
 <template>
-  <Combobox v-model="personId" label="Person" name="person" :loading="isLoading" @query-change="search">
-    <ComboboxOption v-for="person in people" :key="person.id" :value="person.id" :label="person.name">
-      <span aria-hidden="true">{{ getInitials(person.name) }}</span>
-      <span>{{ person.name }} <small>{{ person.email }}</small></span>
-    </ComboboxOption>
+  <Combobox label="Person" name="person" :loading="isLoading" @query-change="search">
+    <ComboboxOption v-for="name in people" :key="name" :value="name">{{ name }}</ComboboxOption>
   </Combobox>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  const PEOPLE = ['Jane Doe', 'James Roe', 'Jürgen Peeters', 'Amélie Claes', 'Noor Janssens'];
+
+  function searchPeople(query: string): Promise<string[]> {
+    const matches = PEOPLE.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+    return new Promise((resolve) => setTimeout(() => resolve(matches), 400));
+  }
+
+  let people: string[] = $state([]);
+  let isLoading = $state(false);
+
+  async function search(event: CustomEvent<{ query: string }>) {
+    isLoading = true;
+    people = await searchPeople(event.detail.query);
+    isLoading = false;
+  }
+</script>
+
+<artui-combobox loading={isLoading ? '' : undefined} onartui-query-change={search}>
+  <label for="person">Person</label>
+  <input id="person" name="person" autocomplete="off">
+  <div role="listbox" aria-label="Person" popover="manual">
+    {#each people as name (name)}
+      <div role="option">{name}</div>
+    {/each}
+  </div>
+</artui-combobox>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+const PEOPLE = ['Jane Doe', 'James Roe', 'Jürgen Peeters', 'Amélie Claes', 'Noor Janssens'];
+
+function searchPeople(query: string): Promise<string[]> {
+  const matches = PEOPLE.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+  return new Promise((resolve) => setTimeout(() => resolve(matches), 400));
+}
+
+@Component({
+  selector: 'app-person-picker',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-combobox
+      [attr.loading]="isLoading() ? '' : null"
+      (artui-query-change)="search($any($event).detail.query)"
+    >
+      <label for="person">Person</label>
+      <input id="person" name="person" autocomplete="off">
+      <div role="listbox" aria-label="Person" popover="manual">
+        @for (name of people(); track name) {
+          <div role="option">{{ name }}</div>
+        }
+      </div>
+    </artui-combobox>
+  `,
+})
+export class PersonPicker {
+  people = signal<string[]>([]);
+  isLoading = signal(false);
+
+  async search(query: string) {
+    this.isLoading.set(true);
+    this.people.set(await searchPeople(query));
+    this.isLoading.set(false);
+  }
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -358,7 +367,7 @@ const { people, isLoading, search } = usePeopleSearch();
 
 With `freeText` (`free-text` on the element), any text is a valid value.
 
-<Example title="Free text" demo={<ComboboxFreeTextDemo />}>
+<Example title="Free text" demo="ComboboxFreeTextDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -376,22 +385,31 @@ With `freeText` (`free-text` on the element), any text is a valid value.
 </Only>
 <Only framework="react">
 ```tsx
-<Combobox label="Invite" name="invite" type="email" freeText filter>
-  {contacts.map((contact) => (
-    <Combobox.Option key={contact.id} value={contact.email}>
-      {contact.email}
-    </Combobox.Option>
-  ))}
-</Combobox>
+import { Combobox } from '@/components/ui/react/combobox';
+
+export function InviteField() {
+  return (
+    <Combobox label="Invite" name="invite" type="email" freeText filter>
+      <Combobox.Option value="jane@example.com">jane@example.com</Combobox.Option>
+      <Combobox.Option value="james@example.com">james@example.com</Combobox.Option>
+      <Combobox.Option value="jurgen@example.com">jurgen@example.com</Combobox.Option>
+    </Combobox>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Combobox from '@/components/ui/vue/combobox.vue';
+import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
+</script>
+
 <template>
-  <Combobox v-model="email" label="Invite" name="invite" type="email" free-text filter>
-    <ComboboxOption v-for="contact in contacts" :key="contact.id" :value="contact.email">
-      {{ contact.email }}
-    </ComboboxOption>
+  <Combobox label="Invite" name="invite" type="email" free-text filter>
+    <ComboboxOption value="jane@example.com">jane@example.com</ComboboxOption>
+    <ComboboxOption value="james@example.com">james@example.com</ComboboxOption>
+    <ComboboxOption value="jurgen@example.com">jurgen@example.com</ComboboxOption>
   </Combobox>
 </template>
 ```
@@ -433,63 +451,162 @@ Only the element takes a `<datalist>`; the React and Vue layers always render a 
 
 `resultsMessage` (`results-message` on the element) needs `{count}` where the number goes.
 
-<Example title="In another language" demo={<ComboboxTranslatedDemo />}>
+<Example title="In another language" demo="ComboboxTranslatedDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
-<artui-combobox
-  filter
-  results-message="{count} resultaten beschikbaar."
-  one-result-message="1 resultaat beschikbaar."
-  no-results-message="Geen resultaten."
-  loading-message="Laden…"
-  invalid-message="Kies een van de suggesties."
->
-  <label for="stad">Stad</label>
-  <input id="stad" name="stad" autocomplete="off">
-  <button aria-label="Wissen">×</button>
-  <div role="listbox" aria-label="Stad" popover="manual">…</div>
-</artui-combobox>
-```
-</Only>
-<Only framework="react">
-```tsx
-<Combobox
-  label="Stad"
-  name="stad"
-  filter
-  clearable
-  clearLabel="Wissen"
-  resultsMessage="{count} resultaten beschikbaar."
-  oneResultMessage="1 resultaat beschikbaar."
-  noResultsMessage="Geen resultaten."
-  loadingMessage="Laden…"
-  invalidMessage="Kies een van de suggesties."
->
-  …
-</Combobox>
-```
-</Only>
-<Only framework="vue">
-```vue
-<template>
-  <Combobox
-    v-model="stad"
-    label="Stad"
-    name="stad"
+<div lang="nl">
+  <artui-combobox
     filter
-    clearable
-    clear-label="Wissen"
     results-message="{count} resultaten beschikbaar."
     one-result-message="1 resultaat beschikbaar."
     no-results-message="Geen resultaten."
     loading-message="Laden…"
     invalid-message="Kies een van de suggesties."
   >
-    …
-  </Combobox>
+    <label for="stad">Stad</label>
+    <input id="stad" name="stad" autocomplete="off">
+    <button aria-label="Wissen">×</button>
+    <div role="listbox" aria-label="Stad" popover="manual">
+      <div role="option" data-value="ant">Antwerp</div>
+      <div role="option" data-value="bru">Bruges</div>
+      <div role="option" data-value="bxl">Brussels</div>
+      <div role="option" data-value="ghe">Ghent</div>
+      <div role="option" data-value="leu">Leuven</div>
+      <div role="option" data-value="lie">Liège</div>
+      <div role="option" data-value="nam">Namur</div>
+    </div>
+  </artui-combobox>
+</div>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Combobox } from '@/components/ui/react/combobox';
+
+export function CityField() {
+  return (
+    <div lang="nl">
+      <Combobox
+        label="Stad"
+        name="stad"
+        filter
+        clearable
+        clearLabel="Wissen"
+        resultsMessage="{count} resultaten beschikbaar."
+        oneResultMessage="1 resultaat beschikbaar."
+        noResultsMessage="Geen resultaten."
+        loadingMessage="Laden…"
+        invalidMessage="Kies een van de suggesties."
+      >
+        <Combobox.Option value="ant">Antwerp</Combobox.Option>
+        <Combobox.Option value="bru">Bruges</Combobox.Option>
+        <Combobox.Option value="bxl">Brussels</Combobox.Option>
+        <Combobox.Option value="ghe">Ghent</Combobox.Option>
+        <Combobox.Option value="leu">Leuven</Combobox.Option>
+        <Combobox.Option value="lie">Liège</Combobox.Option>
+        <Combobox.Option value="nam">Namur</Combobox.Option>
+      </Combobox>
+    </div>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Combobox from '@/components/ui/vue/combobox.vue';
+import ComboboxOption from '@/components/ui/vue/combobox-option.vue';
+</script>
+
+<template>
+  <div lang="nl">
+    <Combobox
+      label="Stad"
+      name="stad"
+      filter
+      clearable
+      clear-label="Wissen"
+      results-message="{count} resultaten beschikbaar."
+      one-result-message="1 resultaat beschikbaar."
+      no-results-message="Geen resultaten."
+      loading-message="Laden…"
+      invalid-message="Kies een van de suggesties."
+    >
+      <ComboboxOption value="ant">Antwerp</ComboboxOption>
+      <ComboboxOption value="bru">Bruges</ComboboxOption>
+      <ComboboxOption value="bxl">Brussels</ComboboxOption>
+      <ComboboxOption value="ghe">Ghent</ComboboxOption>
+      <ComboboxOption value="leu">Leuven</ComboboxOption>
+      <ComboboxOption value="lie">Liège</ComboboxOption>
+      <ComboboxOption value="nam">Namur</ComboboxOption>
+    </Combobox>
+  </div>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<div lang="nl">
+  <artui-combobox
+    filter
+    results-message={'{count} resultaten beschikbaar.'}
+    {@attach (node) => node.setAttribute('one-result-message', '1 resultaat beschikbaar.')}
+    no-results-message="Geen resultaten."
+    loading-message="Laden…"
+    invalid-message="Kies een van de suggesties."
+  >
+    <label for="stad">Stad</label>
+    <input id="stad" name="stad" autocomplete="off">
+    <button aria-label="Wissen">×</button>
+    <div role="listbox" aria-label="Stad" popover="manual">
+      <div role="option" data-value="ant">Antwerp</div>
+      <div role="option" data-value="bru">Bruges</div>
+      <div role="option" data-value="bxl">Brussels</div>
+      <div role="option" data-value="ghe">Ghent</div>
+      <div role="option" data-value="leu">Leuven</div>
+      <div role="option" data-value="lie">Liège</div>
+      <div role="option" data-value="nam">Namur</div>
+    </div>
+  </artui-combobox>
+</div>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-city-field',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <div lang="nl">
+      <artui-combobox
+        filter
+        results-message="{count} resultaten beschikbaar."
+        one-result-message="1 resultaat beschikbaar."
+        no-results-message="Geen resultaten."
+        loading-message="Laden…"
+        invalid-message="Kies een van de suggesties."
+      >
+        <label for="stad">Stad</label>
+        <input id="stad" name="stad" autocomplete="off">
+        <button aria-label="Wissen">×</button>
+        <div role="listbox" aria-label="Stad" popover="manual">
+          <div role="option" data-value="ant">Antwerp</div>
+          <div role="option" data-value="bru">Bruges</div>
+          <div role="option" data-value="bxl">Brussels</div>
+          <div role="option" data-value="ghe">Ghent</div>
+          <div role="option" data-value="leu">Leuven</div>
+          <div role="option" data-value="lie">Liège</div>
+          <div role="option" data-value="nam">Namur</div>
+        </div>
+      </artui-combobox>
+    </div>
+  `,
+})
+export class CityField {}
 ```
 </Only>
 </FrameworkExamples>

@@ -32,7 +32,7 @@ Pass `Switch` a name (`label`, `aria-label` or `aria-labelledby`) and either `ch
 
 <Only framework="vue">
 
-Import `Switch` from `switch.vue`, bind the state with `v-model` and pass a name.
+Import `Switch` from `switch.vue`, pass a name, and bind the state with `v-model` when your code needs it.
 
 </Only>
 
@@ -42,86 +42,35 @@ Import `switch-element.ts` once in your app's [entry file](/docs/how-to/framewor
 
 </Only>
 
-<Example title="Usage" demo={<SwitchUsageDemo />}>
+<Example title="Usage" demo="SwitchUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <label for="notifications">Email notifications</label>
 <artui-switch>
   <input id="notifications" name="notifications" type="checkbox" role="switch">
 </artui-switch>
-
-<script type="module">
-  document.getElementById('notifications').addEventListener('change', (event) => {
-    saveSetting('notifications', event.target.checked);
-  });
-</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="notifications-setting.tsx"
-import { useState } from 'react';
-
 import { Switch } from '@/components/ui/react/switch';
 
 export function NotificationsSetting() {
-  const [isOn, setIsOn] = useState(false);
-
-  return <Switch label="Email notifications" checked={isOn} onCheckedChange={setIsOn} />;
+  return <Switch label="Email notifications" name="notifications" />;
 }
 ```
 </Only>
 <Only framework="vue">
 ```vue title="NotificationsSetting.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Switch from '@/components/ui/vue/switch.vue';
-
-const isOn = ref(false);
 </script>
 
 <template>
-  <Switch v-model="isOn" label="Email notifications" />
+  <Switch label="Email notifications" name="notifications" />
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="NotificationsSetting.svelte"
-<script lang="ts">
-  let isOn = $state(false);
-</script>
-
-<label for="notifications">Email notifications</label>
-<artui-switch>
-  <input id="notifications" name="notifications" type="checkbox" role="switch" bind:checked={isOn}>
-</artui-switch>
-```
-</Only>
-<Only framework="angular">
-```ts title="notifications-setting.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-notifications-setting',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <label for="notifications">Email notifications</label>
-    <artui-switch>
-      <input
-        id="notifications"
-        type="checkbox"
-        role="switch"
-        [checked]="isOn()"
-        (change)="isOn.set($any($event.target).checked)"
-      >
-    </artui-switch>
-  `,
-})
-export class NotificationsSetting {
-  isOn = signal(false);
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -134,59 +83,51 @@ export class NotificationsSetting {
 
 Set `pending` (the element: `aria-busy="true"` on the input) while the save runs.
 
-<Example title="Saved on the server" demo={<SwitchPendingDemo />}>
+<Example title="Saved on the server" demo="SwitchPendingDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <label for="alerts">Notifications</label>
 <artui-switch>
   <input id="alerts" type="checkbox" role="switch">
 </artui-switch>
-<p id="alerts-status" role="status"></p>
 
 <script type="module">
-  const input = document.getElementById('alerts');
-  const status = document.getElementById('alerts-status');
+  function save() {
+    return new Promise((resolve) => setTimeout(resolve, 1000));
+  }
 
+  const input = document.getElementById('alerts');
   input.addEventListener('change', async () => {
-    const next = input.checked;
     input.setAttribute('aria-busy', 'true');
-    status.textContent = '';
-    try {
-      await saveSetting('alerts', next);
-    } catch {
-      input.checked = !next;
-      status.textContent = `Could not save. Notifications are still ${next ? 'off' : 'on'}.`;
-    } finally {
-      input.removeAttribute('aria-busy');
-    }
+    await save();
+    input.removeAttribute('aria-busy');
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [isOn, setIsOn] = useState(false);
-const [isSaving, setIsSaving] = useState(false);
-const [message, setMessage] = useState('');
+import { useState } from 'react';
 
-async function handleCheckedChange(next: boolean) {
-  setIsOn(next);
-  setIsSaving(true);
-  setMessage('');
-  try {
-    await saveSetting('alerts', next);
-  } catch {
-    setIsOn(!next);
-    setMessage(`Could not save. Notifications are still ${next ? 'off' : 'on'}.`);
-  } finally {
-    setIsSaving(false);
-  }
+import { Switch } from '@/components/ui/react/switch';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
 }
 
-<Switch label="Notifications" checked={isOn} onCheckedChange={handleCheckedChange} pending={isSaving} />
-<p role="status">{message}</p>
+export function AlertsSetting() {
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleCheckedChange() {
+    setIsSaving(true);
+    await save();
+    setIsSaving(false);
+  }
+
+  return <Switch label="Notifications" onCheckedChange={handleCheckedChange} pending={isSaving} />;
+}
 ```
 </Only>
 <Only framework="vue">
@@ -196,29 +137,85 @@ import { ref } from 'vue';
 
 import Switch from '@/components/ui/vue/switch.vue';
 
-const isOn = ref(false);
-const isSaving = ref(false);
-const message = ref('');
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
+}
 
-async function save(next: boolean) {
-  isOn.value = next;
+const isSaving = ref(false);
+
+async function handleChange() {
   isSaving.value = true;
-  message.value = '';
-  try {
-    await saveSetting('alerts', next);
-  } catch {
-    isOn.value = !next;
-    message.value = `Could not save. Notifications are still ${next ? 'off' : 'on'}.`;
-  } finally {
-    isSaving.value = false;
-  }
+  await save();
+  isSaving.value = false;
 }
 </script>
 
 <template>
-  <Switch :model-value="isOn" label="Notifications" :pending="isSaving" @update:model-value="save" />
-  <p role="status">{{ message }}</p>
+  <Switch label="Notifications" :pending="isSaving" @update:model-value="handleChange" />
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let isSaving = $state(false);
+
+  function save(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  async function handleChange() {
+    isSaving = true;
+    await save();
+    isSaving = false;
+  }
+</script>
+
+<label for="alerts">Notifications</label>
+<artui-switch>
+  <input
+    id="alerts"
+    type="checkbox"
+    role="switch"
+    aria-busy={isSaving || undefined}
+    onchange={handleChange}
+  >
+</artui-switch>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
+@Component({
+  selector: 'app-alerts-setting',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <label for="alerts">Notifications</label>
+    <artui-switch>
+      <input
+        id="alerts"
+        type="checkbox"
+        role="switch"
+        [attr.aria-busy]="isSaving() || null"
+        (change)="handleChange()"
+      >
+    </artui-switch>
+  `,
+})
+export class AlertsSetting {
+  protected readonly isSaving = signal(false);
+
+  protected async handleChange(): Promise<void> {
+    this.isSaving.set(true);
+    await save();
+    this.isSaving.set(false);
+  }
+}
 ```
 </Only>
 </FrameworkExamples>
@@ -229,7 +226,7 @@ async function save(next: boolean) {
 
 `stateText` writes "On" or "Off" after the track.
 
-<Example title="The state in words" demo={<SwitchStateTextDemo />}>
+<Example title="The state in words" demo="SwitchStateTextDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -247,15 +244,31 @@ async function save(next: boolean) {
 </Only>
 <Only framework="react">
 ```tsx
-<Switch label="Wi-Fi" defaultChecked stateText />
-<Switch label="Meldingen" stateText={{ on: 'Aan', off: 'Uit' }} />
+import { Switch } from '@/components/ui/react/switch';
+
+export function StateTextSwitches() {
+  return (
+    <>
+      <Switch label="Wi-Fi" defaultChecked stateText />
+      <Switch label="Meldingen" stateText={{ on: 'Aan', off: 'Uit' }} />
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Switch from '@/components/ui/vue/switch.vue';
+
+const wifi = ref(true);
+</script>
+
 <template>
   <Switch v-model="wifi" label="Wi-Fi" state-text />
-  <Switch v-model="meldingen" label="Meldingen" :state-text="{ on: 'Aan', off: 'Uit' }" />
+  <Switch label="Meldingen" :state-text="{ on: 'Aan', off: 'Uit' }" />
 </template>
 ```
 </Only>
@@ -291,13 +304,25 @@ async function save(next: boolean) {
 </Only>
 </FrameworkExamples>
 
-### Disabled
+### States
 
-<Example title="Disabled" demo={<SwitchDisabledDemo />}>
+Off, on, and disabled.
+
+<Example title="States" demo="SwitchStatesDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
+<label for="wifi">Wi-Fi</label>
+<artui-switch>
+  <input id="wifi" type="checkbox" role="switch">
+</artui-switch>
+
+<label for="bluetooth">Bluetooth</label>
+<artui-switch>
+  <input id="bluetooth" type="checkbox" role="switch" checked>
+</artui-switch>
+
 <label for="location">Location (set by your organisation)</label>
 <artui-switch>
   <input id="location" type="checkbox" role="switch" checked disabled>
@@ -306,13 +331,33 @@ async function save(next: boolean) {
 </Only>
 <Only framework="react">
 ```tsx
-<Switch label="Location (set by your organisation)" defaultChecked disabled />
+import { Switch } from '@/components/ui/react/switch';
+
+export function Settings() {
+  return (
+    <>
+      <Switch label="Wi-Fi" />
+      <Switch label="Bluetooth" defaultChecked />
+      <Switch label="Location (set by your organisation)" defaultChecked disabled />
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Switch from '@/components/ui/vue/switch.vue';
+
+const isBluetoothOn = ref(true);
+</script>
+
 <template>
-  <Switch v-model="location" label="Location (set by your organisation)" disabled />
+  <Switch label="Wi-Fi" />
+  <Switch v-model="isBluetoothOn" label="Bluetooth" />
+  <Switch :model-value="true" label="Location (set by your organisation)" disabled />
 </template>
 ```
 </Only>

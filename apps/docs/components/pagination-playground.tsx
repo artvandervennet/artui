@@ -1,7 +1,7 @@
 'use client';
 
 import { getPageItems, Pagination } from '@artui/registry';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import {
   Playground,
@@ -9,6 +9,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type Mode = 'links' | 'buttons';
 
@@ -24,11 +25,11 @@ interface Settings {
 }
 
 export function PaginationPlayground() {
-  const [mode, setMode] = useState<Mode>('links');
-  const [page, setPage] = useState(6);
-  const [pageCount, setPageCount] = useState(12);
-  const [siblingCount, setSiblingCount] = useState(1);
-  const [boundaryCount, setBoundaryCount] = useState(1);
+  const [mode, setMode] = usePlaygroundState<Mode>('pagination:mode', 'links');
+  const [page, setPage] = usePlaygroundState('pagination:page', 6);
+  const [pageCount, setPageCount] = usePlaygroundState('pagination:pageCount', 12);
+  const [siblingCount, setSiblingCount] = usePlaygroundState('pagination:siblingCount', 1);
+  const [boundaryCount, setBoundaryCount] = usePlaygroundState('pagination:boundaryCount', 1);
 
   // The preview's links point at this page's hash, so following one moves the current page.
   useEffect(() => {
@@ -38,7 +39,7 @@ export function PaginationPlayground() {
     }
     window.addEventListener('hashchange', readHash);
     return () => window.removeEventListener('hashchange', readHash);
-  }, []);
+  }, [setPage]);
 
   const shownPage = Math.min(page, pageCount);
   const settings: Settings = { mode, page: shownPage, pageCount, siblingCount, boundaryCount };
@@ -60,6 +61,7 @@ export function PaginationPlayground() {
 
   return (
     <Playground
+      name="PaginationPlayground"
       isStacked
       previewClass="bg-fd-card p-8 min-h-[140px] flex items-center justify-center"
       preview={
@@ -119,8 +121,10 @@ function getReactCode(settings: Settings): string {
   if (settings.siblingCount !== 1) lines.push(`  siblingCount={${settings.siblingCount}}`);
   if (settings.boundaryCount !== 1) lines.push(`  boundaryCount={${settings.boundaryCount}}`);
   if (settings.mode === 'links') lines.push("  getHref={(page) => '?page=' + page}");
-  else lines.push('  onPageChange={setPage}', '  results="results"');
+  else lines.push('  onPageChange={setPage}');
   lines.push('/>');
+  if (settings.mode === 'buttons')
+    lines.unshift(`const [page, setPage] = useState(${settings.page});`, '');
   return lines.join('\n');
 }
 
@@ -133,7 +137,7 @@ function getVueCode(settings: Settings): string {
   ];
   if (settings.siblingCount !== 1) props.push(`    :sibling-count="${settings.siblingCount}"`);
   if (settings.boundaryCount !== 1) props.push(`    :boundary-count="${settings.boundaryCount}"`);
-  if (isButtons) props.push('    results="results"', '    @page-change="page = $event"');
+  if (isButtons) props.push('    @page-change="page = $event"');
   else props.push(`    :get-href="(page) => '?page=' + page"`);
   return [
     '<script setup lang="ts">',
@@ -169,14 +173,14 @@ function getMarkup(settings: Settings): string {
     return control(target, '', ` aria-label="${name}"${isOutside ? ' aria-disabled="true"' : ''}`);
   };
   const lines = [
-    `<artui-pagination page-count="${pageCount}"${isLinks ? '' : ' results="results"'}>`,
+    `<artui-pagination page-count="${pageCount}">`,
     '  <nav aria-label="Pagination">',
     `    ${step(page - 1, 'prev', 'Previous page')}`,
     '    <ul>',
   ];
   for (const item of getPageItems(settings)) {
     if (item === 'gap') {
-      lines.push('      <li>…</li>');
+      lines.push('      <li>&hellip;</li>');
       continue;
     }
     const current = item === page ? ' aria-current="page"' : '';

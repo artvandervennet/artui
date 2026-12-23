@@ -1,14 +1,14 @@
 'use client';
 
 import { Tree, type TreeSelectionMode } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const MODES: TreeSelectionMode[] = ['none', 'single', 'multiple'];
 
 export function TreePlayground() {
-  const [mode, setMode] = useState<TreeSelectionMode>('none');
+  const [mode, setMode] = usePlaygroundState<TreeSelectionMode>('tree:mode', 'none');
   const code: PlaygroundCode = {
     html: getMarkup(mode),
     react: getReactCode(mode),
@@ -19,6 +19,7 @@ export function TreePlayground() {
 
   return (
     <Playground
+      name="TreePlayground"
       previewClass="bg-fd-card p-6 min-h-[260px]"
       preview={
         <div className="w-full max-w-xs">
@@ -82,11 +83,7 @@ function getMarkup(mode: TreeSelectionMode): string {
 }
 
 function getReactCode(mode: TreeSelectionMode): string {
-  const modeProps = {
-    none: '',
-    single: ' selectionMode="single" value={file} onValueChange={setFile}',
-    multiple: ' selectionMode="multiple" value={files} onValueChange={setFiles}',
-  }[mode];
+  const modeProps = mode === 'none' ? '' : ` selectionMode="${mode}"`;
   return [
     `<Tree aria-label="Files"${modeProps}>`,
     '  <Tree.Item value="src" label="src" defaultExpanded>',
@@ -99,22 +96,11 @@ function getReactCode(mode: TreeSelectionMode): string {
 }
 
 function getVueCode(mode: TreeSelectionMode): string {
-  const script = {
-    none: [],
-    single: ["const file = ref('');"],
-    multiple: ['const files = ref<string[]>([]);'],
-  }[mode];
-  const modeProps = {
-    none: '',
-    single: ' v-model="file" selection-mode="single"',
-    multiple: ' v-model="files" selection-mode="multiple"',
-  }[mode];
+  const modeProps = mode === 'none' ? '' : ` selection-mode="${mode}"`;
   return [
     '<script setup lang="ts">',
-    ...(script.length > 0 ? ["import { ref } from 'vue';", ''] : []),
     "import Tree from '@/components/ui/vue/tree.vue';",
     "import TreeItem from '@/components/ui/vue/tree-item.vue';",
-    ...(script.length > 0 ? ['', ...script] : []),
     '</script>',
     '',
     '<template>',

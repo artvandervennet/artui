@@ -1,12 +1,12 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-
+import { RELEASES_FEED_PATH, RELEASES_FEED_TITLE } from '@/lib/feed';
 import { FRAMEWORK_SCRIPT } from '@/lib/framework';
 import { PAGE_TAB_SCRIPT } from '@/lib/page-tabs';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
-import './global.css';
+import '../global.css';
 
 const HOME_TITLE = 'Artui: accessibility-first custom elements';
 
@@ -19,7 +19,10 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: { canonical: '/' },
+  alternates: {
+    canonical: '/',
+    types: { 'application/rss+xml': [{ url: RELEASES_FEED_PATH, title: RELEASES_FEED_TITLE }] },
+  },
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,

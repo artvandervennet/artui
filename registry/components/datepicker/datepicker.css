@@ -155,6 +155,7 @@ artui-datepicker {
      viewport instead, a calendar that has no room there overflows the strip,
      and the browser tries the next position instead of squeezing the days. */
   &::part(dialog) {
+    box-sizing: border-box;
     inline-size: max-content;
     max-inline-size: calc(100vw - 2 * var(--_artui-dp-edge));
     max-block-size: calc(100dvh - 2 * var(--_artui-dp-edge));

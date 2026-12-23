@@ -1,9 +1,9 @@
 'use client';
 
 import { DropdownMenu } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type DisabledItem = 'shown' | 'hidden';
 type Opener = 'button' | 'context area' | 'menubar';
@@ -48,9 +48,15 @@ const HINTS: Record<Opener, string> = {
 };
 
 export function DropdownMenuPlayground() {
-  const [disabledItem, setDisabledItem] = useState<DisabledItem>('shown');
-  const [opener, setOpener] = useState<Opener>('button');
-  const [lastAction, setLastAction] = useState<string | null>(null);
+  const [disabledItem, setDisabledItem] = usePlaygroundState<DisabledItem>(
+    'dropdown-menu:disabledItem',
+    'shown',
+  );
+  const [opener, setOpener] = usePlaygroundState<Opener>('dropdown-menu:opener', 'button');
+  const [lastAction, setLastAction] = usePlaygroundState<string | null>(
+    'dropdown-menu:lastAction',
+    null,
+  );
 
   const showDisabled = disabledItem === 'shown';
 
@@ -94,6 +100,9 @@ export function DropdownMenuPlayground() {
 
   return (
     <Playground
+      name="DropdownMenuPlayground"
+      // Full width: beside the controls the submenu has no room and covers its own item.
+      isStacked
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>
@@ -133,10 +142,10 @@ export function DropdownMenuPlayground() {
             </DropdownMenu.Bar>
           )}
 
-          <p className="text-xs text-fd-muted-foreground">{HINTS[opener]}</p>
+          <p className="m-0 text-xs text-fd-muted-foreground">{HINTS[opener]}</p>
 
           {lastAction && (
-            <p className="text-xs text-fd-muted-foreground">
+            <p className="m-0 text-xs text-fd-muted-foreground">
               Last action: <span className="font-mono">{lastAction}</span>
             </p>
           )}

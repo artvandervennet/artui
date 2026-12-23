@@ -1,7 +1,6 @@
 'use client';
 
 import { Password } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -10,6 +9,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const AUTOCOMPLETES = ['current-password', 'new-password', 'one-time-code'] as const;
 type Autocomplete = (typeof AUTOCOMPLETES)[number];
@@ -24,12 +24,23 @@ interface Settings {
 }
 
 export function PasswordPlayground() {
-  const [label, setLabel] = useState('Password');
-  const [autocomplete, setAutocomplete] = useState<Autocomplete>('current-password');
-  const [toggleLabel, setToggleLabel] = useState(DEFAULT_TOGGLE_LABEL);
-  const [disabled, setDisabled] = useState(false);
+  const [label, setLabel] = usePlaygroundState('password:label', 'Password');
+  const [autocomplete, setAutocomplete] = usePlaygroundState<Autocomplete>(
+    'password:autocomplete',
+    'current-password',
+  );
+  const [toggleLabel, setToggleLabel] = usePlaygroundState(
+    'password:toggleLabel',
+    DEFAULT_TOGGLE_LABEL,
+  );
+  const [disabled, setDisabled] = usePlaygroundState('password:disabled', false);
 
-  const settings: Settings = { label, autocomplete, toggleLabel, disabled };
+  const settings: Settings = {
+    label: escapeHtml(label),
+    autocomplete,
+    toggleLabel: escapeHtml(toggleLabel),
+    disabled,
+  };
   const isUnnamed = label.trim() === '';
   const markup = getMarkup(settings);
   const code: PlaygroundCode = {
@@ -42,6 +53,7 @@ export function PasswordPlayground() {
 
   return (
     <Playground
+      name="PasswordPlayground"
       previewClass="bg-fd-card p-8 min-h-[200px] flex items-center justify-center"
       preview={
         <Password
@@ -147,4 +159,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

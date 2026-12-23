@@ -42,7 +42,7 @@ Import `breadcrumb-element.ts` once in your app's [entry file](/docs/how-to/fram
 
 </Only>
 
-<Example title="Usage" demo={<BreadcrumbUsageDemo />}>
+<Example title="Usage" demo="BreadcrumbUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte">
@@ -121,25 +121,50 @@ export class PageTrail {}
 
 With `collapse`, below 40rem only the link to the parent page shows.
 
-<Example title="Collapsed on narrow screens" demo={<BreadcrumbCollapsedDemo />}>
+<Example title="Collapsed on narrow screens" demo="BreadcrumbCollapsedDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
 <artui-breadcrumb collapse>
-  <nav aria-label="Breadcrumb">…</nav>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+    </ol>
+  </nav>
 </artui-breadcrumb>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Breadcrumb aria-label="Breadcrumb" collapse>…</Breadcrumb>
+import { Breadcrumb } from '@/components/ui/react/breadcrumb';
+
+export function PageTrail() {
+  return (
+    <Breadcrumb aria-label="Breadcrumb" collapse>
+      <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs/components/breadcrumb" current>Breadcrumb</Breadcrumb.Item>
+    </Breadcrumb>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Breadcrumb from '@/components/ui/vue/breadcrumb.vue';
+import BreadcrumbItem from '@/components/ui/vue/breadcrumb-item.vue';
+</script>
+
 <template>
-  <Breadcrumb aria-label="Breadcrumb" collapse>…</Breadcrumb>
+  <Breadcrumb aria-label="Breadcrumb" collapse>
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+    <BreadcrumbItem href="/docs/components/breadcrumb" label="Breadcrumb" current />
+  </Breadcrumb>
 </template>
 ```
 </Only>
@@ -149,13 +174,69 @@ With `collapse`, below 40rem only the link to the parent page shows.
 
 ### Your own separator
 
-<Example title="Your own separator" demo={<BreadcrumbSeparatorDemo />}>
+<Example title="Your own separator" demo="BreadcrumbSeparatorDemo">
 
-```css
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<style>
+  artui-breadcrumb {
+    --artui-breadcrumb-separator: "›";
+  }
+</style>
+
+<artui-breadcrumb>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+    </ol>
+  </nav>
+</artui-breadcrumb>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Breadcrumb } from '@/components/ui/react/breadcrumb';
+
+export function PageTrail() {
+  return (
+    <>
+      <style>{'artui-breadcrumb { --artui-breadcrumb-separator: "›"; }'}</style>
+      <Breadcrumb aria-label="Breadcrumb">
+        <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+        <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+        <Breadcrumb.Item href="/docs/components/breadcrumb" current>Breadcrumb</Breadcrumb.Item>
+      </Breadcrumb>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Breadcrumb from '@/components/ui/vue/breadcrumb.vue';
+import BreadcrumbItem from '@/components/ui/vue/breadcrumb-item.vue';
+</script>
+
+<template>
+  <Breadcrumb aria-label="Breadcrumb">
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+    <BreadcrumbItem href="/docs/components/breadcrumb" label="Breadcrumb" current />
+  </Breadcrumb>
+</template>
+
+<style>
 artui-breadcrumb {
   --artui-breadcrumb-separator: "›";
 }
+</style>
 ```
+</Only>
+</FrameworkExamples>
 
 </Example>
 

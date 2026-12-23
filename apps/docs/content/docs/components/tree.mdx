@@ -36,10 +36,10 @@ Import `Tree` and `TreeItem` from their `.vue` files.
 
 </Only>
 
-<Example title="Usage" demo={<TreeUsageDemo />}>
+<Example title="Usage" demo="TreeUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-tree aria-label="Project files">
   <ul>
@@ -103,79 +103,22 @@ import TreeItem from '@/components/ui/vue/tree-item.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="ProjectFiles.svelte"
-<script lang="ts">
-  const files = ['package.json', 'README.md'];
-</script>
-
-<artui-tree aria-label="Project files">
-  <ul>
-    <li aria-expanded="true">src
-      <ul>
-        <li>components
-          <ul>
-            <li>button.tsx</li>
-            <li>dialog.tsx</li>
-          </ul>
-        </li>
-        <li>index.ts</li>
-      </ul>
-    </li>
-    {#each files as file}
-      <li>{file}</li>
-    {/each}
-  </ul>
-</artui-tree>
-```
-</Only>
-<Only framework="angular">
-```ts title="project-files.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-project-files',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-tree aria-label="Project files">
-      <ul>
-        <li aria-expanded="true">src
-          <ul>
-            <li>components
-              <ul>
-                <li>button.tsx</li>
-                <li>dialog.tsx</li>
-              </ul>
-            </li>
-            <li>index.ts</li>
-          </ul>
-        </li>
-        @for (file of files; track file) {
-          <li>{{ file }}</li>
-        }
-      </ul>
-    </artui-tree>
-  `,
-})
-export class ProjectFiles {
-  files = ['package.json', 'README.md'];
-}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
 
 ## Examples
 
-### Single selection
+### Selection
 
-<Example title="Single selection" demo={<TreeSingleDemo />}>
+`single` selects one item, `multiple` gives every item a checked state.
+
+<Example title="Selection" demo="TreeSelectionDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<artui-tree aria-label="Project files" selection-mode="single">
+<artui-tree aria-label="Pick one file" selection-mode="single">
   <ul>
     <li data-value="src" aria-expanded="true">src
       <ul>
@@ -186,35 +129,59 @@ export class ProjectFiles {
   </ul>
 </artui-tree>
 
-<script type="module">
-  document.querySelector('artui-tree').addEventListener('artui-selection-change', (event) => {
-    openFile(event.detail.value[0]);
-  });
-</script>
+<artui-tree aria-label="Pick several files" selection-mode="multiple">
+  <ul>
+    <li data-value="src" aria-expanded="true">src
+      <ul>
+        <li data-value="src/index.ts">index.ts</li>
+      </ul>
+    </li>
+    <li data-value="README.md">README.md</li>
+  </ul>
+</artui-tree>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-const [file, setFile] = useState('src/index.ts');
+import { Tree } from '@/components/ui/react/tree';
 
-<Tree aria-label="Project files" selectionMode="single" value={file} onValueChange={setFile}>
-  <Tree.Item value="src" label="src" defaultExpanded>
-    <Tree.Item value="src/index.ts">index.ts</Tree.Item>
-  </Tree.Item>
-  <Tree.Item value="README.md">README.md</Tree.Item>
-</Tree>
+export function FilePickers() {
+  return (
+    <>
+      <Tree aria-label="Pick one file" selectionMode="single" defaultValue="src/index.ts">
+        <Tree.Item value="src" label="src" defaultExpanded>
+          <Tree.Item value="src/index.ts">index.ts</Tree.Item>
+        </Tree.Item>
+        <Tree.Item value="README.md">README.md</Tree.Item>
+      </Tree>
+
+      <Tree aria-label="Pick several files" selectionMode="multiple">
+        <Tree.Item value="src" label="src" defaultExpanded>
+          <Tree.Item value="src/index.ts">index.ts</Tree.Item>
+        </Tree.Item>
+        <Tree.Item value="README.md">README.md</Tree.Item>
+      </Tree>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue';
-
-const file = ref('src/index.ts');
+import Tree from '@/components/ui/vue/tree.vue';
+import TreeItem from '@/components/ui/vue/tree-item.vue';
 </script>
 
 <template>
-  <Tree v-model="file" aria-label="Project files" selection-mode="single">
+  <Tree aria-label="Pick one file" selection-mode="single" default-value="src/index.ts">
+    <TreeItem value="src" label="src" default-expanded>
+      <TreeItem value="src/index.ts">index.ts</TreeItem>
+    </TreeItem>
+    <TreeItem value="README.md">README.md</TreeItem>
+  </Tree>
+
+  <Tree aria-label="Pick several files" selection-mode="multiple">
     <TreeItem value="src" label="src" default-expanded>
       <TreeItem value="src/index.ts">index.ts</TreeItem>
     </TreeItem>
@@ -227,59 +194,14 @@ const file = ref('src/index.ts');
 
 </Example>
 
-### Multiple selection
-
-<Example title="Multiple selection" demo={<TreeMultipleDemo />}>
-
-<FrameworkExamples>
-<Only framework="html svelte angular">
-```html
-<artui-tree aria-label="Files to share" selection-mode="multiple">
-  <ul>
-    <li aria-expanded="true">src
-      <ul>
-        <li>index.ts</li>
-      </ul>
-    </li>
-    <li>README.md</li>
-  </ul>
-</artui-tree>
-```
-</Only>
-<Only framework="react">
-```tsx
-const [files, setFiles] = useState<string[]>([]);
-
-<Tree aria-label="Files to share" selectionMode="multiple" value={files} onValueChange={setFiles}>
-  …
-</Tree>
-```
-</Only>
-<Only framework="vue">
-```vue
-<script setup lang="ts">
-import { ref } from 'vue';
-
-const files = ref<string[]>([]);
-</script>
-
-<template>
-  <Tree v-model="files" aria-label="Files to share" selection-mode="multiple">…</Tree>
-</template>
-```
-</Only>
-</FrameworkExamples>
-
-</Example>
-
 ### Controlled
 
 Pass `expanded` to open or close parents from outside the tree.
 
-<Example title="Controlled" demo={<TreeControlledDemo />}>
+<Example title="Controlled" demo="TreeControlledDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte angular">
+<Only framework="html">
 ```html
 <button type="button" id="expand-all">Expand all</button>
 <artui-tree aria-label="Project files" expanded='["src"]'>
@@ -294,6 +216,9 @@ Pass `expanded` to open or close parents from outside the tree.
 
 <script type="module">
   const tree = document.querySelector('artui-tree');
+  tree.addEventListener('artui-expanded-change', (event) => {
+    tree.setAttribute('expanded', JSON.stringify(event.detail.expanded));
+  });
   document.getElementById('expand-all').addEventListener('click', () => {
     tree.setAttribute('expanded', JSON.stringify(['src', 'components']));
   });
@@ -302,12 +227,26 @@ Pass `expanded` to open or close parents from outside the tree.
 </Only>
 <Only framework="react">
 ```tsx
-const [expanded, setExpanded] = useState(['src']);
+import { useState } from 'react';
 
-<button type="button" onClick={() => setExpanded(['src', 'src/components'])}>Expand all</button>
-<Tree aria-label="Project files" expanded={expanded} onExpandedChange={setExpanded}>
-  …
-</Tree>
+import { Tree } from '@/components/ui/react/tree';
+
+export function ProjectFiles() {
+  const [expanded, setExpanded] = useState(['src']);
+
+  return (
+    <>
+      <button type="button" onClick={() => setExpanded(['src', 'src/components'])}>Expand all</button>
+      <Tree aria-label="Project files" expanded={expanded} onExpandedChange={setExpanded}>
+        <Tree.Item value="src" label="src">
+          <Tree.Item value="src/components" label="components">
+            <Tree.Item value="src/components/button.tsx">button.tsx</Tree.Item>
+          </Tree.Item>
+        </Tree.Item>
+      </Tree>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
@@ -315,13 +254,74 @@ const [expanded, setExpanded] = useState(['src']);
 <script setup lang="ts">
 import { ref } from 'vue';
 
+import Tree from '@/components/ui/vue/tree.vue';
+import TreeItem from '@/components/ui/vue/tree-item.vue';
+
 const expanded = ref(['src']);
 </script>
 
 <template>
   <button type="button" @click="expanded = ['src', 'src/components']">Expand all</button>
-  <Tree v-model:expanded="expanded" aria-label="Project files">…</Tree>
+  <Tree v-model:expanded="expanded" aria-label="Project files">
+    <TreeItem value="src" label="src">
+      <TreeItem value="src/components" label="components">
+        <TreeItem value="src/components/button.tsx">button.tsx</TreeItem>
+      </TreeItem>
+    </TreeItem>
+  </Tree>
 </template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let expanded = $state(['src']);
+</script>
+
+<button type="button" onclick={() => (expanded = ['src', 'components'])}>Expand all</button>
+<artui-tree
+  aria-label="Project files"
+  expanded={JSON.stringify(expanded)}
+  onartui-expanded-change={(event) => (expanded = event.detail.expanded)}
+>
+  <ul>
+    <li>src
+      <ul>
+        <li>components<ul><li>button.tsx</li></ul></li>
+      </ul>
+    </li>
+  </ul>
+</artui-tree>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-project-files',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="expanded.set(['src', 'components'])">Expand all</button>
+    <artui-tree
+      aria-label="Project files"
+      [attr.expanded]="expandedJson()"
+      (artui-expanded-change)="expanded.set($any($event).detail.expanded)"
+    >
+      <ul>
+        <li>src
+          <ul>
+            <li>components<ul><li>button.tsx</li></ul></li>
+          </ul>
+        </li>
+      </ul>
+    </artui-tree>
+  `,
+})
+export class ProjectFiles {
+  expanded = signal(['src']);
+  expandedJson = computed(() => JSON.stringify(this.expanded()));
+}
 ```
 </Only>
 </FrameworkExamples>

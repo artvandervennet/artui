@@ -1,7 +1,6 @@
 'use client';
 
 import { ToastProvider, useToast } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 type DurationMode = 'auto' | 'persistent';
@@ -41,10 +41,16 @@ function PlaygroundInner({
   maxVisible: number;
   onMaxVisibleChange: (v: number) => void;
 }) {
-  const [variant, setVariant] = useState<ToastVariant>('info');
-  const [durationMode, setDurationMode] = useState<DurationMode>('auto');
-  const [actionMode, setActionMode] = useState<ActionMode>('none');
-  const [descriptionMode, setDescriptionMode] = useState<DescriptionMode>('off');
+  const [variant, setVariant] = usePlaygroundState<ToastVariant>('toast:variant', 'info');
+  const [durationMode, setDurationMode] = usePlaygroundState<DurationMode>(
+    'toast:durationMode',
+    'auto',
+  );
+  const [actionMode, setActionMode] = usePlaygroundState<ActionMode>('toast:actionMode', 'none');
+  const [descriptionMode, setDescriptionMode] = usePlaygroundState<DescriptionMode>(
+    'toast:descriptionMode',
+    'off',
+  );
 
   const toast = useToast();
 
@@ -68,17 +74,18 @@ function PlaygroundInner({
 
   return (
     <Playground
+      name="ToastPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>
           <button
             type="button"
             onClick={handleShow}
-            className="px-4 py-2 rounded-md bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity"
+            className="px-4 py-2 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity"
           >
             Show toast
           </button>
-          <p className="max-w-sm text-center text-xs text-fd-muted-foreground">
+          <p className="m-0 max-w-sm text-center text-xs text-fd-muted-foreground">
             Toasts render as neutral cards with a colored left accent border per type, and
             auto-dismiss after 10s. Press <kbd className="font-mono">Alt+T</kbd> to move focus into
             the newest toast, then <kbd className="font-mono">Esc</kbd> to dismiss it.
@@ -127,7 +134,7 @@ function PlaygroundInner({
 }
 
 export function ToastPlayground() {
-  const [maxVisible, setMaxVisible] = useState(3);
+  const [maxVisible, setMaxVisible] = usePlaygroundState('toast:maxVisible', 3);
 
   return (
     // Remount the provider when maxVisible changes so the limit applies to the live stack.

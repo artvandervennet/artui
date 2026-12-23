@@ -35,11 +35,7 @@ export function CardWithControlsDemo() {
             the Solid community
           </a>
         </p>
-        <button
-          type="button"
-          className={`mt-3 ${ACTION_CLASS}`}
-          onClick={() => navigator.clipboard?.writeText('Solid notes')}
-        >
+        <button type="button" className={`mt-3 ${ACTION_CLASS}`}>
           Copy title
         </button>
       </Card>
@@ -51,9 +47,7 @@ export function CardLinkOutsideHeadingDemo() {
   return (
     <div className="w-full max-w-sm">
       <Card>
-        <h3 id="poached-eggs-title" className="m-0 text-lg font-semibold">
-          Poached eggs
-        </h3>
+        <h3 className="m-0 text-lg font-semibold">Poached eggs</h3>
         <p className="mt-2 mb-0 text-sm">Two poached eggs served on toasted sourdough.</p>
         <Card.Link href="#poached-eggs" className="mt-2 inline-block text-sm underline">
           Read more about poached eggs

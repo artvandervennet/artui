@@ -8,17 +8,12 @@ const TEXT_CLASS = 'm-0 text-sm text-fd-muted-foreground';
 const STACK_CLASS = 'grid gap-2 justify-items-start';
 
 export function SelectUsageDemo() {
-  const [country, setCountry] = useState('be');
-
   return (
-    <div className={STACK_CLASS}>
-      <Select label="Country" value={country} onValueChange={setCountry}>
-        <Select.Option value="be">Belgium</Select.Option>
-        <Select.Option value="nl">Netherlands</Select.Option>
-        <Select.Option value="fr">France</Select.Option>
-      </Select>
-      <p className={TEXT_CLASS}>Selected: {country}</p>
-    </div>
+    <Select label="Country" name="country">
+      <Select.Option value="be">Belgium</Select.Option>
+      <Select.Option value="nl">Netherlands</Select.Option>
+      <Select.Option value="fr">France</Select.Option>
+    </Select>
   );
 }
 
