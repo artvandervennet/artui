@@ -20,6 +20,20 @@ describe('route', () => {
       'components/ui/react/accordion.tsx',
     );
   });
+
+  it('writes a stylesheet to the styles path', () => {
+    const withStyles = { ...config, paths: { ...config.paths, styles: 'app/assets/css' } };
+
+    expect(route('styles/artui-tokens.css', '/app', withStyles).destRelative).toBe(
+      'app/assets/css/artui-tokens.css',
+    );
+  });
+
+  it('writes a stylesheet next to the helpers when the config has no styles path', () => {
+    expect(route('styles/artui-tokens.css', '/app', config).destRelative).toBe(
+      'lib/artui/artui-tokens.css',
+    );
+  });
 });
 
 describe('rewriteImports', () => {

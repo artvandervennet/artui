@@ -1,0 +1,182 @@
+:root {
+  /* Between the texts; the control sits twice as far below them. */
+  --artui-field-gap: 4px;
+  --artui-field-label-weight: 500;
+  --artui-field-small-size: 0.875em;
+  --artui-field-line-height: 1.5;
+  --artui-field-control-padding: 8px 12px;
+  --artui-field-control-min-height: 44px;
+  /* --artui-field-error-color is unset on purpose: unset, it follows
+     --artui-color-error wherever that is set, not only on :root. */
+  /* Strings, so a page can translate them: artui-field { --artui-field-optional-text: "(optioneel)"; } */
+  --artui-field-required-mark: "*";
+  --artui-field-optional-text: "(optional)";
+  --artui-field-error-label: "Error:";
+}
+
+/* <artui-field>: label, hint, error message and control are page markup,
+   stacked in source order (no `order`: what is seen is what is read). The count is the element's own, in ::part(counter). */
+artui-field {
+  display: grid;
+  gap: var(--artui-field-gap);
+  align-content: start;
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-field[hidden] {
+  display: none;
+}
+
+/* A page line-height in px or rem would space a small hint as wide as body
+   text; a number scales with each text's own size. */
+artui-field > :is(label, [data-artui-hint], [data-artui-error-message]) {
+  line-height: var(--artui-field-line-height);
+}
+
+/* Room for the focus ring between the control and the text above it. */
+:where(artui-field > :not(label, [data-artui-hint], [data-artui-error-message])) {
+  margin-block-start: var(--artui-field-gap);
+}
+
+artui-field > label {
+  font-weight: var(--artui-field-label-weight);
+}
+
+/* The asterisk has empty alternative text: the control's `required` already
+   makes screen readers say "required". Works before the element runs. */
+artui-field:has(:required):not([marker="optional"], [marker="none"]) > label::after {
+  content: " " var(--artui-field-required-mark) / "";
+}
+
+/* "(optional)" is part of the visible label, so it is part of the name too.
+   Lighter than the label, so the name reads first. */
+artui-field[marker="optional"]:not(:has(:required)) > label::after {
+  content: " " var(--artui-field-optional-text);
+  color: var(--artui-fg-muted);
+  font-weight: normal;
+}
+
+artui-field > [data-artui-hint] {
+  margin: 0;
+  color: var(--artui-fg-muted);
+  font-size: var(--artui-field-small-size);
+}
+
+/* A plain control the page wrote. Zero specificity, so any rule of the page
+   wins; a component inside the field (password, select, datepicker) styles
+   its own control and is not a direct child. */
+:where(artui-field) > :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--artui-field-control-min-height);
+  padding: var(--artui-field-control-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  font: inherit;
+}
+
+/* Safari keeps a native select at its own small height whatever its padding,
+   so the plain select draws its caret itself, as <artui-select> does: two
+   strokes in 5px squares (an image could not take its colour from a token). */
+:where(artui-field) > :where(select:not([multiple], [size])) {
+  --_artui-field-caret: var(--artui-fg-muted);
+  --_artui-field-stroke: transparent calc(50% - 1px), var(--_artui-field-caret) calc(50% - 0.5px),
+    var(--_artui-field-caret) calc(50% + 0.5px), transparent calc(50% + 1px);
+  appearance: none;
+  padding-inline-end: 2.5rem;
+  background-image:
+    linear-gradient(45deg, var(--_artui-field-stroke)),
+    linear-gradient(135deg, var(--_artui-field-stroke));
+  background-repeat: no-repeat;
+  background-position:
+    right 23.5px center,
+    right 19.5px center;
+  background-size: 5px 5px;
+}
+
+:where(artui-field) > :where(input, select, textarea):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Only the control fades: the label and hint stay readable (4.5:1), and the
+   hint often says why the field can't be changed. */
+:where(artui-field) > :where(input, select, textarea):disabled {
+  opacity: var(--artui-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Filled, so a value that can't be changed doesn't look like one that can. */
+:where(artui-field) > :where(input, textarea)[readonly] {
+  background: var(--artui-surface-2);
+}
+
+artui-field > [data-artui-error-message] {
+  margin: 0;
+  /* The mark hangs before the first line, so a message that wraps lines up
+     under its first word: 1.25em of mark and 0.4em of space at its 0.85em. */
+  padding-inline-start: calc(0.85 * 1.65em);
+  text-indent: calc(-0.85 * 1.65em);
+  color: var(--artui-field-error-color, var(--artui-color-error));
+  font-size: var(--artui-field-small-size);
+  font-weight: var(--artui-field-label-weight);
+}
+
+/* Always in the page, out of sight while empty. */
+artui-field > [data-artui-error-message]:empty {
+  display: none;
+}
+
+/* Not colour alone: a mark before every error, read as "Error:". */
+artui-field > [data-artui-error-message]:not(:empty)::before {
+  content: "!" / var(--artui-field-error-label);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1;
+  text-indent: 0;
+}
+
+/* Twice as thick as well as red: not colour alone. A checkbox keeps the
+   browser's look, as it does without an error. */
+artui-field :where(input:not([type="checkbox"], [type="radio"]), select, textarea)[aria-invalid="true"] {
+  border-color: var(--artui-field-error-color, var(--artui-color-error));
+  box-shadow: inset 0 0 0 1px var(--artui-field-error-color, var(--artui-color-error));
+}
+
+artui-field::part(counter) {
+  justify-self: end;
+  margin: 0;
+  color: var(--artui-fg-muted);
+  font-size: var(--artui-field-small-size);
+  line-height: var(--artui-field-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  artui-field > [data-artui-error-message] {
+    color: CanvasText;
+  }
+
+  /* Forced colours drop the shadow that thickens the edge. A control that
+     opts out of them (<artui-select>'s) would keep the red: give it theirs. */
+  artui-field :where(input:not([type="checkbox"], [type="radio"]), select, textarea)[aria-invalid="true"] {
+    border-width: 2px;
+    border-color: ButtonText;
+    box-shadow: none;
+  }
+
+  /* They drop the gradients of the caret too: the browser's own arrow
+     comes back (forced colours are a Windows mode, where padding holds). */
+  :where(artui-field) > :where(select:not([multiple], [size])) {
+    appearance: auto;
+  }
+}

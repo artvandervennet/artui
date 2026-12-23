@@ -16,6 +16,8 @@ description: Headings with a button inside that open and close their panels; clo
 npx @artui/cli@latest add accordion
 ```
 
+Use Accordion for a set of sections under headings, [Disclosure](/docs/components/disclosure) for one section on its own, [Tabs](/docs/components/tabs) to show one panel at a time. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
 <Only framework="html svelte angular">
 
 Import `accordion-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); each item is a heading holding its button, then its panel.
@@ -34,10 +36,10 @@ Import each part from its own `.vue` file; `accordion.vue` loads the element.
 
 </Only>
 
-<Example title="Usage" demo={<AccordionUsageDemo />}>
+<Example title="Usage" demo="AccordionUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-accordion>
   <h3>
@@ -115,51 +117,6 @@ import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="Faq.svelte"
-<artui-accordion>
-  <h3>
-    <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
-  </h3>
-  <div id="shipping-panel" data-value="shipping" hidden="until-found">
-    <p>Orders ship within 2 business days.</p>
-  </div>
-  <h3>
-    <button type="button" commandfor="returns-panel" command="--toggle">Returns and refunds</button>
-  </h3>
-  <div id="returns-panel" data-value="returns" hidden="until-found">
-    <p>Return any item within 30 days of delivery for a full refund.</p>
-  </div>
-</artui-accordion>
-```
-</Only>
-<Only framework="angular">
-```ts title="faq.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-faq',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-accordion>
-      <h3>
-        <button type="button" commandfor="shipping-panel" command="--toggle">Shipping and delivery</button>
-      </h3>
-      <div id="shipping-panel" data-value="shipping" hidden="until-found">
-        <p>Orders ship within 2 business days.</p>
-      </div>
-      <h3>
-        <button type="button" commandfor="returns-panel" command="--toggle">Returns and refunds</button>
-      </h3>
-      <div id="returns-panel" data-value="returns" hidden="until-found">
-        <p>Return any item within 30 days of delivery for a full refund.</p>
-      </div>
-    </artui-accordion>
-  `,
-})
-export class Faq {}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -168,7 +125,7 @@ export class Faq {}
 
 ### Multi-expand
 
-<Example title="Multi-expand" demo={<AccordionMultiExpandDemo />}>
+<Example title="Multi-expand" demo="AccordionMultiExpandDemo">
 
 <Reference summary="Show the full example">
 
@@ -193,28 +150,42 @@ export class Faq {}
 </Only>
 <Only framework="react">
 ```tsx
-<Accordion type="multiple" headingLevel={3}>
-  <Accordion.Item value="keyboard">
-    <Accordion.Header>
-      <Accordion.Trigger>Keyboard navigation</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Tab moves between headers. The arrow keys scroll the page.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-  <Accordion.Item value="screen-readers">
-    <Accordion.Header>
-      <Accordion.Trigger>Screen readers</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Each item is a heading, so screen reader users can move between items by heading.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-</Accordion>
+import { Accordion } from '@/components/ui/react/accordion';
+
+export function Accessibility() {
+  return (
+    <Accordion type="multiple" headingLevel={3}>
+      <Accordion.Item value="keyboard">
+        <Accordion.Header>
+          <Accordion.Trigger>Keyboard navigation</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Tab moves between headers. The arrow keys scroll the page.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="screen-readers">
+        <Accordion.Header>
+          <Accordion.Trigger>Screen readers</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Each item is a heading, so screen reader users can move between items by heading.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
+
 <template>
   <Accordion type="multiple" :heading-level="3">
     <AccordionItem value="keyboard">
@@ -251,7 +222,7 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 
 </Only>
 
-<Example title="Disabled item" demo={<AccordionDisabledItemDemo />}>
+<Example title="Disabled item" demo="AccordionDisabledItemDemo">
 
 <Reference summary="Show the full example">
 
@@ -276,28 +247,42 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 </Only>
 <Only framework="react">
 ```tsx
-<Accordion headingLevel={3}>
-  <Accordion.Item value="account">
-    <Accordion.Header>
-      <Accordion.Trigger>Account</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Change your email address and password.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-  <Accordion.Item value="billing" disabled>
-    <Accordion.Header>
-      <Accordion.Trigger>Billing (upgrade required)</Accordion.Trigger>
-    </Accordion.Header>
-    <Accordion.Panel>
-      <p>Available on Pro and Enterprise plans.</p>
-    </Accordion.Panel>
-  </Accordion.Item>
-</Accordion>
+import { Accordion } from '@/components/ui/react/accordion';
+
+export function Settings() {
+  return (
+    <Accordion headingLevel={3}>
+      <Accordion.Item value="account">
+        <Accordion.Header>
+          <Accordion.Trigger>Account</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Change your email address and password.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="billing" disabled>
+        <Accordion.Header>
+          <Accordion.Trigger>Billing (upgrade required)</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          <p>Available on Pro and Enterprise plans.</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Accordion from '@/components/ui/vue/accordion.vue';
+import AccordionHeader from '@/components/ui/vue/accordion-header.vue';
+import AccordionItem from '@/components/ui/vue/accordion-item.vue';
+import AccordionPanel from '@/components/ui/vue/accordion-panel.vue';
+import AccordionTrigger from '@/components/ui/vue/accordion-trigger.vue';
+</script>
+
 <template>
   <Accordion :heading-level="3">
     <AccordionItem value="account">
@@ -340,7 +325,7 @@ Bind `[attr.value]`, not `[value]`, and write `event.detail.value` back to it.
 
 </Only>
 
-<Example title="Controlled" demo={<AccordionControlledDemo />}>
+<Example title="Controlled" demo="AccordionControlledDemo">
 
 <Reference summary="Show the full example">
 
@@ -623,99 +608,27 @@ export class Faq {
 
 ## API
 
-### Accordion element
-
-Attributes of `<artui-accordion>` and its items. Each item is a heading holding the button, then the panel, all at one heading level.
-
-<PropsTable
-  rows={[
-    {
-      name: 'type',
-      type: '"single" | "multiple"',
-      default: '"single"',
-      description: 'At most one open item ("single") or any number ("multiple").',
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: 'Space-separated data-values to open, on load and on each change.',
-    },
-    {
-      name: 'button type',
-      type: '"button"',
-      required: true,
-      description: 'The trigger is a <button type="button"> in the heading.',
-    },
-    {
-      name: 'button commandfor',
-      type: 'string',
-      required: true,
-      description: 'The id of the panel right after the heading.',
-    },
-    {
-      name: 'button command',
-      type: '"--toggle"',
-      required: true,
-      description: 'Opens and closes the panel.',
-    },
-    {
-      name: 'button aria-expanded',
-      type: '"true" | "false"',
-      description: '"true" opens the item at first, unless the host has value.',
-    },
-    {
-      name: 'button aria-disabled',
-      type: '"true"',
-      description: 'Disables the item; the button stays in the Tab order.',
-    },
-    {
-      name: 'panel id',
-      type: 'string',
-      required: true,
-      description: 'Referenced by the button\'s commandfor.',
-    },
-    {
-      name: 'panel data-value',
-      type: 'string',
-      required: true,
-      description: 'Item id in value and artui-change; unique, no spaces.',
-    },
-    {
-      name: 'panel hidden',
-      type: '"until-found" | boolean attribute',
-      description: '"until-found" on closed panels stops a shift when the script runs.',
-    },
-  ]}
-/>
+<RegistryApi component="Accordion" />
 
 ### Events
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-change` | `<artui-accordion>`, when the user or find-in-page opens or closes an item; not for `value` changes. Bubbles. | `{ value: string[] }`: every open `data-value`, in document order. Type: `AccordionChangeDetail`. |
+| `artui-change` | `<artui-accordion>`, when the user or find-in-page opens or closes an item. Bubbles. | `{ value: string[] }`: every open `data-value`, in document order. Type: `AccordionChangeDetail`. |
 | `beforematch` | A closed panel, when find-in-page or a link to its text opens it. Native; bubbles. | None. |
 
-### Accordion
+### Styling
 
-Vue: kebab-case props, `v-model` for `value`, slots for `children`, `class` for `className`.
+The accordion has no shadow root: style its markup directly (`artui-accordion`, the headings `> h3`, the triggers `> h3 > button`, the chevron `button::before`, the panels `> h3 + div`). [Override component styles](/docs/how-to/override-styles) explains the selectors.
 
-<RegistryPropsTable component="Accordion" />
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-accordion-trigger-padding` | `12px 16px` | Padding of each trigger |
+| `--artui-accordion-panel-padding` | `12px 16px 16px` | Padding of an open panel |
+| `--artui-accordion-chevron-size` | `1em` | Width and height of the chevron |
+| `--artui-accordion-font-weight` | `600` | Weight of the item headings |
 
-### Accordion.Item
-
-<RegistryPropsTable component="Accordion" sub="Item" />
-
-### Accordion.Header
-
-<RegistryPropsTable component="Accordion" sub="Header" />
-
-### Accordion.Trigger
-
-<RegistryPropsTable component="Accordion" sub="Trigger" />
-
-### Accordion.Panel
-
-<RegistryPropsTable component="Accordion" sub="Panel" />
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-hover-bg`, `--artui-focus-ring`, `--artui-radius`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

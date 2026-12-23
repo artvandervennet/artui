@@ -1,0 +1,403 @@
+---
+title: Nav
+description: A navigation landmark of plain links that folds under a Menu button on narrow screens and can mark the section in view.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<NavPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add nav
+```
+
+Use Nav for links to the site's pages, [Breadcrumb](/docs/components/breadcrumb) for the path to this page, [Pagination](/docs/components/pagination) for pages of one list, [Tree](/docs/components/tree) for a hierarchy inside an app. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
+<Only framework="html">
+
+Import `nav-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and put the toggle right before the element that holds the links.
+
+</Only>
+
+<Only framework="react">
+
+Name the `Nav` with `aria-label` or `aria-labelledby`, and pass `onOpenChange` or `onCurrentChange` only from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Nav`, `NavToggle`, `NavLinks` and `NavItem` from their `.vue` files, and name the `Nav` with `aria-label` or `aria-labelledby`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `nav-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the markup below in your template.
+
+</Only>
+
+<Example title="Usage" demo="NavUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<artui-nav>
+  <nav aria-label="Main">
+    <button type="button" commandfor="main-links" command="--toggle">Menu</button>
+    <ul id="main-links">
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/work">Work</a></li>
+      <li><a href="/about">About</a></li>
+      <li data-fold><button type="button">Log out</button></li>
+    </ul>
+  </nav>
+</artui-nav>
+```
+</Only>
+<Only framework="react">
+```tsx title="site-nav.tsx"
+import { Nav } from '@/components/ui/react/nav';
+
+export function SiteNav() {
+  return (
+    <Nav aria-label="Main">
+      <Nav.Toggle />
+      <Nav.Links>
+        <Nav.Item><a href="/" aria-current="page">Home</a></Nav.Item>
+        <Nav.Item><a href="/work">Work</a></Nav.Item>
+        <Nav.Item><a href="/about">About</a></Nav.Item>
+        <Nav.Item fold><button type="button">Log out</button></Nav.Item>
+      </Nav.Links>
+    </Nav>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="SiteNav.vue"
+<script setup lang="ts">
+import Nav from '@/components/ui/vue/nav.vue';
+import NavItem from '@/components/ui/vue/nav-item.vue';
+import NavLinks from '@/components/ui/vue/nav-links.vue';
+import NavToggle from '@/components/ui/vue/nav-toggle.vue';
+</script>
+
+<template>
+  <Nav aria-label="Main">
+    <NavToggle />
+    <NavLinks>
+      <NavItem><a href="/" aria-current="page">Home</a></NavItem>
+      <NavItem><a href="/work">Work</a></NavItem>
+      <NavItem><a href="/about">About</a></NavItem>
+      <NavItem fold><button type="button">Log out</button></NavItem>
+    </NavLinks>
+  </Nav>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Fold at another width
+
+The links fold while the toggle shows, so set its `display` in your own CSS.
+
+<Example title="Folded at every width" demo="NavFoldedDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<style>
+  artui-nav > nav > button[command="--toggle"] {
+    display: inline-flex;
+  }
+</style>
+
+<artui-nav>
+  <nav aria-label="Main">
+    <button type="button" commandfor="main-links" command="--toggle">Menu</button>
+    <ul id="main-links">
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/work">Work</a></li>
+      <li><a href="/about">About</a></li>
+      <li data-fold><button type="button">Log out</button></li>
+    </ul>
+  </nav>
+</artui-nav>
+```
+</Only>
+<Only framework="react">
+```tsx title="folded-nav.tsx"
+import { Nav } from '@/components/ui/react/nav';
+
+export function FoldedNav() {
+  return (
+    <>
+      <style>{`
+        artui-nav > nav > button[command="--toggle"] {
+          display: inline-flex;
+        }
+      `}</style>
+      <Nav aria-label="Main">
+        <Nav.Toggle />
+        <Nav.Links>
+          <Nav.Item><a href="/" aria-current="page">Home</a></Nav.Item>
+          <Nav.Item><a href="/work">Work</a></Nav.Item>
+          <Nav.Item><a href="/about">About</a></Nav.Item>
+          <Nav.Item fold><button type="button">Log out</button></Nav.Item>
+        </Nav.Links>
+      </Nav>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="FoldedNav.vue"
+<script setup lang="ts">
+import Nav from '@/components/ui/vue/nav.vue';
+import NavItem from '@/components/ui/vue/nav-item.vue';
+import NavLinks from '@/components/ui/vue/nav-links.vue';
+import NavToggle from '@/components/ui/vue/nav-toggle.vue';
+</script>
+
+<template>
+  <Nav aria-label="Main">
+    <NavToggle />
+    <NavLinks>
+      <NavItem><a href="/" aria-current="page">Home</a></NavItem>
+      <NavItem><a href="/work">Work</a></NavItem>
+      <NavItem><a href="/about">About</a></NavItem>
+      <NavItem fold><button type="button">Log out</button></NavItem>
+    </NavLinks>
+  </Nav>
+</template>
+
+<style>
+artui-nav > nav > button[command="--toggle"] {
+  display: inline-flex;
+}
+</style>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Section links with spy
+
+With `spy`, the link to the section in view gets `aria-current="location"`.
+
+<Example title="Section links with spy" demo="NavSpyDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<style>
+  artui-nav {
+    position: sticky;
+    top: 0;
+    background: Canvas;
+  }
+
+  section {
+    min-height: 80vh;
+    scroll-margin-top: 4rem;
+  }
+</style>
+
+<artui-nav spy>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#principles">Principles</a></li>
+      <li><a href="#pigments">Pigments</a></li>
+      <li><a href="#brushes">Brushes</a></li>
+    </ul>
+  </nav>
+</artui-nav>
+<section id="principles"><h2>Principles</h2></section>
+<section id="pigments"><h2>Pigments</h2></section>
+<section id="brushes"><h2>Brushes</h2></section>
+```
+</Only>
+<Only framework="react">
+```tsx title="section-nav.tsx"
+import { Nav } from '@/components/ui/react/nav';
+
+export function SectionNav() {
+  return (
+    <>
+      <style>{`
+        artui-nav {
+          position: sticky;
+          top: 0;
+          background: Canvas;
+        }
+
+        section {
+          min-height: 80vh;
+          scroll-margin-top: 4rem;
+        }
+      `}</style>
+      <Nav aria-label="On this page" spy>
+        <Nav.Links>
+          <Nav.Item><a href="#principles">Principles</a></Nav.Item>
+          <Nav.Item><a href="#pigments">Pigments</a></Nav.Item>
+          <Nav.Item><a href="#brushes">Brushes</a></Nav.Item>
+        </Nav.Links>
+      </Nav>
+      <section id="principles"><h2>Principles</h2></section>
+      <section id="pigments"><h2>Pigments</h2></section>
+      <section id="brushes"><h2>Brushes</h2></section>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="SectionNav.vue"
+<script setup lang="ts">
+import Nav from '@/components/ui/vue/nav.vue';
+import NavItem from '@/components/ui/vue/nav-item.vue';
+import NavLinks from '@/components/ui/vue/nav-links.vue';
+</script>
+
+<template>
+  <Nav aria-label="On this page" spy>
+    <NavLinks>
+      <NavItem><a href="#principles">Principles</a></NavItem>
+      <NavItem><a href="#pigments">Pigments</a></NavItem>
+      <NavItem><a href="#brushes">Brushes</a></NavItem>
+    </NavLinks>
+  </Nav>
+  <section id="principles"><h2>Principles</h2></section>
+  <section id="pigments"><h2>Pigments</h2></section>
+  <section id="brushes"><h2>Brushes</h2></section>
+</template>
+
+<style>
+artui-nav {
+  position: sticky;
+  top: 0;
+  background: Canvas;
+}
+
+section {
+  min-height: 80vh;
+  scroll-margin-top: 4rem;
+}
+</style>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Give every nav on the page its own name">
+```html
+<nav aria-label="Main">…</nav>
+<nav aria-label="On this page">…</nav>
+```
+</Do>
+
+<Dont title="Put the toggle after the links">
+```html
+<artui-nav>
+  <nav aria-label="Main">
+    <ul id="main-links">…</ul>
+    <button type="button" commandfor="main-links" command="--toggle">Menu</button>
+  </nav>
+</artui-nav>
+```
+Tab would then leave the nav instead of entering the menu.
+</Dont>
+
+<Dont title="Build site navigation as a dropdown menu">
+```tsx
+<DropdownMenu>…site links…</DropdownMenu>
+```
+A menu takes the links out of the Tab order.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Nav" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-open-change` | `<artui-nav>`, when the folded menu opens or closes. Bubbles. | `{ open: boolean }`. Type: `NavOpenChangeDetail`. |
+| `artui-current-change` | `<artui-nav>`, when `spy` finds a new current link. Bubbles. | `{ link: HTMLAnchorElement \| null }`. Type: `NavCurrentChangeDetail`. |
+
+### Styling
+
+Restyle from outside with these hooks; the selectors in `nav.css` hold only element names and attributes, so a class of yours wins.
+
+| Hook | What it is |
+| --- | --- |
+| `artui-nav > nav > button[command="--toggle"]` | The toggle. Its `display` decides the fold: displayed means folded. Hidden by default from 48rem. |
+| `artui-nav:not(:defined)` | Before the script runs: the toggle stays hidden and the links show. Keep this in a skin. |
+| `artui-nav[data-folded]` | The links are folded away. |
+| `artui-nav[data-open]` | The folded menu is open. |
+| `artui-nav[data-folded] > nav > button[command="--toggle"] + *` | The folded links. Closed, the element also sets `inert` on them. |
+| `[aria-expanded="true"]` on the toggle | Open; the default icon turns into a cross. |
+| `a[aria-current="page"]`, `a[aria-current="location"]` | The current page, or with `spy` the section in view. |
+| `[data-fold]` | An action that folds into the menu. |
+| `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is room for a focus ring: its width plus offset. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+Site navigation follows the [APG disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/) example: plain links in the Tab order, no menu roles.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'On the toggle: open or close the folded menu; focus stays on the toggle' },
+    { keys: ['Space'], action: 'On the toggle: open or close the folded menu' },
+    { keys: ['Tab'], action: 'From the open toggle into the links, then on out of the nav, which closes the menu' },
+    { keys: ['Escape'], action: 'Close the menu; focus returns to the toggle when it was in the menu' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Nav" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <nav> directly inside <artui-nav>, holding the links.` | 1.3.1 | No `<nav>` child. |
+| `The <nav> has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | The landmark is unnamed. |
+| `The <nav> is named "Navigation", which screen readers already say as its role. Name it for what it holds, such as "Main" or "On this page".` | | The name repeats the role. |
+| `The <nav> has no links. Put the places it leads to inside it, as <a href> elements.` | 1.3.1 | No `<a href>` in the nav. |
+| `The toggle sits outside the <nav>. …` | 1.3.1 | A `--toggle` button for the links in the host but not in the nav. |
+| `The toggle sits inside a <div>, so the nav does not find it and never folds the links. …` | | A `--toggle` button for the links nested deeper in the nav. |
+| `The toggle has no type="button". …` | | The toggle could submit a form. |
+| `The toggle has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | An empty toggle. |
+| `The toggle has commandfor="main-links", but no element in the <nav> has that id. …` | 1.3.1 | `commandfor` points nowhere. |
+| `The links do not come right after the toggle. …` | 2.4.3 | The toggle is not right before the links. |
+| `spy marks the link to the section in view, but no link points at a section of this page. …` | | `spy` without an in-page link. |
+| `Another navigation on this page is also named "Main". …` (a `console.warn`) | | Two navs share a name. |
+
+</PageTab>
+</PageTabs>

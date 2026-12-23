@@ -19,6 +19,9 @@ const REGISTRY_ROOT = resolve(__dirname, '..');
 const COMPONENTS_DIR = join(REGISTRY_ROOT, 'components');
 const PACKAGE_JSON = join(REGISTRY_ROOT, 'package.json');
 const OUTPUT = join(REGISTRY_ROOT, 'registry.json');
+// Every component's CSS reads these custom properties, so each one ships them
+// and `artui add` installs them with the first component.
+const TOKENS = 'styles/artui-tokens.css';
 
 interface FileEntry {
   path: string;
@@ -54,7 +57,7 @@ async function loadComponent(name: string): Promise<RegistryEntry | null> {
   const meta = mod.meta;
 
   const fileContents: FileEntry[] = [
-    ...(await readLayer(name, componentDir, meta.files, meta.registryDependencies)),
+    ...(await readLayer(name, componentDir, meta.files, [...(meta.registryDependencies ?? []), TOKENS])),
   ];
 
   for (const [framework, layer] of Object.entries(meta.frameworks ?? {})) {
@@ -67,7 +70,7 @@ async function loadComponent(name: string): Promise<RegistryEntry | null> {
 
 /**
  * Reads a set of component files (relative to the component dir) and registry
- * dependencies (`lib/*`, `hooks/*`, relative to the registry root).
+ * dependencies (`lib/*`, `hooks/*`, `styles/*`, relative to the registry root).
  */
 async function readLayer(
   name: string,

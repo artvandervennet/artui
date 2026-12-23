@@ -1,0 +1,771 @@
+---
+title: Button
+description: A native button that cannot go without a name, stays focusable while it is busy or disabled, never submits a form by accident, and turns into a toggle button with a pressed state.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<ButtonPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add button
+```
+
+Use a toggle button for an action that stays on, such as Mute, [Switch](/docs/components/switch) for a setting that applies at once, a checkbox for a value the form sends on Save. [How to choose](/docs/how-to/which-component#switch-toggle-button-or-checkbox).
+
+<Only framework="html svelte angular">
+
+Import `button-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap each `<button>` in `<artui-button>`.
+
+</Only>
+
+<Only framework="react">
+
+Name `Button` with its text, or with `aria-label` and an `icon`; every other prop goes to the `<button>`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Button` from `button.vue` and name it with `label`, or with `aria-label` and the `icon` slot.
+
+</Only>
+
+<Example title="Usage" demo="ButtonUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-button>
+  <button type="button" id="add">Add to basket</button>
+</artui-button>
+<p id="basket">In basket: 0</p>
+
+<script type="module">
+  let count = 0;
+
+  document.getElementById('add').addEventListener('click', () => {
+    count += 1;
+    document.getElementById('basket').textContent = `In basket: ${count}`;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="add-to-basket.tsx"
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/react/button';
+
+export function AddToBasket() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <>
+      <Button onClick={() => setCount(count + 1)}>Add to basket</Button>
+      <p>In basket: {count}</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="AddToBasket.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Button from '@/components/ui/vue/button.vue';
+
+const count = ref(0);
+</script>
+
+<template>
+  <Button label="Add to basket" @click="count++" />
+  <p>In basket: {{ count }}</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="AddToBasket.svelte"
+<script lang="ts">
+  let count = $state(0);
+</script>
+
+<artui-button>
+  <button type="button" onclick={() => count++}>Add to basket</button>
+</artui-button>
+<p>In basket: {count}</p>
+```
+</Only>
+<Only framework="angular">
+```ts title="add-to-basket.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-add-to-basket',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-button>
+      <button type="button" (click)="count.set(count() + 1)">Add to basket</button>
+    </artui-button>
+    <p>In basket: {{ count() }}</p>
+  `,
+})
+export class AddToBasket {
+  count = signal(0);
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Icon button
+
+Without text, `aria-label` names the button.
+
+<Example title="Icon button" demo="ButtonIconDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-button>
+  <button type="button" aria-label="Delete list"><i data-lucide="trash-2" aria-hidden="true"></i></button>
+</artui-button>
+<artui-button>
+  <button type="button"><i data-lucide="download" aria-hidden="true"></i>Download</button>
+</artui-button>
+
+<script type="module">
+  import { createIcons, Download, Trash2 } from 'lucide';
+
+  createIcons({ icons: { Download, Trash2 } });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Download, Trash2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/react/button';
+
+export function ListActions() {
+  return (
+    <>
+      <Button aria-label="Delete list" icon={<Trash2 aria-hidden="true" />} />
+      <Button icon={<Download aria-hidden="true" />}>Download</Button>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { Download, Trash2 } from '@lucide/vue';
+
+import Button from '@/components/ui/vue/button.vue';
+</script>
+
+<template>
+  <Button aria-label="Delete list">
+    <template #icon><Trash2 aria-hidden="true" /></template>
+  </Button>
+  <Button label="Download">
+    <template #icon><Download aria-hidden="true" /></template>
+  </Button>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import Download from '@lucide/svelte/icons/download';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+</script>
+
+<artui-button>
+  <button type="button" aria-label="Delete list"><Trash2 aria-hidden="true" /></button>
+</artui-button>
+<artui-button>
+  <button type="button"><Download aria-hidden="true" />Download</button>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideDownload, LucideTrash2 } from '@lucide/angular';
+
+@Component({
+  selector: 'app-list-actions',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [LucideDownload, LucideTrash2],
+  template: `
+    <artui-button>
+      <button type="button" aria-label="Delete list"><svg lucideTrash2 aria-hidden="true"></svg></button>
+    </artui-button>
+    <artui-button>
+      <button type="button"><svg lucideDownload aria-hidden="true"></svg>Download</button>
+    </artui-button>
+  `,
+})
+export class ListActions {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+To show the name on hover, put a [Tooltip](/docs/components/tooltip) with `kind="label"` around the button.
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tooltip kind="label">
+  <artui-button>
+    <button type="button"><svg viewBox="0 0 24 24">…</svg></button>
+  </artui-button>
+  <span role="tooltip" popover="manual">Delete list</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Tooltip kind="label" text="Delete list" id="delete-tip">
+  <Button aria-labelledby="delete-tip" icon={<TrashIcon />} onClick={deleteList} />
+</Tooltip>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Tooltip kind="label" text="Delete list" id="delete-tip">
+    <Button aria-labelledby="delete-tip" @click="deleteList">
+      <template #icon><TrashIcon /></template>
+    </Button>
+  </Tooltip>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+### Pending
+
+Set `pending` while the app works on a press, and `pendingLabel` only when the wait is worth saying.
+
+<Example title="Pending" demo="ButtonPendingDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-button pending-label="Saving changes">
+  <button type="button">Save changes</button>
+</artui-button>
+
+<script type="module">
+  const host = document.querySelector('artui-button');
+
+  function save() {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  host.querySelector('button').addEventListener('click', async () => {
+    host.pending = true;
+    await save();
+    host.pending = false;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/react/button';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+export function SaveChanges() {
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleSave() {
+    setIsSaving(true);
+    await save();
+    setIsSaving(false);
+  }
+
+  return (
+    <Button pending={isSaving} pendingLabel="Saving changes" onClick={handleSave}>
+      Save changes
+    </Button>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Button from '@/components/ui/vue/button.vue';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+const isSaving = ref(false);
+
+async function handleSave() {
+  isSaving.value = true;
+  await save();
+  isSaving.value = false;
+}
+</script>
+
+<template>
+  <Button
+    label="Save changes"
+    :pending="isSaving"
+    pending-label="Saving changes"
+    @click="handleSave"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let isSaving = $state(false);
+
+  function save(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  async function handleSave() {
+    isSaving = true;
+    await save();
+    isSaving = false;
+  }
+</script>
+
+<artui-button pending={isSaving} pending-label="Saving changes">
+  <button type="button" onclick={handleSave}>Save changes</button>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
+@Component({
+  selector: 'app-save-changes',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-button [pending]="isSaving()" pending-label="Saving changes">
+      <button type="button" (click)="handleSave()">Save changes</button>
+    </artui-button>
+  `,
+})
+export class SaveChanges {
+  isSaving = signal(false);
+
+  async handleSave() {
+    this.isSaving.set(true);
+    await save();
+    this.isSaving.set(false);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Disabled but focusable
+
+Add `focusableWhenDisabled` (the element: `aria-disabled="true"`) to keep a disabled button in the tab order.
+
+<Example title="Disabled but focusable" demo="ButtonDisabledDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-disabled="true" aria-describedby="publish-why">Publish</button>
+</artui-button>
+<p id="publish-why">Add a title before you publish.</p>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Button } from '@/components/ui/react/button';
+
+export function PublishButton() {
+  return (
+    <>
+      <Button disabled focusableWhenDisabled aria-describedby="publish-why">
+        Publish
+      </Button>
+      <p id="publish-why">Add a title before you publish.</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Button from '@/components/ui/vue/button.vue';
+</script>
+
+<template>
+  <Button label="Publish" disabled focusable-when-disabled aria-describedby="publish-why" />
+  <p id="publish-why">Add a title before you publish.</p>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Toggle button
+
+Pass `pressed` and `onPressedChange` (Vue: `v-model:pressed`, the element: `aria-pressed="false"` on the `<button>`).
+
+<Example title="Toggle button" demo="ButtonToggleDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-button>
+  <button type="button" aria-pressed="false" aria-label="Like">
+    <span data-artui-icon="unpressed"><i data-lucide="heart" aria-hidden="true"></i></span>
+    <span data-artui-icon="pressed"><i data-lucide="heart" fill="currentColor" aria-hidden="true"></i></span>
+  </button>
+  <span data-artui-count>12 <span class="artui-button-count-label">likes</span></span>
+</artui-button>
+
+<script type="module">
+  import { createIcons, Heart } from 'lucide';
+
+  createIcons({ icons: { Heart } });
+
+  const like = document.querySelector('artui-button');
+  like.addEventListener('artui-pressed-change', (event) => {
+    like.querySelector('[data-artui-count]').firstChild.textContent = event.detail.pressed ? '13 ' : '12 ';
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="like-button.tsx"
+import { Heart } from 'lucide-react';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/react/button';
+
+export function LikeButton() {
+  const [isLiked, setIsLiked] = useState(false);
+
+  return (
+    <Button
+      aria-label="Like"
+      icon={<Heart aria-hidden="true" />}
+      pressedIcon={<Heart aria-hidden="true" fill="currentColor" />}
+      pressed={isLiked}
+      onPressedChange={setIsLiked}
+      count={isLiked ? 13 : 12}
+      countLabel="likes"
+    />
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="LikeButton.vue"
+<script setup lang="ts">
+import { Heart } from '@lucide/vue';
+import { ref } from 'vue';
+
+import Button from '@/components/ui/vue/button.vue';
+
+const isLiked = ref(false);
+</script>
+
+<template>
+  <Button
+    v-model:pressed="isLiked"
+    aria-label="Like"
+    :count="isLiked ? 13 : 12"
+    count-label="likes"
+  >
+    <template #icon><Heart aria-hidden="true" /></template>
+    <template #pressed-icon><Heart aria-hidden="true" fill="currentColor" /></template>
+  </Button>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="LikeButton.svelte"
+<script lang="ts">
+  import Heart from '@lucide/svelte/icons/heart';
+
+  let isLiked = $state(false);
+</script>
+
+<artui-button onartui-pressed-change={(event) => (isLiked = event.detail.pressed)}>
+  <button type="button" aria-pressed="false" aria-label="Like">
+    <span data-artui-icon="unpressed"><Heart aria-hidden="true" /></span>
+    <span data-artui-icon="pressed"><Heart aria-hidden="true" fill="currentColor" /></span>
+  </button>
+  <span data-artui-count>{isLiked ? 13 : 12} <span class="artui-button-count-label">likes</span></span>
+</artui-button>
+```
+</Only>
+<Only framework="angular">
+```ts title="like-button.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { LucideHeart } from '@lucide/angular';
+
+@Component({
+  selector: 'app-like-button',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [LucideHeart],
+  template: `
+    <artui-button (artui-pressed-change)="isLiked.set($any($event).detail.pressed)">
+      <button type="button" aria-pressed="false" aria-label="Like">
+        <span data-artui-icon="unpressed"><svg lucideHeart aria-hidden="true"></svg></span>
+        <span data-artui-icon="pressed"><svg lucideHeart aria-hidden="true" fill="currentColor"></svg></span>
+      </button>
+      <span data-artui-count>{{ isLiked() ? 13 : 12 }} <span class="artui-button-count-label">likes</span></span>
+    </artui-button>
+  `,
+})
+export class LikeButton {
+  isLiked = signal(false);
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Button group
+
+`type="single"` keeps one button pressed at most, `type="multiple"` lets each go its own way.
+
+<Example title="Button group" demo="ButtonGroupDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button-group type="single" aria-label="Text alignment">
+  <artui-button value="left" pressed><button type="button" aria-pressed="true">Left</button></artui-button>
+  <artui-button value="center"><button type="button" aria-pressed="false">Center</button></artui-button>
+  <artui-button value="right"><button type="button" aria-pressed="false">Right</button></artui-button>
+</artui-button-group>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { ButtonGroup } from '@/components/ui/react/button';
+
+export function TextAlignment() {
+  return (
+    <ButtonGroup type="single" aria-label="Text alignment" defaultValue="left">
+      <ButtonGroup.Item value="left">Left</ButtonGroup.Item>
+      <ButtonGroup.Item value="center">Center</ButtonGroup.Item>
+      <ButtonGroup.Item value="right">Right</ButtonGroup.Item>
+    </ButtonGroup>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import ButtonGroup from '@/components/ui/vue/button-group.vue';
+import ButtonGroupItem from '@/components/ui/vue/button-group-item.vue';
+
+const align = ref<string | null>('left');
+</script>
+
+<template>
+  <ButtonGroup v-model="align" type="single" aria-label="Text alignment">
+    <ButtonGroupItem value="left" label="Left" />
+    <ButtonGroupItem value="center" label="Center" />
+    <ButtonGroupItem value="right" label="Right" />
+  </ButtonGroup>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Name the button after what it does">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-label="Delete list"><svg viewBox="0 0 24 24">…</svg></button>
+</artui-button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button aria-label="Delete list" icon={<TrashIcon />} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button aria-label="Delete list"><template #icon><TrashIcon /></template></Button>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Wrap a link to make it look like a button">
+```html
+<artui-button>
+  <a href="/lists/new">New list</a>
+</artui-button>
+```
+
+Give the `<a>` your button class instead.
+</Dont>
+
+<Dont title="Change a toggle button's words with its state">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-button>
+  <button type="button" aria-pressed="true">Liked</button>
+</artui-button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Button pressed={liked} onPressedChange={setLiked}>{liked ? 'Liked' : 'Like'}</Button>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Button v-model:pressed="liked" :label="liked ? 'Liked' : 'Like'" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Change the icon, not the words.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Button" />
+
+### Events
+
+A plain button has none of its own: listen for the button's `click`.
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-pressed-change` | A toggle button's `<artui-button>`, on a press, before the element applies it. Bubbles, cancelable. | `{ pressed: boolean }`, the state the press asks for. `preventDefault()` keeps the state. |
+| `artui-value-change` | `<artui-button-group>`, after a press changed which buttons are pressed. Bubbles. | `{ value: string[] }`, the values of the pressed buttons. |
+
+Setting `pressed` from code fires nothing.
+
+### Styling
+
+There is one look. Set the tokens on a class of yours, such as `.primary { --artui-button-bg: var(--artui-accent); --artui-button-fg: var(--artui-accent-fg); }`, for others.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-button > button` | The button. `:disabled`, `[aria-disabled="true"]` and `:focus-visible` for its states. |
+| `artui-button[pending] > button:not([aria-pressed])` | A pending plain button; its `::after` is the spinner. |
+| `button[aria-pressed="true"]`, `artui-button[pressed]` | A pressed toggle button. Style the state from these, not from a class. |
+| `button[aria-busy="true"]` | A toggle button that saves. |
+| `[data-artui-icon]`, `svg` in the button | The icon; `[data-artui-icon="unpressed"]` and `="pressed"` show one per state. |
+| `[data-artui-count]`, `.artui-button-count-label` | A toggle button's count, and its words, which are read but not shown. |
+| `artui-button-group` | The group: an inline flex row that wraps, `--artui-button-group-gap` apart. |
+| `--artui-button-bg`, `--artui-button-fg`, `--artui-button-border`, `--artui-button-hover-bg` | Colours. The spinner takes `--artui-button-fg`. |
+| `--artui-button-pressed-bg`, `--artui-button-pressed-border` | The pressed look. |
+| `--artui-button-padding`, `--artui-button-gap`, `--artui-button-radius` | Shape and spacing. |
+| `--artui-button-min-size` | Smallest width and height: `44px`. |
+| `--artui-button-icon-size`, `--artui-button-spinner-size`, `--artui-button-spinner-duration` | Icon and spinner size, and how long one turn takes. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The button follows the [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/): a native `<button>`, named by its text or by `aria-label` or `aria-labelledby`. A toggle button says its state with `aria-pressed`.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move focus to the button, also while it is pending or disabled but focusable' },
+    { keys: ['Enter'], action: 'Press it, or press or release a toggle button; nothing while it is pending or disabled' },
+    { keys: ['Space'], action: 'Press it, or press or release a toggle button; nothing while it is pending or disabled' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Button" />
+
+### Without JavaScript
+
+Until the script runs, a button without `type` submits its form and a pending button still takes presses.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <button> directly inside <artui-button>, such as <button type="button">Save</button>.` | 4.1.2 | No `<button>`, or a `<div>` in its place. |
+| `Put <artui-tooltip> around <artui-button>, not inside it: …` | 4.1.2 | An `<artui-tooltip>` inside `<artui-button>` or inside its button. |
+| `A link that looks like a button is a matter of styling: …` | 4.1.2 | An `<a href>` in place of the button. |
+| `A <div> has role="button". Use a real <button>: …` | 4.1.2 | `role="button"` on any element inside. |
+| `<artui-button> wraps one <button>, and for a toggle button a [data-artui-count] after it, nothing else. …` | 4.1.2 | A second button or any other element next to it. |
+| `A count goes with a toggle button, …` | 4.1.2 | A `[data-artui-count]` next to a button without `aria-pressed`. |
+| `The count is inside the button, so the button's name changes with every count. …` | 4.1.2 | A `[data-artui-count]` inside the button. |
+| `A <a> is inside the button. A button cannot hold another control: …` | 4.1.2 | A link, input, button or focusable element inside the button. |
+| `The button has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | No name, also when an icon's `<title>` was the only one. |
+| `The button is named "Click here", which says nothing. …` | 4.1.2 | An empty or placeholder name: "button", "click here", "icon", "image" and the like. |
+| `The button has both text and aria-label. …` | 2.5.3 | Visible text hidden by an aria name. |
+| `The button's name changed from "Like" to "Liked" after a press. …` | 4.1.2 | A toggle button's name changed while a press was on. |
+| `The toggle button's name "Mute on" ends in "on", which says the state. …` | 4.1.2 | The last word of a toggle button's name is a state word (English only). |
+| `The toggle button has name="newsletter" inside a <form>, but a toggle button sends no value with the form. …` | 4.1.2 | A warning: a toggle button has a `name` and a form. |
+| `The button group has no accessible name. Add aria-label or aria-labelledby.` | 1.3.1 | A group without a name. |
+| `type="radio" is not a group type. …` | | A `type` other than `single` or `multiple`. |
+| `Every button in a <artui-button-group> is a toggle button: …` | 4.1.2 | A button in a group without `aria-pressed`. |
+| `Every <artui-button> in a group needs a value, …` | | A button in a group without `value`. |
+| `2 buttons are pressed in a type="single" group. Press one at most.` | 4.1.2 | More than one pressed in a single group. |
+
+</PageTab>
+</PageTabs>

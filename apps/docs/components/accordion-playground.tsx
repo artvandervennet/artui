@@ -1,9 +1,9 @@
 'use client';
 
 import { Accordion } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type AccordionMode = 'single' | 'multiple';
 type HeadingLevelOption = '2' | '3' | '4' | '5' | '6';
@@ -33,9 +33,12 @@ const ITEMS = [
 ];
 
 export function AccordionPlayground() {
-  const [mode, setMode] = useState<AccordionMode>('single');
-  const [headingLevel, setHeadingLevel] = useState<HeadingLevelOption>('3');
-  const [disableLast, setDisableLast] = useState(false);
+  const [mode, setMode] = usePlaygroundState<AccordionMode>('accordion:mode', 'single');
+  const [headingLevel, setHeadingLevel] = usePlaygroundState<HeadingLevelOption>(
+    'accordion:headingLevel',
+    '3',
+  );
+  const [disableLast, setDisableLast] = usePlaygroundState('accordion:disableLast', false);
 
   const level = Number(headingLevel) as 2 | 3 | 4 | 5 | 6;
   const markup = getMarkup(mode, level, disableLast);
@@ -64,6 +67,7 @@ export function AccordionPlayground() {
 
   return (
     <Playground
+      name="AccordionPlayground"
       previewClass="bg-fd-card p-6 min-h-[180px]"
       preview={
         mode === 'single' ? (

@@ -1,9 +1,9 @@
 'use client';
 
 import { Select } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type SelectMode = 'single' | 'multi';
 type GroupMode = 'flat' | 'grouped';
@@ -36,13 +36,15 @@ const GROUPED_OPTIONS = {
 };
 
 export function SelectPlayground() {
-  const [selectMode, setSelectMode] = useState<SelectMode>('multi');
-  const [groupMode, setGroupMode] = useState<GroupMode>('flat');
-  const [clearAll, setClearAll] = useState<ClearAll>('off');
-  const [disabled, setDisabled] = useState<Disabled>('off');
+  const [selectMode, setSelectMode] = usePlaygroundState<SelectMode>('select:selectMode', 'multi');
+  const [groupMode, setGroupMode] = usePlaygroundState<GroupMode>('select:groupMode', 'flat');
+  const [clearAll, setClearAll] = usePlaygroundState<ClearAll>('select:clearAll', 'off');
+  const [disabled, setDisabled] = usePlaygroundState<Disabled>('select:disabled', 'off');
 
-  const [multiValue, setMultiValue] = useState<readonly string[]>(['react']);
-  const [singleValue, setSingleValue] = useState('react');
+  const [multiValue, setMultiValue] = usePlaygroundState<readonly string[]>('select:multiValue', [
+    'react',
+  ]);
+  const [singleValue, setSingleValue] = usePlaygroundState('select:singleValue', 'react');
 
   const isMulti = selectMode === 'multi';
   const isGrouped = groupMode === 'grouped';
@@ -51,18 +53,13 @@ export function SelectPlayground() {
 
   function buildReactCode(): string {
     const lines: string[] = [];
+    const disabledAttr = isDisabled ? ' disabled' : '';
 
     if (isMulti) {
-      const attrs = ['multiple', 'defaultValue={["react"]}', 'onValueChange={setFrameworks}'];
-      if (isDisabled) attrs.push('disabled');
-
-      lines.push('<Select');
-      for (const attr of attrs) lines.push(`  ${attr}`);
-      lines.push('>');
-
-      const controlAttrs = ['aria-label="Frameworks"', 'placeholder="Select frameworks"'];
+      lines.push(`<Select multiple defaultValue={['react']}${disabledAttr}>`);
+      const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('showClearAll', 'clearAllLabel="Clear all"');
-      lines.push(`  <Select.Control ${controlAttrs.join(' ')} />`);
+      lines.push(`  <Select.Control ${controlAttrs.join(' ')}>Frameworks</Select.Control>`);
 
       lines.push('  <Select.Content>');
       pushLayerOptions(lines, '    ', 'Select.Group', 'Select.Option');
@@ -71,16 +68,7 @@ export function SelectPlayground() {
       return lines.join('\n');
     }
 
-    const attrs = [
-      'aria-label="Framework"',
-      'defaultValue="react"',
-      'onValueChange={setFramework}',
-    ];
-    if (isDisabled) attrs.push('disabled');
-
-    lines.push('<Select');
-    for (const attr of attrs) lines.push(`  ${attr}`);
-    lines.push('>');
+    lines.push(`<Select label="Framework" defaultValue="react"${disabledAttr}>`);
     pushLayerOptions(lines, '  ', 'Select.Group', 'Select.Option');
     lines.push('</Select>');
     return lines.join('\n');
@@ -94,27 +82,23 @@ export function SelectPlayground() {
     parts.sort();
     const lines = [
       '<script setup lang="ts">',
-      "import { ref } from 'vue';",
-      '',
       ...parts.map((part) => `import ${part} from '@/components/ui/vue/${toFileName(part)}.vue';`),
-      '',
-      isMulti ? "const frameworks = ref<string[]>(['react']);" : "const framework = ref('react');",
       '</script>',
       '',
       '<template>',
     ];
 
     if (isMulti) {
-      lines.push(`  <Select v-model="frameworks" multiple${isDisabled ? ' disabled' : ''}>`);
-      const controlAttrs = ['aria-label="Frameworks"', 'placeholder="Select frameworks"'];
+      lines.push(`  <Select multiple :default-value="['react']"${isDisabled ? ' disabled' : ''}>`);
+      const controlAttrs = ['placeholder="Select frameworks"'];
       if (hasClearAll) controlAttrs.push('show-clear-all', 'clear-all-label="Clear all"');
-      lines.push(`    <SelectControl ${controlAttrs.join(' ')} />`);
+      lines.push(`    <SelectControl ${controlAttrs.join(' ')}>Frameworks</SelectControl>`);
       lines.push('    <SelectContent>');
       pushLayerOptions(lines, '      ', 'SelectGroup', 'SelectOption');
       lines.push('    </SelectContent>');
     } else {
       lines.push(
-        `  <Select v-model="framework" aria-label="Framework"${isDisabled ? ' disabled' : ''}>`,
+        `  <Select label="Framework" default-value="react"${isDisabled ? ' disabled' : ''}>`,
       );
       pushLayerOptions(lines, '    ', 'SelectGroup', 'SelectOption');
     }
@@ -127,9 +111,12 @@ export function SelectPlayground() {
     const hostAttrs = isMulti ? ' placeholder="Select frameworks"' : '';
     const clearAllAttrs =
       isMulti && hasClearAll ? ' show-clear-all clear-all-label="Clear all"' : '';
-    const selectAttrs = isMulti ? ' multiple aria-label="Frameworks"' : ' aria-label="Framework"';
+    const selectAttrs = isMulti ? ' id="frameworks" multiple' : ' id="framework"';
     const lines = [
       `<artui-select${hostAttrs}${clearAllAttrs}>`,
+      isMulti
+        ? '  <label for="frameworks">Frameworks</label>'
+        : '  <label for="framework">Framework</label>',
       `  <select${selectAttrs}${isDisabled ? ' disabled' : ''}>`,
     ];
     const pushOption = (option: { value: string; label: string }, indent: string) => {
@@ -195,22 +182,24 @@ export function SelectPlayground() {
 
   return (
     <Playground
+      name="SelectPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-start justify-center gap-4"
       preview={
         <>
           {isMulti ? (
             <Select multiple value={multiValue} onValueChange={setMultiValue} disabled={isDisabled}>
               <Select.Control
-                aria-label="Frameworks"
                 placeholder="Select frameworks"
                 showClearAll={hasClearAll}
                 clearAllLabel="Clear all"
-              />
+              >
+                Frameworks
+              </Select.Control>
               <Select.Content>{renderOptions()}</Select.Content>
             </Select>
           ) : (
             <Select
-              aria-label="Framework"
+              label="Framework"
               value={singleValue}
               onValueChange={setSingleValue}
               disabled={isDisabled}
@@ -219,7 +208,7 @@ export function SelectPlayground() {
             </Select>
           )}
           {isMulti && (
-            <p className="text-xs text-fd-muted-foreground">
+            <p className="m-0 text-xs text-fd-muted-foreground">
               Try <kbd className="font-mono">Space</kbd> / <kbd className="font-mono">Enter</kbd> to
               toggle, <kbd className="font-mono">Backspace</kbd> on the trigger to remove the last
               tag, <kbd className="font-mono">Escape</kbd> to close.

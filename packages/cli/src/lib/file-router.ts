@@ -17,6 +17,7 @@ interface Routed {
  *   components/image/react/image.tsx  → <paths.components>/react/image.tsx
  *   lib/a11y-types.ts                 → <paths.lib>/a11y-types.ts
  *   hooks/use-x.ts                    → <paths.hooks>/use-x.ts
+ *   styles/artui-tokens.css           → <paths.styles ?? paths.lib>/artui-tokens.css
  */
 export function route(registryPath: string, cwd: string, config: ArtuiConfig): Routed {
   const normalized = registryPath.replace(/\\/g, '/');
@@ -29,6 +30,9 @@ export function route(registryPath: string, cwd: string, config: ArtuiConfig): R
     destRelative = posix.join(config.paths.lib, normalized.slice('lib/'.length));
   } else if (normalized.startsWith('hooks/')) {
     destRelative = posix.join(config.paths.hooks, normalized.slice('hooks/'.length));
+  } else if (normalized.startsWith('styles/')) {
+    const stylesDir = config.paths.styles ?? config.paths.lib;
+    destRelative = posix.join(stylesDir, normalized.slice('styles/'.length));
   } else {
     // Unknown prefix — write at the same relative path as a fallback.
     destRelative = normalized;

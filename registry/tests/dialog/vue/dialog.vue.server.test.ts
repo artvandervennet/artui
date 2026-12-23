@@ -36,6 +36,35 @@ describe('Dialog (Vue) on the server', () => {
     );
   });
 
+  it('renders an alert dialog with its role, its cancel button and no close button', async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(
+          Dialog,
+          {
+            alert: true,
+            id: 'delete-project',
+            open: false,
+            onClose: () => {},
+            title: 'Delete project?',
+            description: 'Its files are removed for good.',
+            cancelLabel: 'Keep project',
+          },
+          () => h('button', { type: 'button' }, 'Delete'),
+        ),
+      ),
+    );
+
+    expect(html).toBe(
+      '<artui-dialog alert><dialog id="delete-project" class="artui-dialog" aria-labelledby="v-0-title" aria-describedby="v-0-description" role="alertdialog" closedby="closerequest">' +
+        '<h2 id="v-0-title" class="artui-dialog-title">Delete project?</h2>' +
+        '<p id="v-0-description" class="artui-dialog-description" data-artui-description>Its files are removed for good.</p>' +
+        '<!--v-if--><div class="artui-dialog-body"><!--[--><!--[--><button type="button">Delete</button><!--]-->' +
+        '<button type="button" class="artui-dialog-cancel" data-artui-cancel autofocus commandfor="delete-project" command="close">Keep project</button>' +
+        '<!--]--></div></dialog></artui-dialog>',
+    );
+  });
+
   it('renders open on the host of an open dialog', async () => {
     const html = await renderToString(
       createSSRApp(() => h(Dialog, { open: true, onClose: () => {}, title: 'Confirm deletion' }, () => 'Content')),

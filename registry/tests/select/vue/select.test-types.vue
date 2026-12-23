@@ -78,6 +78,11 @@ const onCountries = (value: readonly string[]): void => void value;
     </SelectContent>
   </Select>
 
+  <!-- Single: a visible label -->
+  <Select v-model="country" label="Country">
+    <SelectOption value="be">Belgium</SelectOption>
+  </Select>
+
   <!-- Single: aria-label, aria-labelledby, explicit multiple="false" -->
   <Select v-model="country" aria-label="Country">
     <SelectOption value="be">Belgium</SelectOption>
@@ -98,11 +103,20 @@ const onCountries = (value: readonly string[]): void => void value;
   <!-- @vue-expect-error aria-label and aria-labelledby together on SelectControl: mutually exclusive -->
   <SelectControl aria-label="Countries" aria-labelledby="external-label" />
 
-  <!-- @vue-expect-error single mode without a name: needs aria-label or aria-labelledby -->
+  <!-- @vue-expect-error single mode without a name: needs label, aria-label or aria-labelledby -->
   <Select v-model="country"><SelectOption value="be">Belgium</SelectOption></Select>
 
   <!-- @vue-expect-error single mode with aria-label and aria-labelledby: mutually exclusive -->
   <Select v-model="country" aria-label="Country" aria-labelledby="country-label"><SelectOption value="be">Belgium</SelectOption></Select>
+
+  <!-- @vue-expect-error single mode with label and aria-label: mutually exclusive -->
+  <Select v-model="country" label="Country" aria-label="Country"><SelectOption value="be">Belgium</SelectOption></Select>
+
+  <!-- @vue-expect-error single mode with label and aria-labelledby: mutually exclusive -->
+  <Select v-model="country" label="Country" aria-labelledby="country-label"><SelectOption value="be">Belgium</SelectOption></Select>
+
+  <!-- @vue-expect-error multi mode takes its label from SelectControl, not the Select -->
+  <Select v-model="countries" multiple label="Countries"><SelectContent /></Select>
 
   <!-- @vue-expect-error multi mode is named by SelectControl, not the Select -->
   <Select v-model="countries" multiple aria-label="Countries"><SelectContent /></Select>

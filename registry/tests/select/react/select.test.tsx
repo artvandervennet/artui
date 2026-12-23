@@ -928,6 +928,32 @@ describe("Select", () => {
     expect(screen.getByText("Pick countries")).toBeVisible();
   });
 
+  it("Control children render the label inside the element", async () => {
+    await renderSelect(
+      <Select multiple onValueChange={vi.fn()}>
+        <Select.Control>Pick countries</Select.Control>
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+        </Select.Content>
+      </Select>,
+    );
+    expect(screen.getByText("Pick countries").parentElement).toBe(host());
+  });
+
+  it("focuses the trigger when the Control label is clicked", async () => {
+    const user = userEvent.setup();
+    await renderSelect(
+      <Select multiple onValueChange={vi.fn()}>
+        <Select.Control>Pick countries</Select.Control>
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+        </Select.Content>
+      </Select>,
+    );
+    await user.click(screen.getByText("Pick countries"));
+    expect(shadow().activeElement).toBe(trigger("Pick countries"));
+  });
+
   it("finds Control and Content inside a fragment", async () => {
     await renderSelect(
       <Select multiple defaultValue={["be"]} onValueChange={vi.fn()}>
@@ -999,6 +1025,53 @@ describe("Select", () => {
       </Select>,
     );
     expect(screen.getByRole("combobox", { name: "Country" }).assignedSlot).not.toBeNull();
+  });
+
+  it("single mode: label names the native select", async () => {
+    await renderSelect(
+      <Select label="Country" onValueChange={vi.fn()}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    expect(screen.getByRole("combobox", { name: "Country" })).toBeInTheDocument();
+  });
+
+  it("single mode: label renders a <label> inside the element", async () => {
+    await renderSelect(
+      <Select label="Country" onValueChange={vi.fn()}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    expect(screen.getByText("Country").parentElement).toBe(host());
+  });
+
+  it("single mode: the label has the artui-select-label class", async () => {
+    await renderSelect(
+      <Select label="Country" onValueChange={vi.fn()}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    expect(screen.getByText("Country")).toHaveClass("artui-select-label");
+  });
+
+  it("single mode: clicking the label focuses the native select", async () => {
+    const user = userEvent.setup();
+    await renderSelect(
+      <Select label="Country" onValueChange={vi.fn()}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    await user.click(screen.getByText("Country"));
+    expect(screen.getByRole("combobox", { name: "Country" })).toHaveFocus();
+  });
+
+  it("single mode: label leaves the element without a dev error", async () => {
+    await renderSelect(
+      <Select label="Country" onValueChange={vi.fn()}>
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    expect(host()).not.toHaveAttribute("data-artui-error");
   });
 
   it("single mode: aria-label is forwarded to the native select", async () => {
@@ -1322,6 +1395,54 @@ describe("Select", () => {
     expect(html).toMatch(
       /<select multiple="" id="[^"]+" aria-label="Countries"><option value="be" selected="">Belgium<\/option><option value="nl">Netherlands<\/option><option value="fr" disabled="">France<\/option><\/select>/,
     );
+  });
+
+  it("renders the label of a single select into the server HTML", () => {
+    const html = renderToString(
+      <Select label="Country" name="country">
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+    expect(html).toMatch(
+      /^<artui-select><label for="([^"]+)" slot="label" class="artui-select-label">Country<\/label><select id="\1" name="country">/,
+    );
+  });
+
+  it("renders the Control label inside the element in the server HTML", () => {
+    const html = renderToString(
+      <Select multiple>
+        <Select.Control>Countries</Select.Control>
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+        </Select.Content>
+      </Select>,
+    );
+    expect(html).toMatch(
+      /^<artui-select><label for="([^"]+)" slot="label" class="artui-select-label">Countries<\/label><select multiple="" id="\1">/,
+    );
+  });
+
+  it("hydrates a labelled single select without a mismatch warning", async () => {
+    await hydrate(
+      <Select label="Country" defaultValue="be">
+        <Select.Option value="be">Belgium</Select.Option>
+      </Select>,
+    );
+
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it("hydrates a labelled multi select without a mismatch warning", async () => {
+    await hydrate(
+      <Select multiple defaultValue={["be"]}>
+        <Select.Control>Countries</Select.Control>
+        <Select.Content>
+          <Select.Option value="be">Belgium</Select.Option>
+        </Select.Content>
+      </Select>,
+    );
+
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it("hydrates server HTML without a recoverable error", async () => {

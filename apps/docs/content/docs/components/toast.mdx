@@ -16,6 +16,8 @@ description: Toast notifications from one toast API, shown by the page's single 
 npx @artui/cli@latest add toast
 ```
 
+Use Toast for a short message about something that happened, [Error summary](/docs/components/error-summary) and the [field's own error](/docs/components/field) for form errors. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
+
 <Only framework="html">
 
 Put one `<artui-toaster>` in the page and call `toast` from a module [your bundler builds](/docs/how-to/framework-setup).
@@ -46,24 +48,22 @@ Put one `<artui-toaster>` in your root component's template and call `toast` whe
 
 </Only>
 
-<Example title="Usage" demo={<ToastUsageDemo />}>
+<Example title="Usage" demo="ToastUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
-<body>
-  <button type="button" id="save">Save</button>
+<button type="button" id="save">Save</button>
 
-  <artui-toaster position="bottom-right"></artui-toaster>
+<artui-toaster></artui-toaster>
 
-  <script type="module">
-    import { toast } from '@/components/ui/toast-element';
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
 
-    document.getElementById('save').addEventListener('click', () => {
-      toast.success('Changes saved.');
-    });
-  </script>
-</body>
+  document.getElementById('save').addEventListener('click', () => {
+    toast.success('Changes saved.');
+  });
+</script>
 ```
 </Only>
 <Only framework="react">
@@ -71,18 +71,12 @@ Put one `<artui-toaster>` in your root component's template and call `toast` whe
 import { ToastProvider } from '@/components/ui/react/toast';
 import { toast } from '@/components/ui/toast-element';
 
-function SaveButton() {
-  return (
-    <button type="button" onClick={() => toast.success('Changes saved.')}>
-      Save
-    </button>
-  );
-}
-
 export function App() {
   return (
-    <ToastProvider position="bottom-right">
-      <SaveButton />
+    <ToastProvider>
+      <button type="button" onClick={() => toast.success('Changes saved.')}>
+        Save
+      </button>
     </ToastProvider>
   );
 }
@@ -97,7 +91,7 @@ import { toast } from '@/components/ui/toast-element';
 
 <template>
   <button type="button" @click="toast.success('Changes saved.')">Save</button>
-  <Toaster position="bottom-right" />
+  <Toaster />
 </template>
 ```
 </Only>
@@ -108,7 +102,7 @@ import { toast } from '@/components/ui/toast-element';
 </script>
 
 <button type="button" onclick={() => toast.success('Changes saved.')}>Save</button>
-<artui-toaster position="bottom-right"></artui-toaster>
+<artui-toaster></artui-toaster>
 ```
 </Only>
 <Only framework="angular">
@@ -122,7 +116,7 @@ import { toast } from '@/components/ui/toast-element';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <button type="button" (click)="save()">Save</button>
-    <artui-toaster position="bottom-right"></artui-toaster>
+    <artui-toaster></artui-toaster>
   `,
 })
 export class App {
@@ -138,32 +132,398 @@ export class App {
 
 ## Examples
 
+### Types
+
+A screen reader hears `info` and `success` politely, `warning` and `error` at once.
+
+<Example title="Types" demo="ToastTypesDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" id="info">Info</button>
+<button type="button" id="success">Success</button>
+<button type="button" id="warning">Warning</button>
+<button type="button" id="error">Error</button>
+
+<artui-toaster></artui-toaster>
+
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
+
+  document.getElementById('info').addEventListener('click', () => {
+    toast.info('A new version is available.');
+  });
+  document.getElementById('success').addEventListener('click', () => {
+    toast.success('Changes saved.');
+  });
+  document.getElementById('warning').addEventListener('click', () => {
+    toast.warning('Your session ends in 5 minutes.');
+  });
+  document.getElementById('error').addEventListener('click', () => {
+    toast.error('Could not save your changes.');
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { ToastProvider } from '@/components/ui/react/toast';
+import { toast } from '@/components/ui/toast-element';
+
+export function App() {
+  return (
+    <ToastProvider>
+      <button type="button" onClick={() => toast.info('A new version is available.')}>
+        Info
+      </button>
+      <button type="button" onClick={() => toast.success('Changes saved.')}>
+        Success
+      </button>
+      <button type="button" onClick={() => toast.warning('Your session ends in 5 minutes.')}>
+        Warning
+      </button>
+      <button type="button" onClick={() => toast.error('Could not save your changes.')}>
+        Error
+      </button>
+    </ToastProvider>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Toaster from '@/components/ui/vue/toaster.vue';
+import { toast } from '@/components/ui/toast-element';
+</script>
+
+<template>
+  <button type="button" @click="toast.info('A new version is available.')">Info</button>
+  <button type="button" @click="toast.success('Changes saved.')">Success</button>
+  <button type="button" @click="toast.warning('Your session ends in 5 minutes.')">Warning</button>
+  <button type="button" @click="toast.error('Could not save your changes.')">Error</button>
+  <Toaster />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import { toast } from '@/components/ui/toast-element';
+</script>
+
+<button type="button" onclick={() => toast.info('A new version is available.')}>Info</button>
+<button type="button" onclick={() => toast.success('Changes saved.')}>Success</button>
+<button type="button" onclick={() => toast.warning('Your session ends in 5 minutes.')}>Warning</button>
+<button type="button" onclick={() => toast.error('Could not save your changes.')}>Error</button>
+<artui-toaster></artui-toaster>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+import { toast } from '@/components/ui/toast-element';
+
+@Component({
+  selector: 'app-root',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="toast.info('A new version is available.')">Info</button>
+    <button type="button" (click)="toast.success('Changes saved.')">Success</button>
+    <button type="button" (click)="toast.warning('Your session ends in 5 minutes.')">Warning</button>
+    <button type="button" (click)="toast.error('Could not save your changes.')">Error</button>
+    <artui-toaster></artui-toaster>
+  `,
+})
+export class App {
+  protected readonly toast = toast;
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
 ### Full options with show()
 
-<Example title="Full options with show()" demo={<ToastFullOptionsDemo />}>
+<Example title="Full options with show()" demo="ToastFullOptionsDemo">
 
-```ts
-toast.show({
-  title: 'Profile updated.',
-  description: 'Your display name is now visible to collaborators.',
-  type: 'success',
-  duration: 8000,
-});
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" id="show-toast">Show toast</button>
+
+<artui-toaster></artui-toaster>
+
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
+
+  document.getElementById('show-toast').addEventListener('click', () => {
+    toast.show({
+      title: 'Profile updated.',
+      description: 'Your display name is now visible to collaborators.',
+      type: 'success',
+      duration: 8000,
+    });
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx
+import { ToastProvider } from '@/components/ui/react/toast';
+import { toast } from '@/components/ui/toast-element';
+
+export function App() {
+  function showToast() {
+    toast.show({
+      title: 'Profile updated.',
+      description: 'Your display name is now visible to collaborators.',
+      type: 'success',
+      duration: 8000,
+    });
+  }
+
+  return (
+    <ToastProvider>
+      <button type="button" onClick={showToast}>
+        Show toast
+      </button>
+    </ToastProvider>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Toaster from '@/components/ui/vue/toaster.vue';
+import { toast } from '@/components/ui/toast-element';
+
+function showToast() {
+  toast.show({
+    title: 'Profile updated.',
+    description: 'Your display name is now visible to collaborators.',
+    type: 'success',
+    duration: 8000,
+  });
+}
+</script>
+
+<template>
+  <button type="button" @click="showToast">Show toast</button>
+  <Toaster />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import { toast } from '@/components/ui/toast-element';
+
+  function showToast() {
+    toast.show({
+      title: 'Profile updated.',
+      description: 'Your display name is now visible to collaborators.',
+      type: 'success',
+      duration: 8000,
+    });
+  }
+</script>
+
+<button type="button" onclick={showToast}>Show toast</button>
+<artui-toaster></artui-toaster>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+import { toast } from '@/components/ui/toast-element';
+
+@Component({
+  selector: 'app-root',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="showToast()">Show toast</button>
+    <artui-toaster></artui-toaster>
+  `,
+})
+export class App {
+  protected showToast(): void {
+    toast.show({
+      title: 'Profile updated.',
+      description: 'Your display name is now visible to collaborators.',
+      type: 'success',
+      duration: 8000,
+    });
+  }
+}
+```
+</Only>
+</FrameworkExamples>
 
 </Example>
 
 ### Awaiting dismissal
 
-<Example title="Awaiting dismissal" demo={<ToastAwaitingDismissalDemo />}>
+<Example title="Awaiting dismissal" demo="ToastAwaitingDismissalDemo">
 
-```ts
-const handle = toast.warning('Saving draft…', { duration: null });
-await saveDraft();
-handle.dismiss();
-await handle.done;
-showNextStep();
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" id="save-draft">Save draft</button>
+<output id="next-step"></output>
+
+<artui-toaster></artui-toaster>
+
+<script type="module">
+  import { toast } from '@/components/ui/toast-element';
+
+  const nextStep = document.getElementById('next-step');
+
+  function saveDraft() {
+    return new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+
+  document.getElementById('save-draft').addEventListener('click', async () => {
+    nextStep.textContent = '';
+    const handle = toast.warning('Saving draft…', { duration: null });
+    await saveDraft();
+    handle.dismiss();
+    await handle.done;
+    nextStep.textContent = 'Next step.';
+  });
+</script>
 ```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { ToastProvider } from '@/components/ui/react/toast';
+import { toast } from '@/components/ui/toast-element';
+
+function saveDraft() {
+  return new Promise((resolve) => setTimeout(resolve, 2000));
+}
+
+export function App() {
+  const [isNextStepShown, setIsNextStepShown] = useState(false);
+
+  async function handleClick() {
+    setIsNextStepShown(false);
+    const handle = toast.warning('Saving draft…', { duration: null });
+    await saveDraft();
+    handle.dismiss();
+    await handle.done;
+    setIsNextStepShown(true);
+  }
+
+  return (
+    <ToastProvider>
+      <button type="button" onClick={handleClick}>
+        Save draft
+      </button>
+      <output>{isNextStepShown ? 'Next step.' : ''}</output>
+    </ToastProvider>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Toaster from '@/components/ui/vue/toaster.vue';
+import { toast } from '@/components/ui/toast-element';
+
+const isNextStepShown = ref(false);
+
+function saveDraft() {
+  return new Promise((resolve) => setTimeout(resolve, 2000));
+}
+
+async function handleClick() {
+  isNextStepShown.value = false;
+  const handle = toast.warning('Saving draft…', { duration: null });
+  await saveDraft();
+  handle.dismiss();
+  await handle.done;
+  isNextStepShown.value = true;
+}
+</script>
+
+<template>
+  <button type="button" @click="handleClick">Save draft</button>
+  <output>{{ isNextStepShown ? 'Next step.' : '' }}</output>
+  <Toaster />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  import { toast } from '@/components/ui/toast-element';
+
+  let isNextStepShown = $state(false);
+
+  function saveDraft() {
+    return new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+
+  async function handleClick() {
+    isNextStepShown = false;
+    const handle = toast.warning('Saving draft…', { duration: null });
+    await saveDraft();
+    handle.dismiss();
+    await handle.done;
+    isNextStepShown = true;
+  }
+</script>
+
+<button type="button" onclick={handleClick}>Save draft</button>
+<output>{isNextStepShown ? 'Next step.' : ''}</output>
+<artui-toaster></artui-toaster>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+import { toast } from '@/components/ui/toast-element';
+
+function saveDraft() {
+  return new Promise((resolve) => setTimeout(resolve, 2000));
+}
+
+@Component({
+  selector: 'app-root',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="handleClick()">Save draft</button>
+    <output>{{ isNextStepShown() ? 'Next step.' : '' }}</output>
+    <artui-toaster></artui-toaster>
+  `,
+})
+export class App {
+  protected readonly isNextStepShown = signal(false);
+
+  protected async handleClick(): Promise<void> {
+    this.isNextStepShown.set(false);
+    const handle = toast.warning('Saving draft…', { duration: null });
+    await saveDraft();
+    handle.dismiss();
+    await handle.done;
+    this.isNextStepShown.set(true);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
 
 </Example>
 
@@ -197,65 +557,26 @@ toast.error('Sync failed.', { duration: 3000 });
 
 ## API
 
-### Toaster
+<RegistryApi component="Toast" />
 
-Attributes of `<artui-toaster>`. `ToastProvider` (React) and `Toaster` (Vue) take them as `position`, `maxVisible` and `defaultDuration` props, with `null` for `"none"`; `ToastProvider` also takes `children`.
+### Styling
 
-<PropsTable
-  rows={[
-    {
-      name: 'position',
-      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
-      default: 'top, inline end',
-      description: 'Where the stack sits.',
-    },
-    {
-      name: 'max-visible',
-      type: 'whole number, 1 or more',
-      default: 'no limit',
-      description: 'Most toasts shown at once; a new one over the limit dismisses the oldest.',
-    },
-    {
-      name: 'default-duration',
-      type: 'milliseconds | "none"',
-      default: '10000',
-      description: 'Auto-dismiss time for toasts without a duration; "none" keeps them until dismissed.',
-    },
-  ]}
-/>
+The toasts are in the toaster's shadow root and are styled with `artui-toaster::part()`.
 
-Style toasts through the `--artui-*` custom properties; page CSS cannot reach them.
+| Part | What it is |
+| --- | --- |
+| `toast` | One toast |
+| `icon` | The type icon |
+| `title`, `description` | The title and the optional description |
+| `action`, `close` | The action button and the dismiss button |
 
-### Toast
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-toast-font-size` | unset: `0.8125rem` | Text of a toast |
+| `--artui-toast-description-font-size` | unset: `0.75rem` | The description |
+| `--artui-toast-button-font-size` | unset: `0.75rem` | The action and dismiss buttons |
 
-<PropsTable
-  rows={[
-    { name: 'show', type: '(opts: ToastOptions) => ToastHandle', description: 'Show a toast with full options.' },
-    { name: 'success', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "success"; opts takes the other options.' },
-    { name: 'error', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "error"; opts takes the other options.' },
-    { name: 'warning', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "warning"; opts takes the other options.' },
-    { name: 'info', type: '(title: AccessibleText, opts?: ToastShortcutOptions) => ToastHandle', description: 'show() with type "info"; opts takes the other options.' },
-    { name: 'useToast()', type: '() => ToastApi', description: 'React hook, not a method; returns this object and throws outside a ToastProvider.' },
-  ]}
-/>
-
-### ToastOptions
-
-<RegistryPropsTable component="Toast" sub="ToastOptions" />
-
-### ToastAction
-
-<RegistryPropsTable component="Toast" sub="ToastAction" />
-
-### ToastHandle
-
-<PropsTable
-  rows={[
-    { name: 'id', type: 'string', description: 'Identifier of this toast.' },
-    { name: 'dismiss', type: '() => void', description: 'Dismisses the toast.' },
-    { name: 'done', type: 'Promise<void>', description: 'Resolves when the toast has been removed, for any reason.' },
-  ]}
-/>
+Shared tokens: `--artui-bg`, `--artui-fg`, `--artui-fg-muted`, `--artui-border`, `--artui-hover-bg`, `--artui-shadow`, `--artui-radius`, `--artui-focus-ring`, `--artui-color-info`, `--artui-color-success`, `--artui-color-warning`, `--artui-color-error`.
 
 </PageTab>
 <PageTab label="Accessibility">

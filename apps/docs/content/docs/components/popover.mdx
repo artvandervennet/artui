@@ -1,0 +1,581 @@
+---
+title: Popover
+description: A panel that opens next to the button that opens it, built on the native popover attribute; it opens, closes on Escape and on a click elsewhere without script.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<PopoverPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add popover
+```
+
+Use Popover for content next to its button while the page stays usable, [Tooltip](/docs/components/tooltip) for a short hint on hover and focus, [Dialog](/docs/components/dialog) for a task that blocks the page, [Dropdown menu](/docs/components/dropdown-menu) for a list of actions. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
+
+<Only framework="html svelte angular">
+
+Import `popover-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); point a `<button popovertarget>` at the `id` of a `popover` panel inside `<artui-popover>`.
+
+</Only>
+
+<Only framework="react">
+
+Pass the same id to `PopoverTrigger`'s `controls` and `Popover`'s `id`; in the Next.js App Router, render them from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `popover.vue` and `popover-trigger.vue` and pass the same id to the trigger's `controls` and the popover's `id`.
+
+</Only>
+
+<Example title="Usage" demo="PopoverUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<button type="button" popovertarget="delivery">Delivery</button>
+<artui-popover>
+  <div id="delivery" popover>
+    <p>Delivered on Tuesday between 9 and 12.</p>
+  </div>
+</artui-popover>
+```
+</Only>
+<Only framework="react">
+```tsx title="delivery.tsx"
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function Delivery() {
+  return (
+    <>
+      <PopoverTrigger controls="delivery">Delivery</PopoverTrigger>
+      <Popover id="delivery">
+        <p>Delivered on Tuesday between 9 and 12.</p>
+      </Popover>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Delivery.vue"
+<script setup lang="ts">
+import Popover from '@/components/ui/vue/popover.vue';
+import PopoverTrigger from '@/components/ui/vue/popover-trigger.vue';
+</script>
+
+<template>
+  <PopoverTrigger controls="delivery">Delivery</PopoverTrigger>
+  <Popover id="delivery">
+    <p>Delivered on Tuesday between 9 and 12.</p>
+  </Popover>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Delivery.svelte"
+<button type="button" popovertarget="delivery">Delivery</button>
+<artui-popover>
+  <div id="delivery" popover>
+    <p>Delivered on Tuesday between 9 and 12.</p>
+  </div>
+</artui-popover>
+```
+</Only>
+<Only framework="angular">
+```ts title="delivery.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-delivery',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" popovertarget="delivery">Delivery</button>
+    <artui-popover>
+      <div id="delivery" popover>
+        <p>Delivered on Tuesday between 9 and 12.</p>
+      </div>
+    </artui-popover>
+  `,
+})
+export class Delivery {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Plain content
+
+Leave out `role` and put `<artui-popover>` right after the trigger.
+
+### Small form in a dialog
+
+Give a `role="dialog"` panel a name and keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
+
+<Example title="Small form in a dialog" demo="PopoverDialogDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" popovertarget="gift-note">Add a gift note</button>
+<artui-popover>
+  <dialog id="gift-note" popover aria-label="Gift note">
+    <label>Note <input name="note"></label>
+    <button type="button" commandfor="gift-note" command="hide-popover">Save</button>
+    <button type="button" commandfor="gift-note" command="hide-popover" aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </dialog>
+</artui-popover>
+```
+</Only>
+<Only framework="react">
+```tsx title="gift-note.tsx"
+import { useState } from 'react';
+
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function GiftNote() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <PopoverTrigger controls="gift-note">Add a gift note</PopoverTrigger>
+      <Popover
+        id="gift-note"
+        role="dialog"
+        aria-label="Gift note"
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <label>Note <input name="note" /></label>
+        <button type="button" onClick={() => setOpen(false)}>Save</button>
+      </Popover>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="GiftNote.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Popover from '@/components/ui/vue/popover.vue';
+import PopoverTrigger from '@/components/ui/vue/popover-trigger.vue';
+
+const open = ref(false);
+</script>
+
+<template>
+  <PopoverTrigger controls="gift-note">Add a gift note</PopoverTrigger>
+  <Popover id="gift-note" v-model:open="open" role="dialog" aria-label="Gift note">
+    <label>Note <input name="note"></label>
+    <button type="button" @click="open = false">Save</button>
+  </Popover>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="GiftNote.svelte"
+<script lang="ts">
+  let open = $state(false);
+</script>
+
+<button type="button" popovertarget="gift-note">Add a gift note</button>
+<artui-popover open={String(open)} onartui-open-change={(event) => (open = event.detail.open)}>
+  <dialog id="gift-note" popover aria-label="Gift note">
+    <label>Note <input name="note"></label>
+    <button type="button" onclick={() => (open = false)}>Save</button>
+    <button type="button" commandfor="gift-note" command="hide-popover" aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </dialog>
+</artui-popover>
+```
+</Only>
+<Only framework="angular">
+```ts title="gift-note.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-gift-note',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" popovertarget="gift-note">Add a gift note</button>
+    <artui-popover [attr.open]="open()" (artui-open-change)="open.set($any($event).detail.open)">
+      <dialog id="gift-note" popover aria-label="Gift note">
+        <label>Note <input name="note"></label>
+        <button type="button" (click)="open.set(false)">Save</button>
+        <button type="button" commandfor="gift-note" command="hide-popover" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </dialog>
+    </artui-popover>
+  `,
+})
+export class GiftNote {
+  protected readonly open = signal(false);
+}
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+### Group of controls
+
+Set `role="group"` and give the panel a name.
+
+<Example title="Group of controls" demo="PopoverGroupDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" popovertarget="columns">Columns</button>
+<artui-popover placement="bottom-end">
+  <div id="columns" popover role="group" aria-label="Columns">
+    <label><input type="checkbox" name="column" value="email" checked> Email</label>
+    <label><input type="checkbox" name="column" value="phone"> Phone</label>
+  </div>
+</artui-popover>
+```
+</Only>
+<Only framework="react">
+```tsx title="columns.tsx"
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function Columns() {
+  return (
+    <>
+      <PopoverTrigger controls="columns">Columns</PopoverTrigger>
+      <Popover id="columns" role="group" aria-label="Columns" placement="bottom-end">
+        <label><input type="checkbox" name="column" value="email" defaultChecked /> Email</label>
+        <label><input type="checkbox" name="column" value="phone" /> Phone</label>
+      </Popover>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Columns.vue"
+<script setup lang="ts">
+import Popover from '@/components/ui/vue/popover.vue';
+import PopoverTrigger from '@/components/ui/vue/popover-trigger.vue';
+</script>
+
+<template>
+  <PopoverTrigger controls="columns">Columns</PopoverTrigger>
+  <Popover id="columns" role="group" aria-label="Columns" placement="bottom-end">
+    <label><input type="checkbox" name="column" value="email" checked> Email</label>
+    <label><input type="checkbox" name="column" value="phone"> Phone</label>
+  </Popover>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+### One panel, several buttons
+
+Point each button at the same panel and fill the panel from the button's click handler.
+
+<Example title="One panel, several buttons" demo="PopoverSharedDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" popovertarget="person">Ann</button>
+<button type="button" popovertarget="person">Bob</button>
+<artui-popover>
+  <dialog id="person" popover aria-labelledby="person-name">
+    <h3 id="person-name"></h3>
+    <p>Joined in 2024.</p>
+    <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </dialog>
+</artui-popover>
+
+<script type="module">
+  for (const button of document.querySelectorAll('[popovertarget="person"]')) {
+    button.addEventListener('click', () => {
+      document.getElementById('person-name').textContent = button.textContent;
+    });
+  }
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="people.tsx"
+import { useState } from 'react';
+
+import { Popover, PopoverTrigger } from '@/components/ui/react/popover';
+
+export function People() {
+  const [person, setPerson] = useState('Ann');
+
+  return (
+    <>
+      <PopoverTrigger controls="person" onClick={() => setPerson('Ann')}>Ann</PopoverTrigger>
+      <PopoverTrigger controls="person" onClick={() => setPerson('Bob')}>Bob</PopoverTrigger>
+      <Popover id="person" role="dialog" aria-labelledby="person-name">
+        <h3 id="person-name">{person}</h3>
+        <p>Joined in 2024.</p>
+      </Popover>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="People.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Popover from '@/components/ui/vue/popover.vue';
+import PopoverTrigger from '@/components/ui/vue/popover-trigger.vue';
+
+const person = ref('Ann');
+</script>
+
+<template>
+  <PopoverTrigger controls="person" @click="person = 'Ann'">Ann</PopoverTrigger>
+  <PopoverTrigger controls="person" @click="person = 'Bob'">Bob</PopoverTrigger>
+  <Popover id="person" role="dialog" aria-labelledby="person-name">
+    <h3 id="person-name">{{ person }}</h3>
+    <p>Joined in 2024.</p>
+  </Popover>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="People.svelte"
+<script lang="ts">
+  let person = $state('Ann');
+</script>
+
+<button type="button" popovertarget="person" onclick={() => (person = 'Ann')}>Ann</button>
+<button type="button" popovertarget="person" onclick={() => (person = 'Bob')}>Bob</button>
+<artui-popover>
+  <dialog id="person" popover aria-labelledby="person-name">
+    <h3 id="person-name">{person}</h3>
+    <p>Joined in 2024.</p>
+    <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </dialog>
+</artui-popover>
+```
+</Only>
+<Only framework="angular">
+```ts title="people.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-people',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" popovertarget="person" (click)="person.set('Ann')">Ann</button>
+    <button type="button" popovertarget="person" (click)="person.set('Bob')">Bob</button>
+    <artui-popover>
+      <dialog id="person" popover aria-labelledby="person-name">
+        <h3 id="person-name">{{ person() }}</h3>
+        <p>Joined in 2024.</p>
+        <button type="button" commandfor="person" command="hide-popover" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </dialog>
+    </artui-popover>
+  `,
+})
+export class People {
+  protected readonly person = signal('Ann');
+}
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+## Placement
+
+`placement` puts the panel on a side of the trigger (`bottom-start` by default) and `offset` sets the gap in CSS pixels.
+
+## Do and don't
+
+<Do title="Say what the panel holds">
+```html
+<button type="button" popovertarget="delivery">Delivery</button>
+```
+</Do>
+
+<Dont title="Put menu items in a popover">
+```html
+<artui-popover>
+  <div id="actions" popover role="menu">
+    <button type="button" role="menuitem">Rename</button>
+  </div>
+</artui-popover>
+```
+</Dont>
+
+<Dont title="Open a popover from a link">
+```html
+<a href="#help" popovertarget="help">Help</a>
+```
+</Dont>
+
+<Dont title="Use a popover as a hover tooltip">
+```html
+<div id="tip" popover="hint">Copies the link</div>
+```
+
+Use [Tooltip](/docs/components/tooltip) for text that shows on hover and focus.
+</Dont>
+
+<Only framework="react vue">
+<Dont title="Name a group or dialog popover nothing">
+<Only framework="react">
+```tsx
+<Popover id="amount" role="group">  {/* type error */}
+  <button type="button" aria-label="One more">+</button>
+</Popover>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <!-- type error -->
+  <Popover id="amount" role="group">
+    <button type="button" aria-label="One more">+</button>
+  </Popover>
+</template>
+```
+</Only>
+</Dont>
+</Only>
+
+<Only framework="html svelte angular">
+<Dont title="Use popovertarget and commandfor on one button">
+```html
+<button type="button" popovertarget="delivery" commandfor="delivery" command="toggle-popover">
+  Delivery
+</button>
+```
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Popover" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-open-change` | `<artui-popover>`, when the user opens or closes the panel; not when you set `open`. Bubbles. | `{ open: boolean }`. Type: `PopoverOpenChangeDetail`. |
+| `beforetoggle`, `toggle` | The panel, before and after each change. Native; do not bubble. | `newState`, `oldState`. |
+
+### Styling
+
+The CSS selects markup at low specificity, so your classes win. The React and Vue panel also has the class `artui-popover`.
+
+| Selector | What it styles |
+| --- | --- |
+| `artui-popover > [popover]` | The panel: padding, border, radius, shadow, width. |
+| `artui-popover > [popover]:popover-open` | The open panel. |
+| `.artui-popover-close` | The close button of a React or Vue dialog. |
+| `[aria-expanded="true"]` | A trigger while its panel is open. |
+
+| Token | Default | Use |
+| --- | --- | --- |
+| `--artui-popover-placement` | `block-end span-inline-end` | The `position-area` of the panel; the `placement` attribute sets it. |
+| `--artui-popover-offset` | `4px` | Gap to the trigger; the `offset` attribute sets it. |
+| `--artui-popover-padding` | `12px` | Padding of the panel. |
+| `--artui-popover-max-width` | `min(360px, calc(100vw - 16px))` | Widest the panel gets. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'On a trigger: open or close the panel' },
+    { keys: ['Space'], action: 'On a trigger: open or close the panel' },
+    { keys: ['Tab'], action: 'From the trigger into the open panel; from its last control to what follows the trigger, closing the panel' },
+    { keys: ['Shift', 'Tab'], action: 'From the first control in the panel back to the trigger' },
+    { keys: ['Escape'], action: 'Close the panel and return focus to the trigger' },
+  ]}
+/>
+
+### Focus
+
+| Panel | On open | On close |
+| --- | --- | --- |
+| Text only | Stays on the trigger. | Stays on the trigger. |
+| With links or controls | The `autofocus` control, else the first link or control. | Back to the trigger that opened it. |
+| Dialog without controls | The close button, else the panel. | Back to the trigger. |
+
+Focus leaving the panel and its triggers closes it.
+
+### Screen readers
+
+Triggers carry `aria-expanded`, kept in step with the panel.
+
+### WCAG
+
+<RegistryAccessibility component="Popover" />
+
+### Development checks
+
+<Reference summary="Development checks: 20 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put the panel directly inside <artui-popover>: <div id="panel-id" popover>…</div>.` | 4.1.2 | An empty host. |
+| `The panel needs the popover attribute: <div id="panel-id" popover>.` | 4.1.2 | A child without `popover`. |
+| `Put one panel in each <artui-popover>.` | None | Several panels. |
+| `placement="left" is not a placement. Use one of: bottom-start, bottom, …` | None | Another `placement`. |
+| `offset="8px" is not a number. Give the gap in CSS pixels, such as offset="8".` | None | Another `offset`. |
+| `popover="hint" makes a tooltip. Use <artui-tooltip> for text that shows on hover and focus, …` | None | A hint panel. |
+| `Give the panel an id, and point a <button popovertarget="panel-id"> at it.` | 4.1.2 | A panel without `id`. |
+| `A <a> with popovertarget or commandfor does nothing: only a <button> opens a popover. …` | 2.1.1 | A trigger that is not a `<button>`. |
+| `The button with commandfor="delivery" needs command="toggle-popover", so it opens and closes the popover.` | 4.1.2 | Another command. |
+| `No button opens the popover. Add <button type="button" popovertarget="delivery">.` | 2.1.1 | No trigger. |
+| `The panel sits inside the button that opens it, so a click in the panel closes it. …` | None | Panel inside its trigger. |
+| `The panel sits inside another popover that its trigger is not in, which breaks light dismiss. …` | 2.1.1 | A nested popover whose trigger is outside the outer one. |
+| `The button that opens the popover has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | A trigger without a name; also a placeholder name. |
+| `The button that opens the popover has both text and aria-label. Keep one: …` | 2.5.3 | Text plus `aria-label`. |
+| `This panel is a menu. Use dropdown-menu (<artui-menu>), which gives menus their keys and roles.` | 4.1.2 | `role="menu"` or menu items inside. |
+| `role="tooltip" is not a popover role. Leave role out, or use role="group" or role="dialog" with a name.` | 4.1.2 | Another role. |
+| `The popover group has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | A group without a name. |
+| `The popover dialog has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | An open dialog without a name. |
+| `Nothing closes this manual popover: Escape and a click elsewhere do not. …` | 2.1.1 | `popover="manual"` without a close button. |
+| `commandfor="delivery" points at no element. Pass the same id to the Popover's id prop.` | 4.1.2 | `PopoverTrigger` (React, Vue): `controls` matches no element. |
+
+Two warnings are logged once, without the error overlay: a dialog without a close button (2.1.1), and an open panel of text that does not follow its trigger in the page (1.3.1).
+
+</Reference>
+
+</PageTab>
+</PageTabs>

@@ -376,13 +376,24 @@ describe('<artui-menu>', () => {
       expect(byId('account')).not.toHaveAttribute(POPOVER_OPEN);
     });
 
-    it('closes when the window is resized', async () => {
+    it('closes when the window changes width', async () => {
       await mount(MENU, 'artui-menu');
       await userEvent.click(getButton('Account'));
 
+      setViewport(1124, 768);
       window.dispatchEvent(new Event('resize'));
 
       expect(byId('account')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('stays open when only the height of the window changes', async () => {
+      await mount(MENU, 'artui-menu');
+      await userEvent.click(getButton('Account'));
+
+      setViewport(1024, 868);
+      window.dispatchEvent(new Event('resize'));
+
+      expect(byId('account')).toHaveAttribute(POPOVER_OPEN);
     });
 
     it('stays open when the page scrolls', async () => {
@@ -488,6 +499,19 @@ describe('<artui-menu>', () => {
       await userEvent.click(getButton('Account'));
 
       expect(byId('account')).toHaveStyle({ maxHeight: '246px' });
+    });
+
+    it('lifts the height limit when the window gets tall enough for the menu', async () => {
+      setViewport(1024, 400);
+      await mount(MENU, 'artui-menu');
+      setBox(getButton('Account'), { top: 150 });
+      setBox(byId('account'), { height: 300 });
+      await userEvent.click(getButton('Account'));
+
+      setViewport(1024, 800);
+      window.dispatchEvent(new Event('resize'));
+
+      expect(byId('account').style.maxHeight).toBe('');
     });
 
     it('lifts the height limit once the menu fits again', async () => {
@@ -911,6 +935,36 @@ describe('<artui-menu>', () => {
       expect(byId('theme')).toHaveStyle({ top: '96px', left: '174px' });
     });
 
+    it('reads the submenu offset from the menu, so a section of the page can set it', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-sub-offset', '10px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ left: '180px' });
+    });
+
+    it('reads the menu padding from the menu, so a section of the page can set it', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-content-padding', '8px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ top: '92px' });
+    });
+
+    it('takes a submenu offset of zero as zero', async () => {
+      await mount(MENU, 'artui-menu');
+      document.querySelector<HTMLElement>('artui-menu')!.style.setProperty('--artui-dropdown-sub-offset', '0px');
+      await userEvent.click(getButton('Account'));
+
+      await userEvent.click(getButton('Theme'));
+
+      expect(byId('theme')).toHaveStyle({ left: '170px' });
+    });
+
     it('flips the submenu to the left when the right side has no room', async () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 300 });
       await mount(MENU, 'artui-menu');
@@ -1199,6 +1253,384 @@ describe('<artui-menu>', () => {
       await flush();
 
       expect(host).not.toHaveAttribute(ERROR);
+    });
+  });
+
+  describe('context menu', () => {
+    const CONTEXT_MENU = `
+      <artui-menu>
+        <div data-artui-context-trigger>
+          <button>report.pdf</button>
+        </div>
+        <div id="file-menu" popover>
+          <div focusgroup="menu nomemory" aria-label="File actions">
+            <button>Rename</button>
+            <button>Delete</button>
+          </div>
+        </div>
+      </artui-menu>
+      <button>Outside</button>`;
+
+    // As on Windows: the event comes after the release, with the pointer's position.
+    function rightClickAt(target: Element, clientX: number, clientY: number, shiftKey = false): MouseEvent {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY, shiftKey });
+      target.dispatchEvent(event);
+      return event;
+    }
+
+    // As on macOS: the event comes while the button is still down.
+    function pressRight(target: Element): void {
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+      rightClickAt(target, 300, 200);
+    }
+
+    function releasePointer(target: Element): void {
+      target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 2 }));
+    }
+
+    // The context-menu key on the focused element: a keydown, then the event.
+    async function pressContextKey(target: HTMLElement, shiftKey = false): Promise<void> {
+      target.focus();
+      await userEvent.keyboard(shiftKey ? '{Shift>}{F10}{/Shift}' : '{ContextMenu}');
+      rightClickAt(target, 0, 0, shiftKey);
+    }
+
+    function withContextArea(area: string, menuGroup = '<div focusgroup="menu nomemory" aria-label="Actions"><button>Rename</button></div>'): string {
+      return `<artui-menu>${area}<div id="m" popover>${menuGroup}</div></artui-menu>`;
+    }
+
+    it('opens the menu on a right click in the area', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(byId('file-menu')).toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('stops the browser menu in the area', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      const event = rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('keeps the browser menu on Shift with a right click', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      const event = rightClickAt(getButton('report.pdf'), 300, 200, true);
+
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('opens no menu on Shift with a right click', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      rightClickAt(getButton('report.pdf'), 300, 200, true);
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('keeps the browser menu inside the open menu', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      const event = rightClickAt(getButton('Rename'), 310, 210);
+
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('places the menu at the pointer', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(byId('file-menu')).toHaveStyle({ top: '200px', left: '300px' });
+    });
+
+    it('opens above the pointer when there is no room below', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      setBox(byId('file-menu'), { height: 200 });
+
+      rightClickAt(getButton('report.pdf'), 300, 700);
+
+      expect(byId('file-menu')).toHaveStyle({ top: '500px' });
+    });
+
+    it('does not widen the menu to the element it opens at', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(byId('file-menu').style.getPropertyValue('--artui-dropdown-trigger-width')).toBe('0px');
+    });
+
+    it('waits while the button is still down', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      pressRight(getButton('report.pdf'));
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('opens when the button comes up', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      pressRight(getButton('report.pdf'));
+
+      releasePointer(getButton('report.pdf'));
+
+      expect(byId('file-menu')).toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('opens at the point of the press when the button comes up', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      pressRight(getButton('report.pdf'));
+
+      releasePointer(getButton('report.pdf'));
+
+      expect(byId('file-menu')).toHaveStyle({ top: '200px', left: '300px' });
+    });
+
+    it('focuses the first item', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(document.activeElement).toBe(getButton('Rename'));
+    });
+
+    it('moves an open menu to the next right click', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      rightClickAt(getButton('report.pdf'), 500, 100);
+
+      expect(byId('file-menu')).toHaveStyle({ top: '100px', left: '500px' });
+    });
+
+    it('opens below the focused element from the keyboard', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      setBox(getButton('report.pdf'), { top: 300, left: 20, height: 30 });
+
+      await pressContextKey(getButton('report.pdf'));
+
+      expect(byId('file-menu')).toHaveStyle({ top: '330px', left: '20px' });
+    });
+
+    it('opens from Shift+F10', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      await pressContextKey(getButton('report.pdf'), true);
+
+      expect(byId('file-menu')).toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('returns focus to the element that had it on Escape', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      await pressContextKey(getButton('report.pdf'));
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(document.activeElement).toBe(getButton('report.pdf'));
+    });
+
+    // WebKit, and every browser on a press beside a button, blur the focused
+    // element before `contextmenu` arrives.
+    it('returns focus to the element that had it before a press that blurred it', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      const file = getButton('report.pdf');
+      file.focus();
+      file.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+      file.blur();
+      rightClickAt(file, 300, 200);
+      releasePointer(file);
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(document.activeElement).toBe(getButton('report.pdf'));
+    });
+
+    it('closes on Escape', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      await pressContextKey(getButton('report.pdf'));
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('returns focus to the element that had it when an item is activated', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      await pressContextKey(getButton('report.pdf'));
+
+      await userEvent.keyboard('{Enter}');
+
+      expect(document.activeElement).toBe(getButton('report.pdf'));
+    });
+
+    it('closes when an item is activated', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      await userEvent.click(getButton('Delete'));
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('moves between items with the arrow keys', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(document.activeElement).toBe(getButton('Delete'));
+    });
+
+    it('closes when the page scrolls', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      document.dispatchEvent(new Event('scroll'));
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('closes when focus moves outside', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      getButton('Outside').focus();
+
+      expect(byId('file-menu')).not.toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('reports a change the user makes', async () => {
+      const host = await mount(CONTEXT_MENU, 'artui-menu');
+      const changes: boolean[] = [];
+      host.addEventListener('artui-open-change', (event) => {
+        changes.push((event as CustomEvent<{ open: boolean }>).detail.open);
+      });
+
+      rightClickAt(getButton('report.pdf'), 300, 200);
+
+      expect(changes).toEqual([true]);
+    });
+
+    it('opens at the corner of the area from the open attribute', async () => {
+      await mount(CONTEXT_MENU.replace('<artui-menu>', '<artui-menu open>'), 'artui-menu');
+
+      expect(byId('file-menu')).toHaveStyle({ top: '100px', left: '50px' });
+    });
+
+    it('keeps the name the author gave the menu', async () => {
+      await mount(CONTEXT_MENU, 'artui-menu');
+
+      expect(getGroup('file-menu')).not.toHaveAttribute('aria-labelledby');
+    });
+
+    it('hides a separator from assistive technology', async () => {
+      await mount(
+        withContextArea(
+          '<div data-artui-context-trigger><button>a</button></div>',
+          '<div focusgroup="menu nomemory" aria-label="Actions"><button>Rename</button><hr><button>Delete</button></div>',
+        ),
+        'artui-menu',
+      );
+
+      expect(document.querySelector('hr')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('leaves a menu button inside the area to its own menu', async () => {
+      await mount(
+        withContextArea(
+          '<div data-artui-context-trigger><artui-menu><button commandfor="row" command="toggle-popover">More</button><div id="row" popover><div focusgroup="menu nomemory"><button>Open</button></div></div></artui-menu></div>',
+        ),
+        'artui-menu',
+      );
+
+      rightClickAt(getButton('More'), 300, 200);
+
+      expect(byId('m')).toHaveAttribute(POPOVER_OPEN);
+    });
+
+    it('accepts a complete context menu', async () => {
+      const host = await mount(CONTEXT_MENU, 'artui-menu');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('accepts a menu button inside the area', async () => {
+      const host = await mount(
+        withContextArea(
+          '<div data-artui-context-trigger><artui-menu><button commandfor="row" command="toggle-popover">More</button><div id="row" popover><div focusgroup="menu nomemory"><button>Open</button></div></div></artui-menu></div>',
+        ),
+        'artui-menu',
+      );
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('reports both a trigger button and an area', async () => {
+      const host = await mount(
+        '<artui-menu><div data-artui-context-trigger><button>a</button></div><button commandfor="m" command="toggle-popover">Account</button><div id="m" popover><div focusgroup="menu nomemory"><button>Profile</button></div></div></artui-menu>',
+        'artui-menu',
+      );
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'It has both a trigger button and a [data-artui-context-trigger] area. Give the context menu its own <artui-menu>.',
+      );
+    });
+
+    it('reports two areas', async () => {
+      const host = await mount(
+        withContextArea('<div data-artui-context-trigger><button>a</button></div><div data-artui-context-trigger><button>b</button></div>'),
+        'artui-menu',
+      );
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'It has more than one [data-artui-context-trigger] area. Give each context menu its own <artui-menu>.',
+      );
+    });
+
+    it('reports an area without its popover right after it', async () => {
+      const host = await mount(
+        '<artui-menu><div data-artui-context-trigger><button>a</button></div><p>Files</p><div id="m" popover><div focusgroup="menu nomemory" aria-label="Actions"><button>Rename</button></div></div></artui-menu>',
+        'artui-menu',
+      );
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'Put the context menu popover right after the [data-artui-context-trigger] area that opens it.',
+      );
+    });
+
+    it('reports an area nothing in which can take focus', async () => {
+      const host = await mount(withContextArea('<div data-artui-context-trigger><p>report.pdf</p></div>'), 'artui-menu');
+
+      expect(host).toHaveAttribute(
+        ERROR,
+        'Nothing in the [data-artui-context-trigger] area can take focus, so keyboard users cannot open its menu. Put the buttons, links or fields it acts on inside it.',
+      );
+    });
+
+    it('accepts an area that takes focus itself', async () => {
+      const host = await mount(
+        withContextArea('<div data-artui-context-trigger tabindex="0" role="application"><canvas></canvas></div>'),
+        'artui-menu',
+      );
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('reports a context menu without a name', async () => {
+      const host = await mount(
+        withContextArea('<div data-artui-context-trigger><button>a</button></div>', '<div focusgroup="menu nomemory"><button>Rename</button></div>'),
+        'artui-menu',
+      );
+
+      expect(host).toHaveAttribute(ERROR, 'The context menu has no accessible name. Add aria-label or aria-labelledby.');
     });
   });
 

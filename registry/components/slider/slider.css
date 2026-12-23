@@ -4,6 +4,11 @@
   --artui-slider-thumb-hit-size: 44px;
   --artui-slider-length: 200px;
   --artui-slider-vertical-length: 200px;
+  --artui-slider-thumb-ring-width: 2px;
+  /* Unset on purpose: --artui-slider-rail-color, --artui-slider-fill-color
+   * and --artui-slider-thumb-ring-color fall back where they are used, to
+   * --artui-control-border and currentColor, so they follow those wherever
+   * they are set. A default declared here would be worked out once, here. */
 }
 
 /* One row of min label, track and max label. The second selector outranks
@@ -90,13 +95,13 @@ artui-slider:has(> input[type="range"] ~ input[type="range"]) > input[type="rang
 artui-slider > input[type="range"]::-webkit-slider-runnable-track {
   block-size: var(--artui-slider-track-size);
   border-radius: calc(var(--artui-slider-track-size) / 2);
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  background: var(--artui-slider-rail-color, var(--artui-control-border));
 }
 
 artui-slider > input[type="range"]::-moz-range-track {
   block-size: var(--artui-slider-track-size);
   border-radius: calc(var(--artui-slider-track-size) / 2);
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  background: var(--artui-slider-rail-color, var(--artui-control-border));
 }
 
 artui-slider > input[type="range"]::-moz-range-progress {
@@ -125,7 +130,7 @@ artui-slider > input[type="range"]::-webkit-slider-thumb {
   border: calc((var(--artui-slider-thumb-hit-size) - var(--artui-slider-thumb-size)) / 2) solid transparent;
   border-radius: 50%;
   background: var(--artui-bg) content-box;
-  box-shadow: inset 0 0 0 2px currentColor;
+  box-shadow: inset 0 0 0 var(--artui-slider-thumb-ring-width) var(--artui-slider-thumb-ring-color, currentColor);
   cursor: grab;
   pointer-events: auto;
   appearance: none;
@@ -138,7 +143,7 @@ artui-slider > input[type="range"]::-moz-range-thumb {
   border: calc((var(--artui-slider-thumb-hit-size) - var(--artui-slider-thumb-size)) / 2) solid transparent;
   border-radius: 50%;
   background: var(--artui-bg) content-box;
-  box-shadow: inset 0 0 0 2px currentColor;
+  box-shadow: inset 0 0 0 var(--artui-slider-thumb-ring-width) var(--artui-slider-thumb-ring-color, currentColor);
   cursor: grab;
   pointer-events: auto;
 }
@@ -195,7 +200,7 @@ artui-slider::part(fill) {
 
 artui-slider::part(rail) {
   inset-inline: calc(var(--artui-slider-thumb-hit-size) / 2);
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  background: var(--artui-slider-rail-color, var(--artui-control-border));
   cursor: pointer;
 }
 
@@ -206,7 +211,7 @@ artui-slider::part(fill) {
   inline-size: calc(
     (100% - var(--artui-slider-thumb-hit-size)) * (var(--artui-slider-end, 0) - var(--artui-slider-start, 0))
   );
-  background: currentColor;
+  background: var(--artui-slider-fill-color, currentColor);
   pointer-events: none;
 }
 
@@ -229,7 +234,7 @@ artui-slider::part(value) {
 artui-slider::part(min-label),
 artui-slider::part(max-label) {
   justify-self: center;
-  color: color-mix(in srgb, currentColor 55%, transparent);
+  color: var(--artui-fg-muted);
 }
 
 artui-slider::part(min-label) {
@@ -243,7 +248,8 @@ artui-slider::part(max-label) {
 artui-slider::part(value) {
   position: absolute;
   z-index: 7;
-  color: var(--artui-accent, currentColor);
+  /* the text colour: the accent is below 4.5:1 as text */
+  color: var(--artui-slider-value-color, currentColor);
 }
 
 artui-slider:not([orientation="vertical"])::part(value) {
@@ -267,11 +273,24 @@ artui-slider:not([orientation="vertical"])::part(value-end) {
   );
 }
 
+/* With two thumbs the start value goes under the track, so the two labels
+ * never cover each other when the thumbs meet. */
+artui-slider:not([orientation="vertical"]):has(> input[type="range"] ~ input[type="range"])::part(value-start) {
+  inset-block-end: auto;
+  inset-block-start: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
+}
+
 /* The labels are written horizontally inside a vertical slider, so they are
  * placed with physical offsets. */
 artui-slider[orientation="vertical"]::part(value) {
   left: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
   translate: 0 50%;
+}
+
+/* With two thumbs the start value goes on the other side of the track. */
+artui-slider[orientation="vertical"]:has(> input[type="range"] ~ input[type="range"])::part(value-start) {
+  left: auto;
+  right: calc(50% + var(--artui-slider-thumb-size) / 2 + 0.4em);
 }
 
 artui-slider[orientation="vertical"]::part(value-start) {
@@ -308,6 +327,15 @@ artui-slider[orientation="vertical"]::part(value-end) {
     forced-color-adjust: none;
     background-color: ButtonFace;
     box-shadow: inset 0 0 0 2px ButtonText;
+  }
+
+  /* The thumb opts out of forced colours, so its ring needs a system colour. */
+  artui-slider > input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline-color: Highlight;
+  }
+
+  artui-slider > input[type="range"]:focus-visible::-moz-range-thumb {
+    outline-color: Highlight;
   }
 
   artui-slider::part(min-label),

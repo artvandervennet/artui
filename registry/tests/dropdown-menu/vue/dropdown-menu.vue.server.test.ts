@@ -9,6 +9,8 @@ import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 
 import DropdownMenu from '../../../components/dropdown-menu/vue/dropdown-menu.vue';
+import DropdownMenuBar from '../../../components/dropdown-menu/vue/dropdown-menu-bar.vue';
+import DropdownMenuContextTrigger from '../../../components/dropdown-menu/vue/dropdown-menu-context-trigger.vue';
 import DropdownMenuContent from '../../../components/dropdown-menu/vue/dropdown-menu-content.vue';
 import DropdownMenuItem from '../../../components/dropdown-menu/vue/dropdown-menu-item.vue';
 import DropdownMenuSeparator from '../../../components/dropdown-menu/vue/dropdown-menu-separator.vue';
@@ -72,5 +74,47 @@ describe('DropdownMenu (Vue) on the server', () => {
     const html = await renderEveryPart(false);
 
     expect(html.startsWith('<artui-menu><!--[-->')).toBe(true);
+  });
+
+  it('renders a context menu area, its name and its popover into the server HTML', async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(DropdownMenu, null, () => [
+          h(DropdownMenuContextTrigger, { menuLabel: 'File actions' }, () => [h('button', { type: 'button' }, 'report.pdf')]),
+          h(DropdownMenuContent, null, () => [h(DropdownMenuItem, { onSelect: noop }, () => 'Rename')]),
+        ]),
+      ),
+    );
+
+    expect(html).toBe(
+      '<artui-menu><!--[-->' +
+        '<div data-artui-context-trigger class="artui-dropdown-context-trigger"><span id="v-0-trigger" hidden>File actions</span><!--[--><button type="button">report.pdf</button><!--]--></div>' +
+        '<div id="v-0-menu" popover="auto" class="artui-dropdown-content"><div focusgroup="menu nomemory" aria-labelledby="v-0-trigger"><!--[-->' +
+        '<button type="button" class="artui-dropdown-item"><!--[-->Rename<!--]--></button>' +
+        '<!--]--></div></div>' +
+        '<!--]--></artui-menu>',
+    );
+  });
+
+  it('renders a menubar with its triggers and popovers directly in it', async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(DropdownMenuBar, { 'aria-label': 'Document' }, () => [
+          h(DropdownMenu, null, () => [
+            h(DropdownMenuTrigger, null, () => 'File'),
+            h(DropdownMenuContent, null, () => [h(DropdownMenuItem, { onSelect: noop }, () => 'New')]),
+          ]),
+        ]),
+      ),
+    );
+
+    expect(html).toBe(
+      '<artui-menubar role="menubar" aria-label="Document"><!--[--><!--[-->' +
+        '<button type="button" id="v-0-trigger" commandfor="v-0-menu" command="toggle-popover" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="v-0-menu" class="artui-dropdown-trigger"><!--[-->File<!--]--></button>' +
+        '<div id="v-0-menu" popover="auto" class="artui-dropdown-content"><div focusgroup="menu nomemory" aria-labelledby="v-0-trigger"><!--[-->' +
+        '<button type="button" class="artui-dropdown-item"><!--[-->New<!--]--></button>' +
+        '<!--]--></div></div>' +
+        '<!--]--><!--]--></artui-menubar>',
+    );
   });
 });

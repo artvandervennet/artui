@@ -3,22 +3,13 @@
 import { Dialog, DialogTrigger } from '@artui/registry';
 import { useRef, useState } from 'react';
 
-// Each demo adds the DialogTrigger that the example's code leaves out, and a dialog id unique on
-// the page. The handlers the code only names (handleDelete, handleDiscard) close the dialog.
-
 const TRIGGER_CLASS =
-  'min-h-11 px-4 rounded-md bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity';
+  'min-h-11 px-4 rounded-md border-0 bg-fd-primary text-fd-primary-foreground font-medium text-sm cursor-pointer hover:opacity-90 transition-opacity';
 const BUTTON_CLASS =
   'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)] transition-colors';
 
 export function DialogUsageDemo() {
   const [open, setOpen] = useState(false);
-  const [isDeleted, setIsDeleted] = useState(false);
-
-  function handleDelete() {
-    setIsDeleted(true);
-    setOpen(false);
-  }
 
   return (
     <>
@@ -26,10 +17,7 @@ export function DialogUsageDemo() {
         className={TRIGGER_CLASS}
         controls="confirm-delete"
         open={open}
-        onClick={() => {
-          setIsDeleted(false);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         Delete item
       </DialogTrigger>
@@ -43,13 +31,10 @@ export function DialogUsageDemo() {
         <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
           Cancel
         </button>
-        <button type="button" className={BUTTON_CLASS} onClick={handleDelete}>
+        <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
           Delete
         </button>
       </Dialog>
-      <output className="text-sm text-fd-muted-foreground">
-        {isDeleted ? 'Item deleted.' : ''}
-      </output>
     </>
   );
 }
@@ -127,7 +112,7 @@ export function DialogExternalLabelDemo() {
 
   return (
     <>
-      <h2 id="dialog-heading" className="text-base font-semibold">
+      <h2 id="dialog-heading" className="m-0 text-base font-semibold">
         Account settings
       </h2>
       <DialogTrigger
@@ -146,7 +131,39 @@ export function DialogExternalLabelDemo() {
       >
         <p>Manage your account details.</p>
         {/* The code links to /account, which the docs site does not have. */}
-        <a href="#external-label">Open account page</a>
+        <a href="#external-label" className="underline">
+          Open account page
+        </a>
+      </Dialog>
+    </>
+  );
+}
+
+export function DialogAlertDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger
+        className={TRIGGER_CLASS}
+        controls="delete-project"
+        open={open}
+        onClick={() => setOpen(true)}
+      >
+        Delete project
+      </DialogTrigger>
+      <Dialog
+        alert
+        id="delete-project"
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete project?"
+        description="The project and its 24 files are deleted for good."
+        cancelLabel="Keep project"
+      >
+        <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
+          Delete project
+        </button>
       </Dialog>
     </>
   );

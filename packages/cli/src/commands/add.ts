@@ -1,16 +1,29 @@
 import type { Command } from 'commander';
 import pc from 'picocolors';
 
-import { type ArtuiConfig, CONFIG_FILE, readConfigIfPresent } from '../lib/config.js';
+import { type ArtuiConfig, CONFIG_FILE, readConfigIfPresent, writeConfig } from '../lib/config.js';
 import { diffLines, formatDiff } from '../lib/diff.js';
 import { DEFAULT_FRAMEWORK } from '../lib/framework.js';
 import { log } from '../lib/log.js';
 import { firstSentence, toKebabCase } from '../lib/names.js';
 import { detectPackageManager } from '../lib/package-manager.js';
-import { findInstalled, type PlannedFile, planFiles, writeFiles } from '../lib/plan.js';
+import {
+  findInstalled,
+  findNewTokens,
+  type PlannedFile,
+  planFiles,
+  TOKENS_PATH,
+  writeFiles,
+} from '../lib/plan.js';
 import { loadProjectRegistry, type ProjectOptions, resolveCwd } from '../lib/project.js';
 import { ask, isInteractive } from '../lib/prompt.js';
 import { findComponent, type Registry, type RegistryComponent } from '../lib/registry.js';
+import {
+  getTokensState,
+  hashTokens,
+  TOKENS_STATE_LABELS,
+  type TokensState,
+} from '../lib/tokens.js';
 import { createConfig } from './setup.js';
 
 const DOCS_URL = 'https://artui.vandervennet.art/docs/components';
@@ -23,6 +36,11 @@ export interface AddOptions extends ProjectOptions {
   diff?: boolean;
   /** In `init`, picking no component is a valid answer. */
   isOptional?: boolean;
+  /**
+   * In `update` and `diff`: the shared tokens file is reported on its own line,
+   * and `--yes` or `--overwrite` keep it when it was changed locally.
+   */
+  isUpdate?: boolean;
 }
 
 export function registerAdd(program: Command): void {
@@ -74,17 +92,25 @@ export async function installComponents(
   config: ArtuiConfig,
   options: AddOptions,
 ): Promise<void> {
-  const plan = await planFiles(components, cwd, config);
-  const fresh = plan.filter((file) => file.kind === 'new');
-  const changed = plan.filter((file) => file.kind === 'changed');
-  const unchangedCount = plan.length - fresh.length - changed.length;
+  const planned = await planFiles(components, cwd, config);
+  const tokens = planned.find((file) => file.path === TOKENS_PATH);
+  const tokensState = tokens && getTokensState(tokens, config.tokensHash);
   const label = components.map((component) => toKebabCase(component.name)).join(', ');
 
   if (options.diff || options.dryRun) {
-    printPreview(fresh, changed, Boolean(options.diff));
+    const listed = options.isUpdate ? planned.filter((file) => file !== tokens) : planned;
+    const separateTokens = options.isUpdate && tokens && tokensState ? tokens : undefined;
+    printPreview(listed, Boolean(options.diff), separateTokens, tokensState);
     log.info(`${label}: nothing written.`);
     return;
   }
+
+  const shouldKeepTokens =
+    options.isUpdate && options.overwrite && tokensState === 'changed-locally';
+  const plan = shouldKeepTokens ? planned.filter((file) => file !== tokens) : planned;
+  const fresh = plan.filter((file) => file.kind === 'new');
+  const changed = plan.filter((file) => file.kind === 'changed');
+  const unchangedCount = plan.length - fresh.length - changed.length;
 
   const shouldOverwrite = changed.length > 0 && (await confirmOverwrite(changed, options));
   const toWrite = shouldOverwrite ? [...fresh, ...changed] : fresh;
@@ -106,6 +132,17 @@ export async function installComponents(
     );
   }
 
+  if (shouldKeepTokens && tokens) {
+    log.warn(
+      `Kept ${tokens.destRelative}: it was changed locally. See what changed with: artui diff`,
+    );
+  }
+  if (tokens && (tokens.kind === 'unchanged' || toWrite.includes(tokens))) {
+    await recordTokensHash(tokens, cwd, config);
+  }
+
+  const newTokens = findNewTokens(fresh);
+  if (newTokens) log.info(`Import ${newTokens.destRelative} once from your global stylesheet.`);
   printDependencies(components);
   for (const component of components) {
     log.info(`Docs: ${DOCS_URL}/${toKebabCase(component.name)}`);
@@ -162,7 +199,7 @@ async function confirmOverwrite(changed: PlannedFile[], options: AddOptions): Pr
   });
   if (action !== 'diff') return action === 'replace';
 
-  printPreview([], changed, true);
+  printPreview(changed, true);
   const { replace } = await ask({
     type: 'confirm',
     name: 'replace',
@@ -172,17 +209,45 @@ async function confirmOverwrite(changed: PlannedFile[], options: AddOptions): Pr
   return Boolean(replace);
 }
 
-function printPreview(fresh: PlannedFile[], changed: PlannedFile[], withDiff: boolean): void {
+// The tokens file matches the registry now, so a later `update --yes` may replace it.
+async function recordTokensHash(
+  tokens: PlannedFile,
+  cwd: string,
+  config: ArtuiConfig,
+): Promise<void> {
+  const tokensHash = hashTokens(tokens.content);
+  if (config.tokensHash === tokensHash) return;
+  await writeConfig({ ...config, tokensHash }, cwd);
+}
+
+function printPreview(
+  files: PlannedFile[],
+  withDiff: boolean,
+  tokens?: PlannedFile,
+  tokensState?: TokensState,
+): void {
+  const fresh = files.filter((file) => file.kind === 'new');
+  const changed = files.filter((file) => file.kind === 'changed');
   for (const file of fresh) log.step(`${file.destRelative} ${pc.green('(new)')}`);
   for (const file of changed) {
     log.step(`${file.destRelative} ${pc.yellow('(differs)')}`);
-    if (!withDiff) continue;
-    for (const line of formatDiff(diffLines(file.existing ?? '', file.content))) {
-      const paint = line.startsWith('+') ? pc.green : line.startsWith('-') ? pc.red : pc.dim;
-      process.stdout.write(`    ${paint(line)}\n`);
-    }
+    if (withDiff) printDiff(file);
   }
-  if (fresh.length + changed.length === 0) log.success('Everything is up to date.');
+  if (tokens && tokensState) {
+    log.info(`tokens: ${TOKENS_STATE_LABELS[tokensState]} (${tokens.destRelative})`);
+    if (withDiff && tokens.kind === 'changed') printDiff(tokens);
+  }
+  const isTokensCurrent = !tokensState || tokensState === 'up-to-date';
+  if (fresh.length + changed.length === 0 && isTokensCurrent) {
+    log.success('Everything is up to date.');
+  }
+}
+
+function printDiff(file: PlannedFile): void {
+  for (const line of formatDiff(diffLines(file.existing ?? '', file.content))) {
+    const paint = line.startsWith('+') ? pc.green : line.startsWith('-') ? pc.red : pc.dim;
+    process.stdout.write(`    ${paint(line)}\n`);
+  }
 }
 
 function printDependencies(components: RegistryComponent[]): void {

@@ -1,0 +1,127 @@
+:root {
+  --artui-share-gap: 8px;
+  --artui-share-button-padding: 8px 16px;
+  --artui-share-field-padding: 8px 12px;
+}
+
+/* <artui-share>: the button and its wordings are page markup and styled
+   directly. The field to copy by hand lives in the element's shadow root and
+   is styled through ::part(). Every rule sits in :where(), so any selector of
+   yours wins. */
+
+:where(artui-share) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artui-share-gap);
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+:where(artui-share[hidden]) {
+  display: none;
+}
+
+/* Until the element is defined the button would do nothing. visibility keeps
+   its space, so nothing moves when it appears. */
+:where(artui-share:not(:defined)) {
+  visibility: hidden;
+}
+
+:where(artui-share) :where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--artui-share-gap);
+  /* 44px minimum touch target (WCAG 2.5.8). */
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--artui-share-button-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :where(artui-share) :where(button):hover {
+    background: var(--artui-hover-bg);
+  }
+}
+
+:where(artui-share) :where(button):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(artui-share) :where(button[aria-disabled="true"]) {
+  opacity: var(--artui-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Wordings lie on top of each other in one grid cell, so the button is as
+   wide as the longest and nothing beside it moves. */
+:where(artui-share) :where(:has(> [data-artui-wording])) {
+  display: inline-grid;
+}
+
+:where(artui-share) :where([data-artui-wording]) {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--artui-share-gap);
+}
+
+/* One wording shows: the one for data-state, else "copy". visibility, not
+   display, so the hidden ones keep their size and drop out of the name. */
+:where(artui-share[data-state]) :where([data-artui-wording]) {
+  visibility: hidden;
+}
+
+:where(artui-share[data-state="share"]) :where([data-artui-wording="share"]),
+:where(artui-share[data-state="share"]:not(:has([data-artui-wording="share"]))) :where([data-artui-wording="copy"]),
+:where(artui-share:is([data-state="copy"], [data-state="manual"])) :where([data-artui-wording="copy"]),
+:where(artui-share[data-state="copied"]) :where([data-artui-wording="copied"]),
+:where(artui-share[data-state="copied"]:not(:has([data-artui-wording="copied"]))) :where([data-artui-wording="copy"]) {
+  visibility: visible;
+}
+
+/* The field to copy by hand takes a line of its own under the button. */
+:where(artui-share)::part(manual) {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 4px;
+}
+
+:where(artui-share)::part(label) {
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+:where(artui-share)::part(address) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--artui-share-field-padding);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+:where(artui-share)::part(address):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* System colours replace the tokens; keep the borders that mark the button and field. */
+@media (forced-colors: active) {
+  :where(artui-share) :where(button),
+  :where(artui-share)::part(address) {
+    border-color: ButtonText;
+  }
+}

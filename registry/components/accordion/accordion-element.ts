@@ -6,6 +6,7 @@ import { WCAG_INFO_AND_RELATIONSHIPS, WCAG_NAME_ROLE_VALUE } from '../../lib/wca
 import './accordion.css';
 
 import type { Problem } from '../../lib/dev-report';
+import type { CommandEvent } from '../../lib/dom-types';
 
 export const ACCORDION_TYPES = ['single', 'multiple'] as const;
 

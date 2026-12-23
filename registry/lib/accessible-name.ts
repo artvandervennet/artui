@@ -153,9 +153,10 @@ function getLabels(element: Element): Element[] {
   return Array.from((element as HTMLInputElement).labels ?? []);
 }
 
-// What a screen reader reads from `node` when it names `control`: no text
-// inside aria-hidden="true", and none of the control's own text when a
-// <label> is wrapped around it (a select's options, say).
+// What a screen reader reads from `node` when it names `control`: its text
+// and the alt text of its images, but nothing inside aria-hidden="true", and
+// none of the control's own text when a <label> is wrapped around it (a
+// select's options, say).
 function getReadableText(node: Element, control: Element): string {
   const skipped = node === control ? null : control;
   const walker = node.ownerDocument.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -166,7 +167,9 @@ function getReadableText(node: Element, control: Element): string {
   });
   let text = '';
   while (walker.nextNode()) {
-    if (walker.currentNode.nodeType === Node.TEXT_NODE) text += walker.currentNode.textContent ?? '';
+    const current = walker.currentNode;
+    if (current.nodeType === Node.TEXT_NODE) text += current.textContent ?? '';
+    else if (current instanceof HTMLImageElement) text += ` ${current.alt} `;
   }
   return text;
 }

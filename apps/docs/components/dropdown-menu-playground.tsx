@@ -1,13 +1,15 @@
 'use client';
 
 import { DropdownMenu } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type DisabledItem = 'shown' | 'hidden';
+type Opener = 'button' | 'context area' | 'menubar';
 
 const DISABLED_ITEM: DisabledItem[] = ['shown', 'hidden'];
+const OPENERS: Opener[] = ['button', 'context area', 'menubar'];
 
 /** One menu item in the generated code: `call` is the statement its action runs. */
 interface MenuAction {
@@ -30,70 +32,120 @@ const LIGHT_THEME: MenuAction = {
 };
 const DARK_THEME: MenuAction = { label: 'Dark theme', id: 'dark-theme', call: "setTheme('dark')" };
 const SIGN_OUT: MenuAction = { label: 'Sign out', id: 'sign-out', call: 'signOut()' };
+const SHORTCUTS: MenuAction = {
+  label: 'Keyboard shortcuts',
+  id: 'shortcuts',
+  call: "go('/help/shortcuts')",
+};
 
 const ENABLED_ACTIONS = [PROFILE, SETTINGS, LIGHT_THEME, DARK_THEME, SIGN_OUT];
 
+const HINTS: Record<Opener, string> = {
+  button: 'Try Down and Up, typeahead, Home and End, Escape, and Arrow Right on Preferences.',
+  'context area':
+    'Right-click the area, or press the context-menu key on its link. Shift with a right click keeps the browser menu.',
+  menubar: 'Focus Account, then try Left and Right, Down to open, and Right again inside a menu.',
+};
+
 export function DropdownMenuPlayground() {
-  const [disabledItem, setDisabledItem] = useState<DisabledItem>('shown');
-  const [lastAction, setLastAction] = useState<string | null>(null);
+  const [disabledItem, setDisabledItem] = usePlaygroundState<DisabledItem>(
+    'dropdown-menu:disabledItem',
+    'shown',
+  );
+  const [opener, setOpener] = usePlaygroundState<Opener>('dropdown-menu:opener', 'button');
+  const [lastAction, setLastAction] = usePlaygroundState<string | null>(
+    'dropdown-menu:lastAction',
+    null,
+  );
 
   const showDisabled = disabledItem === 'shown';
 
   const code: PlaygroundCode = {
-    html: getHtmlCode(showDisabled),
-    react: getReactCode(showDisabled),
-    vue: getVueCode(showDisabled),
-    svelte: getSvelteCode(showDisabled),
-    angular: getAngularCode(showDisabled),
+    html: getHtmlCode(showDisabled, opener),
+    react: getReactCode(showDisabled, opener),
+    vue: getVueCode(showDisabled, opener),
+    svelte: getSvelteCode(showDisabled, opener),
+    angular: getAngularCode(showDisabled, opener),
   };
+
+  const content = (
+    <DropdownMenu.Content>
+      <DropdownMenu.Item onSelect={() => setLastAction('Navigated to profile')}>
+        Profile
+      </DropdownMenu.Item>
+      <DropdownMenu.Item onSelect={() => setLastAction('Navigated to settings')}>
+        Settings
+      </DropdownMenu.Item>
+      {showDisabled && (
+        <DropdownMenu.Item onSelect={() => setLastAction('Delete')} disabled>
+          Delete account (unavailable)
+        </DropdownMenu.Item>
+      )}
+      <DropdownMenu.Separator />
+      <DropdownMenu.Sub>
+        <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>
+        <DropdownMenu.SubContent>
+          <DropdownMenu.Item onSelect={() => setLastAction('Theme: light')}>
+            Light theme
+          </DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={() => setLastAction('Theme: dark')}>
+            Dark theme
+          </DropdownMenu.Item>
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
+      <DropdownMenu.Separator />
+      <DropdownMenu.Item onSelect={() => setLastAction('Signed out')}>Sign out</DropdownMenu.Item>
+    </DropdownMenu.Content>
+  );
 
   return (
     <Playground
+      name="DropdownMenuPlayground"
+      // Full width: beside the controls the submenu has no room and covers its own item.
+      isStacked
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>
-          <DropdownMenu>
-            <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
-            <DropdownMenu.Content>
-              <DropdownMenu.Item onSelect={() => setLastAction('Navigated to profile')}>
-                Profile
-              </DropdownMenu.Item>
-              <DropdownMenu.Item onSelect={() => setLastAction('Navigated to settings')}>
-                Settings
-              </DropdownMenu.Item>
-              {showDisabled && (
-                <DropdownMenu.Item onSelect={() => setLastAction('Delete')} disabled>
-                  Delete account (unavailable)
-                </DropdownMenu.Item>
-              )}
-              <DropdownMenu.Separator />
-              <DropdownMenu.Sub>
-                <DropdownMenu.SubTrigger>Preferences</DropdownMenu.SubTrigger>
-                <DropdownMenu.SubContent>
-                  <DropdownMenu.Item onSelect={() => setLastAction('Theme: light')}>
-                    Light theme
+          {opener === 'button' && (
+            <DropdownMenu>
+              <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
+              {content}
+            </DropdownMenu>
+          )}
+          {opener === 'context area' && (
+            <DropdownMenu>
+              <DropdownMenu.ContextTrigger
+                menuLabel="Account actions"
+                className="rounded-lg border border-dashed border-fd-border px-10 py-6"
+              >
+                <a href="#account" className="underline">
+                  Your account
+                </a>
+              </DropdownMenu.ContextTrigger>
+              {content}
+            </DropdownMenu>
+          )}
+          {opener === 'menubar' && (
+            <DropdownMenu.Bar aria-label="App">
+              <DropdownMenu>
+                <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
+                {content}
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenu.Trigger>Help</DropdownMenu.Trigger>
+                <DropdownMenu.Content>
+                  <DropdownMenu.Item onSelect={() => setLastAction('Keyboard shortcuts')}>
+                    Keyboard shortcuts
                   </DropdownMenu.Item>
-                  <DropdownMenu.Item onSelect={() => setLastAction('Theme: dark')}>
-                    Dark theme
-                  </DropdownMenu.Item>
-                </DropdownMenu.SubContent>
-              </DropdownMenu.Sub>
-              <DropdownMenu.Separator />
-              <DropdownMenu.Item onSelect={() => setLastAction('Signed out')}>
-                Sign out
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu>
+                </DropdownMenu.Content>
+              </DropdownMenu>
+            </DropdownMenu.Bar>
+          )}
 
-          <p className="text-xs text-fd-muted-foreground">
-            Try <kbd className="font-mono">Down</kbd> / <kbd className="font-mono">Up</kbd>,
-            typeahead, <kbd className="font-mono">Home</kbd> / <kbd className="font-mono">End</kbd>,{' '}
-            <kbd className="font-mono">Escape</kbd>, and{' '}
-            <kbd className="font-mono">Arrow Right</kbd> on Preferences.
-          </p>
+          <p className="m-0 text-xs text-fd-muted-foreground">{HINTS[opener]}</p>
 
           {lastAction && (
-            <p className="text-xs text-fd-muted-foreground">
+            <p className="m-0 text-xs text-fd-muted-foreground">
               Last action: <span className="font-mono">{lastAction}</span>
             </p>
           )}
@@ -101,12 +153,20 @@ export function DropdownMenuPlayground() {
       }
       code={code}
       controls={
-        <PlaygroundToggle
-          label="disabled item"
-          options={DISABLED_ITEM}
-          value={disabledItem}
-          onChange={setDisabledItem}
-        />
+        <>
+          <PlaygroundToggle
+            label="opens from"
+            options={OPENERS}
+            value={opener}
+            onChange={setOpener}
+          />
+          <PlaygroundToggle
+            label="disabled item"
+            options={DISABLED_ITEM}
+            value={disabledItem}
+            onChange={setDisabledItem}
+          />
+        </>
       }
     />
   );
@@ -118,33 +178,65 @@ export function DropdownMenuPlayground() {
  */
 function getMarkup(
   showDisabled: boolean,
+  opener: Opener,
   itemAction: (action: MenuAction) => string,
   hr: string,
 ): string {
   const item = (action: MenuAction) =>
     `<button type="button"${itemAction(action)}>${action.label}</button>`;
+  const groupName = opener === 'context area' ? ' aria-label="Account actions"' : '';
+  const accountMenu = [
+    '<div id="account-menu" popover>',
+    `  <div focusgroup="menu nomemory"${groupName}>`,
+    `    ${item(PROFILE)}`,
+    `    ${item(SETTINGS)}`,
+    ...(showDisabled
+      ? [`    <button type="button" aria-disabled="true">${DELETE_ACCOUNT.label}</button>`]
+      : []),
+    `    ${hr}`,
+    '    <button type="button" commandfor="theme-menu" command="toggle-popover">Preferences</button>',
+    '    <div id="theme-menu" popover>',
+    '      <div focusgroup="menu nomemory">',
+    `        ${item(LIGHT_THEME)}`,
+    `        ${item(DARK_THEME)}`,
+    '      </div>',
+    '    </div>',
+    `    ${hr}`,
+    `    ${item(SIGN_OUT)}`,
+    '  </div>',
+    '</div>',
+  ];
+  const accountButton =
+    '<button type="button" commandfor="account-menu" command="toggle-popover">Account</button>';
+
+  if (opener === 'context area') {
+    return [
+      '<artui-menu>',
+      '  <div data-artui-context-trigger>',
+      '    <a href="/account">Your account</a>',
+      '  </div>',
+      ...accountMenu.map((line) => `  ${line}`),
+      '</artui-menu>',
+    ].join('\n');
+  }
+  if (opener === 'menubar') {
+    return [
+      '<artui-menubar aria-label="App">',
+      `  ${accountButton}`,
+      ...accountMenu.map((line) => `  ${line}`),
+      '  <button type="button" commandfor="help-menu" command="toggle-popover">Help</button>',
+      '  <div id="help-menu" popover>',
+      '    <div focusgroup="menu nomemory">',
+      `      ${item(SHORTCUTS)}`,
+      '    </div>',
+      '  </div>',
+      '</artui-menubar>',
+    ].join('\n');
+  }
   return [
     '<artui-menu>',
-    '  <button type="button" commandfor="account-menu" command="toggle-popover">Account</button>',
-    '  <div id="account-menu" popover>',
-    '    <div focusgroup="menu nomemory">',
-    `      ${item(PROFILE)}`,
-    `      ${item(SETTINGS)}`,
-    ...(showDisabled
-      ? [`      <button type="button" aria-disabled="true">${DELETE_ACCOUNT.label}</button>`]
-      : []),
-    `      ${hr}`,
-    '      <button type="button" commandfor="theme-menu" command="toggle-popover">Preferences</button>',
-    '      <div id="theme-menu" popover>',
-    '        <div focusgroup="menu nomemory">',
-    `          ${item(LIGHT_THEME)}`,
-    `          ${item(DARK_THEME)}`,
-    '        </div>',
-    '      </div>',
-    `      ${hr}`,
-    `      ${item(SIGN_OUT)}`,
-    '    </div>',
-    '  </div>',
+    `  ${accountButton}`,
+    ...accountMenu.map((line) => `  ${line}`),
     '</artui-menu>',
   ].join('\n');
 }
@@ -152,34 +244,60 @@ function getMarkup(
 /** The DropdownMenu tree of the React and Vue layers. */
 function getLayerTree(
   showDisabled: boolean,
+  opener: Opener,
   tag: (part: string) => string,
   item: (action: MenuAction, isDisabled?: boolean) => string,
+  menuLabel: string,
 ): string {
-  return [
+  const content = [
+    `<${tag('Content')}>`,
+    `  ${item(PROFILE)}`,
+    `  ${item(SETTINGS)}`,
+    ...(showDisabled ? [`  ${item(DELETE_ACCOUNT, true)}`] : []),
+    `  <${tag('Separator')} />`,
+    `  <${tag('Sub')}>`,
+    `    <${tag('SubTrigger')}>Preferences</${tag('SubTrigger')}>`,
+    `    <${tag('SubContent')}>`,
+    `      ${item(LIGHT_THEME)}`,
+    `      ${item(DARK_THEME)}`,
+    `    </${tag('SubContent')}>`,
+    `  </${tag('Sub')}>`,
+    `  <${tag('Separator')} />`,
+    `  ${item(SIGN_OUT)}`,
+    `</${tag('Content')}>`,
+  ];
+  const opening =
+    opener === 'context area'
+      ? [
+          `<${tag('ContextTrigger')} ${menuLabel}="Account actions">`,
+          '  <a href="/account">Your account</a>',
+          `</${tag('ContextTrigger')}>`,
+        ]
+      : [`<${tag('Trigger')}>Account</${tag('Trigger')}>`];
+  const menu = [
     `<${tag('')}>`,
-    `  <${tag('Trigger')}>Account</${tag('Trigger')}>`,
-    `  <${tag('Content')}>`,
-    `    ${item(PROFILE)}`,
-    `    ${item(SETTINGS)}`,
-    ...(showDisabled ? [`    ${item(DELETE_ACCOUNT, true)}`] : []),
-    `    <${tag('Separator')} />`,
-    `    <${tag('Sub')}>`,
-    `      <${tag('SubTrigger')}>Preferences</${tag('SubTrigger')}>`,
-    `      <${tag('SubContent')}>`,
-    `        ${item(LIGHT_THEME)}`,
-    `        ${item(DARK_THEME)}`,
-    `      </${tag('SubContent')}>`,
-    `    </${tag('Sub')}>`,
-    `    <${tag('Separator')} />`,
-    `    ${item(SIGN_OUT)}`,
-    `  </${tag('Content')}>`,
+    ...[...opening, ...content].map((line) => `  ${line}`),
     `</${tag('')}>`,
+  ];
+  if (opener !== 'menubar') return menu.join('\n');
+
+  return [
+    `<${tag('Bar')} aria-label="App">`,
+    ...menu.map((line) => `  ${line}`),
+    `  <${tag('')}>`,
+    `    <${tag('Trigger')}>Help</${tag('Trigger')}>`,
+    `    <${tag('Content')}>`,
+    `      ${item(SHORTCUTS)}`,
+    `    </${tag('Content')}>`,
+    `  </${tag('')}>`,
+    `</${tag('Bar')}>`,
   ].join('\n');
 }
 
-function getHtmlCode(showDisabled: boolean): string {
+function getHtmlCode(showDisabled: boolean, opener: Opener): string {
   const markup = getMarkup(
     showDisabled,
+    opener,
     (action) => ` id="${action.id}"`,
     '<hr aria-hidden="true">',
   );
@@ -189,7 +307,7 @@ function getHtmlCode(showDisabled: boolean): string {
     '<script type="module">',
     indent(getActionFunctions(''), 1),
     '',
-    ...ENABLED_ACTIONS.map(
+    ...getEnabledActions(opener).map(
       (action) =>
         `  document.getElementById('${action.id}').addEventListener('click', ${toCallback(action.call)});`,
     ),
@@ -197,12 +315,14 @@ function getHtmlCode(showDisabled: boolean): string {
   ].join('\n');
 }
 
-function getReactCode(showDisabled: boolean): string {
+function getReactCode(showDisabled: boolean, opener: Opener): string {
   const tree = getLayerTree(
     showDisabled,
+    opener,
     (part) => (part ? `DropdownMenu.${part}` : 'DropdownMenu'),
     (action, isDisabled) =>
       `<DropdownMenu.Item onSelect={${toCallback(action.call)}}${isDisabled ? ' disabled' : ''}>${action.label}</DropdownMenu.Item>`,
+    'menuLabel',
   );
   return [
     "import { DropdownMenu } from '@/components/ui/react/dropdown-menu';",
@@ -217,16 +337,29 @@ function getReactCode(showDisabled: boolean): string {
   ].join('\n');
 }
 
-function getVueCode(showDisabled: boolean): string {
+function getVueCode(showDisabled: boolean, opener: Opener): string {
   const tree = getLayerTree(
     showDisabled,
+    opener,
     (part) => `DropdownMenu${part}`,
     (action, isDisabled) => {
       const handler = action.call.endsWith('()') ? action.call.slice(0, -2) : action.call;
       return `<DropdownMenuItem${isDisabled ? ' disabled' : ''} @select="${handler}">${action.label}</DropdownMenuItem>`;
     },
+    'menu-label',
   );
-  const parts = ['', 'Content', 'Item', 'Separator', 'Sub', 'SubContent', 'SubTrigger', 'Trigger'];
+  const parts = [
+    '',
+    ...(opener === 'menubar' ? ['Bar'] : []),
+    'Content',
+    ...(opener === 'context area' ? ['ContextTrigger'] : []),
+    'Item',
+    'Separator',
+    'Sub',
+    'SubContent',
+    'SubTrigger',
+    ...(opener === 'context area' ? [] : ['Trigger']),
+  ];
   return [
     '<script setup lang="ts">',
     ...parts.map(
@@ -243,9 +376,10 @@ function getVueCode(showDisabled: boolean): string {
   ].join('\n');
 }
 
-function getSvelteCode(showDisabled: boolean): string {
+function getSvelteCode(showDisabled: boolean, opener: Opener): string {
   const markup = getMarkup(
     showDisabled,
+    opener,
     (action) => ` onclick={${toCallback(action.call)}}`,
     '<hr aria-hidden="true" />',
   );
@@ -258,9 +392,10 @@ function getSvelteCode(showDisabled: boolean): string {
   ].join('\n');
 }
 
-function getAngularCode(showDisabled: boolean): string {
+function getAngularCode(showDisabled: boolean, opener: Opener): string {
   const markup = getMarkup(
     showDisabled,
+    opener,
     (action) => ` (click)="${action.call}"`,
     '<hr aria-hidden="true" />',
   );
@@ -289,6 +424,10 @@ function getAngularCode(showDisabled: boolean): string {
     '  }',
     '}',
   ].join('\n');
+}
+
+function getEnabledActions(opener: Opener): MenuAction[] {
+  return opener === 'menubar' ? [...ENABLED_ACTIONS, SHORTCUTS] : ENABLED_ACTIONS;
 }
 
 /** The functions the items call, with TypeScript parameter types where the language has them. */

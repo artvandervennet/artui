@@ -1,8 +1,15 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { type ArtuiConfig, CONFIG_FILE, DEFAULT_CONFIG, writeConfig } from '../lib/config.js';
-import { detectFramework, FRAMEWORKS, type Framework, isFramework } from '../lib/framework.js';
+import {
+  detectFramework,
+  FRAMEWORKS,
+  type Framework,
+  getDefaultPaths,
+  isFramework,
+  type PackageJson,
+} from '../lib/framework.js';
 import { log } from '../lib/log.js';
 import { ask, isInteractive } from '../lib/prompt.js';
 
@@ -22,10 +29,14 @@ const FRAMEWORK_TITLES: Record<Framework, string> = {
 
 /** Asks for the framework and the paths (or detects and defaults them) and writes the config. */
 export async function createConfig(cwd: string, options: SetupOptions = {}): Promise<ArtuiConfig> {
-  const detected = options.framework ? parseFramework(options.framework) : await readFramework(cwd);
+  const packageJson = await readPackageJson(cwd);
+  const detected = options.framework
+    ? parseFramework(options.framework)
+    : detectFramework(packageJson);
   const registry = options.registry ?? DEFAULT_CONFIG.registry;
+  const paths = getDefaultPaths(packageJson, await listDirectories(cwd));
 
-  let config: ArtuiConfig = { ...DEFAULT_CONFIG, registry, framework: detected };
+  let config: ArtuiConfig = { ...DEFAULT_CONFIG, registry, framework: detected, paths };
   if (!options.yes && isInteractive()) {
     const answers = await ask([
       {
@@ -45,22 +56,23 @@ export async function createConfig(cwd: string, options: SetupOptions = {}): Pro
         type: 'text',
         name: 'components',
         message: 'Where do components go?',
-        initial: DEFAULT_CONFIG.paths.components,
+        initial: paths.components,
       },
       {
         type: 'text',
         name: 'lib',
         message: 'Where do the shared helpers go?',
-        initial: DEFAULT_CONFIG.paths.lib,
+        initial: paths.lib,
       },
     ]);
     config = {
       ...config,
       framework: (answers.framework as Framework | undefined) ?? detected,
       paths: {
-        ...DEFAULT_CONFIG.paths,
+        ...paths,
         components: answers.components as string,
         lib: answers.lib as string,
+        styles: answers.lib as string,
       },
     };
   }
@@ -75,11 +87,16 @@ function parseFramework(value: string): Framework {
   throw new Error(`Unknown framework "${value}". Use one of: ${FRAMEWORKS.join(', ')}`);
 }
 
-async function readFramework(cwd: string): Promise<Framework> {
+async function readPackageJson(cwd: string): Promise<PackageJson> {
   try {
-    return detectFramework(JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8')));
+    return JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8')) as PackageJson;
   } catch {
-    // No readable package.json: a plain HTML project.
-    return 'html';
+    // No readable package.json: a plain HTML project, with no framework to detect.
+    return {};
   }
+}
+
+async function listDirectories(cwd: string): Promise<string[]> {
+  const entries = await readdir(cwd, { withFileTypes: true });
+  return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }

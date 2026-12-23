@@ -1,0 +1,747 @@
+---
+title: Number field
+description: A text input for a number that people type in their own format and step with the arrow keys, such as a quantity, a price or a percentage.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<NumberFieldPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add field number-field
+```
+
+<Only framework="html">
+
+Import `field-element.ts` and `number-field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap the input in `<artui-number-field>` inside an `<artui-field>`.
+
+</Only>
+
+<Only framework="react">
+
+Spread the `control` of a [Field](/docs/components/field) on `NumberField` and pass `value` with `onValueChange`, or `defaultValue`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `NumberField` from `number-field.vue`, bind the `control` of a [Field](/docs/components/field) on it, and the number with `v-model` or `default-value`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `field-element.ts` and `number-field-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and listen for `artui-change` to read the number.
+
+</Only>
+
+<Example title="Usage" demo="NumberFieldUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-field>
+  <label for="quantity">Quantity</label>
+  <p data-artui-hint>Up to 10 per order.</p>
+  <p data-artui-error-message></p>
+  <artui-number-field min="1" max="10" step-buttons>
+    <input id="quantity" name="quantity" value="1">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="react">
+```tsx title="quantity-field.tsx"
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function QuantityField() {
+  return (
+    <Field label="Quantity" hint="Up to 10 per order.">
+      {(control) => (
+        <NumberField {...control} name="quantity" min={1} max={10} defaultValue={1} stepButtons />
+      )}
+    </Field>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="QuantityField.vue"
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+</script>
+
+<template>
+  <Field v-slot="{ control }" label="Quantity" hint="Up to 10 per order.">
+    <NumberField
+      v-bind="control"
+      name="quantity"
+      :min="1"
+      :max="10"
+      :default-value="1"
+      step-buttons
+    />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### With a unit
+
+`step` sets the decimals the field shows: `0.01` writes two.
+
+<Example title="With a unit" demo="NumberFieldUnitDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-field>
+  <label for="price">Price</label>
+  <p data-artui-error-message></p>
+  <artui-number-field min="0" step="0.01">
+    <input id="price" name="price" value="1234.5">
+    <span data-artui-unit>€</span>
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function PriceField() {
+  return (
+    <Field label="Price">
+      {(control) => <NumberField {...control} name="price" min={0} step={0.01} unit="€" defaultValue={1234.5} />}
+    </Field>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+</script>
+
+<template>
+  <Field v-slot="{ control }" label="Price">
+    <NumberField
+      v-bind="control"
+      name="price"
+      :min="0"
+      :step="0.01"
+      unit="€"
+      :default-value="1234.5"
+    />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Controlled
+
+<Example title="Controlled" demo="NumberFieldControlledDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-field>
+  <label for="weight-input">Weight</label>
+  <p data-artui-error-message></p>
+  <artui-number-field id="weight" min="0" max="30" step="0.5" step-buttons>
+    <input id="weight-input" name="weight" value="2.5">
+    <span data-artui-unit>kg</span>
+  </artui-number-field>
+</artui-field>
+<p>The app holds: <span id="weight-value">2.5</span></p>
+
+<script type="module">
+  document.getElementById('weight').addEventListener('artui-change', (event) => {
+    document.getElementById('weight-value').textContent = String(event.detail.value);
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function WeightField() {
+  const [weight, setWeight] = useState<number | null>(2.5);
+
+  return (
+    <>
+      <Field label="Weight">
+        {(control) => (
+          <NumberField
+            {...control}
+            unit="kg"
+            min={0}
+            max={30}
+            step={0.5}
+            value={weight}
+            onValueChange={setWeight}
+            stepButtons
+          />
+        )}
+      </Field>
+      <p>The app holds: {String(weight)}</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+
+const weight = ref<number | null>(2.5);
+</script>
+
+<template>
+  <Field v-slot="{ control }" label="Weight">
+    <NumberField
+      v-bind="control"
+      v-model="weight"
+      unit="kg"
+      :min="0"
+      :max="30"
+      :step="0.5"
+      step-buttons
+    />
+  </Field>
+  <p>The app holds: {{ String(weight) }}</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let weight = $state<number | null>(2.5);
+</script>
+
+<artui-field>
+  <label for="weight-input">Weight</label>
+  <p data-artui-error-message></p>
+  <artui-number-field
+    min="0"
+    max="30"
+    step="0.5"
+    step-buttons
+    onartui-change={(event) => (weight = event.detail.value)}
+  >
+    <input id="weight-input" name="weight" value="2.5">
+    <span data-artui-unit>kg</span>
+  </artui-number-field>
+</artui-field>
+<p>The app holds: {String(weight)}</p>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-weight-field',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-field>
+      <label for="weight-input">Weight</label>
+      <p data-artui-error-message></p>
+      <artui-number-field
+        min="0"
+        max="30"
+        step="0.5"
+        step-buttons
+        (artui-change)="weight.set($any($event).detail.value)"
+      >
+        <input id="weight-input" name="weight" value="2.5">
+        <span data-artui-unit>kg</span>
+      </artui-number-field>
+    </artui-field>
+    <p>The app holds: {{ String(weight()) }}</p>
+  `,
+})
+export class WeightField {
+  protected readonly String = String;
+  protected readonly weight = signal<number | null>(2.5);
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### In a form
+
+The form submits the plain number, whatever the language it was typed in.
+
+<Example title="In a form" demo="NumberFieldFormDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<form id="transfer">
+  <artui-field>
+    <label for="amount">Amount</label>
+    <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+    <p data-artui-error-message></p>
+    <artui-number-field min="10" max="5000" step="10">
+      <input id="amount" name="amount" required>
+      <span data-artui-unit>€</span>
+    </artui-number-field>
+  </artui-field>
+  <button type="submit">Transfer</button>
+  <p id="submitted" role="status"></p>
+</form>
+
+<script type="module">
+  const form = document.getElementById('transfer');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    document.getElementById('submitted').textContent = `amount=${String(data.get('amount'))}`;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { type FormEvent, useState } from 'react';
+
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function TransferForm() {
+  const [submitted, setSubmitted] = useState('');
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setSubmitted(`amount=${String(data.get('amount'))}`);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="Amount" hint="From 10 to 5,000, in steps of 10.">
+        {(control) => (
+          <NumberField {...control} name="amount" min={10} max={5000} step={10} unit="€" required />
+        )}
+      </Field>
+      <button type="submit">Transfer</button>
+      <p role="status">{submitted}</p>
+    </form>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+
+const submitted = ref('');
+
+function handleSubmit(event: Event) {
+  const data = new FormData(event.currentTarget as HTMLFormElement);
+  submitted.value = `amount=${String(data.get('amount'))}`;
+}
+</script>
+
+<template>
+  <form @submit.prevent="handleSubmit">
+    <Field v-slot="{ control }" label="Amount" hint="From 10 to 5,000, in steps of 10.">
+      <NumberField
+        v-bind="control"
+        name="amount"
+        :min="10"
+        :max="5000"
+        :step="10"
+        unit="€"
+        required
+      />
+    </Field>
+    <button type="submit">Transfer</button>
+    <p role="status">{{ submitted }}</p>
+  </form>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let submitted = $state('');
+
+  function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    submitted = `amount=${String(data.get('amount'))}`;
+  }
+</script>
+
+<form onsubmit={handleSubmit}>
+  <artui-field>
+    <label for="amount">Amount</label>
+    <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+    <p data-artui-error-message></p>
+    <artui-number-field min="10" max="5000" step="10">
+      <input id="amount" name="amount" required>
+      <span data-artui-unit>€</span>
+    </artui-number-field>
+  </artui-field>
+  <button type="submit">Transfer</button>
+  <p role="status">{submitted}</p>
+</form>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-transfer-form',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <form (submit)="handleSubmit($event)">
+      <artui-field>
+        <label for="amount">Amount</label>
+        <p data-artui-hint>From 10 to 5,000, in steps of 10.</p>
+        <p data-artui-error-message></p>
+        <artui-number-field min="10" max="5000" step="10">
+          <input id="amount" name="amount" required>
+          <span data-artui-unit>€</span>
+        </artui-number-field>
+      </artui-field>
+      <button type="submit">Transfer</button>
+      <p role="status">{{ submitted() }}</p>
+    </form>
+  `,
+})
+export class TransferForm {
+  protected readonly submitted = signal('');
+
+  protected handleSubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    this.submitted.set(`amount=${String(data.get('amount'))}`);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Translated
+
+`locale` sets the number format, and messages take `{min}`, `{max}`, `{lower}`, `{upper}` and `{example}`.
+
+<Example title="Translated" demo="NumberFieldTranslatedDemo">
+
+<FrameworkExamples>
+<Only framework="html angular">
+```html
+<artui-field style='--artui-field-error-label: "Fout:"'>
+  <label for="persons">Aantal personen</label>
+  <p data-artui-error-message></p>
+  <artui-number-field
+    locale="nl-BE"
+    min="1"
+    max="12"
+    step-buttons
+    decrease-label="Minder"
+    increase-label="Meer"
+    value-missing-message="Vul een aantal in."
+    bad-input-message="Vul een getal in, zoals {example}."
+    range-underflow-message="Vul {min} of meer in."
+    range-overflow-message="Vul {max} of minder in."
+    step-mismatch-message="Vul {lower} of {upper} in."
+  >
+    <input id="persons" name="persons" value="2">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<artui-field style='--artui-field-error-label: "Fout:"'>
+  <label for="persons">Aantal personen</label>
+  <p data-artui-error-message></p>
+  <artui-number-field
+    locale="nl-BE"
+    min="1"
+    max="12"
+    step-buttons
+    decrease-label="Minder"
+    increase-label="Meer"
+    value-missing-message="Vul een aantal in."
+    bad-input-message={'Vul een getal in, zoals {example}.'}
+    range-underflow-message={'Vul {min} of meer in.'}
+    range-overflow-message={'Vul {max} of minder in.'}
+    step-mismatch-message={'Vul {lower} of {upper} in.'}
+  >
+    <input id="persons" name="persons" value="2">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Field } from '@/components/ui/react/field';
+import { NumberField } from '@/components/ui/react/number-field';
+
+export function PersonsField() {
+  return (
+    <Field label="Aantal personen" errorLabel="Fout:">
+      {(control) => (
+        <NumberField
+          {...control}
+          locale="nl-BE"
+          min={1}
+          max={12}
+          defaultValue={2}
+          stepButtons={{ decrease: 'Minder', increase: 'Meer' }}
+          messages={{
+            valueMissing: 'Vul een aantal in.',
+            badInput: 'Vul een getal in, zoals {example}.',
+            rangeUnderflow: 'Vul {min} of meer in.',
+            rangeOverflow: 'Vul {max} of minder in.',
+            stepMismatch: 'Vul {lower} of {upper} in.',
+          }}
+        />
+      )}
+    </Field>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import NumberField from '@/components/ui/vue/number-field.vue';
+</script>
+
+<template>
+  <Field v-slot="{ control }" label="Aantal personen" error-label="Fout:">
+    <NumberField
+      v-bind="control"
+      locale="nl-BE"
+      :min="1"
+      :max="12"
+      :default-value="2"
+      :step-buttons="{ decrease: 'Minder', increase: 'Meer' }"
+      :messages="{
+        valueMissing: 'Vul een aantal in.',
+        badInput: 'Vul een getal in, zoals {example}.',
+        rangeUnderflow: 'Vul {min} of meer in.',
+        rangeOverflow: 'Vul {max} of minder in.',
+        stepMismatch: 'Vul {lower} of {upper} in.',
+      }"
+    />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Put min, max and step on the number field">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-field>
+  <label for="guests">Guests</label>
+  <p data-artui-error-message></p>
+  <artui-number-field min="1" max="10">
+    <input id="guests" name="guests" value="2">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Field label="Guests">
+  {(control) => <NumberField {...control} name="guests" min={1} max={10} defaultValue={2} />}
+</Field>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Field v-slot="{ control }" label="Guests">
+    <NumberField v-bind="control" v-model="guests" name="guests" :min="1" :max="10" />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Use a number input">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-number-field>
+  <input id="guests" type="number" min="1" max="10">
+</artui-number-field>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Field label="Guests">{(control) => <NumberField {...control} type="number" />}</Field>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Field v-slot="{ control }" label="Guests">
+    <NumberField v-bind="control" v-model="guests" type="number" />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Safari in English reads "1,5" in a number input as 15.
+</Dont>
+
+<Dont title="Use it for a number nobody counts with">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-field>
+  <label for="card">Card number</label>
+  <artui-number-field>
+    <input id="card" name="card">
+  </artui-number-field>
+</artui-field>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Field label="Card number">{(control) => <NumberField {...control} name="card" />}</Field>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Field v-slot="{ control }" label="Card number">
+    <NumberField v-bind="control" v-model="card" name="card" />
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Use a text input with `inputmode="numeric"` and `autocomplete="cc-number"`.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="NumberField" />
+
+### Events
+
+`artui-change` fires on `<artui-number-field>` when the number changes, with `event.detail.value` as a number or `null`.
+
+### Styling
+
+Every part is light DOM, so plain selectors reach it. The label, hint and error belong to the field: style them there.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-number-field` | The grid. `inline-grid`, as wide as the input. |
+| `artui-number-field::before` | The box around the row: border, background, focus ring and the error edge. |
+| `artui-number-field > input` | The input. `[aria-invalid="true"]`, `[readonly]` and `:disabled` for its states. |
+| `artui-number-field > [data-artui-unit]` | The unit. |
+| `artui-number-field > button[data-artui-decrement]`, `button[data-artui-increment]` | The step buttons. `:disabled` at min and max. |
+| `--artui-number-field-button-size`, `--artui-number-field-icon-size` | Step button size, `44px`, and its icon, `16px`. |
+| `--artui-number-field-hover-bg`, `--artui-number-field-unit-color` | A step button under the pointer, and the unit's colour. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The step buttons are not in the tab order, because the arrow keys do the same.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['ArrowUp'], action: 'Add one step' },
+    { keys: ['ArrowDown'], action: 'Take away one step' },
+    { keys: ['PageUp'], action: 'Add ten steps, or large-step' },
+    { keys: ['PageDown'], action: 'Take away ten steps, or large-step' },
+    { keys: ['Home'], action: 'Go to min, when the field has both min and max' },
+    { keys: ['End'], action: 'Go to max, when the field has both min and max' },
+  ]}
+/>
+
+The scroll wheel never changes the number.
+
+### WCAG
+
+<RegistryAccessibility component="NumberField" />
+
+### Without JavaScript
+
+The field is a labelled text input that submits what the person typed, without step buttons.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `It needs an <input> inside it.` | 4.1.2 | No input child. |
+| `It holds one input. Give each number its own <artui-number-field>.` | 4.1.2 | More than one input child. |
+| `It has a label, hint or error message of its own. Move them into the <artui-field> around it, …` | 1.3.1 | A label, hint or error message inside it. |
+| `It needs an <artui-field> around it, with the <label>. …` | 3.3.1 | No field around it. |
+| `The input has type="number". Leave out type="number": …` | 4.1.2 | A type other than text. |
+| `The input has min, which a text input ignores. Put min on <artui-number-field>.` | 4.1.2 | `min`, `max` or `step` on the input. |
+| `The input has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | No name, an empty one or a placeholder. |
+| `min (10) is above max (1). Swap them.` | 4.1.2 | `min` above `max`. |
+| `step="0" is not a number above 0. …` | 2.1.1 | A step of 0 or less. |
+| `large-step="5" is not a whole number of steps of 2. …` | 2.1.1 | `large-step` off the step grid. |
+| `value="ten" is not a number. …` | 4.1.2 | A value the page wrote that is not a plain number. |
+| `The value 12 is outside min and max. Use a value from min to max.` | 4.1.2 | A starting value below min or above max. |
+| `The value 7 is not a whole number of steps of 5 from 0, …` | 3.3.1 | A starting value off the step grid. |
+| `locale="dutch_belgium" is not a valid BCP-47 language tag. …` | | A locale the browser does not know. |
+| `The increase button has no accessible name. …` | 4.1.2 | A step button you wrote without a name. |
+
+</PageTab>
+</PageTabs>

@@ -5,6 +5,8 @@ export interface RovingOptions {
   orientation?: 'vertical' | 'horizontal' | 'both';
   /** Wrap from the last item to the first and back. Default true. */
   shouldLoop?: boolean;
+  /** The items run right to left, so Left and Right swap. Pass `element.matches(':dir(rtl)')`. Default false. */
+  isRtl?: boolean;
 }
 
 const NEXT_KEYS = { vertical: ['ArrowDown'], horizontal: ['ArrowRight'], both: ['ArrowDown', 'ArrowRight'] };
@@ -34,14 +36,14 @@ function getRovingTarget<T extends HTMLElement>(
   items: readonly T[],
   current: T | null,
   key: string,
-  { orientation = 'vertical', shouldLoop = true }: RovingOptions = {},
+  { orientation = 'vertical', shouldLoop = true, isRtl = false }: RovingOptions = {},
 ): T | null {
   const last = items.length - 1;
   if (last < 0) return null;
   if (key === 'Home') return items[0] ?? null;
   if (key === 'End') return items[last] ?? null;
 
-  const step = getStep(key, orientation);
+  const step = getStep(isRtl ? getMirroredKey(key) : key, orientation);
   if (step === 0) return null;
 
   const index = current ? items.indexOf(current) : -1;
@@ -57,6 +59,12 @@ function getStep(key: string, orientation: NonNullable<RovingOptions['orientatio
   if (NEXT_KEYS[orientation].includes(key)) return 1;
   if (PREVIOUS_KEYS[orientation].includes(key)) return -1;
   return 0;
+}
+
+function getMirroredKey(key: string): string {
+  if (key === 'ArrowLeft') return 'ArrowRight';
+  if (key === 'ArrowRight') return 'ArrowLeft';
+  return key;
 }
 
 // Space activates the focused item, so it never searches.

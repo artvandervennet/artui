@@ -1,0 +1,349 @@
+---
+title: Breadcrumb
+description: A named trail of links from the home page to the current one, with separators screen readers never read.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<BreadcrumbPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add breadcrumb
+```
+
+Use Breadcrumb for the path from the home page to this page, [Nav](/docs/components/nav) for links to the site's pages. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
+<Only framework="html">
+
+Import `breadcrumb-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and write the `<nav>` and `<ol>` yourself.
+
+</Only>
+
+<Only framework="react">
+
+Name the `Breadcrumb` with `aria-label` or `aria-labelledby`, and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Breadcrumb` and `BreadcrumbItem` from their `.vue` files and pass each item's text as `label`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `breadcrumb-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), and write the markup below in your template.
+
+</Only>
+
+<Example title="Usage" demo="BreadcrumbUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte">
+```html title="index.html"
+<artui-breadcrumb>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+    </ol>
+  </nav>
+</artui-breadcrumb>
+```
+</Only>
+<Only framework="react">
+```tsx title="page-trail.tsx"
+import { Breadcrumb } from '@/components/ui/react/breadcrumb';
+
+export function PageTrail() {
+  return (
+    <Breadcrumb aria-label="Breadcrumb">
+      <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs/components/breadcrumb" current>Breadcrumb</Breadcrumb.Item>
+    </Breadcrumb>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PageTrail.vue"
+<script setup lang="ts">
+import Breadcrumb from '@/components/ui/vue/breadcrumb.vue';
+import BreadcrumbItem from '@/components/ui/vue/breadcrumb-item.vue';
+</script>
+
+<template>
+  <Breadcrumb aria-label="Breadcrumb">
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+    <BreadcrumbItem href="/docs/components/breadcrumb" label="Breadcrumb" current />
+  </Breadcrumb>
+</template>
+```
+</Only>
+<Only framework="angular">
+```ts title="page-trail.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-page-trail',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-breadcrumb>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs">Docs</a></li>
+          <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+        </ol>
+      </nav>
+    </artui-breadcrumb>
+  `,
+})
+export class PageTrail {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Collapsed on narrow screens
+
+With `collapse`, below 40rem only the link to the parent page shows.
+
+<Example title="Collapsed on narrow screens" demo="BreadcrumbCollapsedDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-breadcrumb collapse>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+    </ol>
+  </nav>
+</artui-breadcrumb>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Breadcrumb } from '@/components/ui/react/breadcrumb';
+
+export function PageTrail() {
+  return (
+    <Breadcrumb aria-label="Breadcrumb" collapse>
+      <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+      <Breadcrumb.Item href="/docs/components/breadcrumb" current>Breadcrumb</Breadcrumb.Item>
+    </Breadcrumb>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Breadcrumb from '@/components/ui/vue/breadcrumb.vue';
+import BreadcrumbItem from '@/components/ui/vue/breadcrumb-item.vue';
+</script>
+
+<template>
+  <Breadcrumb aria-label="Breadcrumb" collapse>
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+    <BreadcrumbItem href="/docs/components/breadcrumb" label="Breadcrumb" current />
+  </Breadcrumb>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Your own separator
+
+<Example title="Your own separator" demo="BreadcrumbSeparatorDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<style>
+  artui-breadcrumb {
+    --artui-breadcrumb-separator: "›";
+  }
+</style>
+
+<artui-breadcrumb>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs/components/breadcrumb" aria-current="page">Breadcrumb</a></li>
+    </ol>
+  </nav>
+</artui-breadcrumb>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Breadcrumb } from '@/components/ui/react/breadcrumb';
+
+export function PageTrail() {
+  return (
+    <>
+      <style>{'artui-breadcrumb { --artui-breadcrumb-separator: "›"; }'}</style>
+      <Breadcrumb aria-label="Breadcrumb">
+        <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+        <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+        <Breadcrumb.Item href="/docs/components/breadcrumb" current>Breadcrumb</Breadcrumb.Item>
+      </Breadcrumb>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Breadcrumb from '@/components/ui/vue/breadcrumb.vue';
+import BreadcrumbItem from '@/components/ui/vue/breadcrumb-item.vue';
+</script>
+
+<template>
+  <Breadcrumb aria-label="Breadcrumb">
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+    <BreadcrumbItem href="/docs/components/breadcrumb" label="Breadcrumb" current />
+  </Breadcrumb>
+</template>
+
+<style>
+artui-breadcrumb {
+  --artui-breadcrumb-separator: "›";
+}
+</style>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Dont title="Type the separators">
+```html
+<li><a href="/">Home</a> / </li>
+```
+
+The CSS draws the separators.
+</Dont>
+
+<Dont title="End the trail at the parent page">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<ol>
+  <li><a href="/">Home</a></li>
+  <li><a href="/docs">Docs</a></li>
+</ol>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Breadcrumb aria-label="Breadcrumb">
+  <Breadcrumb.Item href="/">Home</Breadcrumb.Item>
+  <Breadcrumb.Item href="/docs">Docs</Breadcrumb.Item>
+</Breadcrumb>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Breadcrumb aria-label="Breadcrumb">
+    <BreadcrumbItem href="/" label="Home" />
+    <BreadcrumbItem href="/docs" label="Docs" />
+  </Breadcrumb>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+End the trail with the page itself.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Breadcrumb" />
+
+### Events
+
+None.
+
+### Styling
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-breadcrumb > nav > ol` | The row of steps, which wraps. |
+| `artui-breadcrumb > nav > ol > li + li::before` | The separator. |
+| `artui-breadcrumb > nav > ol > li > a` | A link; `[aria-current="page"]` for the current page. |
+| `--artui-breadcrumb-separator` | The separator character: `"/"`. |
+| `--artui-breadcrumb-back` | The arrow before the parent link when collapsed: `"←"`. |
+| `--artui-breadcrumb-gap`, `--artui-breadcrumb-link-padding` | Spacing. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+A trail follows the [APG breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/). Put it before `<main>`, so a skip link skips it too.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move to the next link' },
+    { keys: ['Enter'], action: 'Follow the link' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Breadcrumb" />
+
+### Without JavaScript
+
+Without the script, write `aria-current="page"` on the last link yourself.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <nav> directly inside <artui-breadcrumb>, holding an <ol> of links.` | 1.3.1 | No `<nav>` child. |
+| `The <nav> has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | The landmark is unnamed. |
+| `The <nav> is named "Navigation", which screen readers already say as its role. …` | | The name repeats the role. |
+| `The <nav> holds a <ul>. Put the items in an <ol> …` | 1.3.1 | A `<ul>`, `<div>` or nothing in place of the `<ol>`. |
+| `"/" sits next to the links. Every <li> holds its link and nothing else; …` | 1.3.1 | Separators or icons typed in an item or between items. |
+| `An item holds a <button>. …` | 4.1.2 | A button in place of a link. |
+| `The item "Paint" is not a link. …` | 1.3.1 | An item without an `<a href>`. |
+| `The trail has one item. …` | | Fewer than two items. |
+| `2 links have aria-current. …` | 4.1.2 | More than one current page. |
+| `"Docs" has aria-current, but it is not the last item. …` | 4.1.2 | `aria-current` before the end of the trail. |
+| `The last link has aria-current="location". Write aria-current="page": …` | 4.1.2 | Another value than `page`. |
+
+</PageTab>
+</PageTabs>

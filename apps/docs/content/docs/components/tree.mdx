@@ -1,0 +1,457 @@
+---
+title: Tree
+description: A nested list that becomes a tree view, one Tab stop with arrow keys, for files, folders and other hierarchies in application UI.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<TreePlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add tree
+```
+
+Use Tree for a hierarchy people work in, such as files and folders, [Nav](/docs/components/nav) for site links, [Accordion](/docs/components/accordion) to show and hide content. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
+<Only framework="html svelte angular">
+
+Import `tree-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and write a nested list inside `<artui-tree>`, named with `aria-label` or `aria-labelledby`.
+
+</Only>
+
+<Only framework="react">
+
+Import `Tree` and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Tree` and `TreeItem` from their `.vue` files.
+
+</Only>
+
+<Example title="Usage" demo="TreeUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<artui-tree aria-label="Project files">
+  <ul>
+    <li aria-expanded="true">src
+      <ul>
+        <li>components
+          <ul>
+            <li>button.tsx</li>
+            <li>dialog.tsx</li>
+          </ul>
+        </li>
+        <li>index.ts</li>
+      </ul>
+    </li>
+    <li>package.json</li>
+    <li>README.md</li>
+  </ul>
+</artui-tree>
+```
+</Only>
+<Only framework="react">
+```tsx title="project-files.tsx"
+import { Tree } from '@/components/ui/react/tree';
+
+export function ProjectFiles() {
+  return (
+    <Tree aria-label="Project files">
+      <Tree.Item value="src" label="src" defaultExpanded>
+        <Tree.Item value="src/components" label="components">
+          <Tree.Item value="src/components/button.tsx">button.tsx</Tree.Item>
+          <Tree.Item value="src/components/dialog.tsx">dialog.tsx</Tree.Item>
+        </Tree.Item>
+        <Tree.Item value="src/index.ts">index.ts</Tree.Item>
+      </Tree.Item>
+      <Tree.Item value="package.json">package.json</Tree.Item>
+      <Tree.Item value="README.md">README.md</Tree.Item>
+    </Tree>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="ProjectFiles.vue"
+<script setup lang="ts">
+import Tree from '@/components/ui/vue/tree.vue';
+import TreeItem from '@/components/ui/vue/tree-item.vue';
+</script>
+
+<template>
+  <Tree aria-label="Project files">
+    <TreeItem value="src" label="src" default-expanded>
+      <TreeItem value="src/components" label="components">
+        <TreeItem value="src/components/button.tsx">button.tsx</TreeItem>
+        <TreeItem value="src/components/dialog.tsx">dialog.tsx</TreeItem>
+      </TreeItem>
+      <TreeItem value="src/index.ts">index.ts</TreeItem>
+    </TreeItem>
+    <TreeItem value="package.json">package.json</TreeItem>
+    <TreeItem value="README.md">README.md</TreeItem>
+  </Tree>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Selection
+
+`single` selects one item, `multiple` gives every item a checked state.
+
+<Example title="Selection" demo="TreeSelectionDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tree aria-label="Pick one file" selection-mode="single">
+  <ul>
+    <li data-value="src" aria-expanded="true">src
+      <ul>
+        <li data-value="src/index.ts" aria-selected="true">index.ts</li>
+      </ul>
+    </li>
+    <li data-value="README.md">README.md</li>
+  </ul>
+</artui-tree>
+
+<artui-tree aria-label="Pick several files" selection-mode="multiple">
+  <ul>
+    <li data-value="src" aria-expanded="true">src
+      <ul>
+        <li data-value="src/index.ts">index.ts</li>
+      </ul>
+    </li>
+    <li data-value="README.md">README.md</li>
+  </ul>
+</artui-tree>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Tree } from '@/components/ui/react/tree';
+
+export function FilePickers() {
+  return (
+    <>
+      <Tree aria-label="Pick one file" selectionMode="single" defaultValue="src/index.ts">
+        <Tree.Item value="src" label="src" defaultExpanded>
+          <Tree.Item value="src/index.ts">index.ts</Tree.Item>
+        </Tree.Item>
+        <Tree.Item value="README.md">README.md</Tree.Item>
+      </Tree>
+
+      <Tree aria-label="Pick several files" selectionMode="multiple">
+        <Tree.Item value="src" label="src" defaultExpanded>
+          <Tree.Item value="src/index.ts">index.ts</Tree.Item>
+        </Tree.Item>
+        <Tree.Item value="README.md">README.md</Tree.Item>
+      </Tree>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Tree from '@/components/ui/vue/tree.vue';
+import TreeItem from '@/components/ui/vue/tree-item.vue';
+</script>
+
+<template>
+  <Tree aria-label="Pick one file" selection-mode="single" default-value="src/index.ts">
+    <TreeItem value="src" label="src" default-expanded>
+      <TreeItem value="src/index.ts">index.ts</TreeItem>
+    </TreeItem>
+    <TreeItem value="README.md">README.md</TreeItem>
+  </Tree>
+
+  <Tree aria-label="Pick several files" selection-mode="multiple">
+    <TreeItem value="src" label="src" default-expanded>
+      <TreeItem value="src/index.ts">index.ts</TreeItem>
+    </TreeItem>
+    <TreeItem value="README.md">README.md</TreeItem>
+  </Tree>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Controlled
+
+Pass `expanded` to open or close parents from outside the tree.
+
+<Example title="Controlled" demo="TreeControlledDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<button type="button" id="expand-all">Expand all</button>
+<artui-tree aria-label="Project files" expanded='["src"]'>
+  <ul>
+    <li>src
+      <ul>
+        <li>components<ul><li>button.tsx</li></ul></li>
+      </ul>
+    </li>
+  </ul>
+</artui-tree>
+
+<script type="module">
+  const tree = document.querySelector('artui-tree');
+  tree.addEventListener('artui-expanded-change', (event) => {
+    tree.setAttribute('expanded', JSON.stringify(event.detail.expanded));
+  });
+  document.getElementById('expand-all').addEventListener('click', () => {
+    tree.setAttribute('expanded', JSON.stringify(['src', 'components']));
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { Tree } from '@/components/ui/react/tree';
+
+export function ProjectFiles() {
+  const [expanded, setExpanded] = useState(['src']);
+
+  return (
+    <>
+      <button type="button" onClick={() => setExpanded(['src', 'src/components'])}>Expand all</button>
+      <Tree aria-label="Project files" expanded={expanded} onExpandedChange={setExpanded}>
+        <Tree.Item value="src" label="src">
+          <Tree.Item value="src/components" label="components">
+            <Tree.Item value="src/components/button.tsx">button.tsx</Tree.Item>
+          </Tree.Item>
+        </Tree.Item>
+      </Tree>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Tree from '@/components/ui/vue/tree.vue';
+import TreeItem from '@/components/ui/vue/tree-item.vue';
+
+const expanded = ref(['src']);
+</script>
+
+<template>
+  <button type="button" @click="expanded = ['src', 'src/components']">Expand all</button>
+  <Tree v-model:expanded="expanded" aria-label="Project files">
+    <TreeItem value="src" label="src">
+      <TreeItem value="src/components" label="components">
+        <TreeItem value="src/components/button.tsx">button.tsx</TreeItem>
+      </TreeItem>
+    </TreeItem>
+  </Tree>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let expanded = $state(['src']);
+</script>
+
+<button type="button" onclick={() => (expanded = ['src', 'components'])}>Expand all</button>
+<artui-tree
+  aria-label="Project files"
+  expanded={JSON.stringify(expanded)}
+  onartui-expanded-change={(event) => (expanded = event.detail.expanded)}
+>
+  <ul>
+    <li>src
+      <ul>
+        <li>components<ul><li>button.tsx</li></ul></li>
+      </ul>
+    </li>
+  </ul>
+</artui-tree>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-project-files',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <button type="button" (click)="expanded.set(['src', 'components'])">Expand all</button>
+    <artui-tree
+      aria-label="Project files"
+      [attr.expanded]="expandedJson()"
+      (artui-expanded-change)="expanded.set($any($event).detail.expanded)"
+    >
+      <ul>
+        <li>src
+          <ul>
+            <li>components<ul><li>button.tsx</li></ul></li>
+          </ul>
+        </li>
+      </ul>
+    </artui-tree>
+  `,
+})
+export class ProjectFiles {
+  expanded = signal(['src']);
+  expandedJson = computed(() => JSON.stringify(this.expanded()));
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Use a tree for a hierarchy people work in">
+```html
+<artui-tree aria-label="Project files" selection-mode="single">
+  <ul>
+    <li>src<ul><li>index.ts</li></ul></li>
+  </ul>
+</artui-tree>
+```
+</Do>
+
+<Dont title="Use a tree for site navigation">
+```html
+<nav aria-label="Docs">
+  <artui-tree aria-label="Docs">
+    <ul><li><a href="/start">Getting started</a></li></ul>
+  </artui-tree>
+</nav>
+```
+
+Visitors to a site expect Tab, not arrow keys, so use [Nav](/docs/components/nav).
+</Dont>
+
+<Dont title="Use a tree to show and hide content">
+```html
+<artui-tree aria-label="FAQ">
+  <ul><li>Shipping<ul><li>Orders ship within 2 days.</li></ul></li></ul>
+</artui-tree>
+```
+
+Use [Accordion](/docs/components/accordion) or [Disclosure](/docs/components/disclosure) to show and hide sections.
+</Dont>
+
+<Dont title="Put a button or a second link in an item">
+```html
+<li>report.pdf <button type="button">Delete</button></li>
+```
+
+Keyboard users cannot reach it, so put actions outside the tree.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Tree" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-expanded-change` | `<artui-tree>`, when the user opens or closes a parent; not for `expanded` changes. Bubbles. | `{ expanded: string[] }`: every open parent's value, in document order. Type: `TreeExpandedChangeDetail`. |
+| `artui-selection-change` | `<artui-tree>`, when the user selects or unselects an item; not for `value` changes. Bubbles. | `{ value: string[] }`: every selected item's value, in document order. Type: `TreeSelectionChangeDetail`. |
+| `click` | An item's row, on a click and on Enter and Space. Native; bubbles. | None. |
+
+### Styling
+
+| Selector or token | What it styles |
+| --- | --- |
+| `[data-artui-tree-row]` | An item's row: the `<span>` around its text, or its link. |
+| `[data-artui-tree-toggle]` | The chevron of a parent, before its text. |
+| `[role="group"]` | A nested list. |
+| `--artui-tree-row-size` | Row height: `32px`, `44px` on touch screens. |
+| `--artui-tree-indent` | How far each level sits in. Default `24px`. |
+| `--artui-tree-toggle-size`, `--artui-tree-chevron-size` | Width of the toggle, and of the chevron in it. |
+| `--artui-tree-row-padding-inline`, `--artui-tree-gap` | Space at the row's ends, and between the chevron and the text. |
+| `--artui-tree-selected-bg`, `--artui-tree-selected-mark`, `--artui-tree-selected-mark-width` | A selected row's background, and the bar at its start. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The element follows the [APG tree view pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/): Tab enters and leaves the tree, arrow keys move inside it.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move into the tree, onto the item that had focus last, else the selected item or current page (or the closed parent around it), else the first' },
+    { keys: ['ArrowDown', 'ArrowUp'], action: 'Next and previous visible item' },
+    { keys: ['ArrowRight'], action: 'Open a closed parent; on an open one, move to its first child (ArrowLeft in right-to-left text)' },
+    { keys: ['ArrowLeft'], action: 'Close an open parent; elsewhere, move to the parent (ArrowRight in right-to-left text)' },
+    { keys: ['Home', 'End'], action: 'First and last visible item' },
+    { keys: ['*'], action: 'Open every parent at the level of the focused item' },
+    { keys: ['a–z'], action: 'Move to the next item whose name starts with the typed letters' },
+    { keys: ['Enter', 'Space'], action: 'Select the item, or add it or take it out with multiple; without selection, open or close a parent, or follow a link' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Tree" />
+
+### Without JavaScript
+
+The nested list shows every level, and links work.
+
+### Development checks
+
+<Reference summary="Development checks: 16 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `selection-mode="many" is not supported. Use "none", "single" or "multiple".` | None | Unknown `selection-mode`. |
+| `It has no list. Put a <ul> directly inside <artui-tree>, …` | 1.3.1 | No `<ul>` or `<ol>` child. |
+| `It holds more than one list. Put every top-level item in one <ul>.` | 1.3.1 | Two list children. |
+| `The tree has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | No name. A name that says nothing, an `aria-labelledby` id that matches nothing, or both `aria-label` and `aria-labelledby` get their own message. |
+| `A nested <ul> sits outside an <li>. …` | 1.3.1 | A list directly in a list. |
+| `A <div> sits directly in a list of the tree. …` | 1.3.1 | Anything but `<li>` in a list. |
+| `The tree has no items. …` | 1.3.1 | An empty list. |
+| `Item "src" holds more than one nested list. …` | 1.3.1 | Two nested lists in one `<li>`. |
+| `Item "report.pdf" holds a <button>. Arrow keys move between items and Tab leaves the tree, so keyboard users cannot reach it. …` | 2.1.1 | A control, or a second link, in an item. |
+| `Item "About" has content beside its link. …` | 4.1.2 | Text or elements next to an item's link. |
+| `Item "About" is a link in a tree with selection-mode="single". …` | 4.1.2 | A link item in a tree that selects. |
+| `Item with value "a" has no text. …` | 4.1.2 | An item without text, or with placeholder text. |
+| `Two items have the value "src". …` | None | Two parents, or two selectable items, share a value. |
+| `value names "x", but no item has that value. …`, `expanded lists "x", but no parent item has that value. …` | None | `value` or `expanded` names no item, or is not valid JSON. |
+| `selection-mode="single" selects one item, but 2 items have aria-selected="true". …` | None | Two items marked selected in single mode. |
+| `Every item is a link and the tree sits in a <nav>. …` (a warning, no overlay) | | A tree of links inside `<nav>`. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>

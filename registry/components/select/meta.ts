@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Select",
   description:
-    "The <artui-select> custom element wraps a native <select>, which stays the form control and holds the selection. Single mode keeps the styled native <select> and only checks how it is used. Multi mode (<select multiple>) draws a field with removable chips, a trigger and a listbox in the element's shadow root, writes every change back to the options and announces it through a polite live region; the native <select multiple> shows until the script runs and still submits with its form. In React a select without an accessible name is a type error, and in Vue a single select without one; in development the element reports missing names, missing or blank options, unnamed groups, duplicate values and a remove-label without {label} in every framework.",
+    "The <artui-select> custom element wraps a native <select>, which stays the form control and holds the selection. Single mode keeps the styled native <select> and only checks how it is used. Multi mode (<select multiple>) draws a field with removable chips, a trigger and a listbox in the element's shadow root, writes every change back to the options and announces it through a polite live region; the native <select multiple> shows until the script runs and still submits with its form. A <label for> inside the host sits above the select, or above the field in multi mode, where it names the trigger and a click on it focuses the trigger; the React and Vue layers render it from label, or in multi mode from the Control text. In React a select without an accessible name is a type error, and in Vue a single select without one; in development the element reports missing names, missing or blank options, unnamed groups, duplicate values and a remove-label without {label} in every framework.",
   status: "stable",
   files: ["select-element.ts", "select-styles.ts", "select-view.ts", "select.css"],
   frameworks: {
@@ -13,204 +13,325 @@ export const meta: ComponentMeta = {
   registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/live-region.ts", "lib/roving-focus.ts", "lib/shadow.ts", "lib/visually-hidden.ts", "lib/wcag.ts"],
   props: [
     {
+      name: "children",
+      type: "ReactNode",
+      required: true,
+      description: "Options and groups; with multiple, Control and Content.",
+      vue: "default slot",
+    },
+    {
+      name: "label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      when: "without multiple",
+      description: "Visible label, rendered as a <label> above the select.",
+    },
+    {
+      name: "aria-label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      when: "without multiple",
+      description: "Name without a visible label.",
+    },
+    {
+      name: "aria-labelledby",
+      type: "string",
+      required: false,
+      oneOf: "name",
+      when: "without multiple",
+      description: "Id of the element that names the select.",
+    },
+    {
       name: "multiple",
       type: "boolean",
       required: false,
       defaultValue: "false",
-      description:
-        "Switches to multi mode: a chip field and listbox over a <select multiple>.",
+      description: "Lets the user pick several options, as removable chips in a field.",
     },
     {
       name: "value",
-      type: "string (single) | readonly string[] (multi)",
+      type: "string | readonly string[]",
       required: false,
-      description:
-        "Controlled value: a string, or an array in multi mode (Vue: v-model).",
+      description: "The selected value, controlled; an array with multiple.",
+      vue: "v-model",
     },
     {
       name: "defaultValue",
-      type: "string (single) | readonly string[] (multi)",
+      type: "string | readonly string[]",
       required: false,
-      defaultValue: '"" / []',
-      description: "Uncontrolled initial selection.",
+      description: "The first selection, uncontrolled; an array with multiple.",
     },
     {
       name: "onValueChange",
-      type: "(value: string) => void (single) | (value: readonly string[]) => void (multi)",
+      type: "(value: string | readonly string[]) => void",
       required: false,
-      description: "Called when the user changes the selection; multi values come in option order.",
+      description: "Called when the user changes the selection, with the values in option order.",
+      vue: "@update:model-value",
+      vueType: "(value: string | string[]) => void",
     },
     {
       name: "name",
       type: "string",
       required: false,
-      description:
-        "Name of the native <select>, so the selection submits with its form.",
-    },
-    {
-      name: "open",
-      type: "boolean",
-      required: false,
-      description:
-        "Multi mode only; opens or closes the listbox (Vue: v-model:open).",
-    },
-    {
-      name: "onOpenChange",
-      type: "(open: boolean) => void",
-      required: false,
-      description: "Multi mode only; called when the user opens or closes the listbox.",
-    },
-    {
-      name: "className",
-      type: "string",
-      required: false,
-      description: "Single mode only: class on the native <select> (Vue: class, in both modes).",
+      description: "Name of the native <select>, so the selection submits with its form.",
     },
     {
       name: "disabled",
       type: "boolean",
       required: false,
       defaultValue: "false",
-      description:
-        "Disables the select, and in multi mode its trigger and buttons.",
+      description: "Disables the select, its chips and buttons.",
     },
     {
-      name: "aria-label",
-      type: "AccessibleText",
+      name: "open",
+      type: "boolean",
       required: false,
-      description:
-        "Single mode only; exactly one of aria-label or aria-labelledby is required.",
+      when: "multiple only",
+      description: "Whether the listbox is open, controlled.",
+      vue: "v-model:open",
     },
     {
-      name: "aria-labelledby",
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      required: false,
+      when: "multiple only",
+      description: "Called when the user opens or closes the listbox.",
+      vue: "@update:open",
+    },
+    {
+      name: "className",
       type: "string",
       required: false,
-      description:
-        "Single mode only; id of the element that names the <select>.",
+      when: "without multiple",
+      description: "Class on the native <select>.",
+      only: "react",
+    },
+    {
+      name: "class",
+      type: "string",
+      required: false,
+      description: "Class on the native <select>; other attributes go there too.",
+      only: "vue",
     },
     {
       name: "Control.aria-label",
       type: "AccessibleText",
       required: false,
-      description:
-        "Name of the multi select; exactly one of aria-label, aria-labelledby or text is required.",
+      oneOf: "name",
+      description: "Name without a visible label.",
     },
     {
       name: "Control.aria-labelledby",
       type: "string",
       required: false,
-      description: "Id of the element that names the multi select.",
+      oneOf: "name",
+      description: "Id of the element that names the field.",
     },
     {
       name: "Control.children",
       type: "AccessibleText",
       required: false,
-      description: "Visible label text, rendered as a <label> before the field (Vue: the slot).",
+      oneOf: "name",
+      description: "Visible label, rendered as a <label> above the field.",
+      vue: "default slot",
     },
     {
       name: "Control.placeholder",
       type: "string",
       required: false,
       defaultValue: '"Select options"',
-      description:
-        "Text in the field while nothing is selected.",
+      description: "Text in the field while nothing is selected.",
     },
     {
       name: "Control.removeLabel",
       type: "(label: string) => string",
       required: false,
-      defaultValue: '(label) => `Remove ${label}`',
-      description:
-        "Names each chip's remove button; called once with \"{label}\", so only wrap it in text.",
+      defaultValue: "(label) => `Remove ${label}`",
+      description: "Name of each chip's remove button; called once with \"{label}\", so only wrap it in text.",
     },
     {
       name: "Control.showClearAll",
       type: "boolean",
       required: false,
       defaultValue: "false",
-      description:
-        "Shows a clear-all button while at least one option is selected.",
+      description: "Shows a clear-all button while an option is selected.",
     },
     {
       name: "Control.clearAllLabel",
       type: "string",
       required: false,
       defaultValue: '"Clear all selections"',
-      description: "Accessible name of the clear-all button.",
+      description: "Name of the clear-all button.",
     },
     {
       name: "Control.className",
       type: "string",
       required: false,
-      description: "Class on <artui-select>; style the field with artui-select::part(control).",
+      description: "Class on <artui-select>; style the field with ::part(control).",
+      vue: "class",
     },
     {
       name: "Content.children",
       type: "ReactNode",
       required: true,
-      description:
-        "Options and groups of the multi select.",
+      description: "The options and groups.",
+      vue: "default slot",
     },
     {
       name: "Content.className",
       type: "string",
       required: false,
-      description: "Not rendered; style the listbox with artui-select::part(listbox).",
+      description: "Not rendered; style the listbox with ::part(listbox).",
+      only: "react",
     },
     {
       name: "Option.value",
       type: "string",
       required: true,
-      description:
-        "Value of the option; must be unique.",
+      description: "Value of the option; unique in the select.",
     },
     {
       name: "Option.children",
       type: "ReactNode",
       required: true,
-      description:
-        "Visible label; must not be blank.",
+      description: "Visible label; not blank.",
+      vue: "default slot",
     },
     {
       name: "Option.disabled",
       type: "boolean",
       required: false,
-      description:
-        "Disables the option, in both modes.",
+      description: "Disables the option.",
     },
     {
       name: "Option.className",
       type: "string",
       required: false,
-      description: "Class on the native <option>; multi-mode rows use artui-select::part(option).",
+      description: "Class on the native <option>; with multiple, style rows with ::part(option).",
+      vue: "class",
     },
     {
       name: "Group.label",
       type: "string",
       required: true,
-      description:
-        "Name of the group; must not be empty.",
-    },
-    {
-      name: "Group.disabled",
-      type: "boolean",
-      required: false,
-      description:
-        "Disables every option in the group.",
+      description: "Name of the group; not empty.",
     },
     {
       name: "Group.children",
       type: "ReactNode",
       required: true,
-      description: "Options in this group.",
+      description: "The options in the group.",
+      vue: "default slot",
+    },
+    {
+      name: "Group.disabled",
+      type: "boolean",
+      required: false,
+      description: "Disables every option in the group.",
     },
     {
       name: "Group.className",
       type: "string",
       required: false,
-      description: "Class on the native <optgroup>; multi-mode groups don't get it.",
+      description: "Class on the native <optgroup>.",
+      vue: "class",
     },
   ],
+  parts: [
+    { key: "Select", react: "Select", vue: "Select" },
+    {
+      key: "Control",
+      react: "Select.Control",
+      vue: "SelectControl",
+      in: ["Select"],
+      when: "multiple only",
+      description: "Names the field and sets its placeholder and buttons. Renders nothing itself.",
+    },
+    {
+      key: "Content",
+      react: "Select.Content",
+      vue: "SelectContent",
+      in: ["Select"],
+      when: "multiple only",
+      description: "Holds the options of a multiple select.",
+    },
+    { key: "Group", react: "Select.Group", vue: "SelectGroup", in: ["Select", "Content"] },
+    { key: "Option", react: "Select.Option", vue: "SelectOption", in: ["Select", "Content", "Group"] },
+  ],
+  element: {
+    tag: "artui-select",
+    attributes: [
+      {
+        name: "open",
+        type: "boolean",
+        required: false,
+        when: "multiple only",
+        description: "Opens the listbox; follows the user's opens and closes.",
+      },
+      {
+        name: "placeholder",
+        type: "string",
+        required: false,
+        when: "multiple only",
+        defaultValue: '"Select options"',
+        description: "Text in the field while nothing is selected.",
+      },
+      {
+        name: "show-clear-all",
+        type: "boolean",
+        required: false,
+        when: "multiple only",
+        description: "Shows a clear-all button while an option is selected.",
+      },
+      {
+        name: "clear-all-label",
+        type: "string",
+        required: false,
+        when: "multiple only",
+        defaultValue: '"Clear all selections"',
+        description: "Name of the clear-all button.",
+      },
+      {
+        name: "remove-label",
+        type: "string",
+        required: false,
+        when: "multiple only",
+        defaultValue: '"Remove {label}"',
+        description: "Name of each chip's remove button, with {label} for the option.",
+      },
+    ],
+    markup: [
+      {
+        element: "<select>",
+        placement: "direct child",
+        required: true,
+        needsOneOf: ["aria-label", "aria-labelledby", "<label for>"],
+        description: "The form control; add multiple for chips.",
+      },
+      {
+        element: "<label for>",
+        placement: "direct child",
+        required: false,
+        description: "Visible label; sits above the select or field.",
+      },
+      {
+        element: "<optgroup>",
+        placement: "in <select>",
+        required: false,
+        needs: ["label"],
+        description: "A named group of options.",
+      },
+      {
+        element: "<option>",
+        placement: "in <select> or <optgroup>",
+        required: true,
+        needs: ["value", "text"],
+        description: "One choice; its value is unique.",
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: "1.3.1",
@@ -260,15 +381,14 @@ export const meta: ComponentMeta = {
     {
       wcag: "1.4.11",
       description:
-        "In forced-colors mode the borders and the selected state use system colors.",
+        "The field's edge is --artui-control-border, 3.7:1 on the default background, and the caret follows a token instead of a fixed grey. In forced-colors mode the borders, caret and selected state use system colors.",
     },
   ],
   examples: [
     {
       name: "Single mode",
-      description: "Native <select> with accessible name and option groups.",
-      code: `<label id="country-label">Country</label>
-<Select aria-labelledby="country-label" name="country" onValueChange={setCountry}>
+      description: "Native <select> with a visible label and option groups.",
+      code: `<Select label="Country" name="country" onValueChange={setCountry}>
   <Select.Group label="Benelux">
     <Select.Option value="be">Belgium</Select.Option>
     <Select.Option value="nl">Netherlands</Select.Option>
@@ -348,7 +468,7 @@ export const meta: ComponentMeta = {
     {
       name: "Vue",
       description:
-        "Import the parts from the Vue layer files the CLI writes (select.vue, select-option.vue, select-group.vue, select-control.vue, select-content.vue). v-model holds a string in single mode and an array in multi mode; v-model:open holds the multi-mode listbox. class on Select goes to the <select>. vue-tsc rejects a single select without aria-label or aria-labelledby, aria-label on a multi Select, and a v-model of the wrong type for the mode. A SelectControl without a name compiles, because a slot cannot be required; the element reports it in development. No isCustomElement setting is needed.",
+        "Import the parts from the Vue layer files the CLI writes (select.vue, select-option.vue, select-group.vue, select-control.vue, select-content.vue). v-model holds a string in single mode and an array in multi mode; v-model:open holds the multi-mode listbox. class on Select goes to the <select>. vue-tsc rejects a single select without exactly one of label, aria-label or aria-labelledby, a name on a multi Select, and a v-model of the wrong type for the mode. A SelectControl without a name compiles, because a slot cannot be required; the element reports it in development. No isCustomElement setting is needed.",
       code: `<script setup lang="ts">
 import { ref } from 'vue';
 
@@ -362,7 +482,7 @@ const countries = ref<string[]>(['be']);
 </script>
 
 <template>
-  <Select v-model="country" aria-label="Country">
+  <Select v-model="country" label="Country">
     <SelectOption value="be">Belgium</SelectOption>
     <SelectOption value="nl">Netherlands</SelectOption>
   </Select>
@@ -379,9 +499,9 @@ const countries = ref<string[]>(['be']);
     {
       name: "Plain HTML",
       description:
-        "Wrap one native <select> in <artui-select> and import select-element.ts once in your bundle. The same markup works in Svelte and Angular templates; in Svelte write the remove-label template as a string expression, remove-label={'Remove {label}'}, because Svelte reads braces as an expression. Name the <select> with aria-label, aria-labelledby or a <label for>. A single <select> stays the native control. With multiple, the native list shows until the script runs; the element then draws the field and listbox, and the <select> keeps submitting with its form. Host attributes, multiple only: open, placeholder, show-clear-all, clear-all-label and remove-label (a template with {label}). Events: input and change on the <select> after every change, and artui-open-change on the host, detail { open: boolean }, when the user opens or closes the listbox. Script that sets option.selected should dispatch change on the <select> so the element redraws.",
-      code: `<label for="country">Country</label>
-<artui-select>
+        "Wrap one native <select> in <artui-select> and import select-element.ts once in your bundle. The same markup works in Svelte and Angular templates; in Svelte write the remove-label template as a string expression, remove-label={'Remove {label}'}, because Svelte reads braces as an expression. Name the <select> with aria-label, aria-labelledby or a <label for>; a <label> written inside <artui-select> sits above the select, and in multi mode above the field. A single <select> stays the native control. With multiple, the native list shows until the script runs; the element then draws the field and listbox, and the <select> keeps submitting with its form. Host attributes, multiple only: open, placeholder, show-clear-all, clear-all-label and remove-label (a template with {label}). Events: input and change on the <select> after every change, and artui-open-change on the host, detail { open: boolean }, when the user opens or closes the listbox. Script that sets option.selected should dispatch change on the <select> so the element redraws.",
+      code: `<artui-select>
+  <label for="country">Country</label>
   <select id="country" name="country">
     <option value="be">Belgium</option>
     <option value="nl">Netherlands</option>
@@ -406,7 +526,7 @@ const countries = ref<string[]>(['be']);
   <Select.Option value="be">Belgium</Select.Option>
 </Select>`,
       reason:
-        "Single mode with no accessible name. A type error in React and Vue: aria-label or aria-labelledby is required so screen reader users know what the control is for.",
+        "Single mode with no accessible name. A type error in React and Vue: label, aria-label or aria-labelledby is required so screen reader users know what the control is for.",
     },
     {
       code: `<Select.Control />`,

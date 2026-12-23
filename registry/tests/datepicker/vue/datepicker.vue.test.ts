@@ -101,8 +101,8 @@ describe('Datepicker (Vue)', () => {
 
     expect(html).toBe(
       '<artui-datepicker value="2026-05-15" locale="en-US"><label for="v-0-input">Date</label>' +
-        '<input id="v-0-input" type="date" value="2026-05-15" aria-describedby="v-0-error" aria-invalid="false">' +
-        '<p id="v-0-error" data-artui-error-message></p></artui-datepicker>',
+        '<p id="v-0-error" data-artui-error-message></p>' +
+        '<input id="v-0-input" type="date" value="2026-05-15" aria-describedby="v-0-error" aria-invalid="false"></artui-datepicker>',
     );
   });
 
@@ -122,8 +122,8 @@ describe('Datepicker (Vue)', () => {
 
     expect(html).toBe(
       '<artui-datepicker value><!--v-if-->' +
-        '<input id="v-0-input" type="date" name="appointment" value min="2026-05-15" max="2026-12-31" required aria-label="Date" aria-describedby="v-0-error" aria-invalid="true">' +
-        '<p id="v-0-error" data-artui-error-message>This date is taken</p></artui-datepicker>',
+        '<p id="v-0-error" data-artui-error-message>This date is taken</p>' +
+        '<input id="v-0-input" type="date" name="appointment" value min="2026-05-15" max="2026-12-31" required aria-label="Date" aria-describedby="v-0-error" aria-invalid="true"></artui-datepicker>',
     );
   });
 

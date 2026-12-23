@@ -9,16 +9,38 @@ The copied CSS is yours to edit. It selects the element markup, not class names,
 
 | Component | Page CSS selects | Shadow parts | Component tokens |
 | --- | --- | --- | --- |
-| Accordion | `artui-accordion`, the item headings `> h3` (any level), the trigger `> h3 > button` (the chevron is `button::before`), the panel `> h3 + div` | none | `--artui-accordion-trigger-padding`, `--artui-accordion-panel-padding`, `--artui-accordion-chevron-size` |
-| Dialog | `artui-dialog > dialog`, its `::backdrop`, the heading, `[data-artui-description]` and the close button inside it | none | `--artui-dialog-width`, `--artui-dialog-max-width`, `--artui-dialog-backdrop-bg`, `--artui-dialog-backdrop-filter` |
+| Accordion | `artui-accordion`, the item headings `> h3` (any level), the trigger `> h3 > button` (the chevron is `button::before`), the panel `> h3 + div` | none | `--artui-accordion-trigger-padding`, `--artui-accordion-panel-padding`, `--artui-accordion-chevron-size`, `--artui-accordion-font-weight` |
+| Dialog | `artui-dialog > dialog`, its `::backdrop`, the heading, `[data-artui-description]` and the close button inside it | none | `--artui-dialog-width`, `--artui-dialog-max-width`, `--artui-dialog-backdrop-bg`, `--artui-dialog-backdrop-filter`, `--artui-dialog-title-font-weight` |
 | Dropdown menu | `artui-menu > button[commandfor]`, `artui-menu [popover]`, and the `button` and `hr` children of its `[focusgroup~='menu']` `<div>` | none | `--artui-dropdown-item-padding`, `--artui-dropdown-content-padding`, `--artui-dropdown-sub-offset` |
-| Select | `artui-select`, the single `artui-select > select`, and `.artui-select-label` on the `<label>` the React and Vue layers render | `control`, `listbox`, `option`, `tag` (multiple mode) | `--artui-select-control-padding`, `--artui-select-control-min-height`, `--artui-select-control-min-width`, `--artui-select-content-padding`, `--artui-select-content-max-height`, `--artui-select-option-padding`, `--artui-select-tag-padding`, `--artui-select-tag-gap`, `--artui-select-check-width` |
-| Slider | `artui-slider`, `artui-slider > input[type="range"]` and its thumb pseudo-elements, `artui-slider[orientation="vertical"]` | `track`, `rail`, `fill`, `min-label`, `max-label`, `value`, `value-start`, `value-end` | `--artui-slider-track-size`, `--artui-slider-thumb-size`, `--artui-slider-thumb-hit-size`, `--artui-slider-length`, `--artui-slider-vertical-length` |
-| Datepicker | `artui-datepicker`, `> label`, `> input[type="date"]`, `> [data-artui-error-message]` | `trigger`, `dialog`, `header`, `heading`, `nav-button`, `close-button`, `grid`, `weekday`, `day`, `today`, `selected`, `outside`, `disabled`, `visually-hidden` | `--artui-dp-cell-size`, `--artui-dp-transition-duration`, `--artui-dp-transition-easing`, `--artui-dp-today-shadow` |
-| Toast | `artui-toaster` only | none | none; it reads the shared tokens such as `--artui-bg`, `--artui-border` and `--artui-color-error` |
+| Select | `artui-select` (`[data-open]` while the list is open), the single `artui-select > select`, and `.artui-select-label` on the `<label>` the React and Vue layers render | multiple mode: `control`, `caret`, `tag`, `tag-remove`, `clear-all`, `listbox`, `group-label`, `option` (plus `selected`, `disabled`) | `--artui-select-control-padding`, `--artui-select-control-min-height`, `--artui-select-control-min-width`, `--artui-select-content-padding`, `--artui-select-content-max-height`, `--artui-select-option-padding`, `--artui-select-tag-padding`, `--artui-select-tag-gap`, `--artui-select-check-width`, `--artui-select-caret-color` |
+| Slider | `artui-slider`, `artui-slider > input[type="range"]` and its thumb pseudo-elements, `artui-slider[orientation="vertical"]` | `track`, `rail`, `fill`, `min-label`, `max-label`, `value`, `value-start`, `value-end` | `--artui-slider-track-size`, `--artui-slider-thumb-size`, `--artui-slider-thumb-hit-size`, `--artui-slider-length`, `--artui-slider-vertical-length`, `--artui-slider-rail-color`, `--artui-slider-fill-color`, `--artui-slider-thumb-ring-color`, `--artui-slider-thumb-ring-width` |
+| Datepicker | `artui-datepicker`, `> label`, `> input[type="date"]`, `> [data-artui-error-message]` | `trigger`, `dialog`, `header`, `heading`, `nav-button`, `close-button`, `grid`, `weekday`, `day` (plus `today`, `selected`, `outside`, `disabled`), `visually-hidden` | `--artui-dp-cell-size`, `--artui-dp-padding`, `--artui-dp-hover-bg`, `--artui-dp-transition-duration`, `--artui-dp-transition-easing`, `--artui-dp-today-shadow`, `--artui-dp-heading-font-weight`, `--artui-dp-weekday-font-weight` |
+| Toast | `artui-toaster` | `toast`, `icon`, `title`, `description`, `action`, `close` | `--artui-toast-font-size`, `--artui-toast-description-font-size`, `--artui-toast-button-font-size` |
 | Image | nothing; `<artui-image>` ships no CSS | none | none |
 
 The React and Vue `Dialog` and `DropdownMenu` also write `artui-dialog-*` and `artui-dropdown-*` classes. No Artui stylesheet selects them, and hand-written markup lacks them.
+
+Each component's page lists its tokens, with their defaults, under API, Styling.
+
+## Parts that carry a state
+
+`::part()` can't be combined with an attribute selector, so `artui-select::part(option)[aria-selected="true"]` matches nothing. A part that has states carries them as extra part names instead, and `::part()` with several names matches an element that has all of them:
+
+```css
+artui-select::part(option selected) {
+  font-weight: 600;
+}
+
+artui-datepicker::part(day outside) {
+  font-style: italic;
+}
+```
+
+Pseudo-classes work after `::part()`: `::part(option):focus-visible`, `::part(day):hover`.
+
+## Dropdown menu specificity
+
+The dropdown menu wraps its selectors in `:where()`, so its rules have no specificity and any selector of yours wins, even a bare element selector. The other components use plain selectors, which you beat with a class or one more element name. A rule that restyles both needs the specificity of the stronger one; don't copy a selector from the dropdown menu's CSS and expect it to beat another component's.
 
 ## Change a token
 
@@ -78,7 +100,13 @@ artui-datepicker::part(selected) {
 }
 ```
 
-The toaster exposes no parts. Restyle it through the shared tokens, or edit `toast-styles.ts`.
+The toaster's parts are `toast`, `icon`, `title`, `description`, `action` and `close`:
+
+```css
+artui-toaster::part(toast) {
+  border-radius: 12px;
+}
+```
 
 ## Upgrading
 

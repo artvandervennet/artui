@@ -1,0 +1,537 @@
+---
+title: Switch
+description: A native checkbox with the switch role, drawn as a track and thumb, that can show its state in words and wait while a change is saved.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<SwitchPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add switch
+```
+
+Use Switch for a setting that applies at once, a [toggle button](/docs/components/button#toggle-button) for an action such as Mute, a checkbox for a value the form sends on Save. [How to choose](/docs/how-to/which-component#switch-toggle-button-or-checkbox).
+
+<Only framework="html">
+
+Import `switch-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one labelled `<input type="checkbox" role="switch">` in `<artui-switch>`.
+
+</Only>
+
+<Only framework="react">
+
+Pass `Switch` a name (`label`, `aria-label` or `aria-labelledby`) and either `checked` with `onCheckedChange` or nothing.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Switch` from `switch.vue`, pass a name, and bind the state with `v-model` when your code needs it.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `switch-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one labelled `<input type="checkbox" role="switch">` in `<artui-switch>`.
+
+</Only>
+
+<Example title="Usage" demo="SwitchUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="notifications">Email notifications</label>
+<artui-switch>
+  <input id="notifications" name="notifications" type="checkbox" role="switch">
+</artui-switch>
+```
+</Only>
+<Only framework="react">
+```tsx title="notifications-setting.tsx"
+import { Switch } from '@/components/ui/react/switch';
+
+export function NotificationsSetting() {
+  return <Switch label="Email notifications" name="notifications" />;
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="NotificationsSetting.vue"
+<script setup lang="ts">
+import Switch from '@/components/ui/vue/switch.vue';
+</script>
+
+<template>
+  <Switch label="Email notifications" name="notifications" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Saved on the server
+
+Set `pending` (the element: `aria-busy="true"` on the input) while the save runs.
+
+<Example title="Saved on the server" demo="SwitchPendingDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<label for="alerts">Notifications</label>
+<artui-switch>
+  <input id="alerts" type="checkbox" role="switch">
+</artui-switch>
+
+<script type="module">
+  function save() {
+    return new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  const input = document.getElementById('alerts');
+  input.addEventListener('change', async () => {
+    input.setAttribute('aria-busy', 'true');
+    await save();
+    input.removeAttribute('aria-busy');
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { Switch } from '@/components/ui/react/switch';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
+export function AlertsSetting() {
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function handleCheckedChange() {
+    setIsSaving(true);
+    await save();
+    setIsSaving(false);
+  }
+
+  return <Switch label="Notifications" onCheckedChange={handleCheckedChange} pending={isSaving} />;
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Switch from '@/components/ui/vue/switch.vue';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
+const isSaving = ref(false);
+
+async function handleChange() {
+  isSaving.value = true;
+  await save();
+  isSaving.value = false;
+}
+</script>
+
+<template>
+  <Switch label="Notifications" :pending="isSaving" @update:model-value="handleChange" />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte
+<script lang="ts">
+  let isSaving = $state(false);
+
+  function save(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  async function handleChange() {
+    isSaving = true;
+    await save();
+    isSaving = false;
+  }
+</script>
+
+<label for="alerts">Notifications</label>
+<artui-switch>
+  <input
+    id="alerts"
+    type="checkbox"
+    role="switch"
+    aria-busy={isSaving || undefined}
+    onchange={handleChange}
+  >
+</artui-switch>
+```
+</Only>
+<Only framework="angular">
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
+@Component({
+  selector: 'app-alerts-setting',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <label for="alerts">Notifications</label>
+    <artui-switch>
+      <input
+        id="alerts"
+        type="checkbox"
+        role="switch"
+        [attr.aria-busy]="isSaving() || null"
+        (change)="handleChange()"
+      >
+    </artui-switch>
+  `,
+})
+export class AlertsSetting {
+  protected readonly isSaving = signal(false);
+
+  protected async handleChange(): Promise<void> {
+    this.isSaving.set(true);
+    await save();
+    this.isSaving.set(false);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### The state in words
+
+`stateText` writes "On" or "Off" after the track.
+
+<Example title="The state in words" demo="SwitchStateTextDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="wifi">Wi-Fi</label>
+<artui-switch state-text>
+  <input id="wifi" type="checkbox" role="switch" checked>
+</artui-switch>
+
+<label for="meldingen">Meldingen</label>
+<artui-switch state-text text-on="Aan" text-off="Uit">
+  <input id="meldingen" type="checkbox" role="switch">
+</artui-switch>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Switch } from '@/components/ui/react/switch';
+
+export function StateTextSwitches() {
+  return (
+    <>
+      <Switch label="Wi-Fi" defaultChecked stateText />
+      <Switch label="Meldingen" stateText={{ on: 'Aan', off: 'Uit' }} />
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Switch from '@/components/ui/vue/switch.vue';
+
+const wifi = ref(true);
+</script>
+
+<template>
+  <Switch v-model="wifi" label="Wi-Fi" state-text />
+  <Switch label="Meldingen" :state-text="{ on: 'Aan', off: 'Uit' }" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### With a hint
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="anonymous">Give anonymously by default</label>
+<artui-switch>
+  <input id="anonymous" type="checkbox" role="switch" aria-describedby="anonymous-hint">
+</artui-switch>
+<p id="anonymous-hint">The list owner sees "Someone" instead of your name.</p>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Switch label="Give anonymously by default" aria-describedby="anonymous-hint" checked={isOn} onCheckedChange={setIsOn} />
+<p id="anonymous-hint">The list owner sees "Someone" instead of your name.</p>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Switch v-model="isOn" label="Give anonymously by default" aria-describedby="anonymous-hint" />
+  <p id="anonymous-hint">The list owner sees "Someone" instead of your name.</p>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+### States
+
+Off, on, and disabled.
+
+<Example title="States" demo="SwitchStatesDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="wifi">Wi-Fi</label>
+<artui-switch>
+  <input id="wifi" type="checkbox" role="switch">
+</artui-switch>
+
+<label for="bluetooth">Bluetooth</label>
+<artui-switch>
+  <input id="bluetooth" type="checkbox" role="switch" checked>
+</artui-switch>
+
+<label for="location">Location (set by your organisation)</label>
+<artui-switch>
+  <input id="location" type="checkbox" role="switch" checked disabled>
+</artui-switch>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Switch } from '@/components/ui/react/switch';
+
+export function Settings() {
+  return (
+    <>
+      <Switch label="Wi-Fi" />
+      <Switch label="Bluetooth" defaultChecked />
+      <Switch label="Location (set by your organisation)" defaultChecked disabled />
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Switch from '@/components/ui/vue/switch.vue';
+
+const isBluetoothOn = ref(true);
+</script>
+
+<template>
+  <Switch label="Wi-Fi" />
+  <Switch v-model="isBluetoothOn" label="Bluetooth" />
+  <Switch :model-value="true" label="Location (set by your organisation)" disabled />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Name what the switch controls">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<label for="dark-mode">Dark mode</label>
+<artui-switch state-text>
+  <input id="dark-mode" type="checkbox" role="switch">
+</artui-switch>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Switch label="Dark mode" stateText checked={isDark} onCheckedChange={setIsDark} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Switch v-model="isDark" label="Dark mode" state-text />
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Name it after its state">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-switch>
+  <input type="checkbox" role="switch" aria-label="On">
+</artui-switch>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Switch aria-label={isDark ? 'On' : 'Off'} checked={isDark} onCheckedChange={setIsDark} />
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Switch v-model="isDark" :aria-label="isDark ? 'On' : 'Off'" />
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Screen readers then say "On, switch, on" and never what it switches.
+</Dont>
+
+<Dont title="Use a switch for a setting that applies on Save">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form method="post" action="/preferences">
+  <label for="newsletter">Newsletter</label>
+  <artui-switch>
+    <input id="newsletter" name="newsletter" type="checkbox" role="switch">
+  </artui-switch>
+  <button type="submit">Save</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx
+<form onSubmit={handleSave}>
+  <Switch label="Newsletter" name="newsletter" />
+  <button type="submit">Save</button>
+</form>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <form @submit.prevent="handleSave">
+    <Switch v-model="newsletter" label="Newsletter" name="newsletter" />
+    <button type="submit">Save</button>
+  </form>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+Nothing happens until Save, so use a plain checkbox.
+</Dont>
+
+<Only framework="html svelte angular">
+<Dont title="Rely on the switch attribute">
+```html
+<artui-switch>
+  <input type="checkbox" switch aria-label="Dark mode">
+</artui-switch>
+```
+
+Only Safari knows the `switch` attribute, so write `role="switch"`.
+</Dont>
+</Only>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Switch" />
+
+### Events
+
+The element fires no events of its own: listen for the input's native `change` and read `checked`.
+
+### Styling
+
+All parts are light DOM, so plain selectors reach them.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-switch` | The row: label, track and state text, at least `--artui-switch-target-size` tall. |
+| `.artui-switch-label` | The label the React and Vue layers render inside the host, before the track. |
+| `artui-switch > input` | The track. `:checked`, `:disabled`, `:focus-visible`, `[aria-busy="true"]` for its states. |
+| `artui-switch > input::before` | The thumb. |
+| `artui-switch > input::after` | An invisible area that widens the press target; leave it without a background. |
+| `artui-switch[state-text]::after` | The state in words. |
+| `--artui-switch-width`, `--artui-switch-height` | Track size. Default `44px` by `24px`. |
+| `--artui-switch-thumb-size`, `--artui-switch-thumb-inset` | Thumb size and its distance from the track's edge. |
+| `--artui-switch-border-width`, `--artui-switch-radius` | Track edge and roundness. |
+| `--artui-switch-track-bg`, `--artui-switch-track-border`, `--artui-switch-thumb-bg` | Colours when off. |
+| `--artui-switch-checked-bg`, `--artui-switch-checked-thumb-bg` | Colours when on. |
+| `--artui-switch-target-size` | Smallest press area: `24px`, `44px` on touch screens. |
+| `--artui-switch-gap`, `--artui-switch-duration`, `--artui-switch-pending-opacity` | Gap between the parts, thumb animation time, pending opacity. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The switch is a native checkbox with the [switch role](https://www.w3.org/WAI/ARIA/apg/patterns/switch/), so Tab and Space work before any script runs. Name what it controls and keep that name when the state changes.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move focus to the switch, also while it is pending' },
+    { keys: ['Space'], action: 'Switch it on or off; nothing while it is pending' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Switch" />
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <input type="checkbox" role="switch"> directly inside <artui-switch>.` | 4.1.2 | No input child, also when a `<label>` inside the host wraps the input. |
+| `It wraps one switch. Give each <input type="checkbox" role="switch"> its own <artui-switch>.` | 4.1.2 | More than one input child. |
+| `The input has type="text". A switch is an <input type="checkbox" role="switch">.` | 4.1.2 | The input is not a checkbox. |
+| `The checkbox has no role="switch", so screen readers call it a checkbox. Add role="switch".` | 4.1.2 | No role, also with only the `switch` attribute. |
+| `The checkbox has role="button". Use role="switch": …` | 4.1.2 | Another role. |
+| `Remove aria-checked. The browser reads the state from checked, …` | 4.1.2 | `aria-checked` on the input. |
+| `The switch has no accessible name. Add a <label>, aria-label or aria-labelledby.` | 4.1.2 | No name, an empty one or a placeholder. |
+| `The switch has both a <label> and aria-label. …` | 2.5.3 | A visible label hidden by an aria name. |
+| `The switch is named "On", which is a state, not what it switches. …` | 4.1.2 | The name is on, off, enabled, disabled, or the `text-on` or `text-off` word. |
+| `The switch's name changed from "Sound is off" to "Sound is on" when it switched. …` | 4.1.2 | The name changed together with the state. Seen when something inside the host changes, such as a framework re-rendering `aria-label`; a `<label>` outside the host that changes is not seen. |
+| `The switch is in a form with a submit button. …` (a warning, no overlay) | | The input's form has a submit button. |
+
+</PageTab>
+</PageTabs>

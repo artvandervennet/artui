@@ -11,33 +11,53 @@ export const meta: ComponentMeta = {
   props: [
     {
       name: 'alt',
-      type: 'string',
-      required: true,
-      description:
-        'What the image communicates; an empty or placeholder literal is a type error.',
+      type: 'SafeAlt',
+      required: false,
+      oneOf: 'text',
+      description: 'What the image communicates; empty or placeholder text is a type error.',
     },
     {
       name: 'decorative',
       type: 'true',
       required: false,
-      description:
-        'Marks the image decorative, rendering alt="" and role="presentation"; not allowed with alt.',
+      oneOf: 'text',
+      description: 'Marks the image decorative: alt="" and role="presentation".',
     },
     {
       name: 'src',
       type: 'string',
       required: false,
-      description:
-        'Image URL; every other <img> attribute also goes to the <img>.',
+      description: 'Image URL; every other <img> attribute also goes to the <img>.',
     },
     {
       name: 'loading',
       type: '"lazy" | "eager"',
       required: false,
-      description:
-        'Loading hint, "lazy" when omitted; use "eager" for images visible on first paint.',
+      defaultValue: '"lazy"',
+      description: 'Use "eager" for images visible on first paint.',
     },
   ],
+  element: {
+    tag: 'artui-image',
+    attributes: [
+      {
+        name: 'decorative',
+        type: 'boolean',
+        required: false,
+        description: 'Marks the image decorative; the <img> then gets alt="" and role="presentation".',
+      },
+    ],
+    markup: [
+      {
+        element: '<img>',
+        placement: 'inside, exactly one',
+        required: true,
+        needs: ['src'],
+        needsOneOf: ['alt', 'decorative on the host'],
+        description: 'The image; the element makes it lazy unless it has loading.',
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: '1.1.1',

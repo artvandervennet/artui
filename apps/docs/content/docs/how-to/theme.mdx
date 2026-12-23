@@ -3,14 +3,14 @@ title: Theme
 description: Restyle Artui by redefining the custom properties in artui-tokens.css.
 ---
 
-Every design token is a custom property in `artui-tokens.css`.
+Every design token is a custom property in `artui-tokens.css`, which `add` writes to `paths.styles` (default `lib/artui/`). Override tokens in your own stylesheet rather than editing that file, so `artui update` can replace it.
 
 ## Override a token
 
 Redefine the token after the import:
 
 ```css
-@import 'artui-tokens.css';
+@import '../lib/artui/artui-tokens.css';
 
 :root {
   --artui-accent:    oklch(0.72 0.18 65);
@@ -27,7 +27,7 @@ Overrides reach into shadow roots, so the toaster, slider, datepicker and multip
 
 - `class="dark"` on `<html>` or a wrapper forces dark mode.
 - Otherwise the OS setting decides, unless the root has `class="light"`.
-- Overrides in `:root` apply to both modes. Put mode-specific values in your own `.dark` or `:root:not(.light)` block.
+- Overrides in `:root` apply to both modes. Put mode-specific values in your own `.dark` or `[data-scheme='dark']` block. [Scheme](/docs/components/scheme) writes `data-scheme`.
 
 ## Tokens
 
@@ -35,10 +35,12 @@ Overrides reach into shadow roots, so the toaster, slider, datepicker and multip
 |---|---|---|
 | `--artui-bg` | `hsl(0 0% 100%)` | Surface background |
 | `--artui-fg` | `hsl(0 0% 3.9%)` | Primary text |
-| `--artui-border` | `hsl(0 0% 87%)` | Borders and dividers |
+| `--artui-fg-muted` | `hsl(0 0% 40%)`, dark `hsl(0 0% 62%)` | Secondary text: descriptions, placeholders, weekdays, bounds. At least 4.5:1 on `--artui-bg`, `--artui-hover-bg` and `--artui-surface-2` |
+| `--artui-border` | `hsl(0 0% 87%)` | Dividers and the edges of surfaces (dialog, menu, calendar, toast) |
+| `--artui-control-border` | `hsl(0 0% 52%)`, dark `hsl(0 0% 48%)` | The edge of a form control (inputs, select field, slider rail). At least 3:1 on `--artui-bg`, `--artui-hover-bg` and `--artui-surface-2` |
 | `--artui-hover-bg` | `hsl(0 0% 95%)` | Hover surface tint |
 | `--artui-surface-2` | `hsl(0 0% 93%)` | Elevated surface (popovers, dropdowns) |
-| `--artui-accent` | `oklch(0.58 0.13 200)` | Interactive accent (links, selected states) |
+| `--artui-accent` | `oklch(0.5 0.13 200)` | Interactive accent (links, selected states) |
 | `--artui-accent-fg` | `hsl(0 0% 100%)` | Text on accent-coloured backgrounds |
 | `--artui-selected-bg` | `color-mix(in oklch, var(--artui-accent) 15%, transparent)` | Selected-item background |
 | `--artui-color-info` | `var(--artui-accent)` | Informational status colour |
@@ -52,6 +54,37 @@ Overrides reach into shadow roots, so the toaster, slider, datepicker and multip
 | `--artui-radius` | `6px` | Default component radius |
 | `--artui-radius-lg` | `8px` | Cards, dialogs |
 | `--artui-disabled-opacity` | `0.45` | Opacity applied to disabled interactive elements |
+
+## Contrast
+
+The defaults meet WCAG 2.2 AA in both modes. Keep these when you change them:
+
+- `--artui-fg-muted` is text: 4.5:1 on `--artui-bg`, `--artui-hover-bg` and `--artui-surface-2` (1.4.3). The defaults reach 4.91:1 (light) and 5.08:1 (dark) on `--artui-surface-2`.
+- `--artui-control-border` identifies a control: 3:1 on the same three backgrounds (1.4.11). The defaults reach 3.17:1 and 3.19:1 on `--artui-surface-2`.
+- `--artui-border` only divides; it needs no minimum. Don't use it for the edge of a control.
+
+## Theme a section of the page
+
+Every token can be set on any element, not only `:root`, and reaches the components inside it, shadow roots included:
+
+```css
+.promo {
+  --artui-bg: hsl(200 40% 15%);
+  --artui-fg: hsl(0 0% 98%);
+  --artui-fg-muted: hsl(200 15% 72%);
+  --artui-control-border: hsl(200 15% 55%);
+  --artui-accent: oklch(0.8 0.12 200);
+  --artui-accent-fg: hsl(0 0% 9%);
+  /* worked out from --artui-accent on :root: set them again here */
+  --artui-focus-ring: 2px solid var(--artui-accent);
+  --artui-selected-bg: color-mix(in oklch, var(--artui-accent) 15%, transparent);
+  --artui-color-info: var(--artui-accent);
+}
+```
+
+`--artui-focus-ring`, `--artui-selected-bg` and `--artui-color-info` are declared on `:root` as values worked out from `--artui-accent`. A custom property is resolved where it is declared, so they keep the accent of `:root` when you change `--artui-accent` lower down: declare them again in the same rule, as above. CSS has no way to re-derive them for you without breaking code that reads them, or an override of them on `:root`.
+
+Component tokens whose default comes from another token or from the text colour, such as `--artui-slider-rail-color` or `--artui-dp-hover-bg`, are not declared at all: each falls back to its default where it is used, so it follows that token wherever you set it. Each component's page lists its tokens under API, Styling.
 
 ## Don't
 

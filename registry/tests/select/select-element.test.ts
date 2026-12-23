@@ -239,6 +239,72 @@ describe('<artui-select>', () => {
     });
   });
 
+  describe('multiple select: styling hooks', () => {
+    it('adds the selected part to a selected option', async () => {
+      const host = await mountOpen(multiple({ options: '<option value="be" selected>Belgium</option>' }));
+
+      expect(withinShadow(host).getByRole('option', { name: 'Belgium' })).toHaveAttribute('part', 'option selected');
+    });
+
+    it('drops the selected part when the option is deselected', async () => {
+      const host = await mountOpen(multiple({ options: '<option value="be" selected>Belgium</option>' }));
+
+      await userEvent.click(withinShadow(host).getByRole('option', { name: 'Belgium' }));
+
+      expect(withinShadow(host).getByRole('option', { name: 'Belgium' })).toHaveAttribute('part', 'option');
+    });
+
+    it('adds the disabled part to a disabled option', async () => {
+      const host = await mountOpen();
+
+      expect(withinShadow(host).getByRole('option', { name: 'France' })).toHaveAttribute('part', 'option disabled');
+    });
+
+    it('exposes the visible group label as a part', async () => {
+      const host = await mountOpen(multiple({ options: '<optgroup label="Benelux"><option value="be">Belgium</option></optgroup>' }));
+
+      expect(host.shadowRoot?.querySelector('[part="group-label"]')).toHaveTextContent('Benelux');
+    });
+
+    it('exposes the caret as a part', async () => {
+      const host = await mount(multiple(), 'artui-select');
+
+      expect(trigger(host).querySelector('[part="caret"]')).not.toBeNull();
+    });
+
+    it('exposes the remove button of a tag as a part', async () => {
+      const host = await mount(multiple({ options: '<option value="be" selected>Belgium</option>' }), 'artui-select');
+
+      expect(withinShadow(host).getByRole('button', { name: 'Remove Belgium' })).toHaveAttribute('part', 'tag-remove');
+    });
+
+    it('exposes the clear-all button as a part', async () => {
+      const host = await mount(multiple({ host: 'show-clear-all', options: '<option value="be" selected>Belgium</option>' }), 'artui-select');
+
+      expect(withinShadow(host).getByRole('button', { name: 'Clear all selections' })).toHaveAttribute('part', 'clear-all');
+    });
+
+    it('marks the host with data-open while the listbox is open', async () => {
+      const host = await mountOpen();
+
+      expect(host).toHaveAttribute('data-open');
+    });
+
+    it('removes data-open when the listbox closes', async () => {
+      const host = await mountOpen();
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(host).not.toHaveAttribute('data-open');
+    });
+
+    it('leaves data-open off a single select that has the open attribute', async () => {
+      const host = await mount('<artui-select open><select aria-label="Country"><option value="be">Belgium</option></select></artui-select>', 'artui-select');
+
+      expect(host).not.toHaveAttribute('data-open');
+    });
+  });
+
   describe('multiple select: opening and closing', () => {
     it('opens the listbox when the trigger is clicked', async () => {
       const host = await mountOpen();
@@ -362,6 +428,89 @@ describe('<artui-select>', () => {
       await userEvent.click(withinShadow(host).getByRole('option', { name: 'Netherlands' }));
 
       expect(activeElement(host)).toBe(withinShadow(host).getByRole('option', { name: 'Netherlands' }));
+    });
+  });
+
+  describe('a <label> inside the element', () => {
+    const SINGLE_LABELLED =
+      '<artui-select><label for="country">Country</label><select id="country"><option value="be">Belgium</option></select></artui-select>';
+    const MULTI_LABELLED =
+      '<artui-select><label for="countries">Destinations</label><select multiple id="countries"><option value="be">Belgium</option></select></artui-select>';
+
+    function label(): HTMLLabelElement {
+      return document.querySelector('label') as HTMLLabelElement;
+    }
+
+    it('keeps the label of a single select in view', async () => {
+      await mount(SINGLE_LABELLED, 'artui-select');
+
+      expect(label().assignedSlot).not.toBeNull();
+    });
+
+    it('keeps the label of a multiple select in view', async () => {
+      await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(label().assignedSlot).not.toBeNull();
+    });
+
+    it('still stops rendering the native select next to a label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(select(host).assignedSlot).toBeNull();
+    });
+
+    it('draws the label before the multi-select field', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+      const field = host.shadowRoot?.querySelector('[part="control"]') as Element;
+
+      expect(label().assignedSlot?.compareDocumentPosition(field)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('draws the label before a single select written after it', async () => {
+      await mount('<artui-select><select id="country"><option value="be">Belgium</option></select><label for="country">Country</label></artui-select>', 'artui-select');
+      const selectSlot = select(document.querySelector('artui-select') as HTMLElement).assignedSlot as Element;
+
+      expect(label().assignedSlot?.compareDocumentPosition(selectSlot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('accepts a single select named by its label', async () => {
+      const host = await mount(SINGLE_LABELLED, 'artui-select');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('accepts a multiple select named by its label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('names the trigger after the label', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      expect(withinShadow(host).getByRole('button', { name: 'Destinations' })).toBeInTheDocument();
+    });
+
+    it('focuses the trigger when the label is clicked', async () => {
+      const host = await mount(MULTI_LABELLED, 'artui-select');
+
+      await userEvent.click(label());
+
+      expect(activeElement(host)).toBe(withinShadow(host).getByRole('button', { name: 'Destinations' }));
+    });
+
+    it('focuses a single select when the label is clicked', async () => {
+      const host = await mount(SINGLE_LABELLED, 'artui-select');
+
+      await userEvent.click(label());
+
+      expect(document.activeElement).toBe(select(host));
+    });
+
+    it('reports a select whose label points at nothing', async () => {
+      const host = await mount('<artui-select><label>Country</label><select><option value="be">Belgium</option></select></artui-select>', 'artui-select');
+
+      expect(host).toHaveAttribute(ERROR, 'The <select> has no accessible name. Add a <label>, aria-label or aria-labelledby.');
     });
   });
 

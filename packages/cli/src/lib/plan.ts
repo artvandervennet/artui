@@ -7,7 +7,12 @@ import { DEFAULT_FRAMEWORK } from './framework.js';
 import { collectFiles, type Registry, type RegistryComponent } from './registry.js';
 import { classifyWrite, type WriteKind } from './write-plan.js';
 
+/** The design tokens every component's CSS reads; the registry adds them to each component. */
+export const TOKENS_PATH = 'styles/artui-tokens.css';
+
 export interface PlannedFile {
+  /** Path in the registry, such as `lib/dom.ts`. */
+  path: string;
   outPath: string;
   destRelative: string;
   content: string;
@@ -28,9 +33,15 @@ export async function planFiles(
       const { outPath, destRelative } = route(file.path, cwd, config);
       const content = rewriteImports(file.content, file.path, config);
       const existing = await readIfPresent(outPath);
-      return { outPath, destRelative, content, existing, kind: classifyWrite(existing, content) };
+      const kind = classifyWrite(existing, content);
+      return { path: file.path, outPath, destRelative, content, existing, kind };
     }),
   );
+}
+
+/** The tokens file when this plan writes it for the first time, so `add` can say where to import it. */
+export function findNewTokens(files: readonly PlannedFile[]): PlannedFile | undefined {
+  return files.find((file) => file.path === TOKENS_PATH && file.kind === 'new');
 }
 
 export async function writeFiles(files: readonly PlannedFile[]): Promise<void> {

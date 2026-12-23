@@ -1,13 +1,14 @@
-import { createContext, createElement, useId, useRef } from 'react';
+import { createContext, createElement, useContext, useId, useRef } from 'react';
 
 import { withClassName } from '../../../lib/class-name';
 import { useOpenChange } from '../../../lib/use-element-event';
 import { useRequiredContext } from '../../../lib/use-required-context';
 
 import '../dropdown-menu-element';
+import '../menubar-element';
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactElement, ReactNode } from 'react';
-import type { AccessibleNameFields, AccessibleNameProps } from '../../../lib/a11y-types';
+import type { AccessibleNameFields, AccessibleNameProps, AccessibleText } from '../../../lib/a11y-types';
 
 /** The ids that tie a trigger to the menu it opens. */
 interface MenuIds {
@@ -17,10 +18,12 @@ interface MenuIds {
 
 interface RootIds extends MenuIds {
   isOpen: boolean;
+  isInBar: boolean;
 }
 
 const RootContext = createContext<RootIds | null>(null);
 const SubContext = createContext<MenuIds | null>(null);
+const BarContext = createContext(false);
 
 function useRoot(componentName: string): RootIds {
   return useRequiredContext(
@@ -46,9 +49,17 @@ interface DropdownMenuRootProps {
 function DropdownMenuRoot({ children, open, onOpenChange }: DropdownMenuRootProps): ReactElement {
   const hostRef = useRef<HTMLElement>(null);
   const id = useId();
+  const isInBar = useContext(BarContext);
   useOpenChange(hostRef, onOpenChange);
 
-  const ids: RootIds = { triggerId: `${id}-trigger`, menuId: `${id}-menu`, isOpen: open === true };
+  const ids: RootIds = { triggerId: `${id}-trigger`, menuId: `${id}-menu`, isOpen: open === true, isInBar };
+  // In a bar the trigger and menu sit directly in <artui-menubar>, which owns them.
+  if (isInBar) {
+    if (open !== undefined || onOpenChange) {
+      throw new Error('[artui] A <DropdownMenu> inside <DropdownMenu.Bar> takes no open or onOpenChange: the bar opens its menus.');
+    }
+    return <RootContext.Provider value={ids}>{children}</RootContext.Provider>;
+  }
   return createElement(
     'artui-menu',
     { ref: hostRef, open: open === undefined ? undefined : String(open) },
@@ -62,15 +73,18 @@ type TriggerProps = AccessibleNameProps & {
 };
 
 function Trigger({ className, disabled, ...nameProps }: TriggerProps): ReactElement {
-  const { triggerId, menuId, isOpen } = useRoot('Trigger');
+  const { triggerId, menuId, isOpen, isInBar } = useRoot('Trigger');
   const { children, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } =
     nameProps as AccessibleNameFields;
 
+  // In a bar the element moves tabindex from button to button, often before
+  // hydration: suppressHydrationWarning keeps React from calling it a mismatch.
   return (
     <button
       type="button"
       id={triggerId}
       {...getInvokerAttributes(menuId)}
+      role={isInBar ? 'menuitem' : undefined}
       aria-haspopup="menu"
       aria-expanded={isOpen}
       aria-controls={menuId}
@@ -78,9 +92,62 @@ function Trigger({ className, disabled, ...nameProps }: TriggerProps): ReactElem
       aria-labelledby={ariaLabelledBy}
       disabled={disabled}
       className={withClassName('artui-dropdown-trigger', className)}
+      suppressHydrationWarning={isInBar}
     >
       {children}
     </button>
+  );
+}
+
+interface ContextTriggerProps<L extends string> {
+  /** What the user right-clicks, long-presses or focuses: content that holds a focusable element. */
+  children: ReactNode;
+  /** The menu's accessible name, such as "File actions". */
+  menuLabel: AccessibleText<L>;
+  className?: string;
+}
+
+// The menu's aria-labelledby points at the trigger id. Here that id is on a
+// hidden element with the menu's name: a referenced hidden element still
+// names, and Content stays the same for both kinds of trigger.
+function ContextTrigger<const L extends string>({
+  children,
+  menuLabel,
+  className,
+}: ContextTriggerProps<L>): ReactElement {
+  const { triggerId, isInBar } = useRoot('ContextTrigger');
+  if (isInBar) {
+    throw new Error('[artui] <DropdownMenu.ContextTrigger> cannot be used in <DropdownMenu.Bar>: a menubar opens its menus from Trigger buttons.');
+  }
+  return (
+    <div data-artui-context-trigger="" className={withClassName('artui-dropdown-context-trigger', className)}>
+      <span id={triggerId} hidden>
+        {menuLabel}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+type BarProps<L extends string> = {
+  /** One DropdownMenu per menu, each with a Trigger and its Content. */
+  children: ReactNode;
+  className?: string;
+} & (
+  | { 'aria-label': AccessibleText<L>; 'aria-labelledby'?: never }
+  | { 'aria-label'?: never; 'aria-labelledby': string }
+);
+
+/**
+ * An application menubar (File, Edit, View) around several DropdownMenus.
+ * It needs a name; its menus take no `open` or `onOpenChange`.
+ */
+function Bar<const L extends string>({ children, className, ...nameProps }: BarProps<L>): ReactElement {
+  const { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } = nameProps as AccessibleNameFields;
+  return createElement(
+    'artui-menubar',
+    { role: 'menubar', 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, className },
+    <BarContext.Provider value>{children}</BarContext.Provider>,
   );
 }
 
@@ -221,6 +288,10 @@ const MENU_GROUP_ATTRIBUTES = { focusgroup: 'menu nomemory' } as HTMLAttributes<
  * rules: triggers need an accessible name and every Item needs `onSelect`.
  * Keyboard, focus and open state live in the element.
  *
+ * `ContextTrigger` in place of `Trigger` makes it a context menu that opens
+ * on a right click in its children; `Bar` around several DropdownMenus makes
+ * them one menubar (`<artui-menubar>`).
+ *
  * @example
  * <DropdownMenu>
  *   <DropdownMenu.Trigger>Account</DropdownMenu.Trigger>
@@ -237,6 +308,8 @@ const MENU_GROUP_ATTRIBUTES = { focusgroup: 'menu nomemory' } as HTMLAttributes<
  * </DropdownMenu>
  */
 export const DropdownMenu = Object.assign(DropdownMenuRoot, {
+  Bar,
+  ContextTrigger,
   Trigger,
   Content,
   Item,

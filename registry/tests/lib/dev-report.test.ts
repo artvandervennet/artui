@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isDev, reportProblem } from '../../lib/dev-report';
+import { isDev, reportProblem, reportWarning } from '../../lib/dev-report';
 
 const PROBLEM = { wcag: '1.1.1', message: 'Alt text is missing.' };
 
@@ -66,5 +66,52 @@ describe('dev-report', () => {
     document.head.innerHTML = '<meta name="artui-dev">';
 
     expect(isDev()).toBe(true);
+  });
+
+  describe('reportWarning', () => {
+    let warnSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('logs the tag, the WCAG criterion and the message as a warning', () => {
+      reportWarning(element, PROBLEM);
+
+      expect(warnSpy).toHaveBeenCalledWith('[artui] <artui-probe> [WCAG 1.1.1]: Alt text is missing.');
+    });
+
+    it('does not mark the element as misused', () => {
+      reportWarning(element, PROBLEM);
+
+      expect(element).not.toHaveAttribute('data-artui-error');
+    });
+
+    it('logs an unchanged warning once', () => {
+      reportWarning(element, PROBLEM);
+      reportWarning(element, PROBLEM);
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('logs the warning again after it was cleared', () => {
+      reportWarning(element, PROBLEM);
+      reportWarning(element, null);
+      reportWarning(element, PROBLEM);
+
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('stays silent in production', () => {
+      vi.stubEnv('NODE_ENV', 'production');
+
+      reportWarning(element, PROBLEM);
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
   });
 });

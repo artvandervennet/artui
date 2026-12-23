@@ -1,0 +1,503 @@
+---
+title: Disclosure
+description: One section that shows and hides, built on a native details element; it works without script, and find-in-page reaches closed text.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<DisclosurePlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add disclosure
+```
+
+Use Disclosure for one section on its own, [Accordion](/docs/components/accordion) for a set of sections under headings. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
+<Only framework="html svelte angular">
+
+Import `disclosure-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a `<details>` with its `<summary>` inside `<artui-disclosure>`.
+
+</Only>
+
+<Only framework="react">
+
+Import `Disclosure`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup).
+
+</Only>
+
+<Only framework="vue">
+
+Import `Disclosure` from `disclosure.vue`.
+
+</Only>
+
+<Example title="Usage" demo="DisclosureUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-disclosure>
+  <details>
+    <summary>Show filters</summary>
+    <fieldset>
+      <legend>Colour</legend>
+      <label><input type="checkbox" name="colour" value="red"> Red</label>
+      <label><input type="checkbox" name="colour" value="blue"> Blue</label>
+    </fieldset>
+  </details>
+</artui-disclosure>
+```
+</Only>
+<Only framework="react">
+```tsx title="filters.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Filters() {
+  return (
+    <Disclosure summary="Show filters">
+      <fieldset>
+        <legend>Colour</legend>
+        <label><input type="checkbox" name="colour" value="red" /> Red</label>
+        <label><input type="checkbox" name="colour" value="blue" /> Blue</label>
+      </fieldset>
+    </Disclosure>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Filters.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
+<template>
+  <Disclosure summary="Show filters">
+    <fieldset>
+      <legend>Colour</legend>
+      <label><input type="checkbox" name="colour" value="red"> Red</label>
+      <label><input type="checkbox" name="colour" value="blue"> Blue</label>
+    </fieldset>
+  </Disclosure>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Filters.svelte"
+<artui-disclosure>
+  <details>
+    <summary>Show filters</summary>
+    <fieldset>
+      <legend>Colour</legend>
+      <label><input type="checkbox" name="colour" value="red"> Red</label>
+      <label><input type="checkbox" name="colour" value="blue"> Blue</label>
+    </fieldset>
+  </details>
+</artui-disclosure>
+```
+</Only>
+<Only framework="angular">
+```ts title="filters.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-filters',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-disclosure>
+      <details>
+        <summary>Show filters</summary>
+        <fieldset>
+          <legend>Colour</legend>
+          <label><input type="checkbox" name="colour" value="red"> Red</label>
+          <label><input type="checkbox" name="colour" value="blue"> Blue</label>
+        </fieldset>
+      </details>
+    </artui-disclosure>
+  `,
+})
+export class Filters {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Show more
+
+<Example title="Show more" demo="DisclosureShowMoreDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<p>Our studio started in a garage in 2009, with one press and two people.</p>
+<artui-disclosure>
+  <details>
+    <summary>
+      <span data-artui-when="closed">Show more</span>
+      <span data-artui-when="open">Show less</span>
+    </summary>
+    <p>Ten years later we moved into the old print works on the canal.</p>
+  </details>
+</artui-disclosure>
+```
+</Only>
+<Only framework="react">
+```tsx title="our-story.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function OurStory() {
+  return (
+    <>
+      <p>Our studio started in a garage in 2009, with one press and two people.</p>
+      <Disclosure summary="Show more" openSummary="Show less">
+        <p>Ten years later we moved into the old print works on the canal.</p>
+      </Disclosure>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="OurStory.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
+<template>
+  <p>Our studio started in a garage in 2009, with one press and two people.</p>
+  <Disclosure summary="Show more" open-summary="Show less">
+    <p>Ten years later we moved into the old print works on the canal.</p>
+  </Disclosure>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+### With a heading
+
+A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a `<button>` inside.
+
+<Example title="With a heading" demo="DisclosureHeadingDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-disclosure>
+  <h3>
+    <button type="button" commandfor="delivery-panel" command="--toggle">Delivery options</button>
+  </h3>
+  <div id="delivery-panel" hidden="until-found">
+    <p>Pick-up point, home delivery or a parcel locker.</p>
+  </div>
+</artui-disclosure>
+```
+</Only>
+<Only framework="react">
+```tsx title="delivery-options.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function DeliveryOptions() {
+  return (
+    <Disclosure summary="Delivery options" headingLevel={3}>
+      <p>Pick-up point, home delivery or a parcel locker.</p>
+    </Disclosure>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="DeliveryOptions.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
+<template>
+  <Disclosure summary="Delivery options" :heading-level="3">
+    <p>Pick-up point, home delivery or a parcel locker.</p>
+  </Disclosure>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+### Controlled
+
+Keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
+
+<Example title="Controlled" demo="DisclosureControlledDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-disclosure id="filters">
+  <details>
+    <summary>Show filters</summary>
+    <label><input type="checkbox" name="in-stock"> In stock only</label>
+    <button type="button" id="apply">Apply</button>
+  </details>
+</artui-disclosure>
+
+<script type="module">
+  document.getElementById('apply').addEventListener('click', () => {
+    document.getElementById('filters').open = false;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="filters.tsx"
+import { useState } from 'react';
+
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Filters() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure summary="Show filters" open={open} onOpenChange={setOpen}>
+      <label><input type="checkbox" name="in-stock" /> In stock only</label>
+      <button type="button" onClick={() => setOpen(false)}>Apply</button>
+    </Disclosure>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Filters.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+
+const open = ref(false);
+</script>
+
+<template>
+  <Disclosure v-model:open="open" summary="Show filters">
+    <label><input type="checkbox" name="in-stock"> In stock only</label>
+    <button type="button" @click="open = false">Apply</button>
+  </Disclosure>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="Filters.svelte"
+<script lang="ts">
+  let open = $state(false);
+</script>
+
+<artui-disclosure open={open} onartui-open-change={(event) => (open = event.detail.open)}>
+  <details>
+    <summary>Show filters</summary>
+    <label><input type="checkbox" name="in-stock"> In stock only</label>
+    <button type="button" onclick={() => (open = false)}>Apply</button>
+  </details>
+</artui-disclosure>
+```
+</Only>
+<Only framework="angular">
+```ts title="filters.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-filters',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-disclosure [open]="open()" (artui-open-change)="open.set($any($event).detail.open)">
+      <details>
+        <summary>Show filters</summary>
+        <label><input type="checkbox" name="in-stock"> In stock only</label>
+        <button type="button" (click)="open.set(false)">Apply</button>
+      </details>
+    </artui-disclosure>
+  `,
+})
+export class Filters {
+  protected readonly open = signal(false);
+}
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+### Exclusive group
+
+The same `name` on several disclosures lets one be open at a time.
+
+<Example title="Exclusive group" demo="DisclosureGroupDemo">
+<Reference summary="Show the full example">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-disclosure>
+  <details name="faq"><summary>Shipping</summary><p>Orders ship within 2 business days.</p></details>
+</artui-disclosure>
+<artui-disclosure>
+  <details name="faq"><summary>Returns</summary><p>Return any item within 30 days of delivery.</p></details>
+</artui-disclosure>
+```
+</Only>
+<Only framework="react">
+```tsx title="faq.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Faq() {
+  return (
+    <>
+      <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
+      <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Faq.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
+<template>
+  <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
+  <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Reference>
+</Example>
+
+## Do and don't
+
+<Do title="Say what the toggle shows">
+```html
+<summary>Show filters</summary>
+```
+</Do>
+
+<Dont title="Name only the action or the state">
+```html
+<summary>Expand</summary>
+```
+</Dont>
+
+<Dont title="Put a heading in the summary">
+```html
+<summary><h3>Delivery options</h3></summary>
+```
+</Dont>
+
+<Dont title="Put a link or a button in the summary">
+```html
+<summary>Filters <a href="/help/filters">Help</a></summary>
+```
+</Dont>
+
+<Dont title="Replace the visible words with aria-label">
+```html
+<summary aria-label="Filters">Show more</summary>
+```
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Disclosure" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-open-change` | `<artui-disclosure>`, when it opens or closes, but not for changes to its `open`. Bubbles. | `{ open: boolean }`. Type: `DisclosureOpenChangeDetail`. |
+| `toggle` | The `<details>`, after each change. Native; does not bubble. | `newState`, `oldState`. |
+
+### Styling
+
+State is on the markup: `artui-disclosure[open]`, `details[open]`, and `aria-expanded` on the heading shape's button.
+
+| Selector | What it styles |
+| --- | --- |
+| `artui-disclosure > details > summary` | The toggle. `list-style: none`; the marker is its `::before`. |
+| `artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button` | The heading shape's toggle; the marker is its `::before`. |
+| `details[open] > summary::before`, `button[aria-expanded="true"]::before` | The marker while open: rotated to point down. |
+| `artui-disclosure > details::details-content` | The content of the `<details>`, which slides. |
+| `artui-disclosure > :is(h1, h2, h3, h4, h5, h6) + *` | The heading shape's panel, which slides. |
+| `[data-artui-when="open"]`, `[data-artui-when="closed"]` | Words for one state; hidden in the other. |
+
+| Token | Default | Use |
+| --- | --- | --- |
+| `--artui-disclosure-toggle-padding` | `10px 4px` | Padding of the toggle. |
+| `--artui-disclosure-gap` | `8px` | Space between marker and words. |
+| `--artui-disclosure-marker-size` | `1em` | Size of the marker. |
+| `--artui-disclosure-duration` | `200ms` | Slide and marker rotation. |
+| `--artui-disclosure-easing` | `ease` | Timing function of both. |
+| `--artui-disclosure-clip-margin` | `4px` | Room outside the sliding content for focus rings. |
+
+Where the content can slide, it clips overflow, so a menu inside should use a popover.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Enter'], action: 'Open or close the focused disclosure' },
+    { keys: ['Space'], action: 'Open or close the focused disclosure' },
+    { keys: ['Tab'], action: 'Move to the next focusable element; in an open disclosure, into its content' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Disclosure" />
+
+### Development checks
+
+<Reference summary="Development checks: 21 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put a <details> with a <summary> inside <artui-disclosure>. For a section with a heading, write the heading holding a <button type="button" commandfor="panel-id" command="--toggle">, followed by the panel.` | 4.1.2 | No `<details>` and no heading. |
+| `<artui-disclosure> holds one <details>, not 2. Wrap each in its own <artui-disclosure>; for a set of sections under headings, use Accordion.` | None | Several `<details>` children. |
+| `<p> is not part of the disclosure. Move it into the <details>, after the <summary>, or outside <artui-disclosure>.` | 1.3.1 | Another child next to the `<details>`, or next to the heading and its panel. |
+| `The <details> has no <summary>, so the browser names its toggle "Details". Add a <summary> as its first child that says what it shows.` | 4.1.2 | No `<summary>`. |
+| `The <details> has 2 <summary> elements. Only the first opens it; the others show as content. Keep one.` | 1.3.1 | Several `<summary>` children. |
+| `Make the <summary> the first child of the <details>. …` | 1.3.1 | Content before the `<summary>`. |
+| `A heading inside <summary> is dropped by JAWS and TalkBack, which read the summary as a button. …` | 1.3.1 | A heading or `role="heading"` in the summary. |
+| `<a> inside <summary>: the toggle is a button, and screen readers and the keyboard cannot reach a control inside a button. …` | 4.1.2 | A link, button, field, label, `tabindex` or editable element in the summary or the heading's button. |
+| `The summary has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | A toggle without words. |
+| `The summary has both text and aria-label. Keep one: aria-label replaces the visible text for screen readers.` | 2.5.3 | Words plus `aria-label`, or plus an `aria-labelledby` pointing elsewhere. |
+| `The summary is named "image" by its text, which says nothing. …` | 4.1.2 | A placeholder name; also both aria attributes, or an `aria-labelledby` id that does not exist. |
+| `data-artui-when="expanded" is not a state. Use data-artui-when="open" or data-artui-when="closed".` | None | Another value. |
+| `While open the summary reads nothing. Put words in its data-artui-when="open" part, or outside the parts.` | 4.1.2 | A state without words. |
+| `The summary reads only "Expand". Screen readers already say whether it is expanded: say what it shows, such as "Show filters" or "Order details".` | 2.4.6 | Open, close, expand, collapse, toggle, show or hide on its own, in either state. |
+| `This disclosure reads "Show more", as does the one around it. …` | 2.4.6 | A nested disclosure with the same words. |
+| `This <details> shares name="faq" with a <details> around it. Opening it closes the outer one, which hides it again. …` | None | A nested `<details>` in the same `name` group. |
+| `The heading has no <button>. …` | 4.1.2 | Heading shape without a button. |
+| `The button has no type="button". Add it, so the button cannot submit a form.` | None | Heading shape. |
+| `The heading has no panel after it. …` | 1.3.1 | Heading shape without a panel. |
+| `The panel has no id. Give it one and set the button's commandfor to it.` | None | Heading shape. |
+| `The button has commandfor="faq-1". Set it to "delivery-panel", …` / `The button has no command="--toggle". …` | None | A missing or wrong `commandfor` or `command`. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>

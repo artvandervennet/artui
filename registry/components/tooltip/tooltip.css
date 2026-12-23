@@ -1,0 +1,78 @@
+/* Selectors follow the markup, so hand-written HTML gets the same look as the
+   React and Vue layers; `:where()` keeps them at zero specificity. The
+   tooltip is a popover in the top layer, so it needs no z-index. */
+
+:root {
+  /* The page's colours swapped, so the text stands apart from what it covers. */
+  --artui-tooltip-bg: var(--artui-fg);
+  --artui-tooltip-fg: var(--artui-bg);
+  /* Gap to the control. */
+  --artui-tooltip-offset: 6px;
+  --artui-tooltip-padding: 4px 8px;
+  --artui-tooltip-max-width: min(240px, calc(100vw - 16px));
+  --artui-tooltip-font-size: 0.875rem;
+}
+
+/* No box of its own: the control sits in the page's layout, a toolbar's flex
+   row say, as if the host were not there. */
+artui-tooltip {
+  display: contents;
+}
+
+/* Never set `display` on the closed tooltip: it must keep the browser's
+   `display: none`. */
+:where(artui-tooltip > [role='tooltip']) {
+  box-sizing: border-box;
+  max-inline-size: var(--artui-tooltip-max-width);
+  padding: var(--artui-tooltip-padding);
+  overflow: visible;
+  background: var(--artui-tooltip-bg);
+  color: var(--artui-tooltip-fg);
+  border: none;
+  border-radius: var(--artui-radius-sm);
+  font: inherit;
+  font-size: var(--artui-tooltip-font-size);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+/* Above the control, below it where there is no room. Anchored only once
+   the element has defined itself: it names the anchor on open. A browser
+   without anchor positioning keeps the browser's centred popover, because
+   inset and margin change only here. */
+@supports (position-area: block-start) {
+  :where(artui-tooltip:defined > [role='tooltip']) {
+    inset: auto;
+    margin: var(--artui-tooltip-offset) 0;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Closing: in effect once :popover-open is gone. `display` and `overlay`
+     keep the tooltip rendered and in the top layer until the fade ends. */
+  :where(artui-tooltip > [role='tooltip']) {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  :where(artui-tooltip > [role='tooltip']:popover-open) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Forced colours paint the background Canvas; an edge keeps the tooltip
+   apart from the page behind it. */
+@media (forced-colors: active) {
+  :where(artui-tooltip > [role='tooltip']) {
+    border: 1px solid CanvasText;
+  }
+}

@@ -2,6 +2,7 @@
   --artui-accordion-trigger-padding: 12px 16px;
   --artui-accordion-panel-padding: 12px 16px 16px;
   --artui-accordion-chevron-size: 1em;
+  --artui-accordion-font-weight: 600;
 }
 
 /* Selectors follow the markup, not classes, so hand-written HTML is styled
@@ -29,7 +30,7 @@ artui-accordion[hidden] {
 artui-accordion > :is(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--artui-accordion-font-weight);
 
   /* Item dividers sit on the headings, not the panels: a closed panel keeps
    * its box under hidden="until-found", so a border on it would show.
@@ -84,13 +85,18 @@ artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button {
     outline-offset: -2px;
   }
 
-  /* :where() keeps the guard from raising specificity. */
-  &:where(:not([aria-disabled="true"])):hover {
-    background: var(--artui-hover-bg);
+  /* :where() keeps the guard from raising specificity. Only where hovering
+   * is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:where(:not([aria-disabled="true"])):hover {
+      background: var(--artui-hover-bg);
+    }
   }
 
+  /* The button stays focusable, so dim its text and marker, not the whole
+   * box: opacity would fade the focus ring too. */
   &[aria-disabled="true"] {
-    opacity: var(--artui-disabled-opacity);
+    color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
     cursor: not-allowed;
   }
 }
@@ -106,6 +112,15 @@ artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button {
   artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button::before {
     forced-color-adjust: none;
     background-color: CanvasText;
+  }
+
+  /* Forced colours replace the dimmed colour: GrayText marks it disabled. */
+  artui-accordion > :is(h1, h2, h3, h4, h5, h6) > button[aria-disabled="true"] {
+    color: GrayText;
+
+    &::before {
+      background-color: GrayText;
+    }
   }
 }
 

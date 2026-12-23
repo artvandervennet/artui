@@ -1,0 +1,168 @@
+:root {
+  /* Row height with a mouse; 44px on touch screens (WCAG 2.5.5). */
+  --artui-tree-row-size: 32px;
+  /* How far each level sits in from the one above. */
+  --artui-tree-indent: 24px;
+  /* Width of the toggle; leaves keep the same space, so all labels line up. */
+  --artui-tree-toggle-size: 24px;
+  --artui-tree-chevron-size: 1em;
+  --artui-tree-row-padding-inline: 4px;
+  --artui-tree-gap: 4px;
+  --artui-tree-selected-bg: var(--artui-selected-bg);
+  /* The bar at the start of a selected row, so selection is not shown by colour alone. */
+  --artui-tree-selected-mark: var(--artui-accent);
+  --artui-tree-selected-mark-width: 3px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --artui-tree-row-size: 44px;
+  }
+}
+
+/* Selectors follow the roles the element writes, so a list without script
+ * keeps its bullets and indents and reads as a plain nested list. */
+
+artui-tree {
+  display: block;
+  color: var(--artui-fg);
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+artui-tree[hidden] {
+  display: none;
+}
+
+artui-tree :is([role="tree"], [role="group"]) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+artui-tree [role="group"] {
+  padding-inline-start: var(--artui-tree-indent);
+}
+
+/* The row is the item's text, wrapped by the element, or the link of a link
+ * item. The <li> holds the whole branch, so the row carries every visual
+ * state of the item. */
+artui-tree [data-artui-tree-row] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--artui-tree-gap);
+  min-block-size: var(--artui-tree-row-size);
+  padding-inline: var(--artui-tree-row-padding-inline);
+  border-radius: var(--artui-radius-sm);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: default;
+
+  /* A leaf has no toggle: start its text where its siblings' text starts. */
+  &:not(:has(> [data-artui-tree-toggle])) {
+    padding-inline-start: calc(
+      var(--artui-tree-row-padding-inline) + var(--artui-tree-toggle-size) + var(--artui-tree-gap)
+    );
+  }
+}
+
+artui-tree a[data-artui-tree-row] {
+  cursor: pointer;
+}
+
+/* The toggle spans the row's height, so it is at least 24px square (WCAG 2.5.8). */
+artui-tree [data-artui-tree-toggle] {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  align-self: stretch;
+  inline-size: var(--artui-tree-toggle-size);
+  cursor: pointer;
+
+  /* Drawn as the accordion draws its chevron: a mask that follows the text
+   * colour, rotated rather than swapped, so the change can animate. */
+  &::before {
+    content: "";
+    inline-size: var(--artui-tree-chevron-size);
+    block-size: var(--artui-tree-chevron-size);
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+    /* Closed: point toward the inline end. */
+    rotate: -90deg;
+  }
+
+  &:dir(rtl)::before {
+    rotate: 90deg;
+  }
+}
+
+artui-tree :is([aria-expanded="true"] > [data-artui-tree-row], a[aria-expanded="true"]) > [data-artui-tree-toggle]::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-tree [data-artui-tree-toggle]::before {
+    transition: rotate 150ms ease;
+  }
+}
+
+@media (hover: hover) {
+  artui-tree [data-artui-tree-row]:hover {
+    background: var(--artui-hover-bg);
+  }
+}
+
+/* Selected, and the current page of a tree of links: a background and a bar. */
+artui-tree :is([aria-selected="true"] > [data-artui-tree-row], a[aria-current="page"][data-artui-tree-row]) {
+  background: var(--artui-tree-selected-bg);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 0;
+    inline-size: var(--artui-tree-selected-mark-width);
+    border-radius: var(--artui-tree-selected-mark-width);
+    background: var(--artui-tree-selected-mark);
+  }
+}
+
+/* Focus sits on the treeitem, which for a plain item is the whole <li>: the
+ * ring goes on its row instead. */
+artui-tree li[role="treeitem"]:focus-visible {
+  outline: none;
+}
+
+artui-tree :is(li[role="treeitem"]:focus-visible > [data-artui-tree-row], a[data-artui-tree-row]:focus-visible) {
+  outline: var(--artui-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  /* Forced colours replace background-color, which would hide the masked chevron. */
+  artui-tree [data-artui-tree-toggle]::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  artui-tree :is([aria-selected="true"] > [data-artui-tree-row], a[aria-current="page"][data-artui-tree-row]) {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+
+    &::after {
+      background: SelectedItemText;
+    }
+
+    & > [data-artui-tree-toggle]::before {
+      background-color: SelectedItemText;
+    }
+  }
+
+  /* The selected row opts out of forced colours, so its ring must too. */
+  artui-tree li[role="treeitem"][aria-selected="true"]:focus-visible > [data-artui-tree-row],
+  artui-tree a[aria-current="page"][data-artui-tree-row]:focus-visible {
+    outline-color: SelectedItemText;
+  }
+}

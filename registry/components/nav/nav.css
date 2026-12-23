@@ -1,0 +1,158 @@
+:root {
+  --artui-nav-gap: 4px;
+  --artui-nav-link-padding: 10px 12px;
+  --artui-nav-current-indicator: 2px;
+  --artui-nav-toggle-icon-size: 1.25em;
+  /* Room around the row for a focus ring outside a control: the ring's width
+   * plus its offset. */
+  --artui-nav-ring-room: 4px;
+}
+
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too. They hold only element names and attributes, so any class of yours
+ * still wins. The links fold away while the toggle is displayed: change when
+ * it shows (a media or container query of your own) to move the fold. */
+
+artui-nav {
+  display: block;
+}
+
+artui-nav > nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artui-nav-gap);
+}
+
+/* The list of links: a row that scrolls sideways when it is too long. */
+artui-nav > nav :where(ul, ol) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--artui-nav-gap);
+  min-inline-size: 0;
+  /* A scroll container clips at its padding edge: the padding leaves room for
+   * a focus ring drawn outside a control in the row, such as a fold action.
+   * The negative block margin keeps the bar's height. */
+  margin-block: calc(-1 * var(--artui-nav-ring-room));
+  margin-inline: 0;
+  padding: var(--artui-nav-ring-room);
+  list-style: none;
+  overflow-x: auto;
+}
+
+artui-nav > nav a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  /* 44px minimum touch target (WCAG 2.5.8). */
+  min-block-size: 44px;
+  padding: var(--artui-nav-link-padding);
+  border-radius: var(--artui-radius-sm);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* Weight and an underline, not colour alone (WCAG 1.4.1). */
+  &[aria-current] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: var(--artui-nav-current-indicator);
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* An action marked data-fold stands at the end of the row while the links
+ * are not folded, and is the last line of the menu while they are. */
+artui-nav:not([data-folded]) > nav :where(:not([data-fold])) + [data-fold] {
+  margin-inline-start: auto;
+}
+
+artui-nav > nav > button[command="--toggle"] {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--artui-border);
+  border-radius: var(--artui-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  /* Three lines, a cross while open. A mask makes it follow the text colour. */
+  &::before {
+    content: "";
+    inline-size: var(--artui-nav-toggle-icon-size);
+    block-size: var(--artui-nav-toggle-icon-size);
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E") no-repeat center / contain;
+  }
+
+  &[aria-expanded="true"]::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (width < 48rem) {
+  artui-nav > nav > button[command="--toggle"] {
+    display: inline-flex;
+  }
+}
+
+/* Before the element runs the toggle does nothing, so it stays hidden and
+ * the links show at every width. */
+artui-nav:not(:defined) > nav > button[command="--toggle"] {
+  display: none;
+}
+
+/* Folded: the links drop below the bar as a column, in the flow, so closing
+ * the menu after an in-page link never moves the section it scrolled to. */
+artui-nav[data-folded] > nav > button[command="--toggle"] + * {
+  flex: 1 0 100%;
+  flex-direction: column;
+  align-items: stretch;
+  /* Nothing is clipped here, so the row's ring room goes too: the menu lines
+   * up with the toggle. */
+  margin: 0;
+  padding: 0;
+  overflow-x: visible;
+}
+
+/* Closed: the element also makes the links inert. */
+artui-nav[data-folded]:not([data-open]) > nav > button[command="--toggle"] + * {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  artui-nav > nav > button[command="--toggle"]::before {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}

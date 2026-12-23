@@ -589,6 +589,12 @@ describe("Datepicker", () => {
     expect(errorEl?.textContent).toBe("Date is required");
   });
 
+  it("renders the error message before the input", () => {
+    render(<Datepicker label="Date" value={null} onChange={() => {}} error="Date is required" />);
+
+    expect(screen.getByText("Date is required").nextElementSibling).toBe(screen.getByLabelText("Date"));
+  });
+
   it("announces an error prop that arrives after the first render", async () => {
     const { rerender } = render(
       <Datepicker label="Date" value={null} onChange={() => {}} locale="en-US" />,

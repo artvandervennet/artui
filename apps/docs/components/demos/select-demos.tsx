@@ -3,20 +3,17 @@
 import { Select } from '@artui/registry';
 import { useState } from 'react';
 
-const TEXT_CLASS = 'text-sm text-fd-muted-foreground';
+const TEXT_CLASS = 'm-0 text-sm text-fd-muted-foreground';
+// The read-out goes under the select, not beside its label.
+const STACK_CLASS = 'grid gap-2 justify-items-start';
 
 export function SelectUsageDemo() {
-  const [country, setCountry] = useState('be');
-
   return (
-    <>
-      <Select aria-label="Country" value={country} onValueChange={setCountry}>
-        <Select.Option value="be">Belgium</Select.Option>
-        <Select.Option value="nl">Netherlands</Select.Option>
-        <Select.Option value="fr">France</Select.Option>
-      </Select>
-      <p className={TEXT_CLASS}>Selected: {country}</p>
-    </>
+    <Select label="Country" name="country">
+      <Select.Option value="be">Belgium</Select.Option>
+      <Select.Option value="nl">Netherlands</Select.Option>
+      <Select.Option value="fr">France</Select.Option>
+    </Select>
   );
 }
 
@@ -24,7 +21,7 @@ export function SelectMultiDemo() {
   const [countries, setCountries] = useState<readonly string[]>(['be']);
 
   return (
-    <>
+    <div className={STACK_CLASS}>
       <Select multiple name="countries" value={countries} onValueChange={setCountries}>
         <Select.Control aria-label="Countries" />
         <Select.Content>
@@ -36,7 +33,7 @@ export function SelectMultiDemo() {
         </Select.Content>
       </Select>
       <p className={TEXT_CLASS}>Selected: {countries.join(', ')}</p>
-    </>
+    </div>
   );
 }
 

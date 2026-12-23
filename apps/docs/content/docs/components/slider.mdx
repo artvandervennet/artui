@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: A slider made of one or two native range inputs, whose thumbs cannot cross.
+description: A slider made of one or two native range inputs, whose thumbs hand over to each other where they meet.
 ---
 
 <PageTabs>
@@ -30,17 +30,27 @@ Import `Slider` from the file the CLI wrote; in the Next.js App Router, render i
 
 <Only framework="vue">
 
-Import `Slider` from `vue/slider.vue`; it loads the element itself, so Vue needs no compiler setting.
+Import `Slider` from `vue/slider.vue`.
 
 </Only>
 
-<Example title="Usage" demo={<SliderUsageDemo />}>
+<Example title="Usage" demo="SliderUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
 <artui-slider>
-  <input type="range" id="max-price" name="max-price" min="0" max="1000" step="10" value="250" aria-label="Maximum price" aria-valuetext="€250">
+  <input
+    type="range"
+    id="max-price"
+    name="max-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="250"
+    aria-label="Maximum price"
+    aria-valuetext="€250"
+  >
 </artui-slider>
 
 <script type="module">
@@ -148,36 +158,57 @@ export class PriceFilter {
 
 ### Range with per-thumb labels
 
-The thumbs stop at each other, so the first value is never above the second.
-
-<Example title="Range with per-thumb labels" demo={<SliderRangeDemo />}>
+<Example title="Range with per-thumb labels" demo="SliderRangeDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
 <artui-slider aria-label="Price range">
-  <input type="range" name="min-price" min="0" max="1000" step="10" value="100" aria-label="Minimum price">
-  <input type="range" name="max-price" min="0" max="1000" step="10" value="750" aria-label="Maximum price">
+  <input
+    type="range"
+    name="min-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="100"
+    aria-label="Minimum price"
+  >
+  <input
+    type="range"
+    name="max-price"
+    min="0"
+    max="1000"
+    step="10"
+    value="750"
+    aria-label="Maximum price"
+  >
 </artui-slider>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Slider
-  min={0}
-  max={1000}
-  step={10}
-  defaultValue={[100, 750]}
-  aria-label="Price range"
-  thumbs={[
-    { 'aria-label': 'Minimum price' },
-    { 'aria-label': 'Maximum price' },
-  ]}
-/>
+```tsx title="price-range.tsx"
+import { Slider } from '@/components/ui/react/slider';
+
+export function PriceRange() {
+  return (
+    <Slider
+      min={0}
+      max={1000}
+      step={10}
+      defaultValue={[100, 750]}
+      aria-label="Price range"
+      thumbs={[{ 'aria-label': 'Minimum price' }, { 'aria-label': 'Maximum price' }]}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="PriceRange.vue"
+<script setup lang="ts">
+import Slider from '@/components/ui/vue/slider.vue';
+</script>
+
 <template>
   <Slider
     :min="0"
@@ -204,17 +235,25 @@ The thumbs stop at each other, so the first value is never above the second.
 
 <Only framework="angular">
 
-Write `event.detail.value` back with `[attr.value]`, not `[value]`: the element reads the attribute.
+Write `event.detail.value` back with `[attr.value]`, not `[value]`.
 
 </Only>
 
-<Example title="Controlled" demo={<SliderControlledDemo />}>
+<Example title="Controlled" demo="SliderControlledDemo">
 
 <FrameworkExamples>
 <Only framework="html">
 ```html title="index.html"
 <artui-slider id="budget" value="500">
-  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext="€500">
+  <input
+    type="range"
+    min="0"
+    max="1000"
+    step="10"
+    value="500"
+    aria-label="Budget"
+    aria-valuetext="€500"
+  >
 </artui-slider>
 
 <script type="module">
@@ -283,7 +322,15 @@ const budget = ref(500);
 </script>
 
 <artui-slider value={budget} onartui-change={handleChange}>
-  <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" aria-valuetext={`€${budget}`}>
+  <input
+    type="range"
+    min="0"
+    max="1000"
+    step="10"
+    value="500"
+    aria-label="Budget"
+    aria-valuetext={`€${budget}`}
+  >
 </artui-slider>
 ```
 </Only>
@@ -296,7 +343,15 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <artui-slider [attr.value]="budget()" (artui-change)="handleChange($event)">
-      <input type="range" min="0" max="1000" step="10" value="500" aria-label="Budget" [attr.aria-valuetext]="'€' + budget()">
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        step="10"
+        value="500"
+        aria-label="Budget"
+        [attr.aria-valuetext]="'€' + budget()"
+      >
     </artui-slider>
   `,
 })
@@ -316,7 +371,7 @@ export class Budget {
 
 ### Vertical orientation
 
-<Example title="Vertical orientation" demo={<SliderVerticalDemo />}>
+<Example title="Vertical orientation" demo="SliderVerticalDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -327,19 +382,20 @@ export class Budget {
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Slider
-  min={0}
-  max={100}
-  step={1}
-  defaultValue={50}
-  orientation="vertical"
-  aria-label="Volume"
-/>
+```tsx title="volume.tsx"
+import { Slider } from '@/components/ui/react/slider';
+
+export function Volume() {
+  return <Slider min={0} max={100} step={1} defaultValue={50} orientation="vertical" aria-label="Volume" />;
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Volume.vue"
+<script setup lang="ts">
+import Slider from '@/components/ui/vue/slider.vue';
+</script>
+
 <template>
   <Slider
     :min="0"
@@ -423,55 +479,9 @@ export class Budget {
 
 ## API
 
-### Slider element
+<RegistryApi component="Slider" />
 
-Attributes and children of `<artui-slider>`, the same in every framework.
-
-<PropsTable
-  rows={[
-    {
-      name: 'aria-label, aria-labelledby',
-      type: 'string',
-      description: 'Group name; required with two inputs, which make the host role="group".',
-    },
-    {
-      name: 'orientation',
-      type: '"horizontal" | "vertical"',
-      default: '"horizontal"',
-      description: 'Vertical puts the minimum at the bottom; copied to aria-orientation on each input.',
-    },
-    {
-      name: 'disabled',
-      type: 'boolean attribute',
-      description: 'Disables every input; removing it re-enables only the inputs the host disabled.',
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: 'Makes the slider controlled: "40", or "20 80" for a range.',
-    },
-    {
-      name: 'large-step',
-      type: 'number',
-      description: 'Page Up and Page Down step; without it, or at 0, the browser default.',
-    },
-    {
-      name: 'show-values',
-      type: 'boolean attribute',
-      description: 'Shows aria-hidden bound and value labels, using aria-valuetext when an input has it.',
-    },
-    {
-      name: 'min-label, max-label',
-      type: 'string',
-      description: 'Text for the bound labels instead of the input min and max.',
-    },
-    {
-      name: '<input type="range">',
-      type: 'one or two direct children',
-      description: 'The thumbs; each needs a name, and two need the same min, max and step.',
-    },
-  ]}
-/>
+The React and Vue `Slider` give the inputs no `name`, so it does not submit with a form.
 
 ### Events
 
@@ -481,17 +491,31 @@ Attributes and children of `<artui-slider>`, the same in every framework.
 | `change` | each input | None. |
 | `artui-change` | `<artui-slider>`, bubbles | `{ value: number[] }` (`SliderChangeDetail`): every thumb's value in DOM order, when one changed. |
 
-### Slider
+### Styling
 
-`Slider` gives the inputs no `name`, so it does not submit with a form.
+The inputs are page markup: style `artui-slider > input[type="range"]` and its thumb pseudo-elements. The rail, the fill and the labels are in a shadow root and are styled with `::part()`.
 
-<RegistryPropsTable component="Slider" />
+| Part | What it is |
+| --- | --- |
+| `track` | The box that holds the rail, the fill and the inputs |
+| `rail`, `fill` | The whole range, and the chosen stretch of it |
+| `min-label`, `max-label` | The bounds (`show-values`) |
+| `value` | Each value label beside a thumb, also `value-start` or `value-end` |
 
-<Only framework="vue">
+| Token | Default | Styles |
+| --- | --- | --- |
+| `--artui-slider-track-size` | `6px` | Thickness of the rail |
+| `--artui-slider-thumb-size` | `20px` | Size of the visible thumb |
+| `--artui-slider-thumb-hit-size` | `44px` | Size of the thumb's touch target |
+| `--artui-slider-length` | `200px` | Length of a horizontal slider |
+| `--artui-slider-vertical-length` | `200px` | Length of a vertical slider |
+| `--artui-slider-rail-color` | unset: `--artui-control-border` | Colour of the rail |
+| `--artui-slider-fill-color` | unset: `currentColor` | Colour of the fill |
+| `--artui-slider-thumb-ring-color` | unset: `currentColor` | Colour of the ring around a thumb |
+| `--artui-slider-thumb-ring-width` | `2px` | Width of that ring |
+| `--artui-slider-value-color` | unset: `currentColor` | Colour of the value labels |
 
-In Vue, a `value` attribute is a type error; bind with `v-model`.
-
-</Only>
+Shared tokens: `--artui-control-border`, `--artui-fg-muted`, `--artui-bg`, `--artui-focus-ring`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

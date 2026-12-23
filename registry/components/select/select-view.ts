@@ -45,8 +45,8 @@ const CHECK_ICON =
 const SKELETON_MARKUP = `
 <div class="artui-select-control" part="control">
   <div class="artui-select-actions">
-    <button type="button" class="artui-select-clear-all" hidden>${CLEAR_ICON}</button>
-    <button type="button" id="trigger" class="artui-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="listbox" aria-describedby="description"><span aria-hidden="true" class="artui-select-caret">${CARET_ICON}</span></button>
+    <button type="button" class="artui-select-clear-all" part="clear-all" hidden>${CLEAR_ICON}</button>
+    <button type="button" id="trigger" class="artui-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="listbox" aria-describedby="description"><span aria-hidden="true" class="artui-select-caret" part="caret">${CARET_ICON}</span></button>
   </div>
   <div class="artui-select-field"><span class="artui-select-placeholder"></span></div>
   <span id="description" class="artui-select-sr-only"></span>
@@ -55,9 +55,9 @@ const SKELETON_MARKUP = `
 
 const ROW_MARKUP = `<div role="option" tabindex="-1" class="artui-select-option" part="option"><span class="artui-select-option-label"></span><span class="artui-select-option-check" aria-hidden="true">${CHECK_ICON}</span></div>`;
 
-const CHIP_MARKUP = `<span class="artui-select-tag" part="tag"><span class="artui-select-tag-label"></span><button type="button" class="artui-select-tag-remove">${REMOVE_ICON}</button></span>`;
+const CHIP_MARKUP = `<span class="artui-select-tag" part="tag"><span class="artui-select-tag-label"></span><button type="button" class="artui-select-tag-remove" part="tag-remove">${REMOVE_ICON}</button></span>`;
 
-const GROUP_MARKUP = `<div role="group" class="artui-select-group"><div aria-hidden="true" class="artui-select-group-label"></div></div>`;
+const GROUP_MARKUP = `<div role="group" class="artui-select-group"><div aria-hidden="true" class="artui-select-group-label" part="group-label"></div></div>`;
 
 const ENABLED_OPTION = '[role="option"]:not([aria-disabled="true"]):not([hidden])';
 
@@ -161,7 +161,7 @@ export class MultiSelectView {
   #renderChip(option: HTMLOptionElement, removeLabel: string, isDisabled: boolean): HTMLElement {
     let chip = this.#chips.get(option);
     if (!chip) {
-      chip = query(cloneTemplate(CHIP_MARKUP), '.artui-select-tag');
+      chip = query<HTMLElement>(cloneTemplate(CHIP_MARKUP), '.artui-select-tag');
       this.#chips.set(option, chip);
       this.#optionByNode.set(query(chip, '.artui-select-tag-remove'), option);
     }
@@ -183,7 +183,7 @@ export class MultiSelectView {
   #renderGroup(optgroup: HTMLOptGroupElement): HTMLElement {
     let group = this.#groups.get(optgroup);
     if (!group) {
-      group = query(cloneTemplate(GROUP_MARKUP), '[role="group"]');
+      group = query<HTMLElement>(cloneTemplate(GROUP_MARKUP), '[role="group"]');
       this.#groups.set(optgroup, group);
     }
     const header = query(group, '.artui-select-group-label');
@@ -197,7 +197,7 @@ export class MultiSelectView {
   #renderRow(option: HTMLOptionElement): HTMLElement {
     let row = this.#rows.get(option);
     if (!row) {
-      row = query(cloneTemplate(ROW_MARKUP), '[role="option"]');
+      row = query<HTMLElement>(cloneTemplate(ROW_MARKUP), '[role="option"]');
       this.#rows.set(option, row);
       this.#optionByNode.set(row, option);
     }
@@ -207,6 +207,9 @@ export class MultiSelectView {
     setAttribute(row, 'aria-disabled', isDisabled ? 'true' : null);
     setAttribute(row, 'hidden', option.hidden);
     setAttribute(row, 'data-value', option.value);
+    // ::part() can't be combined with an attribute selector, so the states
+    // are part names too, as the datepicker does for its days.
+    setAttribute(row, 'part', ['option', isSelected && 'selected', isDisabled && 'disabled'].filter(Boolean).join(' '));
     row.classList.toggle('artui-select-option--selected', isSelected);
     row.classList.toggle('artui-select-option--disabled', isDisabled);
     setText(query(row, '.artui-select-option-label'), option.label);

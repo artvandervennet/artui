@@ -1,0 +1,293 @@
+:root {
+  --artui-table-cell-padding: 10px 12px;
+  --artui-table-row-rule: 1px solid var(--artui-border);
+  --artui-table-header-rule: 1px solid var(--artui-control-border);
+  --artui-table-header-font-weight: 600;
+  /* Every other body row. Transparent, so no stripes, until you set it. */
+  --artui-table-stripe-bg: transparent;
+  /* Behind the sticky header, so rows scroll under it unseen. */
+  --artui-table-header-bg: var(--artui-bg);
+  /* How tall a sticky-header table grows before it scrolls. */
+  --artui-table-max-block-size: 24rem;
+  --artui-table-sort-gap: 6px;
+  /* Behind a selected row. */
+  --artui-table-selected-bg: var(--artui-selected-bg);
+  /* The width of the selection column, at least the 44px target. */
+  --artui-table-select-size: 44px;
+  /* How far the rows fade while the table is busy. */
+  --artui-table-busy-opacity: 0.5;
+}
+
+/* Styled by structure, so hand-written markup looks the same. :where()
+ * keeps every selector at the specificity of one element, so a class of
+ * yours wins. */
+
+/* The host scrolls the table sideways when it is wider than the page. The
+ * element makes it a named, focusable region only while it does. */
+artui-table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  color: var(--artui-fg);
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+artui-table[hidden] {
+  display: none;
+}
+
+/* A header that stays in view while the rows scroll. Sticky keeps to the
+ * nearest scroll container, which is the host, so the host gets a height. */
+artui-table[sticky-header] {
+  max-block-size: var(--artui-table-max-block-size);
+
+  & > table > thead > tr > th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--artui-table-header-bg);
+  }
+}
+
+:where(artui-table) > :where(table) {
+  inline-size: 100%;
+  /* separate, not collapse: with collapsed borders a sticky header leaves
+   * its bottom rule behind as it sticks. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(artui-table) > :where(table) > :where(caption) {
+  padding-block-end: 8px;
+  font-weight: var(--artui-table-header-font-weight);
+  text-align: start;
+}
+
+:where(artui-table) :where(th, td) {
+  padding: var(--artui-table-cell-padding);
+  border-block-end: var(--artui-table-row-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+:where(artui-table) :where(th) {
+  font-weight: var(--artui-table-header-font-weight);
+}
+
+:where(artui-table) :where(thead th) {
+  border-block-end: var(--artui-table-header-rule);
+  vertical-align: bottom;
+}
+
+:where(artui-table) :where(tbody > tr:nth-child(even)) {
+  background: var(--artui-table-stripe-bg);
+}
+
+/* Numbers line up on their last digit, and a number never breaks. A header
+ * keeps wrapping: its words would make the column wider than its numbers. */
+:where(artui-table) :where(th, td):where([data-numeric]) {
+  text-align: end;
+}
+
+:where(artui-table) :where(td, tbody th):where([data-numeric]) {
+  white-space: nowrap;
+}
+
+/* Out of sight, still read: a hidden caption, or the name of a header cell
+ * whose column needs no visible title. */
+:where(artui-table) :where([data-visually-hidden]) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The button fills the header cell, so the whole cell is the target, and
+ * brings the cell's padding with it. */
+:where(artui-table) :where(thead th:has(> button)) {
+  padding: 0;
+}
+
+:where(artui-table) :where(thead th) > :where(button) {
+  display: flex;
+  align-items: center;
+  gap: var(--artui-table-sort-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding: var(--artui-table-cell-padding);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* The order as a shape, not a colour (WCAG 1.4.1): a hollow diamond while
+   * the column is not sorted, a triangle up or down once it is. Characters,
+   * not a background image, so forced colours keep them. The empty
+   * alternative text keeps them out of the button's name; aria-sort on the
+   * <th> says the order. */
+  &::after {
+    content: "\25C7" / "";
+    flex: none;
+    color: var(--artui-fg-muted);
+    font-size: 0.75em;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
+  }
+}
+
+:where(artui-table) :where(thead th[data-numeric]) > :where(button) {
+  justify-content: flex-end;
+}
+
+:where(artui-table) :where(thead th[aria-sort="ascending"]) > :where(button)::after {
+  content: "\25B2" / "";
+  color: inherit;
+}
+
+:where(artui-table) :where(thead th[aria-sort="descending"]) > :where(button)::after {
+  content: "\25BC" / "";
+  color: inherit;
+}
+
+/* The first column stays in view while the table scrolls sideways. Each
+ * cell gets the header background so the columns pass under it unseen, with
+ * the row's selection tint on top. When the first column holds the selection
+ * checkboxes, the column after it, which names the row, sticks too. The empty
+ * row spans every column, so it stays as it is. */
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :is(:first-child, :first-child:has(> label > input[type="checkbox"]) + *) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: linear-gradient(var(--artui-table-row-tint, transparent) 0 0), var(--artui-table-header-bg);
+  box-shadow: inset -1px 0 var(--artui-border);
+}
+
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :first-child:has(> label > input[type="checkbox"]) {
+  box-shadow: none;
+}
+
+artui-table[sticky-first-column]
+  > table
+  > :is(thead, tbody, tfoot)
+  > tr:not([data-empty])
+  > :first-child:has(> label > input[type="checkbox"])
+  + * {
+  inset-inline-start: var(--artui-table-select-size);
+}
+
+/* The corner cells stay above both the header row and the first column. */
+artui-table[sticky-first-column][sticky-header]
+  > table
+  > thead
+  > tr
+  > :is(:first-child, :first-child:has(> label > input[type="checkbox"]) + *) {
+  z-index: 2;
+}
+
+/* The selection column: the label around each checkbox fills its cell, so
+ * the whole cell is the target, at least 44px each way. */
+:where(artui-table) :where(th:has(> label > input[type="checkbox"]), td:has(> label > input[type="checkbox"])) {
+  inline-size: 1px;
+  padding: 0;
+  vertical-align: middle;
+}
+
+:where(artui-table) :where(th, td) > :where(label:has(> input[type="checkbox"])) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* A fixed width, so a sticky row header can start right after it. */
+  inline-size: var(--artui-table-select-size);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+:where(artui-table) :where(th, td) :where(input[type="checkbox"]) {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--artui-accent);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A selected row is tinted; the checked box says it too, so the tint is
+ * never the only sign (WCAG 1.4.1). */
+:where(artui-table) :where(tbody > tr:has(> td > label > input[type="checkbox"]:checked, > td > input[type="checkbox"]:checked)) {
+  --artui-table-row-tint: var(--artui-table-selected-bg);
+  background: var(--artui-table-row-tint);
+}
+
+/* A row with a button or checkbox in it centres its cells on the control,
+ * and a cell holding only a button drops its padding, so the row does not
+ * grow taller than the control. */
+:where(artui-table) :where(tbody tr:has(> td > button, > td > label > input)) > :where(th, td) {
+  vertical-align: middle;
+}
+
+:where(artui-table) :where(tbody td:has(> button:only-child)) {
+  padding-block: 0;
+}
+
+/* The empty state: one cell across every column. */
+:where(artui-table) :where(tbody > tr[data-empty] > td) {
+  padding-block: 32px;
+  color: var(--artui-fg-muted);
+  text-align: center;
+}
+
+/* While new rows load the old ones fade and keep their place, so nothing
+ * jumps; aria-busy tells screen readers the table is changing. */
+:where(artui-table) > :where(table[aria-busy="true"]) > :where(tbody) {
+  opacity: var(--artui-table-busy-opacity);
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-table) > :where(table) > :where(tbody) {
+    transition: opacity 150ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(artui-table) :where(thead th) > :where(button)::after {
+    color: ButtonText;
+  }
+}

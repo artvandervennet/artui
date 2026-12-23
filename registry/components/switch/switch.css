@@ -1,0 +1,206 @@
+:root {
+  --artui-switch-width: 44px;
+  --artui-switch-height: 24px;
+  --artui-switch-border-width: 1px;
+  --artui-switch-radius: 999px;
+  --artui-switch-thumb-size: 16px;
+  --artui-switch-thumb-inset: 3px;
+  /* 3:1 against the page, as a control's edge needs (WCAG 1.4.11). */
+  --artui-switch-track-border: color-mix(in oklch, var(--artui-fg) 55%, var(--artui-bg));
+  --artui-switch-track-bg: var(--artui-bg);
+  --artui-switch-thumb-bg: var(--artui-switch-track-border);
+  --artui-switch-checked-bg: var(--artui-accent);
+  --artui-switch-checked-thumb-bg: var(--artui-accent-fg);
+  --artui-switch-gap: 8px;
+  --artui-switch-duration: 150ms;
+  --artui-switch-pending-opacity: 0.6;
+  /* The area a press counts in, around the track: 24px everywhere
+     (WCAG 2.5.8), 44px for fingers. */
+  --artui-switch-target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --artui-switch-target-size: 44px;
+  }
+}
+
+/* <artui-switch>: the label the layers render, the input as the track with
+   its ::before as the thumb, and the host's ::after for the state text, in
+   one row. Styled by structure, so hand-written markup looks the same. */
+artui-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--artui-switch-gap);
+  /* Room for the press area the track's ::after adds, so it never lies over
+     a hint or another switch right below. */
+  min-block-size: var(--artui-switch-target-size);
+  vertical-align: middle;
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-switch[hidden] {
+  display: none;
+}
+
+artui-switch > .artui-switch-label {
+  cursor: pointer;
+}
+
+artui-switch > input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--artui-switch-width);
+  block-size: var(--artui-switch-height);
+  margin: 0;
+  background: var(--artui-switch-track-bg);
+  border: var(--artui-switch-border-width) solid var(--artui-switch-track-border);
+  border-radius: var(--artui-switch-radius);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--artui-switch-thumb-inset);
+    inline-size: var(--artui-switch-thumb-size);
+    block-size: var(--artui-switch-thumb-size);
+    background: var(--artui-switch-thumb-bg);
+    border-radius: var(--artui-switch-radius);
+    translate: 0 -50%;
+  }
+
+  /* Widens the press area to the target size without changing the look.
+     A pseudo-element counts as part of the input for a press. Its insets
+     start inside the border, hence the border in the sums. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: min(
+      0px,
+      calc((var(--artui-switch-height) - 2 * var(--artui-switch-border-width) - var(--artui-switch-target-size)) / 2)
+    );
+    inset-inline: min(
+      0px,
+      calc((var(--artui-switch-width) - 2 * var(--artui-switch-border-width) - var(--artui-switch-target-size)) / 2)
+    );
+  }
+
+  &:where(:checked) {
+    background: var(--artui-switch-checked-bg);
+    border-color: var(--artui-switch-checked-bg);
+  }
+
+  /* translate is physical: the thumb travels the other way in RTL. */
+  &:where(:checked)::before {
+    background: var(--artui-switch-checked-thumb-bg);
+    translate: calc(
+        var(--artui-switch-width) - var(--artui-switch-thumb-size) - 2 * var(--artui-switch-thumb-inset) - 2 *
+          var(--artui-switch-border-width)
+      )
+      -50%;
+  }
+
+  &:where(:checked:dir(rtl))::before {
+    translate: calc(
+        -1 *
+          (
+            var(--artui-switch-width) - var(--artui-switch-thumb-size) - 2 * var(--artui-switch-thumb-inset) - 2 *
+              var(--artui-switch-border-width)
+          )
+      )
+      -50%;
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:where(:disabled) {
+    cursor: not-allowed;
+    opacity: var(--artui-disabled-opacity);
+  }
+
+  &:where([aria-busy='true']) {
+    cursor: progress;
+    opacity: var(--artui-switch-pending-opacity);
+  }
+}
+
+/* The state in words, for people who cannot tell it from colour or the
+   thumb's side (WCAG 1.4.1). The empty alternative after the slash keeps it
+   out of the accessible name: the switch role already says on or off. */
+artui-switch:where([state-text])::after {
+  content: 'Off' / '';
+}
+
+artui-switch:where([state-text][text-off])::after {
+  content: attr(text-off) / '';
+}
+
+artui-switch:where([state-text]:has(> input:checked))::after {
+  content: 'On' / '';
+}
+
+artui-switch:where([state-text][text-on]:has(> input:checked))::after {
+  content: attr(text-on) / '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-switch > input {
+    transition:
+      background-color var(--artui-switch-duration) ease,
+      border-color var(--artui-switch-duration) ease;
+
+    &::before {
+      transition: translate var(--artui-switch-duration) ease;
+    }
+  }
+}
+
+/* Forced colours would paint the track and the thumb the same Canvas colour;
+   system colours keep the edge, the thumb and the checked fill apart. */
+@media (forced-colors: active) {
+  artui-switch > input {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: ButtonText;
+
+    &::before {
+      background: ButtonText;
+    }
+
+    &:where(:checked) {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    &:where(:checked)::before {
+      background: HighlightText;
+    }
+
+    &:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    &:where(:disabled) {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
+    &:where(:disabled)::before {
+      background: GrayText;
+    }
+
+    &:where(:disabled:checked) {
+      background: GrayText;
+    }
+
+    &:where(:disabled:checked)::before {
+      background: Canvas;
+    }
+  }
+}

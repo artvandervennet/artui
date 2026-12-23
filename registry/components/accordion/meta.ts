@@ -13,88 +13,82 @@ export const meta: ComponentMeta = {
       registryDependencies: ["lib/vue/use-required-inject.ts"],
     },
   },
-  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/wcag.ts"],
+  registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/dom-types.ts", "lib/wcag.ts"],
   props: [
     {
       name: "headingLevel",
       type: "2 | 3 | 4 | 5 | 6",
       required: true,
-      description:
-        "Heading tag each Accordion.Header renders.",
+      description: "Level of the heading every Header renders.",
+    },
+    {
+      name: "children",
+      type: "ReactNode",
+      required: true,
+      description: "The items.",
     },
     {
       name: "type",
       type: '"single" | "multiple"',
       required: false,
       defaultValue: '"single"',
-      description:
-        "At most one open item (\"single\") or any number (\"multiple\").",
+      description: "At most one open item, or any number.",
     },
     {
       name: "value",
       type: "string | string[]",
       required: false,
-      description:
-        "Open values: a string, or a string[] in multiple mode.",
+      description: "The open items' values, controlled; an array with type=\"multiple\".",
+      vue: "v-model",
     },
     {
       name: "defaultValue",
       type: "string | string[]",
       required: false,
-      description: "Items open at first render, also in the server HTML.",
+      description: "The items open at first, also in the server HTML.",
     },
     {
       name: "onValueChange",
-      type: "((value: string) => void) | ((value: string[]) => void)",
+      type: "(value: string | string[]) => void",
       required: false,
-      description:
-        "Runs when the user toggles an item; not on close in single mode.",
-    },
-    {
-      name: "children",
-      type: "ReactNode",
-      required: true,
-      description:
-        "One or more Accordion.Item elements.",
+      description: "Called when the user opens or closes an item.",
+      vue: "@update:model-value",
     },
     {
       name: "className",
       type: "string",
       required: false,
-      description: "Class on the <artui-accordion> element.",
+      description: "Class on <artui-accordion>.",
     },
     {
       name: "Item.value",
       type: "string",
       required: true,
-      description:
-        "Unique identifier without spaces, written to data-value on the panel.",
-    },
-    {
-      name: "Item.disabled",
-      type: "boolean",
-      required: false,
-      description:
-        "The item cannot be opened or closed; its button stays focusable.",
+      description: "Unique value without spaces, written as data-value on the panel.",
     },
     {
       name: "Item.children",
       type: "ReactNode",
       required: true,
-      description:
-        "One Accordion.Header and one Accordion.Panel; renders no element itself.",
+      description: "One Header and one Panel.",
+    },
+    {
+      name: "Item.disabled",
+      type: "boolean",
+      required: false,
+      description: "The item cannot open or close; its button stays focusable.",
     },
     {
       name: "Item.className",
       type: "string",
       required: false,
-      description: "Class on both the item's heading and its panel.",
+      description: "Class on the item's heading and its panel.",
     },
     {
       name: "Header.children",
       type: "ReactNode",
       required: true,
-      description: "One Accordion.Trigger; renders the heading that headingLevel sets.",
+      description: "One Trigger.",
     },
     {
       name: "Header.className",
@@ -106,34 +100,34 @@ export const meta: ComponentMeta = {
       name: "Trigger.children",
       type: "AccessibleText",
       required: false,
-      description:
-        "Title text; exactly one of children, aria-label or aria-labelledby.",
+      oneOf: "name",
+      description: "The title text.",
     },
     {
       name: "Trigger.aria-label",
       type: "AccessibleText",
       required: false,
-      description:
-        "Name without visible text; excludes children and aria-labelledby.",
+      oneOf: "name",
+      description: "Name without visible text.",
     },
     {
       name: "Trigger.aria-labelledby",
       type: "string",
       required: false,
-      description:
-        "Id of the element that names it; excludes children and aria-label.",
+      oneOf: "name",
+      description: "Id of the element that names the button.",
     },
     {
       name: "Trigger.className",
       type: "string",
       required: false,
-      description: "Class on the button.",
+      description: "Class on the <button>.",
     },
     {
       name: "Panel.children",
       type: "ReactNode",
       required: true,
-      description: "Content shown when the item is open.",
+      description: "Content shown while the item is open.",
     },
     {
       name: "Panel.className",
@@ -142,6 +136,83 @@ export const meta: ComponentMeta = {
       description: "Class on the panel <div>.",
     },
   ],
+  parts: [
+    { key: "Accordion", react: "Accordion", vue: "Accordion" },
+    {
+      key: "Item",
+      react: "Accordion.Item",
+      vue: "AccordionItem",
+      in: ["Accordion"],
+      description: "One item. Renders no element: its heading and panel sit directly in the accordion.",
+    },
+    { key: "Header", react: "Accordion.Header", vue: "AccordionHeader", in: ["Item"] },
+    {
+      key: "Trigger",
+      react: "Accordion.Trigger",
+      vue: "AccordionTrigger",
+      in: ["Header"],
+      description: "The <button> that opens and closes the item. It sets type, command, commandfor and aria-expanded itself.",
+    },
+    { key: "Panel", react: "Accordion.Panel", vue: "AccordionPanel", in: ["Item"] },
+  ],
+  element: {
+    tag: "artui-accordion",
+    attributes: [
+      {
+        name: "type",
+        type: '"single" | "multiple"',
+        required: false,
+        defaultValue: '"single"',
+        description: "At most one open item, or any number.",
+      },
+      {
+        name: "value",
+        type: "string",
+        required: false,
+        description: "Space-separated data-values of the items to open, on load and on each change.",
+      },
+    ],
+    markup: [
+      {
+        element: "<h2> to <h6>",
+        placement: "direct child",
+        required: true,
+        description: "The item's heading, holding its button; one level for every item.",
+      },
+      {
+        element: "<button>",
+        placement: "in the heading",
+        required: true,
+        needs: ['type="button"', "commandfor", 'command="--toggle"', "text"],
+        description: "Opens and closes the panel its commandfor names.",
+      },
+      {
+        element: "panel, such as <div>",
+        placement: "right after the heading",
+        required: true,
+        needs: ["id", "data-value"],
+        description: "The item's content; data-value is unique and has no spaces.",
+      },
+      {
+        element: 'aria-expanded="true"',
+        placement: "on the <button>",
+        required: false,
+        description: "Opens the item at first, unless the host has value.",
+      },
+      {
+        element: 'aria-disabled="true"',
+        placement: "on the <button>",
+        required: false,
+        description: "Disables the item; the button stays in the Tab order.",
+      },
+      {
+        element: 'hidden="until-found"',
+        placement: "on a closed panel",
+        required: false,
+        description: "Keeps the page from shifting when the script runs.",
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: "1.3.1",

@@ -16,72 +16,94 @@ export const meta: ComponentMeta = {
       name: "children",
       type: "ReactNode",
       required: true,
-      description:
-        "Your app, rendered before the page's <artui-toaster>; React only, Vue's Toaster has none.",
+      description: "Your app, rendered before the page's <artui-toaster>.",
+      only: "react",
+    },
+    {
+      name: "position",
+      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+      required: false,
+      description: "Where the stack sits; without it, at the top on the inline-end side.",
     },
     {
       name: "maxVisible",
       type: "number",
       required: false,
-      description:
-        "Most toasts shown at once; a new one over the limit dismisses the oldest.",
+      description: "Most toasts shown at once; a new one over the limit dismisses the oldest.",
     },
     {
       name: "defaultDuration",
       type: "number | null",
       required: false,
       defaultValue: "10000",
-      description:
-        "Auto-dismiss time in ms for toasts without a duration; null keeps them until dismissed.",
+      description: "Milliseconds before a toast without a duration goes; null keeps it.",
     },
     {
-      name: "position",
-      type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+      name: "toast.show",
+      type: "(options: ToastOptions) => ToastHandle",
       required: false,
-      description:
-        "Where the stack sits; without it, at the top on the inline-end side.",
+      description: "Shows a toast.",
+    },
+    {
+      name: "toast.success",
+      type: "(title: AccessibleText, options?: ToastShortcutOptions) => ToastHandle",
+      required: false,
+      description: "show() with type \"success\"; options take the other fields.",
+    },
+    {
+      name: "toast.error",
+      type: "(title: AccessibleText, options?: ToastShortcutOptions) => ToastHandle",
+      required: false,
+      description: "show() with type \"error\".",
+    },
+    {
+      name: "toast.warning",
+      type: "(title: AccessibleText, options?: ToastShortcutOptions) => ToastHandle",
+      required: false,
+      description: "show() with type \"warning\".",
+    },
+    {
+      name: "toast.info",
+      type: "(title: AccessibleText, options?: ToastShortcutOptions) => ToastHandle",
+      required: false,
+      description: "show() with type \"info\".",
     },
     {
       name: "ToastOptions.title",
       type: "AccessibleText",
       required: true,
-      description:
-        "The message; \"\", \" \" or a placeholder such as \"image\" is a compile error.",
+      description: "The message; not empty or a placeholder word.",
     },
     {
       name: "ToastOptions.description",
       type: "string",
       required: false,
-      description: "Secondary text shown below the title.",
+      description: "Secondary text under the title.",
     },
     {
       name: "ToastOptions.type",
-      type: "ToastType",
+      type: '"info" | "success" | "warning" | "error"',
       required: false,
       defaultValue: '"info"',
-      description:
-        "Severity; info and success are announced politely, warning and error assertively.",
+      description: "Severity; warning and error are announced assertively.",
     },
     {
       name: "ToastOptions.duration",
       type: "number | null",
       required: false,
-      description:
-        "Auto-dismiss time in ms, at least 10000 with an action; null keeps it.",
+      description: "Milliseconds before it goes, at least 10000 with an action; null keeps it.",
     },
     {
       name: "ToastOptions.action",
       type: "ToastAction",
       required: false,
-      description:
-        "A real <button>; pressing it runs onAction and dismisses the toast.",
+      description: "A button that runs onAction and dismisses the toast.",
     },
     {
       name: "ToastAction.label",
       type: "AccessibleText",
       required: true,
-      description:
-        "Button text; \"\", \" \" or a placeholder such as \"icon\" is a compile error.",
+      description: "Button text; not empty or a placeholder word.",
     },
     {
       name: "ToastAction.onAction",
@@ -89,7 +111,90 @@ export const meta: ComponentMeta = {
       required: true,
       description: "Runs when the button is pressed.",
     },
+    {
+      name: "ToastHandle.id",
+      type: "string",
+      required: false,
+      description: "Identifier of the toast.",
+    },
+    {
+      name: "ToastHandle.dismiss",
+      type: "() => void",
+      required: false,
+      description: "Dismisses the toast.",
+    },
+    {
+      name: "ToastHandle.done",
+      type: "Promise<void>",
+      required: false,
+      description: "Resolves once the toast is removed, for any reason.",
+    },
   ],
+  parts: [
+    {
+      key: "Toast",
+      react: "ToastProvider",
+      vue: "Toaster",
+      description: "Renders the page's one <artui-toaster>. Put it once, at the root.",
+    },
+    {
+      key: "toast",
+      react: "toast",
+      vue: "toast",
+      kind: "object",
+      isShared: true,
+      description: "Shows toasts from any script; import it from toast-element. In React, useToast() returns it inside a ToastProvider.",
+    },
+    {
+      key: "ToastOptions",
+      react: "ToastOptions",
+      vue: "ToastOptions",
+      in: ["toast.show()"],
+      kind: "object",
+      isShared: true,
+    },
+    {
+      key: "ToastAction",
+      react: "ToastAction",
+      vue: "ToastAction",
+      in: ["ToastOptions.action"],
+      kind: "object",
+      isShared: true,
+    },
+    {
+      key: "ToastHandle",
+      react: "ToastHandle",
+      vue: "ToastHandle",
+      kind: "object",
+      isShared: true,
+      description: "What every toast method returns.",
+    },
+  ],
+  element: {
+    tag: "artui-toaster",
+    attributes: [
+      {
+        name: "position",
+        type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+        required: false,
+        description: "Where the stack sits; without it, at the top on the inline-end side.",
+      },
+      {
+        name: "max-visible",
+        type: "whole number, 1 or more",
+        required: false,
+        description: "Most toasts shown at once; a new one over the limit dismisses the oldest.",
+      },
+      {
+        name: "default-duration",
+        type: 'milliseconds | "none"',
+        required: false,
+        defaultValue: "10000",
+        description: "Time before a toast without a duration goes; \"none\" keeps it.",
+      },
+    ],
+    markup: [],
+  },
   accessibility: [
     {
       wcag: "4.1.3",

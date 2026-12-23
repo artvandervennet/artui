@@ -2,14 +2,16 @@ import { Children, Fragment, createElement, isValidElement, useId, useRef } from
 
 import { useOpenChange } from '../../../lib/use-element-event';
 
-import { LABEL_TOKEN } from '../select-element';
+import { LABEL_SLOT_NAME, LABEL_TOKEN } from '../select-element';
 
 import type { ReactElement, ReactNode } from 'react';
 import type { AccessibleNameFields, AccessibleNameProps, AccessibleText } from '../../../lib/a11y-types';
 
+// Exactly one name source is required; combinations are compile errors.
 type SingleAccessibleName =
-  | { 'aria-label': AccessibleText; 'aria-labelledby'?: never }
-  | { 'aria-label'?: never; 'aria-labelledby': string };
+  | { label: AccessibleText; 'aria-label'?: never; 'aria-labelledby'?: never }
+  | { label?: never; 'aria-label': AccessibleText; 'aria-labelledby'?: never }
+  | { label?: never; 'aria-label'?: never; 'aria-labelledby': string };
 
 type SelectSingleProps = SingleAccessibleName & {
   multiple?: false;
@@ -24,6 +26,8 @@ type SelectSingleProps = SingleAccessibleName & {
 
 interface SelectMultiProps {
   multiple: true;
+  /** Multi mode is named by `Select.Control`. */
+  label?: never;
   children: ReactNode;
   value?: readonly string[];
   defaultValue?: readonly string[];
@@ -82,11 +86,19 @@ function SingleRoot({
   className,
   ...nameProps
 }: SelectSingleProps): ReactElement {
-  const { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } = nameProps as AccessibleNameFields;
+  const {
+    label,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+  } = nameProps as AccessibleNameFields & { label?: string };
+  const selectId = useId();
+  // The label goes inside the host, so the host stacks it above the select.
   return createElement(
     'artui-select',
     null,
+    label ? <VisibleLabel htmlFor={selectId}>{label}</VisibleLabel> : null,
     <select
+      id={label ? selectId : undefined}
       className={className}
       value={value}
       defaultValue={defaultValue}
@@ -126,18 +138,22 @@ function MultiRoot({
   // React writes a controlled value to option.selected, a property no
   // observer sees. Mirroring it on the host gives the element a mutation to
   // redraw on; the element itself reads the <select>.
-  const host = createElement(
+  return createElement(
     'artui-select',
     {
       ref: hostRef,
       className: control?.className,
       open: open ? '' : undefined,
+      // The element writes data-open itself; rendering it too keeps the
+      // server HTML equal to the upgraded element, so hydration matches.
+      'data-open': open ? '' : undefined,
       'data-value': value === undefined ? undefined : JSON.stringify(value),
       placeholder: control?.placeholder,
       'show-clear-all': control?.showClearAll ? '' : undefined,
       'clear-all-label': control?.clearAllLabel,
       'remove-label': control?.removeLabel?.(LABEL_TOKEN),
     },
+    visibleLabel === undefined ? null : <VisibleLabel htmlFor={selectId}>{visibleLabel}</VisibleLabel>,
     <select
       multiple
       id={selectId}
@@ -154,15 +170,15 @@ function MultiRoot({
       {content?.children}
     </select>,
   );
+}
 
-  if (visibleLabel === undefined) return host;
+// The slot is what the element would give a hand-written label; rendering
+// it here keeps the server HTML equal to the upgraded element.
+function VisibleLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }): ReactElement {
   return (
-    <>
-      <label htmlFor={selectId} className="artui-select-label">
-        {visibleLabel}
-      </label>
-      {host}
-    </>
+    <label htmlFor={htmlFor} slot={LABEL_SLOT_NAME} className="artui-select-label">
+      {children}
+    </label>
   );
 }
 
@@ -211,6 +227,7 @@ function findPart<P>(children: ReactNode, type: (props: P) => ReactElement): P |
  * and keeps the accessible-name rules as compile errors.
  *
  * **Single mode** (default): a styled native `<select>`. Name it with
+ * exactly one of `label` (a visible `<label>` above the select),
  * `aria-label` or `aria-labelledby`.
  *
  * **Multi mode** (`multiple`): a `<select multiple>` that the element turns
@@ -219,7 +236,7 @@ function findPart<P>(children: ReactNode, type: (props: P) => ReactElement): P |
  * `onValueChange` reports values in option order.
  *
  * @example Single mode
- * <Select aria-label="Country" onValueChange={setCountry}>
+ * <Select label="Country" onValueChange={setCountry}>
  *   <Select.Option value="be">Belgium</Select.Option>
  *   <Select.Option value="nl">Netherlands</Select.Option>
  * </Select>

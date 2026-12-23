@@ -1,0 +1,98 @@
+---
+title: Which component?
+description: Pick between components that look alike.
+---
+
+## Progress or Meter
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Progress](/docs/components/progress) | A task runs and will finish. | A file is uploading. |
+| [Meter](/docs/components/meter) | A value sits in a known range and does not finish. | Disk space used, battery, password strength. |
+
+If it will be done at some point, it is Progress. Screen readers call one a progress bar and the other a meter, and neither element can tell which one you meant.
+
+## Disclosure, Accordion or Tabs
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Disclosure](/docs/components/disclosure) | One section that can stand anywhere on the page. | "Show more" under a text, a filter panel above a list. |
+| [Accordion](/docs/components/accordion) | A set of sections, each under its own heading. | A FAQ: Shipping and delivery, Returns and refunds. |
+| [Tabs](/docs/components/tabs) | A few panels of the same thing, one shown at a time. | Account settings: Profile, Security. |
+
+Several disclosures in a row are an accordion: Accordion puts each button in a heading, so screen reader users jump between them. Tabs show one panel at a time; when people need more than one open, use Accordion.
+
+## Select, Combobox or Option group
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Option group](/docs/components/option-group) | Two to seven choices that should all be on screen. | Delivery: Standard, Express, Pick up in a shop. |
+| [Select](/docs/components/select) | A fixed list, every choice allowed and nothing else. | Expiry month of a card. |
+| [Combobox](/docs/components/combobox) | A list too long to scan, results looked up as the person types, or a value that may be missing from the list. | A street address, a colleague to invite. |
+
+A combobox with fewer than six fixed options and no free text should be a select, and an option group with more than seven radios a select too. Both elements warn in development.
+
+## Switch, toggle button or checkbox
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Switch](/docs/components/switch) | A setting that applies the moment it is flipped. | Notifications on or off. |
+| [Button](/docs/components/button#toggle-button) with `pressed` | An action on this page that stays on until pressed again. It sends nothing with a form. | Mute, Bold, Like. |
+| A plain checkbox | A yes or no the form sends on Save or Submit. Write the `<input type="checkbox">` and its `<label>`, no component. | I accept the terms of use. |
+
+Ask when the change takes effect: at once is a switch or a toggle button, on Save is a checkbox. Option group reports a group of one checkbox, and Switch warns inside a form with a submit button.
+
+## Button group, Option group or Tabs
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Button group](/docs/components/button#button-group) with `type="single"` | One choice that changes the page at once and is not sent with a form. | Text alignment: Left, Centre, Right. |
+| [Option group](/docs/components/option-group) | One answer the form sends. | Delivery: Standard, Express, Pick up in a shop. |
+| [Tabs](/docs/components/tabs) | Each choice shows its own panel. | Account settings: Profile, Security. |
+
+To filter one list, put a button group or an option group above it: every tab needs its own panel.
+
+## Popover, Tooltip, Dialog or Dropdown menu
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Tooltip](/docs/components/tooltip) | A short plain text that names or describes one control, on hover and focus. | "Copy link" on an icon button. |
+| [Popover](/docs/components/popover) | Details, a picker or a small form next to its button, while the page stays usable. | Delivery: "Delivered on Tuesday between 9 and 12." |
+| [Dialog](/docs/components/dialog) | A task that must be finished or cancelled before anything else. | Confirm deleting a project, a long form. |
+| [Dropdown menu](/docs/components/dropdown-menu) | A list of actions or choices. | Rename, Move, Delete. |
+
+A tooltip never opens on touch screens and holds no links or buttons, so anything people need goes in a popover. When the task needs the person's full attention, or the form has more than a few fields, use Dialog.
+
+## Nav, Breadcrumb, Pagination, Tree or Skip link
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| [Nav](/docs/components/nav) | Links to the pages of the site or of a section. | Home, Products, About, Contact in the header. |
+| [Breadcrumb](/docs/components/breadcrumb) | The path from the home page to the page the reader is on. | Home, Guides, Install. |
+| [Pagination](/docs/components/pagination) | Pages of one long list. | Search results, page 4 of 20. |
+| [Tree](/docs/components/tree) | A hierarchy people work in, inside an app. | Files and folders, a category picker. |
+| [Skip link](/docs/components/skip-link) | The first link on the page, to jump past the header. | Skip to main content. |
+
+Site links are Nav, also when they nest: a tree takes links out of the Tab order and puts arrow keys in their place, which visitors to a site do not expect.
+
+## Toast, Error summary or a field's error
+
+| Component | Use it when | Example |
+| --- | --- | --- |
+| A field's own error ([Field](/docs/components/field), [Option group](/docs/components/option-group)) | One field has a wrong or missing value. | "Enter your email address" above the email input. |
+| [Error summary](/docs/components/error-summary) | A submit failed. It lists every error at the top of the form, each a link to its field. | Two fields to fix after Submit. |
+| [Toast](/docs/components/toast) | A short message about something that happened, not tied to a field. | Changes saved. Could not save, with Retry. |
+
+A form needs both: each field shows its own error, and the summary lists them after a failed submit. A toast goes away on its own and points at no field, so keep form errors out of it.
+
+## Menu button, context menu or menubar
+
+Dropdown menu is one component with three ways to open it.
+
+| Opener | Use it when | Example |
+| --- | --- | --- |
+| [Menu button](/docs/components/dropdown-menu) | Actions for one thing, from a visible button. | "Actions" on a file: Rename, Move, Delete. |
+| [Context menu](/docs/components/dropdown-menu#context-menu) | The same actions on a right click in an area, as a shortcut. | Right click on a file in a file list. |
+| [Menubar](/docs/components/dropdown-menu#menubar) | A row of application menus in one Tab stop. | File, Edit, View in an editor. |
+
+A context menu is never the only way to an action: touch users rarely find a long press, and a Mac keyboard has no context-menu key. A row of site links is Nav, not a menubar; the element reports it.

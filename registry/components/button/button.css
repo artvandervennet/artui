@@ -1,0 +1,229 @@
+:root {
+  --artui-button-gap: 8px;
+  --artui-button-padding: 8px 16px;
+  /* WCAG 2.5.8 asks 24px; 44px is the target artui gives every control. */
+  --artui-button-min-size: 44px;
+  --artui-button-bg: var(--artui-bg);
+  --artui-button-fg: var(--artui-fg);
+  --artui-button-border: var(--artui-control-border);
+  --artui-button-hover-bg: var(--artui-hover-bg);
+  --artui-button-radius: var(--artui-radius-sm);
+  --artui-button-icon-size: 1.25em;
+  --artui-button-spinner-size: 1.25em;
+  --artui-button-spinner-duration: 0.8s;
+  --artui-button-transition: 120ms ease-out;
+  --artui-button-pressed-bg: var(--artui-selected-bg);
+  --artui-button-pressed-border: var(--artui-accent);
+  --artui-button-group-gap: 4px;
+}
+
+/* <artui-button> and <artui-button-group>: the button, its icons and a
+   toggle button's count are page markup, styled by structure and state
+   attributes. Every rule sits in :where(), so any selector of yours wins. */
+
+:where(artui-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--artui-button-gap);
+}
+
+:where(artui-button-group) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artui-button-group-gap);
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+:where(artui-button[hidden], artui-button-group[hidden]) {
+  display: none;
+}
+
+/* A plain button works before the element is defined, so it stays. A
+   press on a toggle button would change nothing the user can see until
+   then: visibility keeps its space and takes it out of the tab order; the
+   count stays readable. */
+:where(artui-button:not(:defined)) > :where(button[aria-pressed]) {
+  visibility: hidden;
+}
+
+:where(artui-button) > :where(button) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--artui-button-gap);
+  box-sizing: border-box;
+  min-block-size: var(--artui-button-min-size);
+  min-inline-size: var(--artui-button-min-size);
+  padding: var(--artui-button-padding);
+  background: var(--artui-button-bg);
+  color: var(--artui-button-fg);
+  border: 1px solid var(--artui-button-border);
+  border-radius: var(--artui-button-radius);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  :where(artui-button:not([pending]:not([pending='false']))) > :where(button:not(:disabled, [aria-disabled='true'], [aria-pressed='true'])):hover {
+    background: var(--artui-button-hover-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-button) > :where(button) {
+    transition:
+      background-color var(--artui-button-transition),
+      border-color var(--artui-button-transition);
+  }
+}
+
+:where(artui-button) > :where(button):focus-visible {
+  outline: var(--artui-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(artui-button) > :where(button) :where(svg, [data-artui-icon] > img) {
+  flex: none;
+  inline-size: var(--artui-button-icon-size);
+  block-size: var(--artui-button-icon-size);
+}
+
+:where(artui-button) > :where(button) :where([data-artui-icon]) {
+  display: inline-flex;
+}
+
+:where(artui-button) > :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--artui-disabled-opacity);
+}
+
+/* Still focusable, so dim its text, not the whole box: opacity would fade
+   the focus ring too. */
+:where(artui-button:not([pending]:not([pending='false']))) > :where(button[aria-disabled='true']) {
+  cursor: not-allowed;
+  color: color-mix(in srgb, currentColor calc(var(--artui-disabled-opacity) * 100%), transparent);
+}
+
+/* The background alone may not reach 3:1 against the page, so the border
+   and an inner ring carry the pressed state too. */
+:where(artui-button) > :where(button[aria-pressed='true']) {
+  background: var(--artui-button-pressed-bg);
+  border-color: var(--artui-button-pressed-border);
+  box-shadow: inset 0 0 0 1px var(--artui-button-pressed-border);
+}
+
+/* One icon per state where a toggle button has two. */
+:where(artui-button) > :where(button[aria-pressed='true']) :where([data-artui-icon='unpressed']),
+:where(artui-button) > :where(button:not([aria-pressed='true'])) :where([data-artui-icon='pressed']) {
+  display: none;
+}
+
+:where(artui-button) > :where([data-artui-count]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The words after the number ("likes"): read, not shown. */
+:where(artui-button) :where(.artui-button-count-label) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A pending toggle button keeps showing the state it saves. */
+:where(artui-button) > :where(button[aria-busy='true']) {
+  cursor: progress;
+}
+
+/* Pending: the content of a plain button turns invisible but keeps its
+   place, so the button keeps its size, and a spinner takes the middle.
+   Colour and opacity, not visibility, which would take the text out of the
+   button's name. */
+:where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed])) {
+  cursor: progress;
+  color: transparent;
+}
+
+:where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed])) > :where(*) {
+  opacity: 0;
+}
+
+:where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed]))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  inline-size: var(--artui-button-spinner-size);
+  block-size: var(--artui-button-spinner-size);
+  border: 2px solid var(--artui-button-fg);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: artui-button-spin var(--artui-button-spinner-duration) linear infinite;
+}
+
+/* Slower, not stopped: a still ring would no longer say that work goes on. */
+@media (prefers-reduced-motion: reduce) {
+  :where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed]))::after {
+    animation-duration: calc(var(--artui-button-spinner-duration) * 4);
+  }
+}
+
+@keyframes artui-button-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(artui-button) > :where(button) {
+    border-color: ButtonText;
+  }
+
+  :where(artui-button) > :where(button):focus-visible {
+    outline-color: CanvasText;
+  }
+
+  :where(artui-button) > :where(button:disabled, button[aria-disabled='true']) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  /* Without `none` the browser paints a Canvas backplate behind the text,
+     and HighlightText on it disappears. */
+  :where(artui-button) > :where(button[aria-pressed='true']) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+
+  :where(artui-button) > :where(button[aria-pressed='true']:is(:disabled, [aria-disabled='true'])) {
+    background: GrayText;
+    color: Canvas;
+    opacity: 1;
+  }
+
+  /* The forced text colour would show the label under the spinner. */
+  :where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed])) {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    color: transparent;
+    border-color: ButtonText;
+  }
+
+  :where(artui-button[pending]:not([pending='false'])) > :where(button:not([aria-pressed]))::after {
+    border-color: ButtonText;
+    border-inline-end-color: transparent;
+  }
+}

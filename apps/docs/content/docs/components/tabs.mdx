@@ -1,0 +1,594 @@
+---
+title: Tabs
+description: A tab list of buttons that shows one panel at a time; the other panels stay findable with find-in-page.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<TabsPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add tabs
+```
+
+Use Tabs to show one panel at a time, [Accordion](/docs/components/accordion) for sections under headings, a [button group](/docs/components/button#button-group) to filter one list. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
+<Only framework="html svelte angular">
+
+Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a named `<div role="tablist">` of `<button>` tabs and one panel per tab, with each tab's `value` matching its panel's `data-value`.
+
+</Only>
+
+<Only framework="react">
+
+Import `Tabs` and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
+
+</Only>
+
+<Only framework="vue">
+
+Import each part from its own `.vue` file and give `Tabs` a `v-model` or a `default-value`.
+
+</Only>
+
+<Example title="Usage" demo="TabsUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<artui-tabs>
+  <div role="tablist" aria-label="Account settings">
+    <button type="button" role="tab" value="profile" aria-selected="true">Profile</button>
+    <button type="button" role="tab" value="security">Security</button>
+  </div>
+  <div role="tabpanel" data-value="profile">
+    <p>Your name and photo are shown on everything you post.</p>
+  </div>
+  <div role="tabpanel" data-value="security" hidden="until-found">
+    <p>Two-factor sign-in is on.</p>
+  </div>
+</artui-tabs>
+```
+</Only>
+<Only framework="react">
+```tsx title="account-settings.tsx"
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function AccountSettings() {
+  return (
+    <Tabs defaultValue="profile">
+      <Tabs.List aria-label="Account settings">
+        <Tabs.Tab value="profile">Profile</Tabs.Tab>
+        <Tabs.Tab value="security">Security</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="profile">
+        <p>Your name and photo are shown on everything you post.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="security">
+        <p>Two-factor sign-in is on.</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="AccountSettings.vue"
+<script setup lang="ts">
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+</script>
+
+<template>
+  <Tabs default-value="profile">
+    <TabList aria-label="Account settings">
+      <Tab value="profile">Profile</Tab>
+      <Tab value="security">Security</Tab>
+    </TabList>
+    <TabPanel value="profile">
+      <p>Your name and photo are shown on everything you post.</p>
+    </TabPanel>
+    <TabPanel value="security">
+      <p>Two-factor sign-in is on.</p>
+    </TabPanel>
+  </Tabs>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Without script
+
+Without script every panel shows, so start each one with a heading.
+
+## Examples
+
+### Vertical
+
+<Example title="Vertical" demo="TabsVerticalDemo">
+
+<Reference summary="Show the full example">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tabs orientation="vertical">
+  <div role="tablist" aria-label="Project settings">
+    <button type="button" role="tab" value="general" aria-selected="true">General</button>
+    <button type="button" role="tab" value="members">Members</button>
+    <button type="button" role="tab" value="danger">Danger zone</button>
+  </div>
+  <div role="tabpanel" data-value="general">
+    <p>The project name and the URL it is published at.</p>
+  </div>
+  <div role="tabpanel" data-value="members" hidden="until-found">
+    <p>Four people can edit this project.</p>
+  </div>
+  <div role="tabpanel" data-value="danger" hidden="until-found">
+    <p>Archive or delete the project.</p>
+  </div>
+</artui-tabs>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function ProjectSettings() {
+  return (
+    <Tabs defaultValue="general" orientation="vertical">
+      <Tabs.List aria-label="Project settings">
+        <Tabs.Tab value="general">General</Tabs.Tab>
+        <Tabs.Tab value="members">Members</Tabs.Tab>
+        <Tabs.Tab value="danger">Danger zone</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="general">
+        <p>The project name and the URL it is published at.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="members">
+        <p>Four people can edit this project.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="danger">
+        <p>Archive or delete the project.</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+</script>
+
+<template>
+  <Tabs default-value="general" orientation="vertical">
+    <TabList aria-label="Project settings">
+      <Tab value="general">General</Tab>
+      <Tab value="members">Members</Tab>
+      <Tab value="danger">Danger zone</Tab>
+    </TabList>
+    <TabPanel value="general">
+      <p>The project name and the URL it is published at.</p>
+    </TabPanel>
+    <TabPanel value="members">
+      <p>Four people can edit this project.</p>
+    </TabPanel>
+    <TabPanel value="danger">
+      <p>Archive or delete the project.</p>
+    </TabPanel>
+  </Tabs>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Reference>
+
+</Example>
+
+### Controlled
+
+Use `activation="manual"` when selecting a tab changes the URL or loads data.
+
+<Only framework="html svelte">
+
+Write `event.detail.value` back to `value`.
+
+</Only>
+
+<Only framework="angular">
+
+Bind `[attr.value]`, not `[value]`, and write `event.detail.value` back to it.
+
+</Only>
+
+<Example title="Controlled" demo="TabsControlledDemo">
+
+<Reference summary="Show the full example">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-tabs id="sections" value="usage" activation="manual">
+  <div role="tablist" aria-label="Page sections">
+    <button type="button" role="tab" value="usage" aria-selected="true">Usage</button>
+    <button type="button" role="tab" value="api">API</button>
+  </div>
+  <div role="tabpanel" data-value="usage">
+    <p>Install the component and import it once.</p>
+  </div>
+  <div role="tabpanel" data-value="api" hidden="until-found">
+    <p>Every attribute, prop and event.</p>
+  </div>
+</artui-tabs>
+<p>Selected: <span id="selected">usage</span></p>
+
+<script type="module">
+  const sections = document.getElementById('sections');
+  sections.addEventListener('artui-change', (event) => {
+    sections.setAttribute('value', event.detail.value);
+    document.getElementById('selected').textContent = event.detail.value;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="page-sections.tsx"
+import { useState } from 'react';
+
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function PageSections() {
+  const [tab, setTab] = useState('usage');
+
+  return (
+    <>
+      <Tabs value={tab} onValueChange={setTab} activation="manual">
+        <Tabs.List aria-label="Page sections">
+          <Tabs.Tab value="usage">Usage</Tabs.Tab>
+          <Tabs.Tab value="api">API</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="usage">
+          <p>Install the component and import it once.</p>
+        </Tabs.Panel>
+        <Tabs.Panel value="api">
+          <p>Every attribute, prop and event.</p>
+        </Tabs.Panel>
+      </Tabs>
+      <p>Selected: {tab}</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PageSections.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+
+const tab = ref('usage');
+</script>
+
+<template>
+  <Tabs v-model="tab" activation="manual">
+    <TabList aria-label="Page sections">
+      <Tab value="usage">Usage</Tab>
+      <Tab value="api">API</Tab>
+    </TabList>
+    <TabPanel value="usage">
+      <p>Install the component and import it once.</p>
+    </TabPanel>
+    <TabPanel value="api">
+      <p>Every attribute, prop and event.</p>
+    </TabPanel>
+  </Tabs>
+  <p>Selected: {{ tab }}</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PageSections.svelte"
+<script lang="ts">
+  let tab = $state('usage');
+
+  function handleChange(event: CustomEvent<{ value: string }>) {
+    tab = event.detail.value;
+  }
+</script>
+
+<artui-tabs value={tab} activation="manual" onartui-change={handleChange}>
+  <div role="tablist" aria-label="Page sections">
+    <button type="button" role="tab" value="usage" aria-selected="true">Usage</button>
+    <button type="button" role="tab" value="api">API</button>
+  </div>
+  <div role="tabpanel" data-value="usage">
+    <p>Install the component and import it once.</p>
+  </div>
+  <div role="tabpanel" data-value="api" hidden="until-found">
+    <p>Every attribute, prop and event.</p>
+  </div>
+</artui-tabs>
+<p>Selected: {tab}</p>
+```
+</Only>
+<Only framework="angular">
+```ts title="page-sections.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-page-sections',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-tabs [attr.value]="tab()" activation="manual" (artui-change)="handleChange($event)">
+      <div role="tablist" aria-label="Page sections">
+        <button type="button" role="tab" value="usage" aria-selected="true">Usage</button>
+        <button type="button" role="tab" value="api">API</button>
+      </div>
+      <div role="tabpanel" data-value="usage">
+        <p>Install the component and import it once.</p>
+      </div>
+      <div role="tabpanel" data-value="api" hidden="until-found">
+        <p>Every attribute, prop and event.</p>
+      </div>
+    </artui-tabs>
+    <p>Selected: {{ tab() }}</p>
+  `,
+})
+export class PageSections {
+  protected readonly tab = signal('usage');
+
+  protected handleChange(event: Event): void {
+    const { detail } = event as CustomEvent<{ value: string }>;
+    this.tab.set(detail.value);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Reference>
+
+</Example>
+
+### Disabled tab
+
+<Only framework="html svelte angular">
+
+Give its panel plain `hidden`, not `hidden="until-found"`.
+
+</Only>
+
+<Example title="Disabled tab" demo="TabsDisabledDemo">
+
+<Reference summary="Show the full example">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tabs>
+  <div role="tablist" aria-label="Billing">
+    <button type="button" role="tab" value="invoices" aria-selected="true">Invoices</button>
+    <button type="button" role="tab" value="payment">Payment method</button>
+    <button type="button" role="tab" value="tax" aria-disabled="true">Tax reports (Pro)</button>
+  </div>
+  <div role="tabpanel" data-value="invoices">
+    <p>No invoices yet.</p>
+  </div>
+  <div role="tabpanel" data-value="payment" hidden="until-found">
+    <p>Visa ending in 4242.</p>
+  </div>
+  <div role="tabpanel" data-value="tax" hidden>
+    <p>Available on the Pro plan.</p>
+  </div>
+</artui-tabs>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function Billing() {
+  return (
+    <Tabs defaultValue="invoices">
+      <Tabs.List aria-label="Billing">
+        <Tabs.Tab value="invoices">Invoices</Tabs.Tab>
+        <Tabs.Tab value="payment">Payment method</Tabs.Tab>
+        <Tabs.Tab value="tax" disabled>
+          Tax reports (Pro)
+        </Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="invoices">
+        <p>No invoices yet.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="payment">
+        <p>Visa ending in 4242.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="tax">
+        <p>Available on the Pro plan.</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+</script>
+
+<template>
+  <Tabs default-value="invoices">
+    <TabList aria-label="Billing">
+      <Tab value="invoices">Invoices</Tab>
+      <Tab value="payment">Payment method</Tab>
+      <Tab value="tax" disabled>Tax reports (Pro)</Tab>
+    </TabList>
+    <TabPanel value="invoices">
+      <p>No invoices yet.</p>
+    </TabPanel>
+    <TabPanel value="payment">
+      <p>Visa ending in 4242.</p>
+    </TabPanel>
+    <TabPanel value="tax">
+      <p>Available on the Pro plan.</p>
+    </TabPanel>
+  </Tabs>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Reference>
+
+</Example>
+
+## Do and don't
+
+<Do title="Put a count inside the tab, as part of its name">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" role="tab" value="unread">Unread <span>3</span></button>
+```
+</Only>
+<Only framework="react">
+```tsx
+<Tabs.Tab value="unread">
+  Unread <span>3</span>
+</Tabs.Tab>
+```
+</Only>
+<Only framework="vue">
+```vue
+<template>
+  <Tab value="unread">Unread <span>3</span></Tab>
+</template>
+```
+</Only>
+</FrameworkExamples>
+</Do>
+
+<Dont title="Use tabs for links to other pages">
+```html
+<div role="tablist" aria-label="Sections">
+  <a href="/inbox">Inbox</a>
+  <a href="/sent">Sent</a>
+</div>
+```
+</Dont>
+
+Use [Nav](/docs/components/nav) for links to other pages.
+
+<Dont title="Show one panel for several tabs">
+```html
+<div role="tablist" aria-label="Show">
+  <button type="button" role="tab" value="all">All</button>
+  <button type="button" role="tab" value="unread">Unread</button>
+</div>
+<div role="tabpanel"><!-- the same list, filtered --></div>
+```
+</Dont>
+
+To filter one list, use [toggle buttons](/docs/components/button#toggle-button) or an [Option group](/docs/components/option-group).
+
+<Dont title="Put a control inside a tab">
+```html
+<button type="button" role="tab" value="draft">
+  Draft <input type="checkbox" aria-label="Pin">
+</button>
+```
+</Dont>
+
+Move the control out of the tab list.
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Tabs" />
+
+### Events
+
+| Event | Fired on | Detail |
+| --- | --- | --- |
+| `artui-change` | `<artui-tabs>`, when the user or find-in-page selects a tab; not for `value` changes. Bubbles. | `{ value: string }`: the selected tab's value. Type: `TabsChangeDetail`. |
+| `beforematch` | An unselected panel, when find-in-page or a link to its text opens it. Native; bubbles. | None. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move into the tab list, onto the selected tab; from there, into the panel' },
+    { keys: ['ArrowRight'], action: 'Next tab, wrapping to the first (previous tab in right-to-left text)' },
+    { keys: ['ArrowLeft'], action: 'Previous tab, wrapping to the last (next tab in right-to-left text)' },
+    { keys: ['ArrowDown', 'ArrowUp'], action: 'Next and previous tab, with orientation="vertical"' },
+    { keys: ['Home', 'End'], action: 'First and last tab' },
+    { keys: ['Enter', 'Space'], action: 'Select the focused tab, with activation="manual"' },
+  ]}
+/>
+
+With automatic activation, an arrow key selects the tab it focuses. A disabled tab takes focus but is not selected.
+
+### WCAG
+
+<RegistryAccessibility component="Tabs" />
+
+### Development checks
+
+<Reference summary="Development checks: 19 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `orientation="diagonal" is not supported. Use "horizontal" or "vertical".` | None | Unknown `orientation`. |
+| `activation="hover" is not supported. Use "automatic" or "manual".` | None | Unknown `activation`. |
+| `It has no tab list. Put a <div role="tablist" aria-label="…"> first, holding a <button type="button" role="tab" value="…"> per tab, then one <div role="tabpanel" data-value="…"> per tab.` | 1.3.1 | No child elements. |
+| `The tab list has no accessible name. Add aria-label or aria-labelledby.` | 4.1.2 | Unnamed tab list. |
+| `The tab list has aria-labelledby="title", but no element has that id. Use the id of the element that holds its name.` | 4.1.2 | The `aria-labelledby` id does not exist. |
+| `The tab list has no tabs. Put a <button type="button" role="tab" value="…"> in it for each panel.` | 1.3.1 | Empty tab list. |
+| `The tab list holds a link to "/inbox". A link that opens another page is navigation, not a tab: use <artui-nav> and mark the current page with aria-current="page".` | 4.1.2 | An `<a href>` in the tab list. |
+| `Tab "profile" is a <div>. Use a <button type="button">, which Enter and Space activate.` | 4.1.2 | A tab that is not a `<button>`. |
+| `Tab "profile" has role="link". Remove it: the element gives each tab role="tab".` | 4.1.2 | A tab with another role. |
+| `Tab "profile" contains a control, <input>. A tab is one control: move the <input> out of the tab list, for example into the panel.` | 4.1.2 | A link, button or form control inside a tab. |
+| `Tab "profile" has no accessible name. Add text, aria-label or aria-labelledby.` | 4.1.2 | Empty tab. Text plus `aria-label` (2.5.3), both `aria-label` and `aria-labelledby`, or a placeholder name are reported too. |
+| `Tab 2 has no value. Give each tab a value that matches the data-value of its panel.` | None | Tab without `value`. |
+| `Two tabs have value="profile". Give each tab its own value.` | None | Duplicate tab values. |
+| `Tab "billing" has no panel. Add <div role="tabpanel" data-value="billing"> after the tab list.` | 1.3.1 | No panel with the tab's value. |
+| `Panel 2 has no data-value. Give each panel the data-value of its tab, or move this element out of <artui-tabs>.` | 1.3.1 | Panel without `data-value`. |
+| `Panel "profile" has role="region". Remove it: the element gives each panel role="tabpanel".` | 4.1.2 | A panel with another role. |
+| `Two panels have data-value="profile". Give each panel the value of its own tab.` | None | Duplicate panel values. |
+| `Panel "billing" has no tab. Add <button type="button" role="tab" value="billing"> to the tab list, or remove the panel.` | 1.3.1 | No tab with the panel's value. |
+| `value="z" names no tab. Set it to the value of one of the tabs.` | None | `value` names no tab. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>

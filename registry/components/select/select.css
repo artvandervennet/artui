@@ -2,25 +2,33 @@
    element's shadow root and is styled from select-styles.ts; the tokens below
    are custom properties, so they reach it too. */
 :root {
-  --artui-select-control-padding: 0.25rem 0.5rem;
+  --artui-select-control-padding: 8px 12px;
   --artui-select-control-min-height: 44px;
   --artui-select-control-min-width: 180px;
   --artui-select-content-padding: 4px;
   --artui-select-content-max-height: 280px;
   --artui-select-option-padding: 0.5rem 0.75rem;
-  --artui-select-tag-padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+  --artui-select-tag-padding: 0 0 0 0.5rem;
   --artui-select-tag-gap: 4px;
   --artui-select-check-width: 1.25rem;
+  --artui-select-label-gap: 4px;
+  /* --artui-select-caret-color is unset on purpose: unset, the caret is
+     --artui-fg-muted wherever that is set. */
 }
 
 artui-select {
   display: block;
 }
 
-/* Visible label the React layer renders for <Select.Control>text</Select.Control>. */
-.artui-select-label {
+/* A <label> inside the host, written by hand or rendered by the React and
+   Vue layers: the element slots it above the select, or above the field in
+   multi mode. A select without one keeps the host's layout as it was. */
+:where(artui-select > label) {
   display: block;
-  margin-block-end: 0.25rem;
+  /* As wide as its text, so a click beside it doesn't move focus. */
+  inline-size: fit-content;
+  margin-block-end: var(--artui-select-label-gap);
+  font-weight: 500;
 }
 
 artui-select > select:where(:not([multiple])) {
@@ -31,23 +39,38 @@ artui-select > select:where(:not([multiple])) {
   min-width: var(--artui-select-control-min-width);
   /* Extra inline-end padding reserves room for the chevron icon. */
   padding: var(--artui-select-control-padding);
-  padding-inline-end: 2rem;
+  padding-inline-end: 2.5rem;
+  /* The chevron is two strokes drawn with gradients, in squares 5px wide:
+     an image in a data URI cannot take a colour from a custom property. */
+  --_artui-select-caret: var(--artui-select-caret-color, var(--artui-fg-muted));
+  --_artui-select-stroke: transparent calc(50% - 1px), var(--_artui-select-caret) calc(50% - 0.5px),
+    var(--_artui-select-caret) calc(50% + 0.5px), transparent calc(50% + 1px);
+
   background: var(--artui-bg);
-  /* currentColor is unavailable in data-URIs, so the chevron uses a neutral
-     grey; the forced-colors block swaps in ButtonText. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image:
+    linear-gradient(45deg, var(--_artui-select-stroke)),
+    linear-gradient(135deg, var(--_artui-select-stroke));
   background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  background-size: 12px 12px;
-  border: 1px solid var(--artui-border);
-  border-radius: var(--artui-radius);
-  color: inherit;
+  /* Centred 25px from the edge, where the caret of multiple mode is. */
+  background-position:
+    right 23.5px center,
+    right 19.5px center;
+  background-size: 5px 5px;
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  color: var(--artui-fg);
   font: inherit;
   cursor: pointer;
 
   &:focus-visible {
     outline: var(--artui-focus-ring);
     outline-offset: 2px;
+  }
+
+  /* Twice as thick as well as red: not colour alone. */
+  &[aria-invalid='true'] {
+    border-color: var(--artui-color-error);
+    box-shadow: inset 0 0 0 1px var(--artui-color-error);
   }
 
   &:disabled {
@@ -59,12 +82,17 @@ artui-select > select:where(:not([multiple])) {
 @media (forced-colors: active) {
   artui-select > select:where(:not([multiple])) {
     border-color: ButtonText;
-    background: ButtonFace;
+    --_artui-select-caret: ButtonText;
+    background-color: ButtonFace;
     color: ButtonText;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2 4l4 4 4-4' stroke='ButtonText' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 12px 12px;
+    /* Forced colours drop gradients unless the element opts out. */
     forced-color-adjust: none;
+  }
+
+  /* Opted out, so the red would stay: thickness alone marks it here. */
+  artui-select > select:where(:not([multiple]))[aria-invalid='true'] {
+    border-width: 2px;
+    border-color: ButtonText;
+    box-shadow: none;
   }
 }

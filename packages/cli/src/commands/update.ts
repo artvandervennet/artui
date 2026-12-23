@@ -46,5 +46,5 @@ export async function runUpdate(names: readonly string[], options: AddOptions): 
   log.info(
     `Checking ${components.map((c) => toKebabCase(c.name)).join(', ')} against registry v${registry.version}.`,
   );
-  await installComponents(components, cwd, config, options);
+  await installComponents(components, cwd, config, { ...options, isUpdate: true });
 }

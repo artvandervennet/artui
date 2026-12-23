@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Slider",
   description:
-    "The <artui-slider> custom element wraps one native <input type=\"range\">, or two for a range. The inputs work and submit with their form before any script runs. The element stops two thumbs from crossing, draws the track fill and optional value labels, and in development reports unnamed thumbs, an unnamed range group and invalid steps or values. In React and Vue a thumb without a name is a compile error.",
+    "The <artui-slider> custom element wraps one native <input type=\"range\">, or two for a range. The inputs work and submit with their form before any script runs. When one thumb is pushed past the other, the other takes over the move and the focus, so the first input always holds the lower value. The element draws the track fill and optional value labels, and in development reports unnamed thumbs, an unnamed range group and invalid steps or values. In React and Vue a thumb without a name is a compile error.",
   status: "stable",
   files: ["slider-element.ts", "slider.css"],
   frameworks: {
@@ -13,18 +13,68 @@ export const meta: ComponentMeta = {
   registryDependencies: ["lib/a11y-types.ts", "lib/accessible-name.ts", "lib/artui-element.ts", "lib/dev-report.css", "lib/dev-report.ts", "lib/dom.ts", "lib/shadow.ts", "lib/wcag.ts"],
   props: [
     {
+      name: "children",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      when: "without thumbs",
+      description: "Name of the single thumb, written as its aria-label.",
+      only: "react",
+    },
+    {
+      name: "aria-label",
+      type: "AccessibleText",
+      required: false,
+      oneOf: "name",
+      description: "Name of the single thumb, or of the group with thumbs.",
+    },
+    {
+      name: "aria-labelledby",
+      type: "string",
+      required: false,
+      oneOf: "name",
+      description: "Id of the element that names the thumb, or the group with thumbs.",
+    },
+    {
+      name: "thumbs",
+      type: "readonly [SliderThumbDescriptor, SliderThumbDescriptor]",
+      required: false,
+      description: "Two thumbs make a range; each needs aria-label or aria-labelledby.",
+    },
+    {
+      name: "value",
+      type: "number | readonly [number, number]",
+      required: false,
+      description: "The value, controlled; a pair with thumbs.",
+      vue: "v-model",
+    },
+    {
+      name: "defaultValue",
+      type: "number | readonly [number, number]",
+      required: false,
+      defaultValue: "min, or [min, max]",
+      description: "The starting value, uncontrolled.",
+    },
+    {
+      name: "onValueChange",
+      type: "(value: number | readonly [number, number]) => void",
+      required: false,
+      description: "Called with the new value, typed like value.",
+      vue: "@update:model-value",
+    },
+    {
       name: "min",
       type: "number",
       required: false,
       defaultValue: "0",
-      description: "Minimum value.",
+      description: "Lowest value.",
     },
     {
       name: "max",
       type: "number",
       required: false,
       defaultValue: "100",
-      description: "Maximum value.",
+      description: "Highest value.",
     },
     {
       name: "step",
@@ -40,82 +90,112 @@ export const meta: ComponentMeta = {
       description: "Page Up and Page Down step.",
     },
     {
-      name: "disabled",
-      type: "boolean",
-      required: false,
-      defaultValue: "false",
-      description: "Disables every input, which then leaves the tab order.",
-    },
-    {
       name: "orientation",
-      type: '"horizontal" | "vertical"',
+      type: "\"horizontal\" | \"vertical\"",
       required: false,
-      defaultValue: '"horizontal"',
+      defaultValue: "\"horizontal\"",
       description: "Vertical puts the minimum at the bottom.",
     },
     {
       name: "formatValue",
       type: "(value: number, thumbIndex: number) => string",
       required: false,
-      description: "Text for aria-valuetext and the showValues labels.",
-    },
-    {
-      name: "value",
-      type: "number | readonly [number, number]",
-      required: false,
-      description: "Controlled value; pair it with onValueChange.",
-    },
-    {
-      name: "defaultValue",
-      type: "number | readonly [number, number]",
-      required: false,
-      defaultValue: "min, or [min, max] for a range",
-      description: "Uncontrolled starting value. In Vue: default-value.",
-    },
-    {
-      name: "onValueChange",
-      type: "((value: number) => void) | ((value: readonly [number, number]) => void)",
-      required: false,
-      description: "React: receives the new value.",
-    },
-    {
-      name: "thumbs",
-      type: "readonly [SliderThumbDescriptor, SliderThumbDescriptor]",
-      required: false,
-      description: "Two named thumbs make a range; unnamed is a compile error.",
-    },
-    {
-      name: "children",
-      type: "string",
-      required: false,
-      description: "A single thumb needs exactly one of children (React), aria-label or aria-labelledby.",
-    },
-    {
-      name: "aria-label",
-      type: "string",
-      required: false,
-      description: "The input's name, or the range group's name.",
-    },
-    {
-      name: "aria-labelledby",
-      type: "string",
-      required: false,
-      description: "Id of the element naming the input, or the range group.",
+      description: "Text for aria-valuetext and the value labels.",
     },
     {
       name: "showValues",
       type: "boolean",
       required: false,
       defaultValue: "false",
-      description: "Shows aria-hidden bound and value labels.",
+      description: "Shows the bounds and values as text; screen readers skip it.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "Disables every thumb.",
     },
     {
       name: "className",
       type: "string",
       required: false,
-      description: "React: class for <artui-slider>.",
+      description: "Class on <artui-slider>.",
     },
   ],
+  element: {
+    tag: "artui-slider",
+    attributes: [
+      {
+        name: "aria-label",
+        type: "string",
+        required: false,
+        oneOf: "group name",
+        when: "two inputs",
+        description: "Name of the group the two thumbs form.",
+      },
+      {
+        name: "aria-labelledby",
+        type: "string",
+        required: false,
+        oneOf: "group name",
+        when: "two inputs",
+        description: "Id of the element that names the group.",
+      },
+      {
+        name: "value",
+        type: "string",
+        required: false,
+        description: "Makes the slider controlled: \"40\", or \"20 80\" for a range.",
+      },
+      {
+        name: "orientation",
+        type: "\"horizontal\" | \"vertical\"",
+        required: false,
+        defaultValue: "\"horizontal\"",
+        description: "Vertical puts the minimum at the bottom.",
+      },
+      {
+        name: "large-step",
+        type: "number",
+        required: false,
+        description: "Page Up and Page Down step; else the browser's.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        required: false,
+        description: "Disables every input.",
+      },
+      {
+        name: "show-values",
+        type: "boolean",
+        required: false,
+        description: "Shows the bounds and values as text; screen readers skip it.",
+      },
+      {
+        name: "min-label",
+        type: "string",
+        required: false,
+        description: "Text for the lower bound instead of min.",
+      },
+      {
+        name: "max-label",
+        type: "string",
+        required: false,
+        description: "Text for the upper bound instead of max.",
+      },
+    ],
+    markup: [
+      {
+        element: "<input type=\"range\">",
+        placement: "direct child, one or two",
+        required: true,
+        needsOneOf: ["aria-label", "aria-labelledby", "<label for>"],
+        description: "A thumb; two make a range, with the same min, max and step and the lower value first.",
+      },
+    ],
+  },
   accessibility: [
     {
       wcag: "1.3.1",
@@ -156,7 +236,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "1.4.11",
       description:
-        "The fill and thumb ring use currentColor and switch to system colours in forced-colors mode.",
+        "The rail is --artui-control-border (3.7:1 on the default background); the fill and thumb ring use currentColor. Each has a token, and all switch to system colours in forced-colors mode.",
     },
   ],
   examples: [
@@ -306,7 +386,7 @@ const budget = ref(500);
   <input type="range" min="0" max="200" value="80" aria-label="Maximum price">
 </artui-slider>`,
       reason:
-        "Two inputs on different scales. The fill and the clamping assume one scale, so the element reports it in development (WCAG 4.1.2). Give both inputs the same min, max and step.",
+        "Two inputs on different scales. The fill and the hand-over between thumbs assume one scale, so the element reports it in development (WCAG 4.1.2). Give both inputs the same min, max and step.",
     },
   ],
 };

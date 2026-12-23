@@ -12,6 +12,8 @@
 import { ref } from 'vue';
 
 import DropdownMenu from '../../../components/dropdown-menu/vue/dropdown-menu.vue';
+import DropdownMenuBar from '../../../components/dropdown-menu/vue/dropdown-menu-bar.vue';
+import DropdownMenuContextTrigger from '../../../components/dropdown-menu/vue/dropdown-menu-context-trigger.vue';
 import DropdownMenuContent from '../../../components/dropdown-menu/vue/dropdown-menu-content.vue';
 import DropdownMenuItem from '../../../components/dropdown-menu/vue/dropdown-menu-item.vue';
 import DropdownMenuSeparator from '../../../components/dropdown-menu/vue/dropdown-menu-separator.vue';
@@ -49,6 +51,17 @@ const noop = (): void => {};
     <DropdownMenuTrigger>Account</DropdownMenuTrigger>
   </DropdownMenu>
 
+  <!-- A context menu, named by menuLabel -->
+  <DropdownMenu>
+    <DropdownMenuContextTrigger menu-label="File actions"><button type="button">report.pdf</button></DropdownMenuContextTrigger>
+  </DropdownMenu>
+
+  <!-- A menubar, named by aria-label or aria-labelledby -->
+  <DropdownMenuBar aria-label="Document">
+    <DropdownMenu><DropdownMenuTrigger>File</DropdownMenuTrigger></DropdownMenu>
+  </DropdownMenuBar>
+  <DropdownMenuBar aria-labelledby="document-heading" />
+
   <!-- Trigger names from aria-label or aria-labelledby -->
   <DropdownMenuTrigger aria-label="User menu" />
   <DropdownMenuTrigger aria-labelledby="external-label" class="icon-trigger" disabled />
@@ -83,6 +96,21 @@ const noop = (): void => {};
 
   <!-- @vue-expect-error a select listener is required on Item -->
   <DropdownMenuItem>Profile</DropdownMenuItem>
+
+  <!-- @vue-expect-error a context menu needs menuLabel -->
+  <DropdownMenuContextTrigger><button type="button">report.pdf</button></DropdownMenuContextTrigger>
+
+  <!-- @vue-expect-error a menubar needs a name -->
+  <DropdownMenuBar />
+
+  <!-- @vue-expect-error aria-label and aria-labelledby together on a menubar -->
+  <DropdownMenuBar aria-label="Document" aria-labelledby="document-heading" />
+
+  <!-- @vue-expect-error the menubar owns its role -->
+  <DropdownMenuBar aria-label="Document" role="toolbar" />
+
+  <!-- @vue-expect-error the trigger owns its role -->
+  <DropdownMenuTrigger role="menuitem">Account</DropdownMenuTrigger>
 
   <!-- @vue-expect-error open is a boolean -->
   <DropdownMenu open="true"><DropdownMenuTrigger>Account</DropdownMenuTrigger></DropdownMenu>

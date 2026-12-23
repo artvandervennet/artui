@@ -1,0 +1,158 @@
+:root {
+  --artui-disclosure-toggle-padding: 10px 4px;
+  --artui-disclosure-gap: 8px;
+  --artui-disclosure-marker-size: 1em;
+  --artui-disclosure-duration: 200ms;
+  --artui-disclosure-easing: ease;
+  /* Room outside the clipped content for focus rings, while it animates. */
+  --artui-disclosure-clip-margin: 4px;
+}
+
+/* Selectors follow the markup, not classes, so hand-written HTML is styled
+ * too. They hold only element names and attributes, so any class of yours
+ * still wins. The toggle is the <summary> of the <details>, or the button in
+ * the heading; the content is the <details>' ::details-content, or the panel
+ * after the heading. */
+
+artui-disclosure {
+  display: block;
+}
+
+/* An author display rule beats the UA's [hidden] rule, so restore it. */
+artui-disclosure[hidden] {
+  display: none;
+}
+
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+artui-disclosure > details > summary,
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button {
+  display: flex;
+  align-items: center;
+  gap: var(--artui-disclosure-gap);
+  /* 44px minimum touch target (WCAG 2.5.8). */
+  min-block-size: 44px;
+  padding: var(--artui-disclosure-toggle-padding);
+  color: inherit;
+  cursor: pointer;
+
+  /* Before the label, not at the far edge, so it stays in view under
+   * magnification. A mask makes it follow the text color. */
+  &::before {
+    content: "";
+    inline-size: var(--artui-disclosure-marker-size);
+    block-size: var(--artui-disclosure-marker-size);
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+    /* Closed: point toward the inline end. */
+    rotate: -90deg;
+  }
+
+  &:dir(rtl)::before {
+    rotate: 90deg;
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Only where hovering is possible: a tap would leave the colour behind. */
+  @media (hover: hover) {
+    &:hover {
+      background: var(--artui-hover-bg);
+    }
+  }
+}
+
+/* The drawn marker replaces the UA triangle. */
+artui-disclosure > details > summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+}
+
+/* Rotate rather than swap icons, so the change can animate. */
+artui-disclosure > details[open] > summary::before,
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button[aria-expanded="true"]::before {
+  rotate: 0deg;
+}
+
+/* Wording for one state only: the hidden part is left out of the accessible
+ * name too, so the name always matches the words on screen (WCAG 2.5.3). */
+artui-disclosure > details:not([open]) > summary [data-artui-when="open"],
+artui-disclosure > details[open] > summary [data-artui-when="closed"],
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button[aria-expanded="false"] [data-artui-when="open"],
+artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button[aria-expanded="true"] [data-artui-when="closed"] {
+  display: none;
+}
+
+/* Forced colors replace background-color, which would hide the masked marker. */
+@media (forced-colors: active) {
+  artui-disclosure > details > summary::before,
+  artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+/* Open and close by sliding the content's height between 0 and auto. Only
+ * where the browser can interpolate to auto (interpolate-size); elsewhere
+ * it opens and closes at once, and nothing is clipped. Closed content keeps
+ * its box under content-visibility: hidden, which is what lets the height
+ * animate; the discrete content-visibility transition keeps it drawn until
+ * the collapse ends. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    artui-disclosure > details::details-content,
+    artui-disclosure > :is(h1, h2, h3, h4, h5, h6) + * {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      overflow-clip-margin: var(--artui-disclosure-clip-margin);
+      /* Keeps layout containment the same open and closed, or margins of the
+       * content's first and last child make the slide jump. */
+      contain: layout;
+      transition:
+        block-size var(--artui-disclosure-duration) var(--artui-disclosure-easing),
+        content-visibility var(--artui-disclosure-duration) var(--artui-disclosure-easing);
+      transition-behavior: allow-discrete;
+    }
+
+    artui-disclosure > details:not([open])::details-content,
+    artui-disclosure > :is(h1, h2, h3, h4, h5, h6) + [hidden] {
+      block-size: 0;
+    }
+  }
+
+  artui-disclosure > details > summary::before,
+  artui-disclosure > :is(h1, h2, h3, h4, h5, h6) > button::before {
+    transition: rotate var(--artui-disclosure-duration) var(--artui-disclosure-easing);
+  }
+}
+
+/* Paper cannot be clicked: print closed content too. The selectors match
+ * the closed rules above, so they win by coming later. */
+@media print {
+  artui-disclosure > details:not([open])::details-content,
+  artui-disclosure > :is(h1, h2, h3, h4, h5, h6) + [hidden] {
+    display: block;
+    content-visibility: visible;
+    block-size: auto;
+  }
+}

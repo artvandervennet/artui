@@ -45,16 +45,17 @@ const TYPE_LABELS: Record<ToastType, string> = {
 export function createToastItem(content: ToastContent): HTMLLIElement {
   const item = createElement('li', {
     class: `artui-toast artui-toast--${content.type}`,
+    part: 'toast',
     [TOAST_ID_ATTRIBUTE]: content.id,
     [TOAST_STATE_ATTRIBUTE]: 'visible',
   });
 
-  const icon = createElement('span', { class: 'artui-toast__icon', 'aria-hidden': 'true' });
+  const icon = createElement('span', { class: 'artui-toast__icon', part: 'icon', 'aria-hidden': 'true' });
   icon.append(cloneTemplate(TYPE_ICONS[content.type]));
 
   item.append(icon, createBody(content));
   if (content.actionLabel !== null) {
-    item.append(createElement('button', { class: ACTION_CLASS, type: 'button' }, content.actionLabel));
+    item.append(createElement('button', { class: ACTION_CLASS, part: 'action', type: 'button' }, content.actionLabel));
   }
   item.append(createCloseButton());
   return item;
@@ -62,17 +63,22 @@ export function createToastItem(content: ToastContent): HTMLLIElement {
 
 function createBody(content: ToastContent): HTMLElement {
   const body = createElement('div', { class: 'artui-toast__body' });
-  const title = createElement('p', { class: 'artui-toast__title' });
+  const title = createElement('p', { class: 'artui-toast__title', part: 'title' });
   title.append(createElement('span', { class: 'artui-visually-hidden' }, TYPE_LABELS[content.type]), content.title);
   body.append(title);
   if (content.description !== '') {
-    body.append(createElement('p', { class: 'artui-toast__description' }, content.description));
+    body.append(createElement('p', { class: 'artui-toast__description', part: 'description' }, content.description));
   }
   return body;
 }
 
 function createCloseButton(): HTMLButtonElement {
-  const close = createElement('button', { class: CLOSE_CLASS, type: 'button', 'aria-label': 'Dismiss notification' });
+  const close = createElement('button', {
+    class: CLOSE_CLASS,
+    part: 'close',
+    type: 'button',
+    'aria-label': 'Dismiss notification',
+  });
   close.append(cloneTemplate(CLOSE_ICON));
   return close;
 }

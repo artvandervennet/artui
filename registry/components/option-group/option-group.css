@@ -1,0 +1,244 @@
+:root {
+  --artui-option-group-gap: 0.5em;
+  --artui-option-group-option-gap: 0.5em;
+  /* Between options side by side: wider than the gap between an input and
+     its own label, so each input reads as part of the label after it. */
+  --artui-option-group-inline-gap: 1.25em;
+  --artui-option-group-target-size: 44px;
+  /* A radio and a checkbox are the same size. */
+  --artui-option-group-input-size: 1.15em;
+  --artui-option-group-hint-size: 0.875em;
+  --artui-option-group-description-size: 0.875em;
+  --artui-option-group-error-color: var(--artui-color-error);
+  /* A string, so a page can translate it. */
+  --artui-option-group-error-label: "Error:";
+  --artui-option-group-card-padding: 0.75em 1em;
+  --artui-option-group-card-border: var(--artui-border);
+  --artui-option-group-card-radius: var(--artui-radius);
+  --artui-option-group-card-bg: transparent;
+  --artui-option-group-card-hover-bg: var(--artui-hover-bg);
+  --artui-option-group-card-checked-border: var(--artui-accent);
+  --artui-option-group-card-checked-bg: var(--artui-selected-bg);
+}
+
+/* Styled by structure, so hand-written markup looks like the React and Vue
+   layers. An option is a <label> around its input, or any element that holds
+   an input and its label. Every selector is wrapped in :where(), so any class
+   a skin writes wins. */
+artui-option-group {
+  display: block;
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-option-group[hidden] {
+  display: none;
+}
+
+:where(artui-option-group > fieldset) {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--artui-option-group-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:where(artui-option-group > fieldset > legend) {
+  margin-block-end: var(--artui-option-group-gap);
+  padding: 0;
+  /* The group's label: the weight a field's label has. */
+  font-weight: 500;
+}
+
+:where(artui-option-group [data-artui-hint]) {
+  margin: 0;
+  font-size: var(--artui-option-group-hint-size);
+  color: var(--artui-option-group-hint-color, var(--artui-fg-muted));
+}
+
+:where(artui-option-group :is([data-artui-error-message], [data-artui-validation-message])) {
+  margin: 0;
+  /* The mark hangs before the first line, so a message that wraps lines up
+     under its first word: 1.25em of mark and 0.4em of space at its 0.85em. */
+  padding-inline-start: calc(0.85 * 1.65em);
+  text-indent: calc(-0.85 * 1.65em);
+  color: var(--artui-option-group-error-color);
+  font-size: var(--artui-option-group-hint-size);
+  font-weight: 500;
+}
+
+/* Not colour alone: a mark before every error, read as "Error:". */
+:where(artui-option-group :is([data-artui-error-message], [data-artui-validation-message]):not(:empty))::before {
+  content: "!" / var(--artui-option-group-error-label);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1;
+  text-indent: 0;
+}
+
+:where(artui-option-group :is([data-artui-error-message], [data-artui-validation-message]):empty) {
+  display: none;
+}
+
+/* Options side by side; the hint, the messages and select-all take a row of their own. */
+:where(artui-option-group[orientation='horizontal'] > fieldset) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+:where(artui-option-group[orientation='horizontal']:not([variant='cards']) > fieldset) {
+  /* An option with a description is taller: line the titles up. */
+  align-items: baseline;
+  column-gap: var(--artui-option-group-inline-gap);
+}
+
+:where(artui-option-group[orientation='horizontal'] > fieldset > :is(:not(label), [data-artui-select-all])) {
+  flex-basis: 100%;
+}
+
+/* Input first, then the title with its description below it. */
+:where(artui-option-group :not(fieldset):has(> input:is([type='radio'], [type='checkbox']))) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--artui-option-group-option-gap);
+  min-block-size: var(--artui-option-group-target-size);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* A radio's target counts its card padding; a checkbox card is 44px of content and more. */
+:where(artui-option-group:not([multiple]) :not(fieldset):has(> input[type='radio'])) {
+  box-sizing: border-box;
+}
+
+:where(artui-option-group :not(fieldset):has(> input:is([type='radio'], [type='checkbox'])) > :not(input)) {
+  grid-column: 2;
+}
+
+:where(artui-option-group input:is([type='radio'], [type='checkbox'])) {
+  inline-size: var(--artui-option-group-input-size);
+  block-size: var(--artui-option-group-input-size);
+  margin: 0;
+  accent-color: var(--artui-accent);
+  cursor: inherit;
+}
+
+:where(artui-option-group input[type='radio']) {
+  /* :focus, not :focus-visible: Safari stops matching :focus-visible once
+     the arrow keys move to the next radio, and would show no ring at all. */
+  &:focus {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+:where(artui-option-group input[type='checkbox']) {
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+:where(artui-option-group [data-artui-description]) {
+  font-size: var(--artui-option-group-description-size);
+}
+
+:where(artui-option-group :not(fieldset):has(> input:is([type='radio'], [type='checkbox']):disabled)) {
+  opacity: var(--artui-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Until the element runs, select-all would do nothing: keep it out of sight. */
+:where(artui-option-group:not(:defined) [data-artui-select-all]) {
+  display: none;
+}
+
+/* A column of cards shares one width. */
+:where(artui-option-group[variant='cards'] > fieldset) {
+  align-items: stretch;
+}
+
+/* Cards: the whole card is the label, so a press anywhere on it checks the input. */
+:where(artui-option-group[variant='cards'] label:not([data-artui-select-all]):has(> input:is([type='radio'], [type='checkbox']))) {
+  align-items: start;
+  /* Cards stretched to one height keep their text at the top. */
+  align-content: start;
+  align-self: stretch;
+  padding: var(--artui-option-group-card-padding);
+  background: var(--artui-option-group-card-bg);
+  border: 1px solid var(--artui-option-group-card-border);
+  border-radius: var(--artui-option-group-card-radius);
+
+  @media (hover: hover) {
+    &:hover:not(:has(:disabled, :checked)) {
+      background: var(--artui-option-group-card-hover-bg);
+    }
+  }
+
+  &:has(:checked) {
+    background: var(--artui-option-group-card-checked-bg);
+    border-color: var(--artui-option-group-card-checked-border);
+    box-shadow: inset 0 0 0 1px var(--artui-option-group-card-checked-border);
+  }
+
+  /* The card draws the ring instead of the input; :focus on a radio card for
+     the same Safari reason as the radio's own ring. */
+  &:has(input[type='radio']:focus),
+  &:has(input[type='checkbox']:focus-visible) {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  & input:is([type='radio'], [type='checkbox']) {
+    /* Lines the input up with the title's first line. */
+    margin-block-start: calc((1lh - var(--artui-option-group-input-size)) / 2);
+  }
+
+  & input[type='radio']:focus,
+  & input[type='checkbox']:focus-visible {
+    outline: none;
+  }
+}
+
+:where(artui-option-group[variant='cards'][data-invalid] label:not([data-artui-select-all]):has(> input:is([type='radio'], [type='checkbox']))) {
+  border-color: var(--artui-option-group-error-color);
+}
+
+/* Checkbox cards side by side share the row; radio cards keep their own width. */
+:where(artui-option-group[multiple][variant='cards'][orientation='horizontal'] label:not([data-artui-select-all]):has(> input[type='checkbox'])) {
+  flex: 1 1 12rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(artui-option-group[variant='cards'] label:has(> input:is([type='radio'], [type='checkbox']))) {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+}
+
+/* Box shadows and backgrounds are dropped in forced colours: draw the
+   checked card with an outline. */
+@media (forced-colors: active) {
+  :where(artui-option-group[variant='cards'] label:not([data-artui-select-all]):has(> input:is([type='radio'], [type='checkbox']):checked)) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  :where(artui-option-group[variant='cards'] label:has(> input[type='radio']:focus)),
+  :where(artui-option-group[variant='cards'] label:has(> input[type='checkbox']:focus-visible)) {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+}

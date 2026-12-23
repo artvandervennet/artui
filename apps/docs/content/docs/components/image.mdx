@@ -28,18 +28,17 @@ Pass `Image` the attributes of an `<img>`, with `alt` or `decorative`.
 
 </Only>
 
-<Example title="Usage" demo={<ImageUsageDemo />}>
+<Example title="Usage" demo="ImageUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-image>
   <img
     src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
     alt="A snow-dusted mountain peak rising out of low clouds"
     width="320"
     height="180"
-    loading="lazy"
   >
 </artui-image>
 ```
@@ -76,41 +75,6 @@ import Image from '@/components/ui/vue/image.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="PeakPhoto.svelte"
-<artui-image>
-  <img
-    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
-    alt="A snow-dusted mountain peak rising out of low clouds"
-    width="320"
-    height="180"
-    loading="lazy"
-  />
-</artui-image>
-```
-</Only>
-<Only framework="angular">
-```ts title="peak-photo.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-peak-photo',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-image>
-      <img
-        src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop"
-        alt="A snow-dusted mountain peak rising out of low clouds"
-        width="320"
-        height="180"
-        loading="lazy"
-      />
-    </artui-image>
-  `,
-})
-export class PeakPhoto {}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -119,7 +83,7 @@ export class PeakPhoto {}
 
 ### Decorative image
 
-<Example title="Decorative image" demo={<ImageDecorativeDemo />}>
+<Example title="Decorative image" demo="ImageDecorativeDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -130,29 +94,40 @@ export class PeakPhoto {}
     alt=""
     width="320"
     height="80"
-    loading="lazy"
   >
 </artui-image>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Image
-  src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
-  decorative
-  width={320}
-  height={80}
-/>
+```tsx title="banner.tsx"
+import { Image } from '@/components/ui/react/image';
+
+export function Banner() {
+  return (
+    <Image
+      src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
+      decorative
+      width={320}
+      height={80}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
-<Image
-  src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
-  decorative
-  width="320"
-  height="80"
-/>
+```vue title="Banner.vue"
+<script setup lang="ts">
+import Image from '@/components/ui/vue/image.vue';
+</script>
+
+<template>
+  <Image
+    src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=160&fit=crop"
+    decorative
+    width="320"
+    height="80"
+  />
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -263,11 +238,11 @@ export class PeakPhoto {}
 
 ## API
 
-### Image
+<RegistryApi component="Image" />
 
-<RegistryPropsTable component="Image" />
+### Styling
 
-In HTML, Svelte and Angular, `decorative` goes on `<artui-image>` and every other attribute on its one `<img>`. The element fires no events.
+`<artui-image>` ships no CSS and draws nothing of its own: style the `<img>` inside it as any image.
 
 </PageTab>
 <PageTab label="Accessibility">

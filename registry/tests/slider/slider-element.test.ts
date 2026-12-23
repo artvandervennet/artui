@@ -31,6 +31,26 @@ function moveThumb(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
 }
 
+function startDrag(input: HTMLInputElement): void {
+  input.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, button: 0 }));
+}
+
+/** A press on a thumb at `clientX`, on a rail that is 100px long from 0. */
+function startDragAt(host: HTMLElement, input: HTMLInputElement, clientX: number): void {
+  vi.spyOn(getPart(host, 'rail'), 'getBoundingClientRect').mockReturnValue(
+    { left: 0, right: 100, top: 0, bottom: 6, width: 100, height: 6 } as DOMRect,
+  );
+  input.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, clientX, button: 0 }));
+}
+
+function movePointer(clientX: number): void {
+  window.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX }));
+}
+
+function endDrag(): void {
+  window.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+}
+
 function pressKey(input: HTMLInputElement, key: string): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
   input.dispatchEvent(event);
@@ -135,7 +155,7 @@ describe('<artui-slider>', () => {
       expect(getInput(host, 0)).not.toHaveAttribute('aria-valuemax');
     });
 
-    it('stops the first thumb at the second', async () => {
+    it('stops the first thumb at the second when it is pushed past it', async () => {
       const host = await mount(range(), 'artui-slider');
 
       moveThumb(getInput(host, 0), '90');
@@ -143,7 +163,24 @@ describe('<artui-slider>', () => {
       expect(getInput(host, 0)).toHaveValue('80');
     });
 
-    it('stops the second thumb at the first', async () => {
+    it('hands the rest of the move to the second thumb', async () => {
+      const host = await mount(range(), 'artui-slider');
+
+      moveThumb(getInput(host, 0), '90');
+
+      expect(getInput(host, 1)).toHaveValue('90');
+    });
+
+    it('moves focus to the second thumb when a key pushes the first past it', async () => {
+      const host = await mount(range(), 'artui-slider');
+      getInput(host, 0).focus();
+
+      moveThumb(getInput(host, 0), '90');
+
+      expect(getInput(host, 1)).toHaveFocus();
+    });
+
+    it('stops the second thumb at the first when it is pushed past it', async () => {
       const host = await mount(range(), 'artui-slider');
 
       moveThumb(getInput(host, 1), '10');
@@ -151,16 +188,34 @@ describe('<artui-slider>', () => {
       expect(getInput(host, 1)).toHaveValue('20');
     });
 
-    it('reports the clamped values in artui-change', async () => {
+    it('hands the rest of the move to the first thumb', async () => {
+      const host = await mount(range(), 'artui-slider');
+
+      moveThumb(getInput(host, 1), '10');
+
+      expect(getInput(host, 0)).toHaveValue('10');
+    });
+
+    it('reports both thumbs in order in artui-change after a hand-over', async () => {
       const host = await mount(range(), 'artui-slider');
       const changes = recordChanges(host);
 
       moveThumb(getInput(host, 0), '90');
 
-      expect(changes).toEqual([[80, 80]]);
+      expect(changes).toEqual([[80, 90]]);
     });
 
-    it('clamps before listeners on the input run', async () => {
+    it('fires input on the thumb that took over', async () => {
+      const host = await mount(range(), 'artui-slider');
+      const seen: string[] = [];
+      getInput(host, 1).addEventListener('input', (event) => seen.push((event.target as HTMLInputElement).value));
+
+      moveThumb(getInput(host, 0), '90');
+
+      expect(seen).toEqual(['90']);
+    });
+
+    it('holds the thumb in place before listeners on its input run', async () => {
       const host = await mount(range(), 'artui-slider');
       const seen: string[] = [];
       getInput(host, 0).addEventListener('input', (event) => seen.push((event.target as HTMLInputElement).value));
@@ -168,6 +223,128 @@ describe('<artui-slider>', () => {
       moveThumb(getInput(host, 0), '90');
 
       expect(seen).toEqual(['80']);
+    });
+
+    it('keeps moving the second thumb while a drag on the first goes on', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDrag(getInput(host, 0));
+      moveThumb(getInput(host, 0), '90');
+
+      moveThumb(getInput(host, 0), '95');
+
+      expect(getInput(host, 1)).toHaveValue('95');
+    });
+
+    it('keeps the dragged thumb where the two met', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDrag(getInput(host, 0));
+      moveThumb(getInput(host, 0), '90');
+
+      moveThumb(getInput(host, 0), '95');
+
+      expect(getInput(host, 0)).toHaveValue('80');
+    });
+
+    it('gives the move back when the drag returns past the meeting point', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDrag(getInput(host, 0));
+      moveThumb(getInput(host, 0), '90');
+
+      moveThumb(getInput(host, 0), '60');
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['60', '80']);
+    });
+
+    it('moves focus to the thumb that took over during the drag', async () => {
+      const host = await mount(range(), 'artui-slider');
+      getInput(host, 0).focus();
+      startDrag(getInput(host, 0));
+
+      moveThumb(getInput(host, 0), '90');
+
+      expect(getInput(host, 1)).toHaveFocus();
+    });
+
+    it('moves focus back when the drag returns past the meeting point', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDrag(getInput(host, 0));
+      moveThumb(getInput(host, 0), '90');
+
+      moveThumb(getInput(host, 0), '60');
+
+      expect(getInput(host, 0)).toHaveFocus();
+    });
+
+    it('moves focus to the thumb that took over when the drag ends', async () => {
+      const host = await mount(range(), 'artui-slider');
+      getInput(host, 0).focus();
+      startDrag(getInput(host, 0));
+      moveThumb(getInput(host, 0), '90');
+
+      endDrag();
+
+      expect(getInput(host, 1)).toHaveFocus();
+    });
+
+    // Firefox ends its own drag the moment a script sets the dragged input's
+    // value, which the hand-over does: the pointer has to carry the move on.
+    it('follows the pointer after a hand-over when the browser has ended its drag', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+
+      movePointer(95);
+
+      expect(getInput(host, 1)).toHaveValue('95');
+    });
+
+    it('follows the pointer back past the meeting point when the browser has ended its drag', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+
+      movePointer(60);
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['60', '80']);
+    });
+
+    it('follows the pointer through the meeting point a second time', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+      movePointer(60);
+
+      movePointer(95);
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['80', '95']);
+    });
+
+    it('leaves a drag that has not crossed the other thumb to the browser', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+
+      movePointer(50);
+
+      expect(getInput(host, 0)).toHaveValue('20');
+    });
+
+    it('stops following the pointer when the drag ends', async () => {
+      const host = await mount(range(), 'artui-slider');
+      startDragAt(host, getInput(host, 0), 20);
+      moveThumb(getInput(host, 0), '90');
+      endDrag();
+
+      movePointer(95);
+
+      expect(getInput(host, 1)).toHaveValue('90');
+    });
+
+    it('stops at a disabled thumb instead of handing over', async () => {
+      const host = await mount(range('aria-label="Price range"', 'value="20"', 'value="80" disabled'), 'artui-slider');
+
+      moveThumb(getInput(host, 0), '90');
+
+      expect([getInput(host, 0).value, getInput(host, 1).value]).toEqual(['80', '80']);
     });
 
     it('exposes where the fill starts on the host', async () => {
