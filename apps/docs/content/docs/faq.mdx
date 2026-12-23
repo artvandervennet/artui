@@ -31,6 +31,12 @@ Yes. Re-running `artui add` overwrites your edits, so commit them first.
 
 The registry has its own semver, and `components.json` can pin a version. Major bumps come with a migration note in the changelog.
 
+## How do I hear about new components and changes?
+
+Subscribe to the [releases feed](/feed.xml) in an RSS reader. It has one item per registry release, and the title names the new and the changed components.
+
+Every component also has its own feed, linked as "Follow changes (RSS)" at the top of its page: `/feeds/slider.xml` lists the releases that changed the slider's files. After a release, `artui diff` shows what it changes in your project and `artui update` takes it.
+
 ## Does Artui handle internationalisation?
 
 Partly. The multiple select, the datepicker and the toast write some English text. The multiple select takes attributes for its labels; translate the rest in the copied source.

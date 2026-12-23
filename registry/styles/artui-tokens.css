@@ -39,11 +39,19 @@
   --artui-disabled-opacity: 0.45;
 }
 
+/* The browser's own controls and scrollbars follow the tokens: without this a page that is
+   dark by class keeps white radios and checkboxes on a light device, and the other way round. */
+.light,
+:where(:root)[data-scheme='light'] {
+  color-scheme: light;
+}
+
 /* `data-scheme` is what <artui-scheme> writes on <html>. Only there: the
    element carries the same attribute on itself, and must not go dark alone
    when it switches another attribute. */
 .dark,
 :where(:root)[data-scheme='dark'] {
+  color-scheme: dark;
   --artui-bg:        hsl(0 0% 9%);
   --artui-fg:        hsl(0 0% 98%);
   --artui-fg-muted:  hsl(0 0% 62%);
@@ -59,6 +67,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light, [data-scheme='light']) {
+    color-scheme: dark;
     --artui-bg:        hsl(0 0% 9%);
     --artui-fg:        hsl(0 0% 98%);
     --artui-fg-muted:  hsl(0 0% 62%);

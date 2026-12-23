@@ -1,7 +1,6 @@
 'use client';
 
 import { Image } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const SRC = 'https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=640&h=360&fit=crop';
 
@@ -23,13 +23,18 @@ function isForbidden(value: string): boolean {
 const IMG_STYLE: React.CSSProperties = {
   borderRadius: '0.5rem',
   maxWidth: '100%',
+  // The frame has no reset: without it the height attribute holds while the width shrinks.
+  height: 'auto',
   display: 'block',
 };
 
 export function ImagePlayground() {
-  const [decorative, setDecorative] = useState(false);
-  const [alt, setAlt] = useState('A mountain lake at dawn with mist rising off the still water');
-  const [loading, setLoading] = useState<'lazy' | 'eager'>('lazy');
+  const [decorative, setDecorative] = usePlaygroundState('image:decorative', false);
+  const [alt, setAlt] = usePlaygroundState(
+    'image:alt',
+    'A mountain lake at dawn with mist rising off the still water',
+  );
+  const [loading, setLoading] = usePlaygroundState<'lazy' | 'eager'>('image:loading', 'lazy');
 
   const isInvalidAlt = !decorative && isForbidden(alt);
 
@@ -38,17 +43,19 @@ export function ImagePlayground() {
       ? 'Alt text is empty or contains only whitespace.'
       : `'${alt}' is not meaningful alt text. Describe what the image shows.`;
 
-  const markup = getMarkup(decorative, alt, loading);
+  const text = escapeHtml(alt);
+  const markup = getMarkup(decorative, text, loading);
   const code: PlaygroundCode = {
     html: markup,
-    react: getLayerCode(decorative, alt, loading, (value) => `{${value}}`),
-    vue: getVueCode(getLayerCode(decorative, alt, loading, (value) => `"${value}"`)),
+    react: getLayerCode(decorative, text, loading, (value) => `{${value}}`),
+    vue: getVueCode(getLayerCode(decorative, text, loading, (value) => `"${value}"`)),
     svelte: markup,
     angular: getAngularCode(markup),
   };
 
   return (
     <Playground
+      name="ImagePlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         decorative ? (
@@ -177,4 +184,8 @@ function indent(code: string, depth: number): string {
     .split('\n')
     .map((line) => prefix + line)
     .join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

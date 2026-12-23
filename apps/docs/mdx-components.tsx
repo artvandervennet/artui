@@ -2,131 +2,11 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 
 import { AccordionPlayground } from '@/components/accordion-playground';
+import { BreadcrumbPlayground } from '@/components/breadcrumb-playground';
+import { ButtonPlayground } from '@/components/button-playground';
 import { CardPlayground } from '@/components/card-playground';
 import { ComboboxPlayground } from '@/components/combobox-playground';
 import { DatepickerPlayground } from '@/components/datepicker-playground';
-import {
-  AccordionControlledDemo,
-  AccordionDisabledItemDemo,
-  AccordionMultiExpandDemo,
-  AccordionUsageDemo,
-} from '@/components/demos/accordion-demos';
-import {
-  CardLinkOutsideHeadingDemo,
-  CardUsageDemo,
-  CardWithControlsDemo,
-} from '@/components/demos/card-demos';
-import {
-  ComboboxAsyncDemo,
-  ComboboxFreeTextDemo,
-  ComboboxGroupsDemo,
-  ComboboxTranslatedDemo,
-  ComboboxUsageDemo,
-} from '@/components/demos/combobox-demos';
-import {
-  DatepickerDisableDatesDemo,
-  DatepickerExternalErrorDemo,
-  DatepickerLocaleDemo,
-  DatepickerMinMaxDemo,
-  DatepickerUsageDemo,
-  DatepickerWeekStartDemo,
-} from '@/components/demos/datepicker-demos';
-import {
-  DialogDescriptionDemo,
-  DialogExternalLabelDemo,
-  DialogInitialFocusDemo,
-  DialogNoBackdropDismissDemo,
-  DialogUsageDemo,
-} from '@/components/demos/dialog-demos';
-import {
-  DisclosureControlledDemo,
-  DisclosureGroupDemo,
-  DisclosureHeadingDemo,
-  DisclosureShowMoreDemo,
-  DisclosureUsageDemo,
-} from '@/components/demos/disclosure-demos';
-import {
-  DropdownMenuControlledDemo,
-  DropdownMenuDisabledItemsDemo,
-  DropdownMenuSubmenuDemo,
-  DropdownMenuUsageDemo,
-} from '@/components/demos/dropdown-menu-demos';
-import {
-  FieldCounterDemo,
-  FieldDisabledDemo,
-  FieldPasswordDemo,
-  FieldServerErrorDemo,
-  FieldTranslatedDemo,
-  FieldUsageDemo,
-} from '@/components/demos/field-demos';
-import { ImageDecorativeDemo, ImageUsageDemo } from '@/components/demos/image-demos';
-import { NavFoldedDemo, NavSpyDemo, NavUsageDemo } from '@/components/demos/nav-demos';
-import {
-  OptionGroupCardsDemo,
-  OptionGroupErrorDemo,
-  OptionGroupHorizontalDemo,
-  OptionGroupLimitDemo,
-  OptionGroupMultipleDemo,
-  OptionGroupRequiredDemo,
-  OptionGroupSelectAllDemo,
-  OptionGroupTranslatedDemo,
-  OptionGroupUsageDemo,
-} from '@/components/demos/option-group-demos';
-import {
-  PasswordDisabledDemo,
-  PasswordNewPasswordDemo,
-  PasswordTranslatedDemo,
-  PasswordUsageDemo,
-} from '@/components/demos/password-demos';
-import {
-  PopoverDialogDemo,
-  PopoverGroupDemo,
-  PopoverSharedDemo,
-  PopoverUsageDemo,
-} from '@/components/demos/popover-demos';
-import {
-  SchemeChoiceDemo,
-  SchemeUsageDemo,
-  SchemeWordingDemo,
-} from '@/components/demos/scheme-demos';
-import {
-  SelectClearAllDemo,
-  SelectGroupsDemo,
-  SelectMultiDemo,
-  SelectRemoveLabelDemo,
-  SelectUsageDemo,
-} from '@/components/demos/select-demos';
-import { ShareCopyOnlyDemo, ShareIconDemo, ShareUsageDemo } from '@/components/demos/share-demos';
-import {
-  SliderControlledDemo,
-  SliderRangeDemo,
-  SliderUsageDemo,
-  SliderVerticalDemo,
-} from '@/components/demos/slider-demos';
-import {
-  SwitchDisabledDemo,
-  SwitchPendingDemo,
-  SwitchStateTextDemo,
-  SwitchUsageDemo,
-} from '@/components/demos/switch-demos';
-import {
-  TabsControlledDemo,
-  TabsDisabledDemo,
-  TabsUsageDemo,
-  TabsVerticalDemo,
-} from '@/components/demos/tabs-demos';
-import {
-  ToastAwaitingDismissalDemo,
-  ToastFullOptionsDemo,
-  ToastUsageDemo,
-} from '@/components/demos/toast-demos';
-import {
-  ToggleGroupDemo,
-  ToggleGroupMultipleDemo,
-  ToggleLikeDemo,
-  TogglePendingDemo,
-  ToggleUsageDemo,
-} from '@/components/demos/toggle-demos';
 import { DialogPlayground } from '@/components/dialog-playground';
 import { DisclosurePlayground } from '@/components/disclosure-playground';
 import { CardLink } from '@/components/docs/card-link';
@@ -143,143 +23,72 @@ import { RegistryAccessibility } from '@/components/docs/registry-accessibility'
 import { RegistryApi } from '@/components/docs/registry-api';
 import { WcagTable } from '@/components/docs/wcag-table';
 import { DropdownMenuPlayground } from '@/components/dropdown-menu-playground';
+import { ErrorSummaryPlayground } from '@/components/error-summary-playground';
 import { FieldPlayground } from '@/components/field-playground';
+import { FileUploadPlayground } from '@/components/file-upload-playground';
 import { ImagePlayground } from '@/components/image-playground';
+import { MeterPlayground } from '@/components/meter-playground';
 import { NavPlayground } from '@/components/nav-playground';
+import { NumberFieldPlayground } from '@/components/number-field-playground';
 import { OptionGroupPlayground } from '@/components/option-group-playground';
+import { PaginationPlayground } from '@/components/pagination-playground';
 import { PasswordPlayground } from '@/components/password-playground';
 import { PopoverPlayground } from '@/components/popover-playground';
+import { ProgressPlayground } from '@/components/progress-playground';
 import { SchemePlayground } from '@/components/scheme-playground';
 import { SelectPlayground } from '@/components/select-playground';
 import { SharePlayground } from '@/components/share-playground';
+import { SkipLinkPlayground } from '@/components/skip-link-playground';
 import { SliderPlayground } from '@/components/slider-playground';
 import { SwitchPlayground } from '@/components/switch-playground';
+import { TablePlayground } from '@/components/table-playground';
 import { TabsPlayground } from '@/components/tabs-playground';
 import { ToastPlayground } from '@/components/toast-playground';
-import { TogglePlayground } from '@/components/toggle-playground';
+import { TooltipPlayground } from '@/components/tooltip-playground';
+import { TreePlayground } from '@/components/tree-playground';
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
     table: MarkdownTable,
-    AccordionControlledDemo,
-    AccordionDisabledItemDemo,
-    AccordionMultiExpandDemo,
     AccordionPlayground,
-    AccordionUsageDemo,
-    PasswordDisabledDemo,
-    PasswordNewPasswordDemo,
+    BreadcrumbPlayground,
+    ButtonPlayground,
+    PaginationPlayground,
     PasswordPlayground,
-    PasswordTranslatedDemo,
-    PasswordUsageDemo,
-    CardLinkOutsideHeadingDemo,
     CardPlayground,
-    CardUsageDemo,
-    CardWithControlsDemo,
-    SchemeChoiceDemo,
     SchemePlayground,
-    SchemeUsageDemo,
-    SchemeWordingDemo,
-    ShareCopyOnlyDemo,
-    ShareIconDemo,
     SharePlayground,
-    ShareUsageDemo,
-    NavFoldedDemo,
+    SkipLinkPlayground,
     NavPlayground,
-    NavSpyDemo,
-    NavUsageDemo,
-    DisclosureControlledDemo,
-    DisclosureGroupDemo,
-    DisclosureHeadingDemo,
-    DisclosureShowMoreDemo,
-    DisclosureUsageDemo,
+    NumberFieldPlayground,
     DisclosurePlayground,
-    SwitchDisabledDemo,
-    SwitchPendingDemo,
-    SwitchStateTextDemo,
-    SwitchUsageDemo,
     SwitchPlayground,
-    OptionGroupCardsDemo,
-    OptionGroupErrorDemo,
-    OptionGroupHorizontalDemo,
-    OptionGroupLimitDemo,
-    OptionGroupMultipleDemo,
-    OptionGroupRequiredDemo,
-    OptionGroupSelectAllDemo,
-    OptionGroupTranslatedDemo,
-    OptionGroupUsageDemo,
+    TablePlayground,
+    MeterPlayground,
+    ProgressPlayground,
     OptionGroupPlayground,
-    FieldCounterDemo,
-    FieldDisabledDemo,
-    FieldPasswordDemo,
-    FieldServerErrorDemo,
-    FieldTranslatedDemo,
-    FieldUsageDemo,
     FieldPlayground,
-    ToggleGroupDemo,
-    ToggleGroupMultipleDemo,
-    ToggleLikeDemo,
-    TogglePendingDemo,
-    ToggleUsageDemo,
-    TogglePlayground,
-    ComboboxAsyncDemo,
-    ComboboxFreeTextDemo,
-    ComboboxGroupsDemo,
-    ComboboxTranslatedDemo,
-    ComboboxUsageDemo,
+    FileUploadPlayground,
     ComboboxPlayground,
-    TabsControlledDemo,
-    TabsDisabledDemo,
-    TabsUsageDemo,
-    TabsVerticalDemo,
     TabsPlayground,
-    PopoverDialogDemo,
-    PopoverGroupDemo,
-    PopoverSharedDemo,
-    PopoverUsageDemo,
     PopoverPlayground,
     CardLink,
-    DatepickerDisableDatesDemo,
-    DatepickerExternalErrorDemo,
-    DatepickerLocaleDemo,
-    DatepickerMinMaxDemo,
     DatepickerPlayground,
-    DatepickerUsageDemo,
-    DatepickerWeekStartDemo,
-    DialogDescriptionDemo,
-    DialogExternalLabelDemo,
-    DialogInitialFocusDemo,
-    DialogNoBackdropDismissDemo,
     DialogPlayground,
-    DialogUsageDemo,
     Do,
     Dont,
-    DropdownMenuControlledDemo,
-    DropdownMenuDisabledItemsDemo,
     DropdownMenuPlayground,
-    DropdownMenuSubmenuDemo,
-    DropdownMenuUsageDemo,
+    ErrorSummaryPlayground,
     Example,
     FeatureGrid,
     FrameworkExamples,
-    ImageDecorativeDemo,
     ImagePlayground,
-    ImageUsageDemo,
-    SelectClearAllDemo,
-    SelectGroupsDemo,
-    SelectMultiDemo,
     SelectPlayground,
-    SelectRemoveLabelDemo,
-    SelectUsageDemo,
-    SliderControlledDemo,
     SliderPlayground,
-    SliderRangeDemo,
-    SliderUsageDemo,
-    SliderVerticalDemo,
-    ToastAwaitingDismissalDemo,
-    ToastFullOptionsDemo,
     ToastPlayground,
-    ToastUsageDemo,
+    TooltipPlayground,
+    TreePlayground,
     KeyTable,
     Only,
     PageTab,

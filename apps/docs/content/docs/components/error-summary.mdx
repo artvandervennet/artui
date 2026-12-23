@@ -1,0 +1,279 @@
+---
+title: Error summary
+description: A box at the top of a form that lists every error after a failed submit, each a link that moves focus to its field.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<ErrorSummaryPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add error-summary
+```
+
+Use Error summary to list every error after a failed submit, the [field's own error](/docs/components/field) for one field, [Toast](/docs/components/toast) for a message not tied to a field. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
+
+<Only framework="html svelte angular">
+
+Import `error-summary-element.ts` once, write a heading and an empty `<ul>` in `<artui-error-summary>`, and set `for` to the form's id when it sits outside the form.
+
+</Only>
+
+<Only framework="react vue">
+
+Pass `heading`, and `for` with the form's id when the summary sits outside the form.
+
+</Only>
+
+It replaces the browser's error bubbles, so give every field its own message, as `Field` does.
+
+<Example title="With artui fields" demo="ErrorSummaryUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html title="index.html"
+<form>
+  <artui-error-summary>
+    <h2>There is a problem</h2>
+    <ul></ul>
+  </artui-error-summary>
+
+  <artui-field validation value-missing-message="Enter your full name">
+    <label for="name">Full name</label>
+    <input id="name" name="name" autocomplete="name" required>
+  </artui-field>
+
+  <artui-option-group>
+    <fieldset>
+      <legend>Contact preference</legend>
+      <label><input type="radio" name="contact" value="email" required> Email</label>
+      <label><input type="radio" name="contact" value="phone" required> Phone</label>
+    </fieldset>
+  </artui-option-group>
+
+  <button type="submit">Continue</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx title="details-form.tsx"
+import { ErrorSummary } from '@/components/ui/react/error-summary';
+import { Field } from '@/components/ui/react/field';
+import { OptionGroup } from '@/components/ui/react/option-group';
+
+export function DetailsForm() {
+  return (
+    <form>
+      <ErrorSummary heading="There is a problem" />
+      <Field label="Full name" validate messages={{ valueMissing: 'Enter your full name' }}>
+        <input name="name" autoComplete="name" required />
+      </Field>
+      <OptionGroup legend="Contact preference" required>
+        <OptionGroup.Option value="email">Email</OptionGroup.Option>
+        <OptionGroup.Option value="phone">Phone</OptionGroup.Option>
+      </OptionGroup>
+      <button type="submit">Continue</button>
+    </form>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="DetailsForm.vue"
+<script setup lang="ts">
+import ErrorSummary from '@/components/ui/vue/error-summary.vue';
+import Field from '@/components/ui/vue/field.vue';
+import OptionGroup from '@/components/ui/vue/option-group.vue';
+import OptionGroupOption from '@/components/ui/vue/option-group-option.vue';
+</script>
+
+<template>
+  <form>
+    <ErrorSummary heading="There is a problem" />
+    <Field label="Full name" validate :messages="{ valueMissing: 'Enter your full name' }">
+      <input name="name" autocomplete="name" required>
+    </Field>
+    <OptionGroup legend="Contact preference" required>
+      <OptionGroupOption value="email">Email</OptionGroupOption>
+      <OptionGroupOption value="phone">Phone</OptionGroupOption>
+    </OptionGroup>
+    <button type="submit">Continue</button>
+  </form>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Errors from the server
+
+Pass the errors your server found as `errors` (the element: `<a href="#field-id">` items in the list).
+
+<Example title="Errors from the server" demo="ErrorSummaryServerDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form>
+  <artui-error-summary>
+    <h2>There is a problem</h2>
+    <ul>
+      <li><a href="#email">This email address already has an account</a></li>
+    </ul>
+  </artui-error-summary>
+
+  <artui-field error="This email address already has an account">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" value="ada@example.com">
+  </artui-field>
+
+  <button type="submit">Create account</button>
+</form>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { ErrorSummary } from '@/components/ui/react/error-summary';
+import { Field } from '@/components/ui/react/field';
+
+export function CreateAccount() {
+  return (
+    <form>
+      <ErrorSummary
+        heading="There is a problem"
+        errors={[{ href: '#email', message: 'This email address already has an account' }]}
+      />
+      <Field label="Email address" id="email" error="This email address already has an account">
+        <input type="email" name="email" autoComplete="email" defaultValue="ada@example.com" />
+      </Field>
+      <button type="submit">Create account</button>
+    </form>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import ErrorSummary from '@/components/ui/vue/error-summary.vue';
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
+<template>
+  <form>
+    <ErrorSummary
+      heading="There is a problem"
+      :errors="[{ href: '#email', message: 'This email address already has an account' }]"
+    />
+    <Field id="email" label="Email address" error="This email address already has an account">
+      <input type="email" name="email" autocomplete="email" value="ada@example.com">
+    </Field>
+    <button type="submit">Create account</button>
+  </form>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Repeat the message shown next to the field">
+```html
+<li><a href="#email">Enter your email address</a></li>
+```
+</Do>
+
+<Dont title="Put the summary after the fields">
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<form>
+  <artui-field>…</artui-field>
+  <artui-error-summary><h2>There is a problem</h2><ul></ul></artui-error-summary>
+</form>
+```
+</Only>
+<Only framework="react vue">
+```tsx
+<form>
+  <Field label="Email address">…</Field>
+  <ErrorSummary heading="There is a problem" />
+</form>
+```
+</Only>
+</FrameworkExamples>
+
+A screen reader reaches the list of what is wrong last.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="ErrorSummary" />
+
+### Events
+
+None.
+
+### Styling
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-error-summary` | The box: hidden while its list is empty, `:focus` after a failed submit. |
+| `artui-error-summary > ul a` | A link. |
+| `--artui-error-summary-color` | The edge and the mark. Unset, it follows `--artui-color-error`. |
+| `--artui-error-summary-border-width` | The edge: `1px`. |
+| `--artui-error-summary-padding`, `--artui-error-summary-gap`, `--artui-error-summary-radius` | Space inside, between heading and list, corners. |
+| `--artui-error-summary-target-size` | Smallest link height: `24px`, `44px` on touch screens. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The summary follows the [GOV.UK error summary](https://design-system.service.gov.uk/components/error-summary/), without its `role="alert"` wrapper. After a failed submit, focus moves to the summary, not to the first invalid field.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'From the summary: the first link' },
+    { keys: ['Enter'], action: 'On a link: move focus to its field, with the label or legend in view' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="ErrorSummary" />
+
+### Without JavaScript
+
+Errors from the server show, and their links scroll to the field without moving focus to it.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Start <artui-error-summary> with a heading, …` | 1.3.1 | The first child is not an `<h1>` to `<h6>`. |
+| `The heading says nothing. …` | 2.4.6 | An empty heading or a placeholder word. |
+| `Put a <ul> after the heading. …` | 1.3.1 | No `<ul>` child. |
+| `The summary finds no form. …` | 3.3.1 | Not in a form and no `for`. |
+| `The summary has for="signup", but no <form> has that id. …` | 3.3.1 | `for` names no form. |
+| `The item "…" is not a link to the field it is about. …` | 2.4.4 | An item without an `<a href="#…">` with text. |
+| `The link "…" points at #mail, but no element has that id. …` | 3.3.1 | A link to an id that does not exist. |
+| `The summary comes after the first field of its form. …` (a warning, no overlay) | 1.3.2 | The summary follows a field. |
+
+</PageTab>
+</PageTabs>

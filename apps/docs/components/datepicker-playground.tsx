@@ -1,7 +1,6 @@
 'use client';
 
 import { Datepicker, WEEKDAY_NAMES, type WeekdayName } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundSelect,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 // 'browser' leaves locale out, so the calendar follows the visitor's browser language.
 type LocaleOption =
@@ -52,13 +52,22 @@ const REQUIREDS: RequiredOption[] = ['no', 'yes'];
 const SAMPLE_ERROR = 'Please choose a date.';
 
 export function DatepickerPlayground() {
-  const [date, setDate] = useState<Date | null>(null);
-  const [locale, setLocale] = useState<LocaleOption>('browser');
-  const [weekStart, setWeekStart] = useState<WeekStartOption>('locale');
-  const [range, setRange] = useState<RangeOption>('none');
-  const [disabledRule, setDisabledRule] = useState<DisabledOption>('none');
-  const [errorRule, setErrorRule] = useState<ErrorOption>('none');
-  const [requiredRule, setRequiredRule] = useState<RequiredOption>('no');
+  const [date, setDate] = usePlaygroundState<Date | null>('datepicker:date', null);
+  const [locale, setLocale] = usePlaygroundState<LocaleOption>('datepicker:locale', 'browser');
+  const [weekStart, setWeekStart] = usePlaygroundState<WeekStartOption>(
+    'datepicker:weekStart',
+    'locale',
+  );
+  const [range, setRange] = usePlaygroundState<RangeOption>('datepicker:range', 'none');
+  const [disabledRule, setDisabledRule] = usePlaygroundState<DisabledOption>(
+    'datepicker:disabledRule',
+    'none',
+  );
+  const [errorRule, setErrorRule] = usePlaygroundState<ErrorOption>('datepicker:errorRule', 'none');
+  const [requiredRule, setRequiredRule] = usePlaygroundState<RequiredOption>(
+    'datepicker:requiredRule',
+    'no',
+  );
 
   const now = new Date();
   const min =
@@ -104,6 +113,7 @@ export function DatepickerPlayground() {
 
   return (
     <Playground
+      name="DatepickerPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col items-center justify-center gap-4"
       preview={
         <>
@@ -119,10 +129,10 @@ export function DatepickerPlayground() {
             required={required}
             error={error}
           />
-          <p className="text-xs text-fd-muted-foreground mt-2">
+          <p className="text-xs text-fd-muted-foreground mt-2 mb-0">
             Selected: <span className="font-mono text-fd-foreground">{displayValue}</span>
           </p>
-          <p className="text-xs text-fd-muted-foreground">
+          <p className="m-0 text-xs text-fd-muted-foreground">
             The selected day uses the themeable <span className="font-mono">--artui-accent</span>{' '}
             color.
           </p>

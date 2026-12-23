@@ -16,15 +16,17 @@ description: A navigation landmark of plain links that folds under a Menu button
 npx @artui/cli@latest add nav
 ```
 
+Use Nav for links to the site's pages, [Breadcrumb](/docs/components/breadcrumb) for the path to this page, [Pagination](/docs/components/pagination) for pages of one list, [Tree](/docs/components/tree) for a hierarchy inside an app. [How to choose](/docs/how-to/which-component#nav-breadcrumb-pagination-tree-or-skip-link).
+
 <Only framework="html">
 
-Import `nav-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup). Put the toggle right before the element that holds the links; without script the links simply show.
+Import `nav-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and put the toggle right before the element that holds the links.
 
 </Only>
 
 <Only framework="react">
 
-Name the `Nav` with `aria-label` or `aria-labelledby`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup) when you pass `onOpenChange` or `onCurrentChange`.
+Name the `Nav` with `aria-label` or `aria-labelledby`, and pass `onOpenChange` or `onCurrentChange` only from a [client component](/docs/how-to/framework-setup).
 
 </Only>
 
@@ -40,10 +42,10 @@ Import `nav-element.ts` once in your app's [entry file](/docs/how-to/framework-s
 
 </Only>
 
-<Example title="Usage" demo={<NavUsageDemo />}>
+<Example title="Usage" demo="NavUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html svelte">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-nav>
   <nav aria-label="Main">
@@ -62,7 +64,7 @@ Import `nav-element.ts` once in your app's [entry file](/docs/how-to/framework-s
 ```tsx title="site-nav.tsx"
 import { Nav } from '@/components/ui/react/nav';
 
-export function SiteNav({ onLogOut }: { onLogOut: () => void }) {
+export function SiteNav() {
   return (
     <Nav aria-label="Main">
       <Nav.Toggle />
@@ -70,7 +72,7 @@ export function SiteNav({ onLogOut }: { onLogOut: () => void }) {
         <Nav.Item><a href="/" aria-current="page">Home</a></Nav.Item>
         <Nav.Item><a href="/work">Work</a></Nav.Item>
         <Nav.Item><a href="/about">About</a></Nav.Item>
-        <Nav.Item fold><button type="button" onClick={onLogOut}>Log out</button></Nav.Item>
+        <Nav.Item fold><button type="button">Log out</button></Nav.Item>
       </Nav.Links>
     </Nav>
   );
@@ -84,8 +86,6 @@ import Nav from '@/components/ui/vue/nav.vue';
 import NavItem from '@/components/ui/vue/nav-item.vue';
 import NavLinks from '@/components/ui/vue/nav-links.vue';
 import NavToggle from '@/components/ui/vue/nav-toggle.vue';
-
-const emit = defineEmits<{ logOut: [] }>();
 </script>
 
 <template>
@@ -95,36 +95,10 @@ const emit = defineEmits<{ logOut: [] }>();
       <NavItem><a href="/" aria-current="page">Home</a></NavItem>
       <NavItem><a href="/work">Work</a></NavItem>
       <NavItem><a href="/about">About</a></NavItem>
-      <NavItem fold><button type="button" @click="emit('logOut')">Log out</button></NavItem>
+      <NavItem fold><button type="button">Log out</button></NavItem>
     </NavLinks>
   </Nav>
 </template>
-```
-</Only>
-<Only framework="angular">
-```ts title="site-nav.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, output } from '@angular/core';
-
-@Component({
-  selector: 'app-site-nav',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-nav>
-      <nav aria-label="Main">
-        <button type="button" commandfor="main-links" command="--toggle">Menu</button>
-        <ul id="main-links">
-          <li><a href="/" aria-current="page">Home</a></li>
-          <li><a href="/work">Work</a></li>
-          <li><a href="/about">About</a></li>
-          <li data-fold><button type="button" (click)="logOut.emit()">Log out</button></li>
-        </ul>
-      </nav>
-    </artui-nav>
-  `,
-})
-export class SiteNav {
-  readonly logOut = output<void>();
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -135,27 +109,84 @@ export class SiteNav {
 
 ### Fold at another width
 
-The links fold while the toggle is displayed, and CSS decides that: by default below 48rem. Change the width with one rule of your own, a media query or a container query; the element follows.
+The links fold while the toggle shows, so set its `display` in your own CSS.
 
-<Example title="Folded at every width" demo={<NavFoldedDemo />}>
+<Example title="Folded at every width" demo="NavFoldedDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
-```css
-/* Fold below 64rem instead of 48rem */
-@media (width < 64rem) {
+```html
+<style>
   artui-nav > nav > button[command="--toggle"] {
     display: inline-flex;
   }
+</style>
+
+<artui-nav>
+  <nav aria-label="Main">
+    <button type="button" commandfor="main-links" command="--toggle">Menu</button>
+    <ul id="main-links">
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/work">Work</a></li>
+      <li><a href="/about">About</a></li>
+      <li data-fold><button type="button">Log out</button></li>
+    </ul>
+  </nav>
+</artui-nav>
+```
+</Only>
+<Only framework="react">
+```tsx title="folded-nav.tsx"
+import { Nav } from '@/components/ui/react/nav';
+
+export function FoldedNav() {
+  return (
+    <>
+      <style>{`
+        artui-nav > nav > button[command="--toggle"] {
+          display: inline-flex;
+        }
+      `}</style>
+      <Nav aria-label="Main">
+        <Nav.Toggle />
+        <Nav.Links>
+          <Nav.Item><a href="/" aria-current="page">Home</a></Nav.Item>
+          <Nav.Item><a href="/work">Work</a></Nav.Item>
+          <Nav.Item><a href="/about">About</a></Nav.Item>
+          <Nav.Item fold><button type="button">Log out</button></Nav.Item>
+        </Nav.Links>
+      </Nav>
+    </>
+  );
 }
 ```
 </Only>
-<Only framework="react vue">
-```css
-/* The demo folds at every width with this rule on its class */
-.nav-demo-folded > nav > button[command="--toggle"] {
+<Only framework="vue">
+```vue title="FoldedNav.vue"
+<script setup lang="ts">
+import Nav from '@/components/ui/vue/nav.vue';
+import NavItem from '@/components/ui/vue/nav-item.vue';
+import NavLinks from '@/components/ui/vue/nav-links.vue';
+import NavToggle from '@/components/ui/vue/nav-toggle.vue';
+</script>
+
+<template>
+  <Nav aria-label="Main">
+    <NavToggle />
+    <NavLinks>
+      <NavItem><a href="/" aria-current="page">Home</a></NavItem>
+      <NavItem><a href="/work">Work</a></NavItem>
+      <NavItem><a href="/about">About</a></NavItem>
+      <NavItem fold><button type="button">Log out</button></NavItem>
+    </NavLinks>
+  </Nav>
+</template>
+
+<style>
+artui-nav > nav > button[command="--toggle"] {
   display: inline-flex;
 }
+</style>
 ```
 </Only>
 </FrameworkExamples>
@@ -164,13 +195,26 @@ The links fold while the toggle is displayed, and CSS decides that: by default b
 
 ### Section links with spy
 
-With `spy`, the link to the section crossing the top quarter of the window gets `aria-current="location"`. At the end of the page, where a short last section never reaches that band, the last section in view is current. A link you follow is current at once and stays so until you scroll somewhere else yourself. A row too long for the bar scrolls the current link into view.
+With `spy`, the link to the section in view gets `aria-current="location"`.
 
-<Example title="Section links with spy" demo={<NavSpyDemo />}>
+<Example title="Section links with spy" demo="NavSpyDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
+<style>
+  artui-nav {
+    position: sticky;
+    top: 0;
+    background: Canvas;
+  }
+
+  section {
+    min-height: 80vh;
+    scroll-margin-top: 4rem;
+  }
+</style>
+
 <artui-nav spy>
   <nav aria-label="On this page">
     <ul>
@@ -180,30 +224,78 @@ With `spy`, the link to the section crossing the top quarter of the window gets 
     </ul>
   </nav>
 </artui-nav>
+<section id="principles"><h2>Principles</h2></section>
+<section id="pigments"><h2>Pigments</h2></section>
+<section id="brushes"><h2>Brushes</h2></section>
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Nav aria-label="On this page" spy onCurrentChange={(link) => setCurrent(link?.hash ?? '')}>
-  <Nav.Links>
-    <Nav.Item><a href="#principles">Principles</a></Nav.Item>
-    <Nav.Item><a href="#pigments">Pigments</a></Nav.Item>
-    <Nav.Item><a href="#brushes">Brushes</a></Nav.Item>
-  </Nav.Links>
-</Nav>
+```tsx title="section-nav.tsx"
+import { Nav } from '@/components/ui/react/nav';
+
+export function SectionNav() {
+  return (
+    <>
+      <style>{`
+        artui-nav {
+          position: sticky;
+          top: 0;
+          background: Canvas;
+        }
+
+        section {
+          min-height: 80vh;
+          scroll-margin-top: 4rem;
+        }
+      `}</style>
+      <Nav aria-label="On this page" spy>
+        <Nav.Links>
+          <Nav.Item><a href="#principles">Principles</a></Nav.Item>
+          <Nav.Item><a href="#pigments">Pigments</a></Nav.Item>
+          <Nav.Item><a href="#brushes">Brushes</a></Nav.Item>
+        </Nav.Links>
+      </Nav>
+      <section id="principles"><h2>Principles</h2></section>
+      <section id="pigments"><h2>Pigments</h2></section>
+      <section id="brushes"><h2>Brushes</h2></section>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="SectionNav.vue"
+<script setup lang="ts">
+import Nav from '@/components/ui/vue/nav.vue';
+import NavItem from '@/components/ui/vue/nav-item.vue';
+import NavLinks from '@/components/ui/vue/nav-links.vue';
+</script>
+
 <template>
-  <Nav aria-label="On this page" spy @current-change="(link) => (current = link?.hash ?? '')">
+  <Nav aria-label="On this page" spy>
     <NavLinks>
       <NavItem><a href="#principles">Principles</a></NavItem>
       <NavItem><a href="#pigments">Pigments</a></NavItem>
       <NavItem><a href="#brushes">Brushes</a></NavItem>
     </NavLinks>
   </Nav>
+  <section id="principles"><h2>Principles</h2></section>
+  <section id="pigments"><h2>Pigments</h2></section>
+  <section id="brushes"><h2>Brushes</h2></section>
 </template>
+
+<style>
+artui-nav {
+  position: sticky;
+  top: 0;
+  background: Canvas;
+}
+
+section {
+  min-height: 80vh;
+  scroll-margin-top: 4rem;
+}
+</style>
 ```
 </Only>
 </FrameworkExamples>
@@ -228,14 +320,14 @@ With `spy`, the link to the section crossing the top quarter of the window gets 
   </nav>
 </artui-nav>
 ```
-Tab from the open toggle would leave the nav instead of entering the menu. The element reports it in development.
+Tab would then leave the nav instead of entering the menu.
 </Dont>
 
 <Dont title="Build site navigation as a dropdown menu">
 ```tsx
 <DropdownMenu>…site links…</DropdownMenu>
 ```
-A menu takes the links out of the Tab order and promises arrow keys. Site navigation is a disclosure of plain links.
+A menu takes the links out of the Tab order.
 </Dont>
 
 </PageTab>
@@ -266,7 +358,7 @@ Restyle from outside with these hooks; the selectors in `nav.css` hold only elem
 | `[aria-expanded="true"]` on the toggle | Open; the default icon turns into a cross. |
 | `a[aria-current="page"]`, `a[aria-current="location"]` | The current page, or with `spy` the section in view. |
 | `[data-fold]` | An action that folds into the menu. |
-| `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is the space the scrolling row leaves for a focus ring drawn outside a control in it: the ring's width plus its offset. |
+| `--artui-nav-gap`, `--artui-nav-link-padding`, `--artui-nav-current-indicator`, `--artui-nav-toggle-icon-size`, `--artui-nav-ring-room` | Component tokens. `--artui-nav-ring-room` is room for a focus ring: its width plus offset. |
 
 </PageTab>
 <PageTab label="Accessibility">

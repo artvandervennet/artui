@@ -3,64 +3,24 @@
 import { Switch } from '@artui/registry';
 import { useState } from 'react';
 
-// The demo's stand-in for a request to the server: every third save fails,
-// so the roll-back can be tried.
-let saveCount = 0;
-function saveSetting(): Promise<void> {
-  saveCount += 1;
-  const shouldFail = saveCount % 3 === 0;
-  return new Promise((resolve, reject) => {
-    setTimeout(() => (shouldFail ? reject(new Error('Network error')) : resolve()), 1200);
-  });
+function save(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1000));
 }
 
 export function SwitchUsageDemo() {
-  const [isOn, setIsOn] = useState(false);
-
-  return (
-    <div className="grid gap-2 justify-items-start">
-      <Switch label="Email notifications" checked={isOn} onCheckedChange={setIsOn} />
-      <p className="m-0 text-sm opacity-75">Notifications are {isOn ? 'on' : 'off'}.</p>
-    </div>
-  );
+  return <Switch label="Email notifications" name="notifications" />;
 }
 
 export function SwitchPendingDemo() {
-  const [isOn, setIsOn] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState('');
 
-  async function handleCheckedChange(next: boolean) {
-    setIsOn(next);
+  async function handleCheckedChange() {
     setIsSaving(true);
-    setMessage('');
-    try {
-      await saveSetting();
-    } catch {
-      setIsOn(!next);
-      setMessage(`Could not save. Notifications are still ${next ? 'off' : 'on'}.`);
-    } finally {
-      setIsSaving(false);
-    }
+    await save();
+    setIsSaving(false);
   }
 
-  return (
-    <div className="grid gap-2 justify-items-start">
-      <Switch
-        label="Notifications"
-        checked={isOn}
-        onCheckedChange={handleCheckedChange}
-        pending={isSaving}
-        aria-describedby="pending-demo-hint"
-      />
-      <p id="pending-demo-hint" className="m-0 text-sm opacity-75">
-        Every third change fails, to show the roll-back.
-      </p>
-      <p role="status" className="m-0 text-sm">
-        {message}
-      </p>
-    </div>
-  );
+  return <Switch label="Notifications" onCheckedChange={handleCheckedChange} pending={isSaving} />;
 }
 
 export function SwitchStateTextDemo() {
@@ -72,11 +32,12 @@ export function SwitchStateTextDemo() {
   );
 }
 
-export function SwitchDisabledDemo() {
+export function SwitchStatesDemo() {
   return (
     <div className="grid gap-3 justify-items-start">
+      <Switch label="Wi-Fi" />
+      <Switch label="Bluetooth" defaultChecked />
       <Switch label="Location (set by your organisation)" defaultChecked disabled />
-      <Switch label="Bluetooth (not available)" disabled />
     </div>
   );
 }

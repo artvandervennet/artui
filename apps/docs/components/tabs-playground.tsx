@@ -1,9 +1,9 @@
 'use client';
 
 import { Tabs, type TabsActivation, type TabsOrientation } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 const DEFAULT_VALUE = 'keyboard';
 const ORIENTATIONS: TabsOrientation[] = ['horizontal', 'vertical'];
@@ -37,9 +37,15 @@ interface Settings {
 }
 
 export function TabsPlayground() {
-  const [orientation, setOrientation] = useState<TabsOrientation>('horizontal');
-  const [activation, setActivation] = useState<TabsActivation>('automatic');
-  const [disableLast, setDisableLast] = useState(false);
+  const [orientation, setOrientation] = usePlaygroundState<TabsOrientation>(
+    'tabs:orientation',
+    'horizontal',
+  );
+  const [activation, setActivation] = usePlaygroundState<TabsActivation>(
+    'tabs:activation',
+    'automatic',
+  );
+  const [disableLast, setDisableLast] = usePlaygroundState('tabs:disableLast', false);
 
   const settings: Settings = { orientation, activation, disableLast };
   const markup = getMarkup(settings);
@@ -53,6 +59,7 @@ export function TabsPlayground() {
 
   return (
     <Playground
+      name="TabsPlayground"
       previewClass="bg-fd-card p-6 min-h-[220px]"
       preview={
         <div className="w-full">

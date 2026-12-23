@@ -304,7 +304,7 @@ const open = ref(false);
     {
       code: `<div id="tip" popover="hint">Copies the link</div>`,
       reason:
-        "A tooltip. Popover does not offer hover tooltips: interestfor, which opens a hint on hover and focus, is missing in Firefox and Safari, and popover=\"hint\" in browsers at artui's floor. Give the control a visible label, or open the text with a button.",
+        "A tooltip. For text that shows on hover and focus, use Tooltip. In development the element points there.",
     },
   ],
 };

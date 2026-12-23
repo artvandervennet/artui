@@ -18,6 +18,7 @@ type DropdownMenuTriggerOwnProps = {
   'aria-haspopup'?: never;
   'aria-expanded'?: never;
   'aria-controls'?: never;
+  role?: never;
 };
 
 type TriggerNameProps =
@@ -37,7 +38,7 @@ import { DROPDOWN_MENU_CONTEXT } from './dropdown-menu.vue';
 // is dropped instead of overriding the trigger's wiring.
 const props = defineProps<DropdownMenuTriggerOwnProps & /* @vue-ignore */ TriggerNameProps>();
 
-const { triggerId, menuId, isOpen } = useRequiredInject(
+const { triggerId, menuId, isOpen, isInBar } = useRequiredInject(
   DROPDOWN_MENU_CONTEXT,
   '[artui] <DropdownMenuTrigger> must be rendered inside <DropdownMenu>.',
 );
@@ -51,6 +52,7 @@ const invokerAttributes = { commandfor: menuId, command: 'toggle-popover' };
     type="button"
     :id="triggerId"
     v-bind="invokerAttributes"
+    :role="isInBar ? 'menuitem' : undefined"
     aria-haspopup="menu"
     :aria-expanded="isOpen"
     :aria-controls="menuId"

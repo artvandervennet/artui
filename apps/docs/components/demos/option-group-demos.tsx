@@ -1,74 +1,45 @@
 'use client';
 
 import { OptionGroup } from '@artui/registry';
-import { useState } from 'react';
-
-const SUBMIT_CLASS =
-  'min-h-11 px-4 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
 
 export function OptionGroupUsageDemo() {
-  const [delivery, setDelivery] = useState('standard');
   return (
-    <div className="flex flex-col gap-3">
-      <OptionGroup legend="Delivery" value={delivery} onValueChange={setDelivery}>
-        <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
-        <OptionGroup.Option value="express">Express</OptionGroup.Option>
-        <OptionGroup.Option value="pickup">Pick up in a shop</OptionGroup.Option>
-      </OptionGroup>
-      <p className="m-0 text-sm" aria-live="polite">
-        Chosen: {delivery}
-      </p>
-    </div>
+    <OptionGroup legend="Delivery" defaultValue="standard">
+      <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+      <OptionGroup.Option value="express">Express</OptionGroup.Option>
+      <OptionGroup.Option value="pickup">Pick up in a shop</OptionGroup.Option>
+    </OptionGroup>
   );
 }
 
 export function OptionGroupMultipleDemo() {
-  const [sent, setSent] = useState<string[] | null>(null);
   return (
-    <form
-      className="flex flex-col gap-3 items-start"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(new FormData(event.currentTarget).getAll('toppings').map(String));
-      }}
-    >
+    <form className="flex flex-col gap-3 items-start">
       <OptionGroup legend="Toppings" multiple name="toppings" hint="Choose one or more." required>
         <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
-        <OptionGroup.Option value="ham" description="From the farm down the road">
-          Ham
-        </OptionGroup.Option>
+        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
         <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
       </OptionGroup>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Order
-      </button>
-      <p role="status" className="m-0 text-sm">
-        {sent ? `Sent: ${sent.join(', ')}` : ''}
-      </p>
+      <button type="submit">Order</button>
     </form>
   );
 }
 
 export function OptionGroupLimitDemo() {
-  const [toppings, setToppings] = useState<string[]>(['cheese']);
   return (
-    <div className="flex flex-col gap-3 items-start">
-      <OptionGroup
-        legend="Toppings"
-        multiple
-        name="toppings"
-        hint="Choose up to 2."
-        max={2}
-        value={toppings}
-        onValueChange={setToppings}
-      >
-        <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
-        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
-        <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
-        <OptionGroup.Option value="pineapple">Pineapple</OptionGroup.Option>
-      </OptionGroup>
-      <p className="m-0 text-sm">Chosen: {toppings.join(', ') || 'none'}</p>
-    </div>
+    <OptionGroup
+      legend="Toppings"
+      multiple
+      name="toppings"
+      hint="Choose up to 2."
+      max={2}
+      defaultValue={['cheese']}
+    >
+      <OptionGroup.Option value="cheese">Cheese</OptionGroup.Option>
+      <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+      <OptionGroup.Option value="olives">Olives</OptionGroup.Option>
+      <OptionGroup.Option value="pineapple">Pineapple</OptionGroup.Option>
+    </OptionGroup>
   );
 }
 
@@ -110,41 +81,23 @@ export function OptionGroupHorizontalDemo() {
       <OptionGroup.Option value="mon">Monday</OptionGroup.Option>
       <OptionGroup.Option value="tue">Tuesday</OptionGroup.Option>
       <OptionGroup.Option value="wed">Wednesday</OptionGroup.Option>
-      <OptionGroup.Option value="thu">Thursday</OptionGroup.Option>
-      <OptionGroup.Option value="fri">Friday</OptionGroup.Option>
     </OptionGroup>
   );
 }
 
 export function OptionGroupRequiredDemo() {
-  const [isSent, setIsSent] = useState(false);
   return (
-    <form
-      className="flex flex-col items-start gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setIsSent(true);
-      }}
-    >
+    <form className="flex flex-col items-start gap-3">
       <OptionGroup
         legend="Delivery"
-        hint="Press Send without choosing to see the error."
+        name="delivery"
         required
         requiredMessage="Choose how we deliver your order."
       >
-        <OptionGroup.Option value="standard" description="3 to 5 working days">
-          Standard
-        </OptionGroup.Option>
-        <OptionGroup.Option value="express" description="Tomorrow, ordered before 18:00">
-          Express
-        </OptionGroup.Option>
+        <OptionGroup.Option value="standard">Standard</OptionGroup.Option>
+        <OptionGroup.Option value="express">Express</OptionGroup.Option>
       </OptionGroup>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Send
-      </button>
-      <p className="m-0 text-sm" role="status">
-        {isSent ? 'Sent.' : ''}
-      </p>
+      <button type="submit">Send</button>
     </form>
   );
 }
@@ -164,24 +117,19 @@ export function OptionGroupErrorDemo() {
 
 export function OptionGroupTranslatedDemo() {
   return (
-    <form className="flex flex-col gap-3 items-start" onSubmit={(event) => event.preventDefault()}>
-      <OptionGroup
-        legend="Beleg"
-        multiple
-        name="beleg"
-        hint="Kies er minstens twee."
-        min={2}
-        minMessage="Kies er minstens {min}."
-        selectAll
-        selectAllLabel="Alles kiezen"
-      >
-        <OptionGroup.Option value="kaas">Kaas</OptionGroup.Option>
-        <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
-        <OptionGroup.Option value="olijven">Olijven</OptionGroup.Option>
-      </OptionGroup>
-      <button type="submit" className={SUBMIT_CLASS}>
-        Bestellen
-      </button>
-    </form>
+    <OptionGroup
+      legend="Beleg"
+      multiple
+      name="beleg"
+      hint="Kies er minstens twee."
+      min={2}
+      minMessage="Kies er minstens {min}."
+      selectAll
+      selectAllLabel="Alles kiezen"
+    >
+      <OptionGroup.Option value="kaas">Kaas</OptionGroup.Option>
+      <OptionGroup.Option value="ham">Ham</OptionGroup.Option>
+      <OptionGroup.Option value="olijven">Olijven</OptionGroup.Option>
+    </OptionGroup>
   );
 }

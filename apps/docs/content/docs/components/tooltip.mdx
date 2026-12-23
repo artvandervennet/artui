@@ -1,0 +1,446 @@
+---
+title: Tooltip
+description: Short text that names or describes one control, shown when the pointer rests on it and when it gets keyboard focus.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<TooltipPlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add tooltip
+```
+
+Use Tooltip for a short hint on hover and focus, [Popover](/docs/components/popover) for anything people need to act: a tooltip never opens on touch screens, and some screen readers skip descriptions. [How to choose](/docs/how-to/which-component#popover-tooltip-dialog-or-dropdown-menu).
+
+<Only framework="html svelte angular">
+
+Import `tooltip-element.ts` once in your app's [entry file](/docs/how-to/framework-setup); put the control and a `<span role="tooltip" popover="manual">` inside `<artui-tooltip>`, and point the control's `aria-labelledby` (`kind="label"`) or `aria-describedby` (`kind="description"`) at the span.
+
+</Only>
+
+<Only framework="react">
+
+Wrap the one control in `Tooltip` and set `kind` to `label` or `description`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Tooltip` from `tooltip.vue`, put the one control in its slot and set `kind` to `label` or `description`.
+
+</Only>
+
+<Example title="Usage" demo="TooltipUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html title="index.html"
+<artui-tooltip kind="label">
+  <button type="button" aria-labelledby="copy-tip">
+    <i data-lucide="copy" aria-hidden="true"></i>
+  </button>
+  <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
+</artui-tooltip>
+
+<script type="module">
+  import { createIcons, Copy } from 'lucide';
+
+  createIcons({ icons: { Copy } });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="copy-link.tsx"
+import { Copy } from 'lucide-react';
+
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function CopyLink() {
+  return (
+    <Tooltip kind="label" text="Copy link">
+      <button type="button">
+        <Copy aria-hidden="true" />
+      </button>
+    </Tooltip>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="CopyLink.vue"
+<script setup lang="ts">
+import { Copy } from '@lucide/vue';
+
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
+<template>
+  <Tooltip kind="label" text="Copy link">
+    <button type="button">
+      <Copy aria-hidden="true" />
+    </button>
+  </Tooltip>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="CopyLink.svelte"
+<script lang="ts">
+  import Copy from '@lucide/svelte/icons/copy';
+</script>
+
+<artui-tooltip kind="label">
+  <button type="button" aria-labelledby="copy-tip">
+    <Copy aria-hidden="true" />
+  </button>
+  <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="angular">
+```ts title="copy-link.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideCopy } from '@lucide/angular';
+
+@Component({
+  selector: 'app-copy-link',
+  imports: [LucideCopy],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-tooltip kind="label">
+      <button type="button" aria-labelledby="copy-tip">
+        <svg lucideCopy aria-hidden="true"></svg>
+      </button>
+      <span id="copy-tip" role="tooltip" popover="manual">Copy link</span>
+    </artui-tooltip>
+  `,
+})
+export class CopyLink {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Describe a named control
+
+<Example title="Describe a named control" demo="TooltipDescriptionDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tooltip kind="description">
+  <button type="button" aria-describedby="draft-tip">Save draft</button>
+  <span id="draft-tip" role="tooltip" popover="manual">Saves without publishing</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="react">
+```tsx title="save-draft.tsx"
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function SaveDraft() {
+  return (
+    <Tooltip kind="description" text="Saves without publishing">
+      <button type="button">Save draft</button>
+    </Tooltip>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="SaveDraft.vue"
+<script setup lang="ts">
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
+<template>
+  <Tooltip kind="description" text="Saves without publishing">
+    <button type="button">Save draft</button>
+  </Tooltip>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Name a toggle button
+
+In React and Vue, pass the tooltip's `id` to the [toggle button's](/docs/components/button#toggle-button) `aria-labelledby`.
+
+<Example title="Name a toggle button" demo="TooltipToggleDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-tooltip kind="label">
+  <artui-button>
+    <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+      <i data-lucide="bold" aria-hidden="true"></i>
+    </button>
+  </artui-button>
+  <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
+</artui-tooltip>
+
+<script type="module">
+  import { createIcons, Bold } from 'lucide';
+
+  createIcons({ icons: { Bold } });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="bold-toggle.tsx"
+import { Bold } from 'lucide-react';
+
+import { Button } from '@/components/ui/react/button';
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function BoldToggle() {
+  return (
+    <Tooltip kind="label" text="Bold" id="bold-tip">
+      <Button
+        aria-labelledby="bold-tip"
+        icon={<Bold aria-hidden="true" />}
+        defaultPressed={false}
+      />
+    </Tooltip>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="BoldToggle.vue"
+<script setup lang="ts">
+import { Bold } from '@lucide/vue';
+
+import Button from '@/components/ui/vue/button.vue';
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
+<template>
+  <Tooltip id="bold-tip" kind="label" text="Bold">
+    <Button :pressed="false" aria-labelledby="bold-tip">
+      <template #icon><Bold aria-hidden="true" /></template>
+    </Button>
+  </Tooltip>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="BoldToggle.svelte"
+<script lang="ts">
+  import Bold from '@lucide/svelte/icons/bold';
+</script>
+
+<artui-tooltip kind="label">
+  <artui-button>
+    <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+      <Bold aria-hidden="true" />
+    </button>
+  </artui-button>
+  <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="angular">
+```ts title="bold-toggle.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LucideBold } from '@lucide/angular';
+
+@Component({
+  selector: 'app-bold-toggle',
+  imports: [LucideBold],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-tooltip kind="label">
+      <artui-button>
+        <button type="button" aria-pressed="false" aria-labelledby="bold-tip">
+          <svg lucideBold aria-hidden="true"></svg>
+        </button>
+      </artui-button>
+      <span id="bold-tip" role="tooltip" popover="manual">Bold</span>
+    </artui-tooltip>
+  `,
+})
+export class BoldToggle {}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### A control that is not available
+
+Use `aria-disabled="true"`, not `disabled`, and ignore presses yourself.
+
+<Example title="A control that is not available" demo="TooltipUnavailableDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-tooltip kind="description">
+  <button type="button" aria-disabled="true" aria-describedby="publish-tip">Publish</button>
+  <span id="publish-tip" role="tooltip" popover="manual">Add a title first</span>
+</artui-tooltip>
+```
+</Only>
+<Only framework="react">
+```tsx title="publish.tsx"
+import { Tooltip } from '@/components/ui/react/tooltip';
+
+export function Publish() {
+  return (
+    <Tooltip kind="description" text="Add a title first">
+      <button type="button" aria-disabled="true">Publish</button>
+    </Tooltip>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Publish.vue"
+<script setup lang="ts">
+import Tooltip from '@/components/ui/vue/tooltip.vue';
+</script>
+
+<template>
+  <Tooltip kind="description" text="Add a title first">
+    <button type="button" aria-disabled="true">Publish</button>
+  </Tooltip>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Name an icon button with its tooltip">
+```tsx
+<Tooltip kind="label" text="Delete">
+  <button type="button"><DeleteIcon aria-hidden="true" /></button>
+</Tooltip>
+```
+</Do>
+
+<Dont title="Put a link or button in a tooltip">
+```html
+<artui-tooltip kind="description">
+  <button type="button" aria-describedby="draft-tip">Save draft</button>
+  <span id="draft-tip" role="tooltip" popover="manual">Kept 30 days. <a href="/help">Learn more</a></span>
+</artui-tooltip>
+```
+
+Use a [Popover](/docs/components/popover) instead.
+</Dont>
+
+<Dont title="Name a field with a tooltip">
+```tsx
+<Tooltip kind="label" text="Card number">
+  <input name="card" />
+</Tooltip>
+```
+
+Give the field a visible `<label>`.
+</Dont>
+
+<Dont title="Repeat the name">
+```tsx
+<Tooltip kind="description" text="Delete">
+  <button type="button" aria-label="Delete"><DeleteIcon aria-hidden="true" /></button>
+</Tooltip>
+```
+
+Leave out `aria-label` and use `kind="label"`.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Tooltip" />
+
+### Events
+
+The element fires no events of its own. The tooltip fires the native `beforetoggle` and `toggle`, which do not bubble.
+
+### Styling
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-tooltip > [role="tooltip"]` | The tooltip. The React and Vue tooltip also has the class `artui-tooltip`. |
+| `artui-tooltip > [role="tooltip"]:popover-open` | The open tooltip. |
+| `--artui-tooltip-bg`, `--artui-tooltip-fg` | Colours. Default: the page's text and background colours, swapped. |
+| `--artui-tooltip-offset` | Gap to the control. Default `6px`. |
+| `--artui-tooltip-padding` | Default `4px 8px`. |
+| `--artui-tooltip-max-width` | Default `min(240px, calc(100vw - 16px))`. |
+| `--artui-tooltip-font-size` | Default `0.875rem`. |
+
+`<artui-tooltip>` has `display: contents`, so the control sits in your layout as if the host were not there.
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+The tooltip follows the [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): the text has `role="tooltip"`, focus stays on the control, and the control points at the text with `aria-labelledby` or `aria-describedby`.
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move focus to the control: the tooltip opens at once. Moving focus away closes it.' },
+    { keys: ['Escape'], action: 'Close the tooltip; focus stays. Only the tooltip closes, not a dialog or popover around it.' },
+    { keys: ['Enter'], action: 'Press the control: the tooltip closes.' },
+  ]}
+/>
+
+### Pointer and touch
+
+The tooltip opens when the pointer rests on the control, and never on a touch screen.
+
+### WCAG
+
+<RegistryAccessibility component="Tooltip" />
+
+### Without JavaScript
+
+The markup names or describes the control without the script, but the tooltip only shows once the script runs.
+
+### Development checks
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Say what the tooltip is to its control: kind="label" …` | 4.1.2 | No `kind`. |
+| `kind="name" is not a kind. Use kind="label" or kind="description".` | 4.1.2 | Another `kind`. |
+| `Put the text in <span role="tooltip" popover="manual"> directly inside <artui-tooltip>, after the control.` | 4.1.2 | No tooltip. |
+| `Put one tooltip in each <artui-tooltip>.` | None | Two tooltips. |
+| `Put the control the tooltip belongs to directly inside <artui-tooltip>, before the tooltip.` | 4.1.2 | No control. |
+| `A tooltip belongs to one control. …` | None | Two controls. |
+| `A <span> cannot take focus, so keyboard users never see its tooltip. …` | 2.1.1 | The control is not focusable. |
+| `A tooltip holds text only: … Use a popover (<artui-popover>), …` | 2.1.1 | A link, button or field in the tooltip. |
+| `The tooltip text "" says nothing. Write what the control does.` | 4.1.2 | Empty text or a placeholder such as "icon". |
+| `The tooltip has popover="auto". Use popover="manual": …` | None | Another popover type. |
+| `A disabled control gets no hover or focus, … Use aria-disabled="true" instead of disabled, …` | 1.4.13 | `disabled`, also from a `<fieldset disabled>`. |
+| `Remove title from the control: the browser shows it as a second tooltip, …` | 1.4.13 | `title` on the control. |
+| `A field needs a visible label, not one that shows on hover. …` | 3.3.2 | `kind="label"` on an input, select or textarea. |
+| `The control is named by its aria-label, which hides the tooltip from screen readers. …` | 4.1.2 | `kind="label"` and `aria-label`. |
+| `The control has aria-labelledby="…", which names it already. …` | 4.1.2 | `kind="label"` and another `aria-labelledby`. |
+| `The control has the text "B", which names it already. …` | 4.1.2 | `kind="label"` on a control with text. |
+| `The control has no name, and a description is read after a name. Use kind="label" …` | 4.1.2 | `kind="description"` on a control without a name. |
+| `The tooltip says "Delete", the control's name, so screen readers read it twice. …` (a warning, no overlay) | 4.1.2 | `kind="description"` that repeats the name. |
+
+</PageTab>
+</PageTabs>

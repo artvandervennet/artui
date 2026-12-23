@@ -21,6 +21,9 @@ import type { Problem } from '../../lib/dev-report';
 const CONTROL =
   'input:not([type="hidden"], [type="submit"], [type="reset"], [type="button"], [type="image"]), select, textarea';
 const HINT = ':scope > [data-artui-hint]';
+// These check their control in script and hand the result to the field
+// through its validity, so the field shows their errors without `validation`.
+const SELF_CHECKING = 'artui-number-field, artui-file-upload';
 const ERROR_MESSAGE = ':scope > [data-artui-error-message]';
 const DEFAULT_COUNTER_TEXT = '{count}/{max}';
 const DEFAULT_COUNTER_MESSAGE = '{remaining} characters left';
@@ -124,8 +127,10 @@ interface FieldParts {
  * constraints: shown once the user leaves an edited field or submits, then
  * updated while they correct it and cleared as soon as it is valid. The
  * `*-message` attributes give a message per failed check; without one the
- * browser's own is used. On a failed submit the first invalid control in the
- * form gets focus. An error that appears when the user leaves the field, or
+ * browser's own is used. `<artui-number-field>` and `<artui-file-upload>`
+ * check their control in script and set its validity; their errors show this
+ * way with or without `validation`. On a failed submit the first invalid
+ * control in the form gets focus. An error that appears when the user leaves the field, or
  * that the app sets later, is announced once through a polite live region.
  *
  * With `counter`, a count against the control's `maxlength` shows in the
@@ -254,7 +259,7 @@ export class ArtuiFieldElement extends ArtuiElement {
   }
 
   #getNativeError(control: Control): string {
-    const isShown = this.#isNativeErrorShown && isAttributeOn(this, VALIDATION_ATTRIBUTE) && !isInDatepicker(control);
+    const isShown = this.#isNativeErrorShown && isValidating(this, control) && !isInDatepicker(control);
     if (!isShown || !control.willValidate || control.validity.valid) return '';
     for (const [flag, attribute] of Object.entries(VALIDITY_MESSAGE_ATTRIBUTES)) {
       const message = this.getAttribute(attribute);
@@ -271,6 +276,8 @@ export class ArtuiFieldElement extends ArtuiElement {
     clearTimeout(this.#announceTimer);
     this.#announceTimer = undefined;
     if (previous === null || error === '' || this.#isQuiet) return;
+    // <artui-file-upload> says each choice with what it refused, in one announcement.
+    if (!this.#isAppAnnouncement && control.closest('artui-file-upload')) return;
 
     const name = getAccessibleName(control, 'label');
     this.#announceTimer = setTimeout(() => {
@@ -350,7 +357,7 @@ export class ArtuiFieldElement extends ArtuiElement {
 
   #handleInvalid(event: Event): void {
     const control = this.#getControl();
-    if (!control || event.target !== control || !isAttributeOn(this, VALIDATION_ATTRIBUTE) || isInDatepicker(control)) return;
+    if (!control || event.target !== control || !isValidating(this, control) || isInDatepicker(control)) return;
     event.preventDefault();
     this.#showErrorOnSubmit(control);
   }
@@ -360,7 +367,7 @@ export class ArtuiFieldElement extends ArtuiElement {
     const control = this.#getControl();
     const form = control?.form;
     if (!control || !form || event.target !== form || !form.noValidate) return;
-    if (!isAttributeOn(this, VALIDATION_ATTRIBUTE) || isInDatepicker(control)) return;
+    if (!isValidating(this, control) || isInDatepicker(control)) return;
     if (event.submitter?.hasAttribute('formnovalidate')) return;
     if (!control.willValidate || control.validity.valid) return;
 
@@ -374,7 +381,7 @@ export class ArtuiFieldElement extends ArtuiElement {
   #showErrorOnSubmit(control: Control): void {
     this.#isNativeErrorShown = true;
     this.#updateQuietly();
-    if (getFirstInvalidControl(control) === control) control.focus();
+    if (!hasErrorSummary(control.form) && getFirstInvalidControl(control) === control) control.focus();
   }
 
   // The form resets its controls after this event, without firing input.
@@ -435,7 +442,19 @@ function isInDatepicker(control: Control): boolean {
   return control.closest('artui-datepicker') !== null;
 }
 
+function isValidating(field: Element, control: Element): boolean {
+  return isAttributeOn(field, VALIDATION_ATTRIBUTE) || control.closest(SELF_CHECKING) !== null;
+}
+
 /** The first control of the form, in tree order, that a validating field shows as invalid. */
+// <artui-error-summary> takes focus after a failed submit and links to each
+// field; focusing the first field as well would pull focus away from it.
+function hasErrorSummary(form: HTMLFormElement | null): boolean {
+  if (!form) return false;
+  if (form.querySelector('artui-error-summary:not([for])')) return true;
+  return form.id !== '' && document.querySelector(`artui-error-summary[for="${CSS.escape(form.id)}"]`) !== null;
+}
+
 function getFirstInvalidControl(control: Control): Element | undefined {
   const candidates = control.form ? [...control.form.elements] : [control];
   return candidates.find(
@@ -443,7 +462,7 @@ function getFirstInvalidControl(control: Control): Element | undefined {
       element.matches(CONTROL) &&
       (element as Control).willValidate &&
       !(element as Control).validity.valid &&
-      isAttributeOn(element.closest('artui-field') ?? element, VALIDATION_ATTRIBUTE),
+      isValidating(element.closest('artui-field') ?? element, element),
   );
 }
 
@@ -541,8 +560,9 @@ function getDatepickerMisuse(host: HTMLElement, control: Control): Problem | nul
 // A warning, not a reported problem: the field works, but browsers and
 // password managers can't fill it (WCAG 1.3.5).
 function getAutocompleteWarning(control: Control): Problem | null {
-  if (control.hasAttribute('autocomplete') || control instanceof HTMLSelectElement) return null;
   const type = control.getAttribute('type') ?? '';
+  // A file input takes no autocomplete, whatever its name says.
+  if (control.hasAttribute('autocomplete') || control instanceof HTMLSelectElement || type === 'file') return null;
   const name = (control.getAttribute('name') ?? control.id).toLowerCase();
   const purpose =
     type === 'email' ? 'email' : type === 'tel' ? 'tel' : PERSONAL_DATA.find(([pattern]) => pattern.test(name))?.[1];

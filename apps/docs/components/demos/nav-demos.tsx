@@ -1,40 +1,34 @@
 'use client';
 
 import { Nav } from '@artui/registry';
-import { useState } from 'react';
 
-// The docs page is wide, so the usage demo shows the links in a row; resize the window below
-// 48rem to see them fold. The folded demo moves the fold the way a skin does: one rule that
-// displays the toggle. It is a plain <style>, not a Tailwind class, because Tailwind's layered
-// utilities lose to the unlayered component CSS.
+// Plain <style>, not Tailwind classes, because Tailwind's layered utilities lose to the unlayered
+// component CSS.
 
 const ACTION_CLASS =
   'min-h-11 whitespace-nowrap px-3 rounded-md border border-[var(--artui-border)] bg-[var(--artui-bg)] text-[var(--artui-fg)] cursor-pointer hover:bg-[var(--artui-hover-bg)]';
 
-const FOLD_ALWAYS = '.nav-demo-folded > nav > button[command="--toggle"] { display: inline-flex; }';
+const FOLD_ALWAYS = 'artui-nav > nav > button[command="--toggle"] { display: inline-flex; }';
 
-const SECTIONS = [
-  { id: 'nav-demo-principles', title: 'Principles' },
-  { id: 'nav-demo-pigments', title: 'Pigments' },
-  { id: 'nav-demo-brushes', title: 'Brushes' },
-] as const;
+const SPY_LAYOUT =
+  'artui-nav { position: sticky; top: 0; background: var(--color-fd-card); } section { min-height: 80vh; scroll-margin-top: 4rem; }';
 
-function SiteLinks({ onLogOut }: { onLogOut: () => void }) {
+function SiteLinks() {
   return (
     <Nav.Links>
       <Nav.Item>
-        <a href="/docs">Introduction</a>
-      </Nav.Item>
-      <Nav.Item>
-        <a href="/docs/components/nav" aria-current="page">
-          Nav
+        <a href="#home" aria-current="page">
+          Home
         </a>
       </Nav.Item>
       <Nav.Item>
-        <a href="/docs/getting-started">Getting started</a>
+        <a href="#work">Work</a>
+      </Nav.Item>
+      <Nav.Item>
+        <a href="#about">About</a>
       </Nav.Item>
       <Nav.Item fold>
-        <button type="button" className={ACTION_CLASS} onClick={onLogOut}>
+        <button type="button" className={ACTION_CLASS}>
           Log out
         </button>
       </Nav.Item>
@@ -43,80 +37,56 @@ function SiteLinks({ onLogOut }: { onLogOut: () => void }) {
 }
 
 export function NavUsageDemo() {
-  const [status, setStatus] = useState('');
-
   return (
     <div className="w-full">
-      <Nav
-        aria-label="Demo site"
-        onOpenChange={(open) => setStatus(open ? 'Menu open.' : 'Menu closed.')}
-      >
+      <Nav aria-label="Main">
         <Nav.Toggle />
-        <SiteLinks onLogOut={() => setStatus('Logged out.')} />
+        <SiteLinks />
       </Nav>
-      <output className="block text-sm text-fd-muted-foreground mt-2">{status}</output>
     </div>
   );
 }
 
 export function NavFoldedDemo() {
-  const [status, setStatus] = useState('');
-
   return (
     <div className="w-full">
       <style>{FOLD_ALWAYS}</style>
-      <Nav
-        aria-label="Folded demo site"
-        className="nav-demo-folded"
-        onOpenChange={(open) => setStatus(open ? 'Menu open.' : 'Menu closed.')}
-      >
+      <Nav aria-label="Main">
         <Nav.Toggle />
-        <SiteLinks onLogOut={() => setStatus('Logged out.')} />
+        <SiteLinks />
       </Nav>
-      <output className="block text-sm text-fd-muted-foreground mt-2">{status}</output>
     </div>
   );
 }
 
 export function NavSpyDemo() {
-  const [current, setCurrent] = useState('');
-
   return (
-    <div className="w-full">
-      {/* Sticks under the docs header, as a section nav does, so the current link stays in view
-          while the sections scroll past. --fd-docs-row-3 is where the docs header ends. */}
-      <div className="sticky top-(--fd-docs-row-3) z-10 bg-fd-card pb-2">
-        <Nav
-          aria-label="Demo sections"
-          spy
-          onCurrentChange={(link) => setCurrent(link?.textContent ?? '')}
-        >
-          <Nav.Links>
-            {SECTIONS.map((section) => (
-              <Nav.Item key={section.id}>
-                <a href={`#${section.id}`}>{section.title}</a>
-              </Nav.Item>
-            ))}
-          </Nav.Links>
-        </Nav>
-        <output className="block min-h-5 text-sm text-fd-muted-foreground mt-2">
-          {current ? `Current section: ${current}.` : ''}
-        </output>
-      </div>
-      {SECTIONS.map((section) => (
-        <section
-          key={section.id}
-          id={section.id}
-          tabIndex={-1}
-          className="min-h-[50vh] py-4 border-t border-[var(--artui-border)] scroll-mt-[calc(var(--fd-docs-row-3)+6rem)]"
-        >
-          <h3 className="m-0">{section.title}</h3>
-          <p className="text-sm text-fd-muted-foreground">
-            Scroll the page: the link to this section becomes current as it crosses the top quarter
-            of the window.
-          </p>
-        </section>
-      ))}
+    // A frame of a fixed height that scrolls inside (data-preview-height), so the sections
+    // scroll past the nav as a page does.
+    <div className="w-full" data-preview-height="420">
+      <style>{SPY_LAYOUT}</style>
+      <Nav aria-label="On this page" spy>
+        <Nav.Links>
+          <Nav.Item>
+            <a href="#principles">Principles</a>
+          </Nav.Item>
+          <Nav.Item>
+            <a href="#pigments">Pigments</a>
+          </Nav.Item>
+          <Nav.Item>
+            <a href="#brushes">Brushes</a>
+          </Nav.Item>
+        </Nav.Links>
+      </Nav>
+      <section id="principles">
+        <h2>Principles</h2>
+      </section>
+      <section id="pigments">
+        <h2>Pigments</h2>
+      </section>
+      <section id="brushes">
+        <h2>Brushes</h2>
+      </section>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import { Nav } from '@artui/registry';
-import { useState } from 'react';
 
 import { Playground, type PlaygroundCode, PlaygroundToggle } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type FoldOption = 'below 48rem' | 'always' | 'never';
 type ToggleLabel = 'Menu' | 'Browse';
@@ -28,10 +28,10 @@ type CodeOptions = {
 };
 
 export function NavPlayground() {
-  const [fold, setFold] = useState<FoldOption>('always');
-  const [hasAction, setHasAction] = useState(true);
-  const [toggleLabel, setToggleLabel] = useState<ToggleLabel>('Menu');
-  const [status, setStatus] = useState('');
+  const [fold, setFold] = usePlaygroundState<FoldOption>('nav:fold', 'always');
+  const [hasAction, setHasAction] = usePlaygroundState('nav:hasAction', true);
+  const [toggleLabel, setToggleLabel] = usePlaygroundState<ToggleLabel>('nav:toggleLabel', 'Menu');
+  const [status, setStatus] = usePlaygroundState('nav:status', '');
 
   const options: CodeOptions = { fold, hasAction, toggleLabel };
   const markup = getMarkup(options);
@@ -48,6 +48,7 @@ export function NavPlayground() {
 
   return (
     <Playground
+      name="NavPlayground"
       previewClass="bg-fd-card p-8 min-h-[220px] flex flex-col gap-4"
       preview={
         <>
@@ -115,31 +116,32 @@ export function NavPlayground() {
 }
 
 function getReactCode({ fold, hasAction, toggleLabel }: CodeOptions): string {
-  const lines = ["import { Nav } from '@/components/ui/react/nav';", ''];
-  if (fold === 'always') lines.push(`// In your CSS: ${FOLD_ALWAYS_CSS}`, '');
-  lines.push(
-    'export function SiteNav() {',
-    '  return (',
-    `    <Nav aria-label="Main"${fold === 'always' ? ' className="always-folded"' : ''}>`,
-  );
+  const nav = [`<Nav aria-label="Main"${fold === 'always' ? ' className="always-folded"' : ''}>`];
   if (fold !== 'never')
-    lines.push(
-      toggleLabel === 'Menu'
-        ? '      <Nav.Toggle />'
-        : `      <Nav.Toggle>${toggleLabel}</Nav.Toggle>`,
+    nav.push(
+      toggleLabel === 'Menu' ? '  <Nav.Toggle />' : `  <Nav.Toggle>${toggleLabel}</Nav.Toggle>`,
     );
-  lines.push('      <Nav.Links>');
+  nav.push('  <Nav.Links>');
   for (const link of LINKS) {
-    lines.push(
-      `        <Nav.Item><a href="${link.href}"${link.isCurrent ? ' aria-current="page"' : ''}>${link.text}</a></Nav.Item>`,
+    nav.push(
+      `    <Nav.Item><a href="${link.href}"${link.isCurrent ? ' aria-current="page"' : ''}>${link.text}</a></Nav.Item>`,
     );
   }
-  if (hasAction)
-    lines.push(
-      '        <Nav.Item fold><button type="button" onClick={logOut}>Log out</button></Nav.Item>',
-    );
-  lines.push('      </Nav.Links>', '    </Nav>', '  );', '}');
-  return lines.join('\n');
+  if (hasAction) nav.push('    <Nav.Item fold><button type="button">Log out</button></Nav.Item>');
+  nav.push('  </Nav.Links>', '</Nav>');
+  const body =
+    fold === 'always'
+      ? ['<>', `  <style>{'${FOLD_ALWAYS_CSS}'}</style>`, ...nav.map((line) => `  ${line}`), '</>']
+      : nav;
+  return [
+    "import { Nav } from '@/components/ui/react/nav';",
+    '',
+    'export function SiteNav() {',
+    '  return (',
+    ...body.map((line) => `    ${line}`),
+    '  );',
+    '}',
+  ].join('\n');
 }
 
 function getVueCode({ fold, hasAction, toggleLabel }: CodeOptions): string {
@@ -166,10 +168,7 @@ function getVueCode({ fold, hasAction, toggleLabel }: CodeOptions): string {
       `      <NavItem><a href="${link.href}"${link.isCurrent ? ' aria-current="page"' : ''}>${link.text}</a></NavItem>`,
     );
   }
-  if (hasAction)
-    lines.push(
-      '      <NavItem fold><button type="button" @click="logOut">Log out</button></NavItem>',
-    );
+  if (hasAction) lines.push('      <NavItem fold><button type="button">Log out</button></NavItem>');
   lines.push('    </NavLinks>', '  </Nav>', '</template>');
   if (fold === 'always') lines.push('', '<style>', FOLD_ALWAYS_CSS, '</style>');
   return lines.join('\n');

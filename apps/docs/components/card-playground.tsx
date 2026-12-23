@@ -1,7 +1,6 @@
 'use client';
 
 import { Card } from '@artui/registry';
-import { useState } from 'react';
 
 import {
   Playground,
@@ -9,6 +8,7 @@ import {
   PlaygroundTextField,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type LinkPlace = 'heading' | 'data-card-link';
 
@@ -51,23 +51,25 @@ function getTextProblem(text: string): string | null {
 }
 
 export function CardPlayground() {
-  const [place, setPlace] = useState<LinkPlace>('heading');
-  const [linkText, setLinkText] = useState(TITLE);
-  const [hasCredits, setHasCredits] = useState(true);
+  const [place, setPlace] = usePlaygroundState<LinkPlace>('card:place', 'heading');
+  const [linkText, setLinkText] = usePlaygroundState('card:linkText', TITLE);
+  const [hasCredits, setHasCredits] = usePlaygroundState('card:hasCredits', true);
 
   const problem = getTextProblem(linkText);
   // An empty name is misuse (an error); a vague one still works (a warning).
   const isError = linkText.trim() === '';
+  const text = escapeHtml(linkText);
   const code: PlaygroundCode = {
-    html: getMarkup(place, linkText, hasCredits),
-    react: getLayerCode(place, linkText, hasCredits, 'Card.Link'),
-    vue: getVueCode(getLayerCode(place, linkText, hasCredits, 'CardLink')),
-    svelte: getMarkup(place, linkText, hasCredits),
-    angular: getMarkup(place, linkText, hasCredits),
+    html: getMarkup(place, text, hasCredits),
+    react: getLayerCode(place, text, hasCredits, 'Card.Link'),
+    vue: getVueCode(getLayerCode(place, text, hasCredits, 'CardLink')),
+    svelte: getMarkup(place, text, hasCredits),
+    angular: getAngularCode(getMarkup(place, text, hasCredits)),
   };
 
   return (
     <Playground
+      name="CardPlayground"
       previewClass="bg-fd-card p-8 min-h-[240px] flex items-center justify-center"
       preview={
         <div className="w-full max-w-sm">
@@ -198,4 +200,23 @@ function getVueCode(template: string): string {
       .join('\n'),
     '</template>',
   ].join('\n');
+}
+
+function getAngularCode(markup: string): string {
+  return [
+    "import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-work-card',",
+    '  schemas: [CUSTOM_ELEMENTS_SCHEMA],',
+    '  template: `',
+    ...markup.split('\n').map((line) => `    ${line}`),
+    '  `,',
+    '})',
+    'export class WorkCard {}',
+  ].join('\n');
+}
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }

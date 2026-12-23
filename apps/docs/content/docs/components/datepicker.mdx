@@ -34,11 +34,11 @@ Import `Datepicker` from `vue/datepicker.vue` and always bind it with `v-model`,
 
 </Only>
 
-<Example title="Usage" demo={<DatepickerUsageDemo />}>
+<Example title="Usage" demo="DatepickerUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-datepicker>
   <label for="appointment">Appointment date</label>
   <input id="appointment" type="date" name="appointment">
@@ -73,46 +73,6 @@ const date = ref<Date | null>(null);
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="AppointmentDate.svelte"
-<script lang="ts">
-  let date = $state('');
-</script>
-
-<artui-datepicker value={date}>
-  <label for="appointment">Appointment date</label>
-  <input
-    id="appointment"
-    type="date"
-    name="appointment"
-    onchange={(event) => (date = event.currentTarget.value)}
-  >
-</artui-datepicker>
-```
-</Only>
-<Only framework="angular">
-```ts title="appointment-date.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-appointment-date',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-datepicker [attr.value]="date()">
-      <label for="appointment">Appointment date</label>
-      <input id="appointment" type="date" name="appointment" (change)="handleChange($event)">
-    </artui-datepicker>
-  `,
-})
-export class AppointmentDate {
-  protected readonly date = signal('');
-
-  protected handleChange(event: Event): void {
-    this.date.set((event.target as HTMLInputElement).value);
-  }
-}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
@@ -121,9 +81,9 @@ export class AppointmentDate {
 
 ### Locale
 
-`locale` sets the calendar's language and first day of the week; the typed date format always follows the visitor's own device.
+`locale` sets the calendar's language and first day of the week.
 
-<Example title="Locale" demo={<DatepickerLocaleDemo />}>
+<Example title="Locale" demo="DatepickerLocaleDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -136,18 +96,29 @@ export class AppointmentDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Datum"
-  value={date}
-  onChange={setDate}
-  locale="nl-BE"
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function DutchDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return <Datepicker label="Datum" name="datum" value={date} onChange={setDate} locale="nl-BE" />;
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Datum" locale="nl-BE" />
+  <Datepicker v-model="date" label="Datum" name="datum" locale="nl-BE" />
 </template>
 ```
 </Only>
@@ -169,7 +140,7 @@ export class AppointmentDate {
 
 </Only>
 
-<Example title="First day of the week" demo={<DatepickerWeekStartDemo />}>
+<Example title="First day of the week" demo="DatepickerWeekStartDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -182,18 +153,37 @@ export class AppointmentDate {
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Check-in date"
-  value={date}
-  onChange={setDate}
-  weekStart="sunday"
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function CheckInDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Check-in date"
+      name="check-in"
+      value={date}
+      onChange={setDate}
+      weekStart="sunday"
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Check-in date" week-start="sunday" />
+  <Datepicker v-model="date" label="Check-in date" name="check-in" week-start="sunday" />
 </template>
 ```
 </Only>
@@ -203,9 +193,7 @@ export class AppointmentDate {
 
 ### Min and max
 
-The browser marks a typed date outside them invalid, and the calendar cannot pick those days.
-
-<Example title="Min and max" demo={<DatepickerMinMaxDemo />}>
+<Example title="Min and max" demo="DatepickerMinMaxDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -218,21 +206,41 @@ The browser marks a typed date outside them invalid, and the calendar cannot pic
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Event date"
-  value={date}
-  onChange={setDate}
-  min={new Date(2026, 0, 1)}
-  max={new Date(2026, 11, 31)}
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function EventDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Event date"
+      name="event-date"
+      value={date}
+      onChange={setDate}
+      min={new Date(2026, 0, 1)}
+      max={new Date(2026, 11, 31)}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
   <Datepicker
     v-model="date"
     label="Event date"
+    name="event-date"
     :min="new Date(2026, 0, 1)"
     :max="new Date(2026, 11, 31)"
   />
@@ -247,7 +255,7 @@ The browser marks a typed date outside them invalid, and the calendar cannot pic
 
 A user can still type a disabled date, so check the value again on change or submit.
 
-<Example title="Disable specific dates" demo={<DatepickerDisableDatesDemo />}>
+<Example title="Disable specific dates" demo="DatepickerDisableDatesDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -270,20 +278,40 @@ A user can still type a disabled date, so check the value again on change or sub
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Delivery date"
-  value={date}
-  onChange={setDate}
-  isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function DeliveryDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Delivery date"
+      name="delivery-date"
+      value={date}
+      onChange={setDate}
+      isDateDisabled={(day) => day.getDay() === 0 || day.getDay() === 6}
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
   <Datepicker
     v-model="date"
     label="Delivery date"
+    name="delivery-date"
     :is-date-disabled="(day) => day.getDay() === 0 || day.getDay() === 6"
   />
 </template>
@@ -341,9 +369,7 @@ export class DeliveryDate {
 
 ### External error
 
-While the message has text, the input has `aria-invalid="true"` and the element leaves your text in place.
-
-<Example title="External error" demo={<DatepickerExternalErrorDemo />}>
+<Example title="External error" demo="DatepickerExternalErrorDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -357,18 +383,42 @@ While the message has text, the input has `aria-invalid="true"` and the element 
 </Only>
 <Only framework="react">
 ```tsx
-<Datepicker
-  label="Birth date"
-  value={date}
-  onChange={setDate}
-  error="This date is already booked."
-/>
+import { useState } from 'react';
+
+import { Datepicker } from '@/components/ui/react/datepicker';
+
+export function BirthDate() {
+  const [date, setDate] = useState<Date | null>(null);
+
+  return (
+    <Datepicker
+      label="Birth date"
+      name="birth-date"
+      value={date}
+      onChange={setDate}
+      error="This date is already booked."
+    />
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Datepicker from '@/components/ui/vue/datepicker.vue';
+
+const date = ref<Date | null>(null);
+</script>
+
 <template>
-  <Datepicker v-model="date" label="Birth date" error="This date is already booked." />
+  <Datepicker
+    v-model="date"
+    label="Birth date"
+    name="birth-date"
+    error="This date is already booked."
+  />
 </template>
 ```
 </Only>
@@ -415,7 +465,7 @@ While the message has text, the input has `aria-invalid="true"` and the element 
 | --- | --- | --- |
 | `input` | the input | None. Fired while the user types, and after a pick. |
 | `change` | the input | None. Fired when the user changes the date, and after a pick. |
-| `artui-month-change` | `<artui-datepicker>`, bubbles | `{ start: string, end: string }` (`MonthChangeDetail`): the first and last visible day, before a month is drawn. |
+| `artui-month-change` | `<artui-datepicker>`, bubbles | `{ start: string, end: string }` (`MonthChangeDetail`): the first and last visible day. |
 
 ### Styling
 
@@ -428,24 +478,22 @@ The label, the date input and the error message are page markup: style them dire
 | `header`, `heading` | The row with the month buttons, and the month name |
 | `nav-button`, `close-button` | The previous and next month buttons, and the close button |
 | `grid`, `weekday` | The table of days, and each weekday header |
-| `day` | Every day. A day also carries `today`, `selected`, `outside` (another month) and `disabled` when they apply, so `::part(day selected)` matches a selected day |
+| `day` | Every day, plus `today`, `selected`, `outside` or `disabled` when they apply |
 | `visually-hidden` | Text for screen readers only; leave it hidden |
 
 | Token | Default | Styles |
 | --- | --- | --- |
-| `--artui-dp-cell-size` | `max(44px, 3em)` | Width and height of a day: 44px, or more when the text is larger. It shrinks when seven days don't fit in the viewport |
-| `--artui-dp-padding` | `12px` | Padding of the calendar. Set this rather than `padding` on `::part(dialog)`: the day size is worked out from it |
+| `--artui-dp-cell-size` | `max(44px, 3em)` | Width and height of a day |
+| `--artui-dp-padding` | `12px` | Padding of the calendar; set this, not `padding` on `::part(dialog)` |
 | `--artui-dp-hover-bg` | unset: the text colour at 6% (buttons) and 8% (days) | Hover colour of the calendar button, the month buttons, the close button and the days |
 | `--artui-dp-today-shadow` | `inset 0 0 0 2px currentColor` | The ring around today |
 | `--artui-dp-heading-font-weight` | `600` | Weight of the month name |
-| `--artui-dp-error-label` | `"Error:"` | What a screen reader says for the "!" mark before an error, as a CSS string |
+| `--artui-dp-error-label` | `"Error:"` | What a screen reader says for the "!" before an error |
 | `--artui-dp-weekday-font-weight` | `600` | Weight of the weekday headers |
 | `--artui-dp-transition-duration` | `150ms` | Duration of the day hover fade |
 | `--artui-dp-transition-easing` | `ease-out` | Easing of the day hover fade |
 
-Shared tokens: `--artui-control-border` (the date input's edge), `--artui-fg-muted` (weekdays and days of other months), `--artui-accent` and `--artui-accent-fg` (the selected day), `--artui-bg`, `--artui-fg`, `--artui-border` and `--artui-shadow` (the calendar), `--artui-radius-sm` (the date input and the days), `--artui-radius-lg` (the calendar), `--artui-focus-ring`, `--artui-color-error` (the invalid edge and the error message), `--artui-disabled-opacity`.
-
-The calendar opens below the field, aligned with its end. Where it has no room there it flips to the other side, and where it fits on neither side, as on a phone, it is centred in the full width above or below the field. On a touch screen narrower than 366px it drops its padding to 4px and the space between days to 0, so the days stay 44px down to a 320px-wide screen.
+Shared tokens: `--artui-control-border`, `--artui-fg-muted`, `--artui-accent`, `--artui-accent-fg`, `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-shadow`, `--artui-radius-sm`, `--artui-radius-lg`, `--artui-focus-ring`, `--artui-color-error`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

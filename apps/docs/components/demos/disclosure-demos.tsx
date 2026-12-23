@@ -32,10 +32,7 @@ export function DisclosureShowMoreDemo() {
     <div className="w-full">
       <p>Our studio started in a garage in 2009, with one press and two people.</p>
       <Disclosure summary="Show more" openSummary="Show less">
-        <p>
-          Ten years later we moved into the old print works on the canal. We still print every order
-          there, on the same press.
-        </p>
+        <p>Ten years later we moved into the old print works on the canal.</p>
       </Disclosure>
     </div>
   );
@@ -72,10 +69,10 @@ export function DisclosureControlledDemo() {
 export function DisclosureGroupDemo() {
   return (
     <div className="w-full">
-      <Disclosure summary="Shipping" name="disclosure-demo-faq">
+      <Disclosure summary="Shipping" name="faq">
         <p>Orders ship within 2 business days.</p>
       </Disclosure>
-      <Disclosure summary="Returns" name="disclosure-demo-faq">
+      <Disclosure summary="Returns" name="faq">
         <p>Return any item within 30 days of delivery.</p>
       </Disclosure>
     </div>

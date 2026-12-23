@@ -314,7 +314,7 @@ function getHostMisuse(host: HTMLElement, panel: HTMLElement): Problem | null {
   if (panel.getAttribute('popover') === 'hint') {
     return {
       message:
-        'popover="hint" makes a tooltip, which <artui-popover> does not offer: interestfor, which opens a hint on hover and focus, is missing in Firefox and Safari. Use popover, and a button that opens it on press.',
+        'popover="hint" makes a tooltip. Use <artui-tooltip> for text that shows on hover and focus, or popover and a button that opens it on press.',
     };
   }
   if (!panel.id) {

@@ -16,28 +16,30 @@ description: A tab list of buttons that shows one panel at a time; the other pan
 npx @artui/cli@latest add tabs
 ```
 
+Use Tabs to show one panel at a time, [Accordion](/docs/components/accordion) for sections under headings, a [button group](/docs/components/button#button-group) to filter one list. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
 <Only framework="html svelte angular">
 
-Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup). Write the tab list first, a `<div role="tablist">` with a name and one `<button>` per tab, then one panel per tab. A tab's `value` matches its panel's `data-value`. Mark the selected tab with `aria-selected="true"` and give every other panel `hidden="until-found"`, so the page looks the same before and after the script runs.
+Import `tabs-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a named `<div role="tablist">` of `<button>` tabs and one panel per tab, with each tab's `value` matching its panel's `data-value`.
 
 </Only>
 
 <Only framework="react">
 
-Import `Tabs`; in the Next.js App Router, render it from a [client component](/docs/how-to/framework-setup). Give it `defaultValue`, or `value` with `onValueChange`: the server HTML then already shows the selected tab.
+Import `Tabs` and render it from a [client component](/docs/how-to/framework-setup) in the Next.js App Router.
 
 </Only>
 
 <Only framework="vue">
 
-Import each part from its own `.vue` file; `tabs.vue` loads the element. Give `Tabs` a `v-model` or a `default-value`.
+Import each part from its own `.vue` file and give `Tabs` a `v-model` or a `default-value`.
 
 </Only>
 
-<Example title="Usage" demo={<TabsUsageDemo />}>
+<Example title="Usage" demo="TabsUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <artui-tabs>
   <div role="tablist" aria-label="Account settings">
@@ -100,62 +102,19 @@ import Tabs from '@/components/ui/vue/tabs.vue';
 </template>
 ```
 </Only>
-<Only framework="svelte">
-```svelte title="AccountSettings.svelte"
-<artui-tabs>
-  <div role="tablist" aria-label="Account settings">
-    <button type="button" role="tab" value="profile" aria-selected="true">Profile</button>
-    <button type="button" role="tab" value="security">Security</button>
-  </div>
-  <div role="tabpanel" data-value="profile">
-    <p>Your name and photo are shown on everything you post.</p>
-  </div>
-  <div role="tabpanel" data-value="security" hidden="until-found">
-    <p>Two-factor sign-in is on.</p>
-  </div>
-</artui-tabs>
-```
-</Only>
-<Only framework="angular">
-```ts title="account-settings.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-account-settings',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-tabs>
-      <div role="tablist" aria-label="Account settings">
-        <button type="button" role="tab" value="profile" aria-selected="true">Profile</button>
-        <button type="button" role="tab" value="security">Security</button>
-      </div>
-      <div role="tabpanel" data-value="profile">
-        <p>Your name and photo are shown on everything you post.</p>
-      </div>
-      <div role="tabpanel" data-value="security" hidden="until-found">
-        <p>Two-factor sign-in is on.</p>
-      </div>
-    </artui-tabs>
-  `,
-})
-export class AccountSettings {}
-```
-</Only>
 </FrameworkExamples>
 
 </Example>
 
 ### Without script
 
-Before the element upgrades, the markup above already shows the selected panel. When script is off, the browser matches `@media (scripting: none)`: the tab list is hidden and every panel shows, one after the other. Nothing on the page is a tab that does nothing. Start each panel with a heading if the panels need titles in that state.
+Without script every panel shows, so start each one with a heading.
 
 ## Examples
 
 ### Vertical
 
-Up and Down move between tabs, and the panel sits beside the tab list.
-
-<Example title="Vertical" demo={<TabsVerticalDemo />}>
+<Example title="Vertical" demo="TabsVerticalDemo">
 
 <Reference summary="Show the full example">
 
@@ -182,26 +141,39 @@ Up and Down move between tabs, and the panel sits beside the tab list.
 </Only>
 <Only framework="react">
 ```tsx
-<Tabs defaultValue="general" orientation="vertical">
-  <Tabs.List aria-label="Project settings">
-    <Tabs.Tab value="general">General</Tabs.Tab>
-    <Tabs.Tab value="members">Members</Tabs.Tab>
-    <Tabs.Tab value="danger">Danger zone</Tabs.Tab>
-  </Tabs.List>
-  <Tabs.Panel value="general">
-    <p>The project name and the URL it is published at.</p>
-  </Tabs.Panel>
-  <Tabs.Panel value="members">
-    <p>Four people can edit this project.</p>
-  </Tabs.Panel>
-  <Tabs.Panel value="danger">
-    <p>Archive or delete the project.</p>
-  </Tabs.Panel>
-</Tabs>
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function ProjectSettings() {
+  return (
+    <Tabs defaultValue="general" orientation="vertical">
+      <Tabs.List aria-label="Project settings">
+        <Tabs.Tab value="general">General</Tabs.Tab>
+        <Tabs.Tab value="members">Members</Tabs.Tab>
+        <Tabs.Tab value="danger">Danger zone</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="general">
+        <p>The project name and the URL it is published at.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="members">
+        <p>Four people can edit this project.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="danger">
+        <p>Archive or delete the project.</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+</script>
+
 <template>
   <Tabs default-value="general" orientation="vertical">
     <TabList aria-label="Project settings">
@@ -228,13 +200,13 @@ Up and Down move between tabs, and the panel sits beside the tab list.
 
 </Example>
 
-### Controlled, in the URL
+### Controlled
 
-When selecting a tab does more than show its panel, such as changing the URL or loading data, use `activation="manual"`: the arrow keys then only move focus, and Enter or Space selects. Otherwise every arrow press would add a navigation. Render the panels on the server and read the tab from the URL there too, so the first HTML already shows it.
+Use `activation="manual"` when selecting a tab changes the URL or loads data.
 
 <Only framework="html svelte">
 
-Write `event.detail.value` back to `value`: the element acts only when `value` changes.
+Write `event.detail.value` back to `value`.
 
 </Only>
 
@@ -244,7 +216,7 @@ Bind `[attr.value]`, not `[value]`, and write `event.detail.value` back to it.
 
 </Only>
 
-<Example title="Controlled" demo={<TabsControlledDemo />}>
+<Example title="Controlled" demo="TabsControlledDemo">
 
 <Reference summary="Show the full example">
 
@@ -263,48 +235,42 @@ Bind `[attr.value]`, not `[value]`, and write `event.detail.value` back to it.
     <p>Every attribute, prop and event.</p>
   </div>
 </artui-tabs>
+<p>Selected: <span id="selected">usage</span></p>
 
 <script type="module">
   const sections = document.getElementById('sections');
   sections.addEventListener('artui-change', (event) => {
     sections.setAttribute('value', event.detail.value);
-    const url = new URL(location.href);
-    url.searchParams.set('tab', event.detail.value);
-    history.replaceState(null, '', url);
+    document.getElementById('selected').textContent = event.detail.value;
   });
 </script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="page-sections.tsx"
-'use client';
-
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 import { Tabs } from '@/components/ui/react/tabs';
 
 export function PageSections() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const tab = useSearchParams().get('tab') ?? 'usage';
-
-  function handleValueChange(value: string) {
-    router.replace(`${pathname}?tab=${value}`, { scroll: false });
-  }
+  const [tab, setTab] = useState('usage');
 
   return (
-    <Tabs value={tab} onValueChange={handleValueChange} activation="manual">
-      <Tabs.List aria-label="Page sections">
-        <Tabs.Tab value="usage">Usage</Tabs.Tab>
-        <Tabs.Tab value="api">API</Tabs.Tab>
-      </Tabs.List>
-      <Tabs.Panel value="usage">
-        <p>Install the component and import it once.</p>
-      </Tabs.Panel>
-      <Tabs.Panel value="api">
-        <p>Every attribute, prop and event.</p>
-      </Tabs.Panel>
-    </Tabs>
+    <>
+      <Tabs value={tab} onValueChange={setTab} activation="manual">
+        <Tabs.List aria-label="Page sections">
+          <Tabs.Tab value="usage">Usage</Tabs.Tab>
+          <Tabs.Tab value="api">API</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="usage">
+          <p>Install the component and import it once.</p>
+        </Tabs.Panel>
+        <Tabs.Panel value="api">
+          <p>Every attribute, prop and event.</p>
+        </Tabs.Panel>
+      </Tabs>
+      <p>Selected: {tab}</p>
+    </>
   );
 }
 ```
@@ -312,20 +278,14 @@ export function PageSections() {
 <Only framework="vue">
 ```vue title="PageSections.vue"
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref } from 'vue';
 
 import Tab from '@/components/ui/vue/tab.vue';
 import TabList from '@/components/ui/vue/tab-list.vue';
 import TabPanel from '@/components/ui/vue/tab-panel.vue';
 import Tabs from '@/components/ui/vue/tabs.vue';
 
-const route = useRoute();
-const router = useRouter();
-const tab = computed({
-  get: () => (typeof route.query.tab === 'string' ? route.query.tab : 'usage'),
-  set: (value) => router.replace({ query: { ...route.query, tab: value } }),
-});
+const tab = ref('usage');
 </script>
 
 <template>
@@ -341,6 +301,7 @@ const tab = computed({
       <p>Every attribute, prop and event.</p>
     </TabPanel>
   </Tabs>
+  <p>Selected: {{ tab }}</p>
 </template>
 ```
 </Only>
@@ -356,16 +317,17 @@ const tab = computed({
 
 <artui-tabs value={tab} activation="manual" onartui-change={handleChange}>
   <div role="tablist" aria-label="Page sections">
-    <button type="button" role="tab" value="usage" aria-selected={tab === 'usage'}>Usage</button>
-    <button type="button" role="tab" value="api" aria-selected={tab === 'api'}>API</button>
+    <button type="button" role="tab" value="usage" aria-selected="true">Usage</button>
+    <button type="button" role="tab" value="api">API</button>
   </div>
-  <div role="tabpanel" data-value="usage" hidden={tab === 'usage' ? undefined : 'until-found'}>
+  <div role="tabpanel" data-value="usage">
     <p>Install the component and import it once.</p>
   </div>
-  <div role="tabpanel" data-value="api" hidden={tab === 'api' ? undefined : 'until-found'}>
+  <div role="tabpanel" data-value="api" hidden="until-found">
     <p>Every attribute, prop and event.</p>
   </div>
 </artui-tabs>
+<p>Selected: {tab}</p>
 ```
 </Only>
 <Only framework="angular">
@@ -388,6 +350,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
         <p>Every attribute, prop and event.</p>
       </div>
     </artui-tabs>
+    <p>Selected: {{ tab() }}</p>
   `,
 })
 export class PageSections {
@@ -408,15 +371,13 @@ export class PageSections {
 
 ### Disabled tab
 
-A disabled tab stays in the arrow-key order, so people can still find it and hear why it is off, but it is never selected. Say why in its name or next to the tab list.
-
 <Only framework="html svelte angular">
 
-Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page cannot open it.
+Give its panel plain `hidden`, not `hidden="until-found"`.
 
 </Only>
 
-<Example title="Disabled tab" demo={<TabsDisabledDemo />}>
+<Example title="Disabled tab" demo="TabsDisabledDemo">
 
 <Reference summary="Show the full example">
 
@@ -443,28 +404,41 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 </Only>
 <Only framework="react">
 ```tsx
-<Tabs defaultValue="invoices">
-  <Tabs.List aria-label="Billing">
-    <Tabs.Tab value="invoices">Invoices</Tabs.Tab>
-    <Tabs.Tab value="payment">Payment method</Tabs.Tab>
-    <Tabs.Tab value="tax" disabled>
-      Tax reports (Pro)
-    </Tabs.Tab>
-  </Tabs.List>
-  <Tabs.Panel value="invoices">
-    <p>No invoices yet.</p>
-  </Tabs.Panel>
-  <Tabs.Panel value="payment">
-    <p>Visa ending in 4242.</p>
-  </Tabs.Panel>
-  <Tabs.Panel value="tax">
-    <p>Available on the Pro plan.</p>
-  </Tabs.Panel>
-</Tabs>
+import { Tabs } from '@/components/ui/react/tabs';
+
+export function Billing() {
+  return (
+    <Tabs defaultValue="invoices">
+      <Tabs.List aria-label="Billing">
+        <Tabs.Tab value="invoices">Invoices</Tabs.Tab>
+        <Tabs.Tab value="payment">Payment method</Tabs.Tab>
+        <Tabs.Tab value="tax" disabled>
+          Tax reports (Pro)
+        </Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="invoices">
+        <p>No invoices yet.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="payment">
+        <p>Visa ending in 4242.</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="tax">
+        <p>Available on the Pro plan.</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Tab from '@/components/ui/vue/tab.vue';
+import TabList from '@/components/ui/vue/tab-list.vue';
+import TabPanel from '@/components/ui/vue/tab-panel.vue';
+import Tabs from '@/components/ui/vue/tabs.vue';
+</script>
+
 <template>
   <Tabs default-value="invoices">
     <TabList aria-label="Billing">
@@ -526,7 +500,7 @@ Give its panel plain `hidden`, not `hidden="until-found"`, so find-in-page canno
 ```
 </Dont>
 
-Links that open another page are navigation: use [Nav](/docs/components/nav) and mark the current page with `aria-current="page"`.
+Use [Nav](/docs/components/nav) for links to other pages.
 
 <Dont title="Show one panel for several tabs">
 ```html
@@ -538,7 +512,7 @@ Links that open another page are navigation: use [Nav](/docs/components/nav) and
 ```
 </Dont>
 
-Each tab has its own panel. To filter one list, use [Toggle](/docs/components/toggle) buttons or a [Option group](/docs/components/option-group) above it.
+To filter one list, use [toggle buttons](/docs/components/button#toggle-button) or an [Option group](/docs/components/option-group).
 
 <Dont title="Put a control inside a tab">
 ```html
@@ -548,7 +522,7 @@ Each tab has its own panel. To filter one list, use [Toggle](/docs/components/to
 ```
 </Dont>
 
-A tab is one control. Move a checkbox, close button or link out of the tab list, for example into the panel.
+Move the control out of the tab list.
 
 </PageTab>
 <PageTab label="API">
@@ -582,7 +556,7 @@ A tab is one control. Move a checkbox, close button or link out of the tab list,
   ]}
 />
 
-With automatic activation, the tab an arrow key focuses is selected at once. A disabled tab takes focus but is not selected. A panel with nothing focusable in it gets `tabindex="0"`, so Tab reaches its text.
+With automatic activation, an arrow key selects the tab it focuses. A disabled tab takes focus but is not selected.
 
 ### WCAG
 

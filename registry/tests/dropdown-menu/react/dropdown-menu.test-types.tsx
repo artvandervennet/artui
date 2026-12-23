@@ -86,3 +86,45 @@ export function InvalidItemUses(): ReactNode {
     </>
   );
 }
+
+export function ContextAndBarUses(): ReactNode {
+  return (
+    <>
+      {/* A context menu, named by menuLabel */}
+      <DropdownMenu>
+        <DropdownMenu.ContextTrigger menuLabel="File actions">
+          <button type="button">report.pdf</button>
+        </DropdownMenu.ContextTrigger>
+      </DropdownMenu>
+
+      {/* A menubar, named by aria-label or aria-labelledby */}
+      <DropdownMenu.Bar aria-label="Document">
+        <DropdownMenu>
+          <DropdownMenu.Trigger>File</DropdownMenu.Trigger>
+        </DropdownMenu>
+      </DropdownMenu.Bar>
+      <DropdownMenu.Bar aria-labelledby="document-heading">{null}</DropdownMenu.Bar>
+
+      {/* @ts-expect-error a context menu needs menuLabel */}
+      <DropdownMenu.ContextTrigger>
+        <button type="button">report.pdf</button>
+      </DropdownMenu.ContextTrigger>
+
+      {/* @ts-expect-error menuLabel cannot be empty */}
+      <DropdownMenu.ContextTrigger menuLabel="">
+        <button type="button">report.pdf</button>
+      </DropdownMenu.ContextTrigger>
+
+      {/* @ts-expect-error a menubar needs a name */}
+      <DropdownMenu.Bar>{null}</DropdownMenu.Bar>
+
+      {/* @ts-expect-error aria-label and aria-labelledby together on a menubar */}
+      <DropdownMenu.Bar aria-label="Document" aria-labelledby="document-heading">
+        {null}
+      </DropdownMenu.Bar>
+
+      {/* @ts-expect-error a menubar name cannot be empty */}
+      <DropdownMenu.Bar aria-label="">{null}</DropdownMenu.Bar>
+    </>
+  );
+}

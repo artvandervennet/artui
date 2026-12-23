@@ -1,8 +1,18 @@
 'use client';
 
+import { Rss } from 'lucide-react';
 import { useState } from 'react';
 
-export function PageActions({ markdown, sourceUrl }: { markdown: string; sourceUrl?: string }) {
+export function PageActions({
+  markdown,
+  sourceUrl,
+  feedPath,
+}: {
+  markdown: string;
+  sourceUrl?: string;
+  /** The RSS feed of this page's component. */
+  feedPath?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -30,6 +40,15 @@ export function PageActions({ markdown, sourceUrl }: { markdown: string; sourceU
         >
           <span aria-hidden="true">↗</span>
           View source
+        </a>
+      ) : null}
+      {feedPath ? (
+        <a
+          href={feedPath}
+          className="inline-flex items-center gap-1.5 rounded-md border border-fd-border bg-fd-card px-3 py-1.5 text-xs font-medium text-fd-foreground no-underline transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
+        >
+          <Rss aria-hidden="true" className="size-3.5" />
+          Follow changes (RSS)
         </a>
       ) : null}
     </div>

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 
 // The demos switch their own attribute on <html>, not data-scheme, so they repaint only the
 // preview below them. They also write the page's color-scheme meta, as every switch does, but
-// the docs' CSS sets color-scheme on :root, which wins over the meta. They remember nothing.
+// the frame's CSS sets color-scheme on :root, which wins over the meta.
 export const DEMO_SCHEME_ATTRIBUTE = 'data-artui-demo-scheme';
 
 // A pretend page: light-dark() follows color-scheme, which follows the demo attribute.
@@ -31,7 +31,7 @@ export function SchemePreview({ children }: { children?: ReactNode }) {
 export function SchemeUsageDemo() {
   return (
     <div className="flex flex-col items-center gap-4">
-      <Scheme attribute={DEMO_SCHEME_ATTRIBUTE} />
+      <Scheme attribute={DEMO_SCHEME_ATTRIBUTE} remember />
       <SchemePreview />
     </div>
   );
@@ -40,7 +40,7 @@ export function SchemeUsageDemo() {
 export function SchemeChoiceDemo() {
   return (
     <div className="flex flex-col items-center gap-4">
-      <Scheme.Choice legend="Colour scheme" attribute={DEMO_SCHEME_ATTRIBUTE} />
+      <Scheme.Choice legend="Colour scheme" attribute={DEMO_SCHEME_ATTRIBUTE} remember />
       <SchemePreview />
     </div>
   );

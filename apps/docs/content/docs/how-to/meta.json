@@ -1,4 +1,4 @@
 {
   "title": "How-to Guides",
-  "pages": ["theme", "override-styles", "framework-setup", "testing-a11y"]
+  "pages": ["which-component", "theme", "override-styles", "framework-setup", "testing-a11y"]
 }

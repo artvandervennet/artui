@@ -440,6 +440,164 @@ describe("Dialog", () => {
   });
 });
 
+describe("Dialog with alert", () => {
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+
+  function AlertDialog({ open = true, onClose = () => {} }: { open?: boolean; onClose?: () => void }): ReactElement {
+    return (
+      <Dialog
+        alert
+        id="delete-project"
+        open={open}
+        onClose={onClose}
+        title="Delete project?"
+        description="Its files are removed for good."
+        cancelLabel="Keep project"
+      >
+        <button type="button">Delete</button>
+      </Dialog>
+    );
+  }
+
+  beforeEach(() => {
+    installPlatformShims();
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    errorSpy.mockRestore();
+    document.body.innerHTML = "";
+  });
+
+  it("renders the dialog with the alertdialog role", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("describes the dialog with the description", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("Its files are removed for good.");
+  });
+
+  it("renders no close button", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+  });
+
+  it("renders the cancel button with cancelLabel as its text", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(screen.getByRole("button", { name: "Keep project" })).toBeInTheDocument();
+  });
+
+  it("moves focus to the cancel button, after an action before it", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep project" }));
+  });
+
+  it("calls onClose when the cancel button is clicked", async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    render(<AlertDialog onClose={handleClose} />);
+    await flush();
+
+    await user.click(screen.getByRole("button", { name: "Keep project" }));
+
+    expect(handleClose).toHaveBeenCalledOnce();
+  });
+
+  it("calls onClose when Escape is pressed", async () => {
+    const handleClose = vi.fn();
+    render(<AlertDialog onClose={handleClose} />);
+    await flush();
+
+    pressEscape(screen.getByRole<HTMLDialogElement>("alertdialog"));
+
+    expect(handleClose).toHaveBeenCalledOnce();
+  });
+
+  it("does not call onClose when the backdrop is clicked", async () => {
+    const handleClose = vi.fn();
+    render(<AlertDialog onClose={handleClose} />);
+    await flush();
+
+    clickBackdrop(screen.getByRole("alertdialog"));
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it("reports no misuse", async () => {
+    render(<AlertDialog />);
+    await flush();
+
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it("renders the role into the server HTML", () => {
+    const html = renderToString(<AlertDialog open={false} />);
+
+    expect(parse(html).querySelector("artui-dialog[alert] > dialog")?.getAttribute("role")).toBe("alertdialog");
+  });
+
+  it("renders no backdrop dismiss into the server HTML", () => {
+    const html = renderToString(<AlertDialog open={false} />);
+
+    expect(parse(html).querySelector("dialog")?.getAttribute("closedby")).toBe("closerequest");
+  });
+
+  // The browser focuses it on open even before hydration.
+  it("renders the cancel button with autofocus into the server HTML", () => {
+    const html = renderToString(<AlertDialog open={false} />);
+
+    expect(parse(html).querySelector("[data-artui-cancel]")?.hasAttribute("autofocus")).toBe(true);
+  });
+
+  it("hydrates an open alert dialog without a recoverable error", async () => {
+    const onRecoverableError = vi.fn();
+
+    await hydrate(<AlertDialog />, { onRecoverableError });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+  });
+
+  it("hydrates an open alert dialog without a console error", async () => {
+    await hydrate(<AlertDialog />);
+
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it("renders no role without alert", async () => {
+    render(
+      <Dialog open onClose={() => {}} title="Settings">
+        <button type="button">Save</button>
+      </Dialog>,
+    );
+    await flush();
+
+    expect(screen.getByRole("dialog")).not.toHaveAttribute("role");
+  });
+
+  it("leaves alert off the element without alert", async () => {
+    render(
+      <Dialog open onClose={() => {}} title="Settings">
+        <button type="button">Save</button>
+      </Dialog>,
+    );
+    await flush();
+
+    expect(document.querySelector("artui-dialog")).not.toHaveAttribute("alert");
+  });
+});
+
 describe("DialogTrigger", () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 

@@ -26,6 +26,35 @@ const noop = (): void => {};
     <p>Content</p>
   </Dialog>
 
+  <!-- Without alert, nothing changes -->
+  <Dialog :open="open" title="Settings" :alert="false" :close-on-backdrop-click="false" @close="open = false">
+    <p>Content</p>
+  </Dialog>
+
+  <!-- alert: description and cancel-label are required -->
+  <Dialog
+    alert
+    :open="open"
+    title="Delete project?"
+    description="Its files are removed for good."
+    cancel-label="Keep project"
+    @close="open = false"
+  >
+    <button type="button">Delete</button>
+  </Dialog>
+
+  <!-- @vue-expect-error alert without description: the alert must say what will happen -->
+  <Dialog alert :open="open" title="Delete project?" cancel-label="Keep project" @close="open = false"><button type="button">Delete</button></Dialog>
+
+  <!-- @vue-expect-error alert without cancel-label: focus needs a safe button to start on -->
+  <Dialog alert :open="open" title="Delete project?" description="Its files are removed for good." @close="open = false"><button type="button">Delete</button></Dialog>
+
+  <!-- @vue-expect-error an alert dialog never closes on a backdrop click -->
+  <Dialog alert :open="open" title="Delete project?" description="Its files are removed for good." cancel-label="Keep project" close-on-backdrop-click @close="open = false"><button type="button">Delete</button></Dialog>
+
+  <!-- @vue-expect-error cancel-label without alert: only an alert dialog renders a cancel button -->
+  <Dialog :open="open" title="Settings" cancel-label="Keep project" @close="open = false"><p>Content</p></Dialog>
+
   <!-- @vue-expect-error no label source: must provide title or aria-labelledby -->
   <Dialog :open="open" @close="open = false"><p>Content</p></Dialog>
 

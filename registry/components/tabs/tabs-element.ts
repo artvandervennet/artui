@@ -168,10 +168,12 @@ export class ArtuiTabsElement extends ArtuiElement {
     if (!list || !current) return;
 
     const orientation = this.#getOrientation();
-    const key = orientation === 'horizontal' && list.matches(':dir(rtl)') ? getMirroredKey(event.key) : event.key;
     // A natively disabled button cannot take focus, so arrows pass over it.
     const focusable = tabs.filter((tab) => !(tab as HTMLButtonElement).disabled);
-    const target = getNavigationTarget(focusable, current, new KeyboardEvent('keydown', { key }), { orientation });
+    const target = getNavigationTarget(focusable, current, event, {
+      orientation,
+      isRtl: orientation === 'horizontal' && list.matches(':dir(rtl)'),
+    });
     if (!target) return;
 
     event.preventDefault();
@@ -253,12 +255,6 @@ function getTabOf(tabs: HTMLElement[], panel: HTMLElement): HTMLElement | null {
 
 function isDisabled(tab: HTMLElement): boolean {
   return tab.getAttribute('aria-disabled') === 'true' || (tab as HTMLButtonElement).disabled === true;
-}
-
-function getMirroredKey(key: string): string {
-  if (key === 'ArrowLeft') return 'ArrowRight';
-  if (key === 'ArrowRight') return 'ArrowLeft';
-  return key;
 }
 
 // Only where the markup left the role out: a role written by someone else,

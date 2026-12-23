@@ -1,0 +1,144 @@
+:root {
+  --artui-progress-height: 8px;
+  --artui-progress-radius: 999px;
+  --artui-progress-border-width: 1px;
+  /* The edge shows where the bar ends, so how far it is can be judged: 3:1
+     against the page (WCAG 1.4.11). The fill has 3:1 against the track. */
+  --artui-progress-track-border: var(--artui-control-border);
+  --artui-progress-track-bg: var(--artui-bg);
+  --artui-progress-fill-bg: var(--artui-accent);
+  --artui-progress-gap: 4px 8px;
+  --artui-progress-duration: 300ms;
+  --artui-progress-indeterminate-size: 30%;
+  --artui-progress-indeterminate-duration: 1.5s;
+  /* Slower, never still: a bar that stops looks like a task that hangs. */
+  --artui-progress-indeterminate-reduced-duration: 10s;
+}
+
+/* <artui-progress>: the label and the value text in one row, the bar under
+   them across the full width. Styled by structure, so hand-written markup
+   looks the same. The second selector outranks the dev overlay's
+   `display: inline-block`, so a reported progress keeps its layout under it. */
+artui-progress,
+artui-progress[data-artui-error] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--artui-progress-gap);
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-progress[hidden] {
+  display: none;
+}
+
+artui-progress > .artui-progress-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+artui-progress > [data-artui-value] {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--artui-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+artui-progress > progress {
+  grid-column: 1 / -1;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--artui-progress-height);
+  margin: 0;
+  background: var(--artui-progress-track-bg);
+  border: var(--artui-progress-border-width) solid var(--artui-progress-track-border);
+  border-radius: var(--artui-progress-radius);
+  overflow: clip;
+  /* The indeterminate fill moves in track units (cqi). */
+  container-type: inline-size;
+}
+
+artui-progress:has(> .artui-progress-label, > [data-artui-value]) > progress {
+  grid-row: 2;
+}
+
+/* Each engine's fill gets its own rule: a selector list that mixes -webkit-
+   and -moz- pseudo-elements is dropped whole. States reach the fills
+   through custom properties set on the <progress>. */
+artui-progress > progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+artui-progress > progress::-webkit-progress-value {
+  background: var(--artui-progress-fill-bg);
+  border-radius: var(--artui-progress-radius);
+  transition: var(--artui-progress-transition, none);
+  animation: var(--artui-progress-animation, none);
+}
+
+artui-progress > progress::-moz-progress-bar {
+  background: var(--artui-progress-fill-bg);
+  border-radius: var(--artui-progress-radius);
+  transition: var(--artui-progress-transition, none);
+  animation: var(--artui-progress-animation, none);
+}
+
+/* Never `animation: none` here: Chromium then draws no fill at all. The
+   moving fill is laid out left to right in every engine (Firefox would
+   start it at the right in RTL); :dir(rtl) below still sees the page's
+   direction and reverses the motion. */
+artui-progress > progress:indeterminate {
+  direction: ltr;
+  --artui-progress-animation: artui-progress-indeterminate var(--artui-progress-indeterminate-duration) infinite linear;
+}
+
+/* The fill travels with the text: right to left in RTL. */
+artui-progress > progress:indeterminate:dir(rtl) {
+  --artui-progress-animation: artui-progress-indeterminate var(--artui-progress-indeterminate-duration) infinite linear
+    reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  artui-progress > progress:indeterminate {
+    --artui-progress-indeterminate-duration: var(--artui-progress-indeterminate-reduced-duration);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-progress > progress {
+    --artui-progress-transition: inline-size var(--artui-progress-duration) ease;
+  }
+}
+
+/* translate, not margins: Firefox places the fill by its physical left
+   margin only. */
+@keyframes artui-progress-indeterminate {
+  from,
+  to {
+    inline-size: var(--artui-progress-indeterminate-size);
+  }
+
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 100cqi;
+  }
+}
+
+/* Forced colours would paint the track and the fill the same colour;
+   system colours keep the edge and the fill apart. */
+@media (forced-colors: active) {
+  artui-progress > progress {
+    forced-color-adjust: none;
+    --artui-progress-track-bg: Canvas;
+    --artui-progress-track-border: CanvasText;
+    --artui-progress-fill-bg: Highlight;
+  }
+
+  artui-progress > [data-artui-value] {
+    color: CanvasText;
+  }
+}

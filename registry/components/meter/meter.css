@@ -1,0 +1,115 @@
+:root {
+  --artui-meter-height: 8px;
+  --artui-meter-radius: 999px;
+  --artui-meter-border-width: 1px;
+  /* The edge shows where the range ends, so the value can be judged: 3:1
+     against the page (WCAG 1.4.11). Each fill has 3:1 against the track. */
+  --artui-meter-track-border: var(--artui-control-border);
+  --artui-meter-track-bg: var(--artui-bg);
+  /* The browser picks one by where the value sits between low, high and optimum. */
+  --artui-meter-optimum-bg: var(--artui-color-success);
+  --artui-meter-suboptimum-bg: var(--artui-color-warning);
+  --artui-meter-even-less-good-bg: var(--artui-color-error);
+  --artui-meter-gap: 4px 8px;
+}
+
+/* <artui-meter>: the label and the value text in one row, the meter under
+   them across the full width. Styled by structure, so hand-written markup
+   looks the same. The second selector outranks the dev overlay's
+   `display: inline-block`, so a reported meter keeps its layout under it. */
+artui-meter,
+artui-meter[data-artui-error] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--artui-meter-gap);
+}
+
+/* The display above would otherwise override the hidden attribute. */
+artui-meter[hidden] {
+  display: none;
+}
+
+artui-meter > .artui-meter-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+artui-meter > [data-artui-value] {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--artui-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+artui-meter > meter {
+  grid-column: 1 / -1;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--artui-meter-height);
+  margin: 0;
+  background: var(--artui-meter-track-bg);
+  border: var(--artui-meter-border-width) solid var(--artui-meter-track-border);
+  border-radius: var(--artui-meter-radius);
+  overflow: clip;
+}
+
+artui-meter:has(> .artui-meter-label, > [data-artui-value]) > meter {
+  grid-row: 2;
+}
+
+/* Each engine's fill gets its own rules: a selector list that mixes -webkit-
+   and -moz- pseudo-elements is dropped whole. Chromium draws the bar
+   thinner than the meter unless it is sized. */
+artui-meter > meter::-webkit-meter-bar {
+  block-size: calc(var(--artui-meter-height) - 2 * var(--artui-meter-border-width));
+  background: transparent;
+  border: 0;
+}
+
+artui-meter > meter::-webkit-meter-optimum-value {
+  background: var(--artui-meter-optimum-bg);
+  border-radius: var(--artui-meter-radius);
+}
+
+artui-meter > meter::-webkit-meter-suboptimum-value {
+  background: var(--artui-meter-suboptimum-bg);
+  border-radius: var(--artui-meter-radius);
+}
+
+artui-meter > meter::-webkit-meter-even-less-good-value {
+  background: var(--artui-meter-even-less-good-bg);
+  border-radius: var(--artui-meter-radius);
+}
+
+artui-meter > meter::-moz-meter-bar {
+  background: var(--artui-meter-fill, var(--artui-meter-optimum-bg));
+  border-radius: var(--artui-meter-radius);
+}
+
+artui-meter > meter:-moz-meter-sub-optimum {
+  --artui-meter-fill: var(--artui-meter-suboptimum-bg);
+}
+
+artui-meter > meter:-moz-meter-sub-sub-optimum {
+  --artui-meter-fill: var(--artui-meter-even-less-good-bg);
+}
+
+/* Forced colours would paint the track and the fill the same colour;
+   system colours keep the edge and the fill apart. Every range gets the
+   same fill there, which is why a worse value needs a value text. */
+@media (forced-colors: active) {
+  artui-meter > meter {
+    forced-color-adjust: none;
+    --artui-meter-track-bg: Canvas;
+    --artui-meter-track-border: CanvasText;
+    --artui-meter-optimum-bg: Highlight;
+    --artui-meter-suboptimum-bg: Highlight;
+    --artui-meter-even-less-good-bg: Highlight;
+  }
+
+  artui-meter > [data-artui-value] {
+    color: CanvasText;
+  }
+}

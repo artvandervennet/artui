@@ -28,6 +28,22 @@ describe('roving-focus', () => {
       );
     });
 
+    it('moves to the previous item on ArrowRight in a right-to-left row', () => {
+      const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+
+      const target = getNavigationTarget(items, items[1] ?? null, event, { orientation: 'horizontal', isRtl: true });
+
+      expect(target).toBe(items[0]);
+    });
+
+    it('keeps ArrowDown moving forward in a right-to-left list', () => {
+      const event = new KeyboardEvent('keydown', { key: 'ArrowDown' });
+
+      const target = getNavigationTarget(items, items[0] ?? null, event, { orientation: 'both', isRtl: true });
+
+      expect(target).toBe(items[1]);
+    });
+
     it('moves to the next item that starts with a typed letter', () => {
       expect(getNavigationTarget(items, items[1] ?? null, new KeyboardEvent('keydown', { key: 'b' }))).toBe(items[2]);
     });

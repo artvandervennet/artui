@@ -16,6 +16,8 @@ description: One section that shows and hides, built on a native details element
 npx @artui/cli@latest add disclosure
 ```
 
+Use Disclosure for one section on its own, [Accordion](/docs/components/accordion) for a set of sections under headings. [How to choose](/docs/how-to/which-component#disclosure-accordion-or-tabs).
+
 <Only framework="html svelte angular">
 
 Import `disclosure-element.ts` once in your app's [entry file](/docs/how-to/framework-setup), then write a `<details>` with its `<summary>` inside `<artui-disclosure>`.
@@ -30,11 +32,11 @@ Import `Disclosure`; in the Next.js App Router, render it from a [client compone
 
 <Only framework="vue">
 
-Import `disclosure.vue`; it loads the element.
+Import `Disclosure` from `disclosure.vue`.
 
 </Only>
 
-<Example title="Usage" demo={<DisclosureUsageDemo />}>
+<Example title="Usage" demo="DisclosureUsageDemo">
 
 <FrameworkExamples>
 <Only framework="html">
@@ -126,23 +128,11 @@ export class Filters {}
 
 </Example>
 
-## Disclosure or Accordion?
-
-Use Disclosure for one section that can stand anywhere: a "Show more" under a text, a filter panel above a list, extra options in a form. Use [Accordion](/docs/components/accordion) for a set of sections, each under its own heading, such as a FAQ, where screen reader users jump from item to item by heading.
-
-A row of disclosures with the same `name` is the browser's own exclusive accordion: opening one closes the others. That works, but it has no headings, and closing what the user just read moves the page under a screen magnifier. For a set of sections, Accordion is the better choice.
-
-A single section that belongs in the page outline takes `headingLevel`: the toggle then sits inside a real heading, as in Accordion.
-
 ## Examples
 
 ### Show more
 
-The toggle may read differently open and closed. The words of the other state are hidden with `display: none`, so the accessible name always matches what is on screen, and screen readers add "expanded" or "collapsed" themselves.
-
-The revealed text follows the toggle in the page, so after "Show more" the next thing a screen reader reads is the new text. Focus stays on the toggle; nothing has to move it. Keep the toggle before the content: a toggle drawn after the content it reveals would leave keyboard and screen reader users past the new text.
-
-<Example title="Show more" demo={<DisclosureShowMoreDemo />}>
+<Example title="Show more" demo="DisclosureShowMoreDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -160,15 +150,27 @@ The revealed text follows the toggle in the page, so after "Show more" the next 
 ```
 </Only>
 <Only framework="react">
-```tsx
-<p>Our studio started in a garage in 2009, with one press and two people.</p>
-<Disclosure summary="Show more" openSummary="Show less">
-  <p>Ten years later we moved into the old print works on the canal.</p>
-</Disclosure>
+```tsx title="our-story.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function OurStory() {
+  return (
+    <>
+      <p>Our studio started in a garage in 2009, with one press and two people.</p>
+      <Disclosure summary="Show more" openSummary="Show less">
+        <p>Ten years later we moved into the old print works on the canal.</p>
+      </Disclosure>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="OurStory.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <p>Our studio started in a garage in 2009, with one press and two people.</p>
   <Disclosure summary="Show more" open-summary="Show less">
@@ -181,13 +183,11 @@ The revealed text follows the toggle in the page, so after "Show more" the next 
 </Reference>
 </Example>
 
-Clamped text with a "Read more" button is a different pattern, and Disclosure does not support it. A clamp hides lines from the eye only: screen readers read the whole text, so the button does nothing for them, and the cut falls mid-sentence. Show a complete first part as normal text and put the rest in the disclosure, as above.
-
 ### With a heading
 
-A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and drop the heading. When the section needs one, `headingLevel` renders the heading with a `<button>` inside it and the panel after it. The closed panel is hidden with `hidden="until-found"`, so find-in-page still opens it where the browser supports that. This shape needs the script to open and close.
+A `<summary>` cannot hold a heading, so `headingLevel` renders a heading with a `<button>` inside.
 
-<Example title="With a heading" demo={<DisclosureHeadingDemo />}>
+<Example title="With a heading" demo="DisclosureHeadingDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -203,14 +203,24 @@ A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and d
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Disclosure summary="Delivery options" headingLevel={3}>
-  <p>Pick-up point, home delivery or a parcel locker.</p>
-</Disclosure>
+```tsx title="delivery-options.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function DeliveryOptions() {
+  return (
+    <Disclosure summary="Delivery options" headingLevel={3}>
+      <p>Pick-up point, home delivery or a parcel locker.</p>
+    </Disclosure>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="DeliveryOptions.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <Disclosure summary="Delivery options" :heading-level="3">
     <p>Pick-up point, home delivery or a parcel locker.</p>
@@ -224,9 +234,9 @@ A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and d
 
 ### Controlled
 
-`open` opens and closes it from your state. The user can still toggle it, because the `<details>` toggles before any script runs: keep your state in step in `onOpenChange` (React), with `v-model:open` (Vue) or on `artui-open-change`. A change you make through `open` is not reported back. When the content that has focus closes, such as the Apply button below, focus moves to the toggle.
+Keep `open` in step with `onOpenChange` (Vue: `v-model:open`, the element: `artui-open-change`).
 
-<Example title="Controlled" demo={<DisclosureControlledDemo />}>
+<Example title="Controlled" demo="DisclosureControlledDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html">
@@ -238,29 +248,34 @@ A `<summary>` cannot hold a heading: JAWS and TalkBack read it as a button and d
     <button type="button" id="apply">Apply</button>
   </details>
 </artui-disclosure>
+
 <script type="module">
-  const filters = document.getElementById('filters');
   document.getElementById('apply').addEventListener('click', () => {
-    filters.open = false;
-  });
-  filters.addEventListener('artui-open-change', (event) => {
-    console.log(event.detail.open);
+    document.getElementById('filters').open = false;
   });
 </script>
 ```
 </Only>
 <Only framework="react">
-```tsx
-const [open, setOpen] = useState(false);
+```tsx title="filters.tsx"
+import { useState } from 'react';
 
-<Disclosure summary="Show filters" open={open} onOpenChange={setOpen}>
-  <label><input type="checkbox" name="in-stock" /> In stock only</label>
-  <button type="button" onClick={() => setOpen(false)}>Apply</button>
-</Disclosure>
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Filters() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure summary="Show filters" open={open} onOpenChange={setOpen}>
+      <label><input type="checkbox" name="in-stock" /> In stock only</label>
+      <button type="button" onClick={() => setOpen(false)}>Apply</button>
+    </Disclosure>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Filters.vue"
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -278,7 +293,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="svelte">
-```svelte
+```svelte title="Filters.svelte"
 <script lang="ts">
   let open = $state(false);
 </script>
@@ -293,7 +308,7 @@ const open = ref(false);
 ```
 </Only>
 <Only framework="angular">
-```ts
+```ts title="filters.ts"
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 
 @Component({
@@ -320,9 +335,9 @@ export class Filters {
 
 ### Exclusive group
 
-The same `name` on several disclosures lets one be open at a time. The browser does this itself; the element only follows. Read [Disclosure or Accordion?](#disclosure-or-accordion) first.
+The same `name` on several disclosures lets one be open at a time.
 
-<Example title="Exclusive group" demo={<DisclosureGroupDemo />}>
+<Example title="Exclusive group" demo="DisclosureGroupDemo">
 <Reference summary="Show the full example">
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -336,13 +351,25 @@ The same `name` on several disclosures lets one be open at a time. The browser d
 ```
 </Only>
 <Only framework="react">
-```tsx
-<Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
-<Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+```tsx title="faq.tsx"
+import { Disclosure } from '@/components/ui/react/disclosure';
+
+export function Faq() {
+  return (
+    <>
+      <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
+      <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
+    </>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
-```vue
+```vue title="Faq.vue"
+<script setup lang="ts">
+import Disclosure from '@/components/ui/vue/disclosure.vue';
+</script>
+
 <template>
   <Disclosure summary="Shipping" name="faq"><p>Orders ship within 2 business days.</p></Disclosure>
   <Disclosure summary="Returns" name="faq"><p>Return any item within 30 days of delivery.</p></Disclosure>
@@ -396,12 +423,12 @@ The same `name` on several disclosures lets one be open at a time. The browser d
 
 | Event | Fired on | Detail |
 | --- | --- | --- |
-| `artui-open-change` | `<artui-disclosure>`, when the user, find-in-page, a link to the content, a `name` group or script opens or closes it; not for changes to the host's `open`. Bubbles. | `{ open: boolean }`. Type: `DisclosureOpenChangeDetail`. |
+| `artui-open-change` | `<artui-disclosure>`, when it opens or closes, but not for changes to its `open`. Bubbles. | `{ open: boolean }`. Type: `DisclosureOpenChangeDetail`. |
 | `toggle` | The `<details>`, after each change. Native; does not bubble. | `newState`, `oldState`. |
 
 ### Styling
 
-The CSS selects markup, not classes, at low specificity, so your classes win. State is on the markup: `artui-disclosure[open]`, `details[open]`, and `aria-expanded` on the heading shape's button.
+State is on the markup: `artui-disclosure[open]`, `details[open]`, and `aria-expanded` on the heading shape's button.
 
 | Selector | What it styles |
 | --- | --- |
@@ -421,7 +448,7 @@ The CSS selects markup, not classes, at low specificity, so your classes win. St
 | `--artui-disclosure-easing` | `ease` | Timing function of both. |
 | `--artui-disclosure-clip-margin` | `4px` | Room outside the sliding content for focus rings. |
 
-The slide runs only where the browser can animate to `auto` height (`interpolate-size`) and the user has not asked for reduced motion; elsewhere the content opens at once. While it can slide, the content clips what overflows it by more than `--artui-disclosure-clip-margin`, so a menu inside should use a popover. Printing shows closed content.
+Where the content can slide, it clips overflow, so a menu inside should use a popover.
 
 </PageTab>
 <PageTab label="Accessibility">

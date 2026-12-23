@@ -1,7 +1,6 @@
 'use client';
 
 import { Password } from '@artui/registry';
-import { useState } from 'react';
 
 export function PasswordUsageDemo() {
   return (
@@ -13,8 +12,6 @@ export function PasswordUsageDemo() {
 }
 
 export function PasswordNewPasswordDemo() {
-  const [password, setPassword] = useState('');
-
   return (
     <div className="grid gap-1 justify-items-start">
       <Password
@@ -23,8 +20,6 @@ export function PasswordNewPasswordDemo() {
         name="new-password"
         minLength={12}
         aria-describedby="new-password-hint"
-        value={password}
-        onChange={(event) => setPassword(event.currentTarget.value)}
       />
       <p id="new-password-hint" className="m-0 text-sm opacity-75">
         At least 12 characters.
@@ -38,6 +33,7 @@ export function PasswordTranslatedDemo() {
     <Password
       label="Wachtwoord"
       autoComplete="current-password"
+      name="password"
       toggleLabel="Wachtwoord tonen"
       shownMessage="Wachtwoord zichtbaar"
       hiddenMessage="Wachtwoord verborgen"
@@ -46,12 +42,5 @@ export function PasswordTranslatedDemo() {
 }
 
 export function PasswordDisabledDemo() {
-  return (
-    <Password
-      label="Password"
-      autoComplete="current-password"
-      disabled
-      defaultValue="hunter2hunter2"
-    />
-  );
+  return <Password label="Password" autoComplete="current-password" disabled />;
 }

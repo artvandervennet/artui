@@ -16,65 +16,52 @@ description: A native select; with multiple it becomes a chip field and listbox 
 npx @artui/cli@latest add select
 ```
 
+Use Select for a fixed list, [Combobox](/docs/components/combobox) when people type to find a choice, [Option group](/docs/components/option-group) for two to seven choices that should all show. [How to choose](/docs/how-to/which-component#select-combobox-or-option-group).
+
 <Only framework="html svelte angular">
 
-Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<select>` in `<artui-select>`. Name it with a `<label for>` inside the element, which then sits above the select, or with `aria-label` or `aria-labelledby`.
+Import `select-element.ts` once in your [entry file](/docs/how-to/framework-setup) and wrap one `<select>`, named by a `<label for>`, `aria-label` or `aria-labelledby`, in `<artui-select>`.
 
 </Only>
 
 <Only framework="react">
 
-In the Next.js App Router, render `Select` from a [client component](/docs/how-to/framework-setup). A single select needs exactly one of `label`, `aria-label` or `aria-labelledby`; `label` shows a `<label>` above it.
+Give a single `Select` one of `label`, `aria-label` or `aria-labelledby`, and in the Next.js App Router render it from a [client component](/docs/how-to/framework-setup).
 
 </Only>
 
 <Only framework="vue">
 
-Import the parts you use. A single `Select` needs exactly one of `label`, `aria-label` or `aria-labelledby`; `label` shows a `<label>` above it.
+Import the parts you use and give a single `Select` one of `label`, `aria-label` or `aria-labelledby`.
 
 </Only>
 
-<Example title="Usage" demo={<SelectUsageDemo />}>
+<Example title="Usage" demo="SelectUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
-```html title="index.html"
+<Only framework="html svelte angular">
+```html
 <artui-select>
   <label for="country">Country</label>
-  <select id="country">
-    <option value="be" selected>Belgium</option>
+  <select id="country" name="country">
+    <option value="be">Belgium</option>
     <option value="nl">Netherlands</option>
     <option value="fr">France</option>
   </select>
 </artui-select>
-<p>Selected: <output id="country-value">be</output></p>
-
-<script type="module">
-  const select = document.getElementById('country');
-  select.addEventListener('change', () => {
-    document.getElementById('country-value').textContent = select.value;
-  });
-</script>
 ```
 </Only>
 <Only framework="react">
 ```tsx title="country-select.tsx"
-import { useState } from 'react';
-
 import { Select } from '@/components/ui/react/select';
 
 export function CountrySelect() {
-  const [country, setCountry] = useState('be');
-
   return (
-    <>
-      <Select label="Country" value={country} onValueChange={setCountry}>
-        <Select.Option value="be">Belgium</Select.Option>
-        <Select.Option value="nl">Netherlands</Select.Option>
-        <Select.Option value="fr">France</Select.Option>
-      </Select>
-      <p>Selected: {country}</p>
-    </>
+    <Select label="Country" name="country">
+      <Select.Option value="be">Belgium</Select.Option>
+      <Select.Option value="nl">Netherlands</Select.Option>
+      <Select.Option value="fr">France</Select.Option>
+    </Select>
   );
 }
 ```
@@ -82,67 +69,17 @@ export function CountrySelect() {
 <Only framework="vue">
 ```vue title="CountrySelect.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Select from '@/components/ui/vue/select.vue';
 import SelectOption from '@/components/ui/vue/select-option.vue';
-
-const country = ref('be');
 </script>
 
 <template>
-  <Select v-model="country" label="Country">
+  <Select label="Country" name="country">
     <SelectOption value="be">Belgium</SelectOption>
     <SelectOption value="nl">Netherlands</SelectOption>
     <SelectOption value="fr">France</SelectOption>
   </Select>
-  <p>Selected: {{ country }}</p>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="CountrySelect.svelte"
-<script lang="ts">
-  let country = $state('be');
-</script>
-
-<artui-select>
-  <label for="country">Country</label>
-  <select id="country" bind:value={country}>
-    <option value="be">Belgium</option>
-    <option value="nl">Netherlands</option>
-    <option value="fr">France</option>
-  </select>
-</artui-select>
-<p>Selected: {country}</p>
-```
-</Only>
-<Only framework="angular">
-```ts title="country-select.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-@Component({
-  selector: 'app-country-select',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <artui-select>
-      <label for="country">Country</label>
-      <select id="country" [value]="country()" (change)="handleChange($event)">
-        <option value="be">Belgium</option>
-        <option value="nl">Netherlands</option>
-        <option value="fr">France</option>
-      </select>
-    </artui-select>
-    <p>Selected: {{ country() }}</p>
-  `,
-})
-export class CountrySelect {
-  protected readonly country = signal('be');
-
-  protected handleChange(event: Event): void {
-    this.country.set((event.target as HTMLSelectElement).value);
-  }
-}
 ```
 </Only>
 </FrameworkExamples>
@@ -155,7 +92,7 @@ export class CountrySelect {
 
 The selected values come in option order, not in the order the user picked them.
 
-<Example title="Multi" demo={<SelectMultiDemo />}>
+<Example title="Multi" demo="SelectMultiDemo">
 
 <Reference summary="Show the full example">
 
@@ -288,7 +225,7 @@ export class CountryPicker {
 
 ### Groups
 
-<Example title="Groups" demo={<SelectGroupsDemo />}>
+<Example title="Groups" demo="SelectGroupsDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -309,34 +246,50 @@ export class CountryPicker {
 </Only>
 <Only framework="react">
 ```tsx
-<Select multiple defaultValue={['be']} name="countries">
-  <Select.Control>Countries</Select.Control>
-  <Select.Content>
-    <Select.Group label="Benelux">
-      <Select.Option value="be">Belgium</Select.Option>
-      <Select.Option value="nl">Netherlands</Select.Option>
-    </Select.Group>
-    <Select.Group label="Other">
-      <Select.Option value="fr">France</Select.Option>
-    </Select.Group>
-  </Select.Content>
-</Select>
+import { Select } from '@/components/ui/react/select';
+
+export function CountryGroups() {
+  return (
+    <Select multiple defaultValue={['be']} name="countries">
+      <Select.Control>Countries</Select.Control>
+      <Select.Content>
+        <Select.Group label="Benelux">
+          <Select.Option value="be">Belgium</Select.Option>
+          <Select.Option value="nl">Netherlands</Select.Option>
+        </Select.Group>
+        <Select.Group label="Other">
+          <Select.Option value="fr">France</Select.Option>
+        </Select.Group>
+      </Select.Content>
+    </Select>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<Select :default-value="['be']" multiple name="countries">
-  <SelectControl>Countries</SelectControl>
-  <SelectContent>
-    <SelectGroup label="Benelux">
-      <SelectOption value="be">Belgium</SelectOption>
-      <SelectOption value="nl">Netherlands</SelectOption>
-    </SelectGroup>
-    <SelectGroup label="Other">
-      <SelectOption value="fr">France</SelectOption>
-    </SelectGroup>
-  </SelectContent>
-</Select>
+<script setup lang="ts">
+import Select from '@/components/ui/vue/select.vue';
+import SelectContent from '@/components/ui/vue/select-content.vue';
+import SelectControl from '@/components/ui/vue/select-control.vue';
+import SelectGroup from '@/components/ui/vue/select-group.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+</script>
+
+<template>
+  <Select :default-value="['be']" multiple name="countries">
+    <SelectControl>Countries</SelectControl>
+    <SelectContent>
+      <SelectGroup label="Benelux">
+        <SelectOption value="be">Belgium</SelectOption>
+        <SelectOption value="nl">Netherlands</SelectOption>
+      </SelectGroup>
+      <SelectGroup label="Other">
+        <SelectOption value="fr">France</SelectOption>
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -345,7 +298,7 @@ export class CountryPicker {
 
 ### Clear-all
 
-<Example title="Clear-all" demo={<SelectClearAllDemo />}>
+<Example title="Clear-all" demo="SelectClearAllDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -360,24 +313,39 @@ export class CountryPicker {
 </Only>
 <Only framework="react">
 ```tsx
-<Select multiple defaultValue={['be', 'nl']} name="countries">
-  <Select.Control aria-label="Countries" showClearAll clearAllLabel="Clear all countries" />
-  <Select.Content>
-    <Select.Option value="be">Belgium</Select.Option>
-    <Select.Option value="nl">Netherlands</Select.Option>
-  </Select.Content>
-</Select>
+import { Select } from '@/components/ui/react/select';
+
+export function CountriesClearAll() {
+  return (
+    <Select multiple defaultValue={['be', 'nl']} name="countries">
+      <Select.Control aria-label="Countries" showClearAll clearAllLabel="Clear all countries" />
+      <Select.Content>
+        <Select.Option value="be">Belgium</Select.Option>
+        <Select.Option value="nl">Netherlands</Select.Option>
+      </Select.Content>
+    </Select>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<Select :default-value="['be', 'nl']" multiple name="countries">
-  <SelectControl aria-label="Countries" show-clear-all clear-all-label="Clear all countries" />
-  <SelectContent>
-    <SelectOption value="be">Belgium</SelectOption>
-    <SelectOption value="nl">Netherlands</SelectOption>
-  </SelectContent>
-</Select>
+<script setup lang="ts">
+import Select from '@/components/ui/vue/select.vue';
+import SelectContent from '@/components/ui/vue/select-content.vue';
+import SelectControl from '@/components/ui/vue/select-control.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+</script>
+
+<template>
+  <Select :default-value="['be', 'nl']" multiple name="countries">
+    <SelectControl aria-label="Countries" show-clear-all clear-all-label="Clear all countries" />
+    <SelectContent>
+      <SelectOption value="be">Belgium</SelectOption>
+      <SelectOption value="nl">Netherlands</SelectOption>
+    </SelectContent>
+  </Select>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -388,7 +356,7 @@ export class CountryPicker {
 
 The element puts each option's label where `{label}` is.
 
-<Example title="Custom remove label" demo={<SelectRemoveLabelDemo />}>
+<Example title="Custom remove label" demo="SelectRemoveLabelDemo">
 
 <FrameworkExamples>
 <Only framework="html angular">
@@ -413,24 +381,39 @@ The element puts each option's label where `{label}` is.
 </Only>
 <Only framework="react">
 ```tsx
-<Select multiple defaultValue={['be']} name="pays">
-  <Select.Control aria-label="Pays" removeLabel={(label) => `Supprimer ${label}`} />
-  <Select.Content>
-    <Select.Option value="be">Belgique</Select.Option>
-    <Select.Option value="fr">France</Select.Option>
-  </Select.Content>
-</Select>
+import { Select } from '@/components/ui/react/select';
+
+export function PaysSelect() {
+  return (
+    <Select multiple defaultValue={['be']} name="pays">
+      <Select.Control aria-label="Pays" removeLabel={(label) => `Supprimer ${label}`} />
+      <Select.Content>
+        <Select.Option value="be">Belgique</Select.Option>
+        <Select.Option value="fr">France</Select.Option>
+      </Select.Content>
+    </Select>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
-<Select :default-value="['be']" multiple name="pays">
-  <SelectControl aria-label="Pays" :remove-label="(label) => `Supprimer ${label}`" />
-  <SelectContent>
-    <SelectOption value="be">Belgique</SelectOption>
-    <SelectOption value="fr">France</SelectOption>
-  </SelectContent>
-</Select>
+<script setup lang="ts">
+import Select from '@/components/ui/vue/select.vue';
+import SelectContent from '@/components/ui/vue/select-content.vue';
+import SelectControl from '@/components/ui/vue/select-control.vue';
+import SelectOption from '@/components/ui/vue/select-option.vue';
+</script>
+
+<template>
+  <Select :default-value="['be']" multiple name="pays">
+    <SelectControl aria-label="Pays" :remove-label="(label) => `Supprimer ${label}`" />
+    <SelectContent>
+      <SelectOption value="be">Belgique</SelectOption>
+      <SelectOption value="fr">France</SelectOption>
+    </SelectContent>
+  </Select>
+</template>
 ```
 </Only>
 </FrameworkExamples>
@@ -513,9 +496,7 @@ After setting `option.selected` from script, dispatch `change` on the `<select>`
 
 ### Styling
 
-A single select is the native `<select>`: style `artui-select > select` directly. Its edge is `--artui-control-border` and its chevron is drawn in `--artui-select-caret-color`.
-
-The multi-mode field is in a shadow root and is styled with `::part()`.
+Style a single select as `artui-select > select`, and the multi-mode field with `::part()`.
 
 | Part | What it is |
 | --- | --- |
@@ -525,7 +506,7 @@ The multi-mode field is in a shadow root and is styled with `::part()`.
 | `clear-all` | The clear-all button (`show-clear-all`) |
 | `listbox` | The open list |
 | `group-label` | The visible name of an `<optgroup>` |
-| `option` | Every option. An option also carries `selected` and `disabled` when they apply, so `::part(option selected)` matches a selected option. Focus is real focus: use `::part(option):focus-visible` for the active option |
+| `option` | Every option, plus `selected` or `disabled`; style the active one with `:focus-visible` |
 
 While the list is open the host has `data-open`: `artui-select[data-open]`.
 
@@ -543,7 +524,7 @@ While the list is open the host has `data-open`: `artui-select[data-open]`.
 | `--artui-select-label-gap` | `4px` | Space between a `<label>` inside the element and the select |
 | `--artui-select-caret-color` | unset: `--artui-fg-muted` | Colour of the chevron, single and multiple |
 
-Shared tokens: `--artui-control-border` (the field's edge), `--artui-fg-muted` (placeholder, group labels, chevron), `--artui-bg`, `--artui-fg`, `--artui-border` (the list's edge), `--artui-surface-2` (tags), `--artui-hover-bg`, `--artui-selected-bg`, `--artui-shadow`, `--artui-radius-sm` (field, tags, options), `--artui-radius-lg` (the list), `--artui-focus-ring`, `--artui-disabled-opacity`.
+Shared tokens: `--artui-control-border`, `--artui-fg-muted`, `--artui-bg`, `--artui-fg`, `--artui-border`, `--artui-surface-2`, `--artui-hover-bg`, `--artui-selected-bg`, `--artui-shadow`, `--artui-radius-sm`, `--artui-radius-lg`, `--artui-focus-ring`, `--artui-disabled-opacity`.
 
 </PageTab>
 <PageTab label="Accessibility">

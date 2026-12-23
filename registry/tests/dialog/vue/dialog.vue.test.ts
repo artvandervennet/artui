@@ -306,6 +306,98 @@ describe('Dialog (Vue)', () => {
   });
 });
 
+describe('Dialog with alert (Vue)', () => {
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+
+  function alertDialog(onClose: () => void = noop) {
+    return () =>
+      h(
+        Dialog,
+        {
+          alert: true,
+          id: 'delete-project',
+          open: true,
+          onClose,
+          title: 'Delete project?',
+          description: 'Its files are removed for good.',
+          cancelLabel: 'Keep project',
+        },
+        () => h('button', { type: 'button' }, 'Delete'),
+      );
+  }
+
+  beforeEach(() => {
+    installPlatformShims();
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    errorSpy.mockRestore();
+    document.body.innerHTML = '';
+  });
+
+  it('renders the dialog with the alertdialog role', async () => {
+    await mountVue(alertDialog());
+
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
+  it('describes the dialog with the description', async () => {
+    await mountVue(alertDialog());
+
+    expect(screen.getByRole('alertdialog')).toHaveAccessibleDescription('Its files are removed for good.');
+  });
+
+  it('renders no close button', async () => {
+    await mountVue(alertDialog());
+
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  it('moves focus to the cancel button, after an action before it', async () => {
+    await mountVue(alertDialog());
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep project' }));
+  });
+
+  it('calls the close listener when the cancel button is clicked', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    await mountVue(alertDialog(handleClose));
+
+    await user.click(screen.getByRole('button', { name: 'Keep project' }));
+
+    expect(handleClose).toHaveBeenCalledOnce();
+  });
+
+  it('does not call the close listener when the backdrop is clicked', async () => {
+    const handleClose = vi.fn();
+    await mountVue(alertDialog(handleClose));
+
+    clickBackdrop(screen.getByRole('alertdialog'));
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it('reports no misuse', async () => {
+    await mountVue(alertDialog());
+
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('mounts without a Vue warning', async () => {
+    const { warnings } = await mountVue(alertDialog());
+
+    expect(warnings).toEqual([]);
+  });
+
+  it('hydrates an open alert dialog without a mismatch', async () => {
+    const { warnings } = await hydrateVue(alertDialog());
+
+    expect(warnings).toEqual([]);
+  });
+});
+
 describe('DialogTrigger (Vue)', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 

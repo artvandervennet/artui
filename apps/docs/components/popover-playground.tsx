@@ -2,7 +2,6 @@
 
 import type { PopoverPlacement } from '@artui/registry';
 import { Popover, PopoverTrigger } from '@artui/registry';
-import { useState } from 'react';
 import {
   Playground,
   type PlaygroundCode,
@@ -10,6 +9,7 @@ import {
   PlaygroundSlider,
   PlaygroundToggle,
 } from '@/components/playground';
+import { usePlaygroundState } from '@/components/preview/use-playground-state';
 
 type Kind = 'content' | 'group' | 'dialog';
 
@@ -60,9 +60,12 @@ const CONTENT: Record<Kind, { id: string; trigger: string; name?: string; lines:
 };
 
 export function PopoverPlayground() {
-  const [kind, setKind] = useState<Kind>('content');
-  const [placement, setPlacement] = useState<PopoverPlacement>('bottom-start');
-  const [offset, setOffset] = useState(DEFAULT_OFFSET);
+  const [kind, setKind] = usePlaygroundState<Kind>('popover:kind', 'content');
+  const [placement, setPlacement] = usePlaygroundState<PopoverPlacement>(
+    'popover:placement',
+    'bottom-start',
+  );
+  const [offset, setOffset] = usePlaygroundState('popover:offset', DEFAULT_OFFSET);
 
   const settings: Settings = { kind, placement, offset };
   const markup = getMarkup(settings);
@@ -76,7 +79,9 @@ export function PopoverPlayground() {
 
   return (
     <Playground
-      previewClass="bg-fd-card p-6 min-h-[280px]"
+      name="PopoverPlayground"
+      // The trigger sits in the middle of the frame, so a top placement has room to open above it.
+      previewClass="bg-fd-card p-6 min-h-[280px] flex items-center justify-center"
       preview={
         // The key renders a fresh panel per kind, as the panel's element changes with it.
         <div key={kind} className="flex justify-center">

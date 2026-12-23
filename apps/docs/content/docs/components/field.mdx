@@ -16,15 +16,17 @@ description: A label, a hint and an error message tied to one form control, with
 npx @artui/cli@latest add field
 ```
 
+Use the field's own error for one field, [Error summary](/docs/components/error-summary) to list every error after a failed submit, [Toast](/docs/components/toast) for a message not tied to a field. [How to choose](/docs/how-to/which-component#toast-error-summary-or-a-fields-error).
+
 <Only framework="html">
 
-Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order. Without script it is a plain labelled field with the browser's own validation.
+Import `field-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap a `<label>`, an optional hint marked `data-artui-hint`, an error message marked `data-artui-error-message` and one control in `<artui-field>`, in that order.
 
 </Only>
 
 <Only framework="react">
 
-Give `Field` a `label` and the control as its child. The label, hint and error message render inside the field, in that order above the control; the element ties them to the control.
+Give `Field` a `label` and the control as its child.
 
 </Only>
 
@@ -40,10 +42,10 @@ Import `field-element.ts` once in your app's [entry file](/docs/how-to/framework
 
 </Only>
 
-<Example title="Usage" demo={<FieldUsageDemo />}>
+<Example title="Usage" demo="FieldUsageDemo">
 
 <FrameworkExamples>
-<Only framework="html">
+<Only framework="html svelte angular">
 ```html title="index.html"
 <form method="post" action="/order">
   <artui-field
@@ -87,11 +89,7 @@ export function OrderForm() {
 <Only framework="vue">
 ```vue title="OrderForm.vue"
 <script setup lang="ts">
-import { ref } from 'vue';
-
 import Field from '@/components/ui/vue/field.vue';
-
-const email = ref('');
 </script>
 
 <template>
@@ -105,50 +103,11 @@ const email = ref('');
         typeMismatch: 'Enter an email address like name@example.com.',
       }"
     >
-      <input v-model="email" type="email" name="email" autocomplete="email" required>
+      <input type="email" name="email" autocomplete="email" required>
     </Field>
     <button type="submit">Send</button>
   </form>
 </template>
-```
-</Only>
-<Only framework="svelte">
-```svelte title="OrderForm.svelte"
-<script lang="ts">
-  let email = $state('');
-</script>
-
-<form method="post" action="/order">
-  <artui-field validation value-missing-message="Enter your email address.">
-    <label for="email">Email</label>
-    <p data-artui-hint>We only use it to send the receipt.</p>
-    <p data-artui-error-message></p>
-    <input id="email" name="email" type="email" autocomplete="email" required bind:value={email}>
-  </artui-field>
-  <button type="submit">Send</button>
-</form>
-```
-</Only>
-<Only framework="angular">
-```ts title="order-form.ts"
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-order-form',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <form method="post" action="/order">
-      <artui-field validation value-missing-message="Enter your email address.">
-        <label for="email">Email</label>
-        <p data-artui-hint>We only use it to send the receipt.</p>
-        <p data-artui-error-message></p>
-        <input id="email" name="email" type="email" autocomplete="email" required>
-      </artui-field>
-      <button type="submit">Send</button>
-    </form>
-  `,
-})
-export class OrderForm {}
 ```
 </Only>
 </FrameworkExamples>
@@ -157,24 +116,15 @@ export class OrderForm {}
 
 ### When errors show
 
-With validation on, the field follows "reward early, punish late":
-
-- Nothing shows while the user types a first value, or tabs through without typing.
-- The message for the failed check shows when the user leaves a field they edited, or when they submit.
-- While they correct it, the message follows the value, and it goes as soon as the value is valid.
-- Once fixed, a value that breaks again waits until they leave the field.
-
-The message sits between the label (and hint) and the control, so it is seen and read before the control, and a long message never hides under an autocomplete list or the on-screen keyboard. The control moves down when a message appears and back up when it goes; if that pushes the control the user is in off screen, the field scrolls it back into view.
-
-On a failed submit the first invalid control in the form gets focus, which reads its error; this works across every field in the form, and in a `novalidate` form too, where the field stops the submit while its control is invalid. A button with `formnovalidate` still submits.
+With `validate` (`validation` on the element), a message shows once the user leaves an edited field or submits.
 
 ## Examples
 
 ### An error from the server
 
-Set `error` after a failed request. It wins over a validation message, marks the control invalid in the same task, and is announced once unless focus moves to an invalid control first. Move focus to the first invalid control yourself after a failed request.
+Set `error` after a failed request and move focus to the first invalid control yourself.
 
-<Example title="An error from the server" demo={<FieldServerErrorDemo />}>
+<Example title="An error from the server" demo="FieldServerErrorDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -185,23 +135,29 @@ Set `error` after a failed request. It wins over a validation message, marks the
   <input id="email" name="email" type="email" autocomplete="email">
 </artui-field>
 ```
-
-Text you write in the error message counts as an error from the app too, so a server-rendered page can fill it in.
 </Only>
 <Only framework="react">
 ```tsx
-const [errors, setErrors] = useState<Record<string, string>>({});
+import { Field } from '@/components/ui/react/field';
 
-<Field label="Email" error={errors.email}>
-  <input type="email" name="email" autoComplete="email" />
-</Field>
+export function EmailField() {
+  return (
+    <Field label="Email" error="This address already has an account.">
+      <input type="email" name="email" autoComplete="email" />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
-  <Field label="Email" :error="errors.email">
-    <input v-model="email" type="email" name="email" autocomplete="email">
+  <Field label="Email" error="This address already has an account.">
+    <input type="email" name="email" autocomplete="email">
   </Field>
 </template>
 ```
@@ -210,11 +166,11 @@ const [errors, setErrors] = useState<Record<string, string>>({});
 
 </Example>
 
-### Around a Password, Datepicker or Select
+### Around another component
 
-These components render their own name, so pass them the field's control props: the label's id names them through `aria-labelledby`, and the hint and error ids describe them. Don't give them a `label` of their own.
+Pass the field's control props to Password, NumberField, FileUpload, Datepicker or Select, and give them no `label` of their own.
 
-<Example title="Around a Password" demo={<FieldPasswordDemo />}>
+<Example title="Around a Password" demo="FieldPasswordDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -224,23 +180,59 @@ These components render their own name, so pass them the field's control props: 
   <p data-artui-hint>At least 12 characters.</p>
   <p data-artui-error-message></p>
   <artui-password>
-    <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="12" required>
+    <input
+      id="new-password"
+      name="new-password"
+      type="password"
+      autocomplete="new-password"
+      minlength="12"
+      required
+    >
   </artui-password>
 </artui-field>
 ```
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="New password" hint="At least 12 characters." validate messages={{ tooShort: 'Use at least 12 characters.' }}>
-  {(control) => <Password {...control} autoComplete="new-password" minLength={12} required />}
-</Field>
+import { Field } from '@/components/ui/react/field';
+import { Password } from '@/components/ui/react/password';
+
+export function NewPasswordField() {
+  return (
+    <Field
+      label="New password"
+      hint="At least 12 characters."
+      validate
+      messages={{ tooShort: 'Use at least 12 characters.' }}
+    >
+      {(control) => <Password {...control} name="new-password" autoComplete="new-password" minLength={12} required />}
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+import Password from '@/components/ui/vue/password.vue';
+</script>
+
 <template>
-  <Field v-slot="{ control }" label="New password" hint="At least 12 characters." validate>
-    <Password v-bind="control" v-model="password" autocomplete="new-password" :minlength="12" required />
+  <Field
+    v-slot="{ control }"
+    label="New password"
+    hint="At least 12 characters."
+    validate
+    :messages="{ tooShort: 'Use at least 12 characters.' }"
+  >
+    <Password
+      v-bind="control"
+      name="new-password"
+      autocomplete="new-password"
+      :minlength="12"
+      required
+    />
   </Field>
 </template>
 ```
@@ -249,13 +241,11 @@ These components render their own name, so pass them the field's control props: 
 
 </Example>
 
-A datepicker checks and shows its own errors: keep `validate` and `error` off a field around one and give the datepicker its `error` instead.
-
 ### Count against maxlength
 
-With `counter`, the field shows the count in its `counter` part and announces the characters left when a fifth is left and at the limit, never on each keystroke.
+With `counter`, the field shows the count against `maxlength`.
 
-<Example title="Count against maxlength" demo={<FieldCounterDemo />}>
+<Example title="Count against maxlength" demo="FieldCounterDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
@@ -270,16 +260,26 @@ With `counter`, the field shows the count in its `counter` part and announces th
 </Only>
 <Only framework="react">
 ```tsx
-<Field label="Bio" hint="Shown on your profile." counter marker="optional">
-  <textarea name="bio" rows={3} maxLength={160} />
-</Field>
+import { Field } from '@/components/ui/react/field';
+
+export function BioField() {
+  return (
+    <Field label="Bio" hint="Shown on your profile." counter marker="optional">
+      <textarea name="bio" rows={3} maxLength={160} />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
   <Field label="Bio" hint="Shown on your profile." counter marker="optional">
-    <textarea v-model="bio" name="bio" rows="3" maxlength="160" />
+    <textarea name="bio" rows="3" maxlength="160" />
   </Field>
 </template>
 ```
@@ -290,20 +290,17 @@ With `counter`, the field shows the count in its `counter` part and announces th
 
 ### In another language
 
-Every string can be set: the validation messages, the optional text, the mark read before errors and the count.
-
-<Example title="In another language" demo={<FieldTranslatedDemo />}>
+<Example title="In another language" demo="FieldTranslatedDemo">
 
 <FrameworkExamples>
 <Only framework="html svelte angular">
 ```html
-<style>
-  :root:lang(nl) {
-    --artui-field-optional-text: "(optioneel)";
-    --artui-field-error-label: "Fout:";
-  }
-</style>
-<artui-field validation marker="optional" pattern-mismatch-message="Schrijf alleen cijfers, spaties en een + vooraan.">
+<artui-field
+  validation
+  marker="optional"
+  pattern-mismatch-message="Schrijf alleen cijfers, spaties en een + vooraan."
+  style='--artui-field-optional-text: "(optioneel)"; --artui-field-error-label: "Fout:"'
+>
   <label for="phone">Telefoon</label>
   <p data-artui-error-message></p>
   <input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 ]+">
@@ -312,20 +309,30 @@ Every string can be set: the validation messages, the optional text, the mark re
 </Only>
 <Only framework="react">
 ```tsx
-<Field
-  label="Telefoon"
-  marker="optional"
-  optionalText="(optioneel)"
-  errorLabel="Fout:"
-  validate
-  messages={{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }}
->
-  <input type="tel" name="phone" autoComplete="tel" pattern="\+?[0-9 ]+" />
-</Field>
+import { Field } from '@/components/ui/react/field';
+
+export function PhoneField() {
+  return (
+    <Field
+      label="Telefoon"
+      marker="optional"
+      optionalText="(optioneel)"
+      errorLabel="Fout:"
+      validate
+      messages={{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }}
+    >
+      <input type="tel" name="phone" autoComplete="tel" pattern="\+?[0-9 ]+" />
+    </Field>
+  );
+}
 ```
 </Only>
 <Only framework="vue">
 ```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
 <template>
   <Field
     label="Telefoon"
@@ -335,7 +342,7 @@ Every string can be set: the validation messages, the optional text, the mark re
     validate
     :messages="{ patternMismatch: 'Schrijf alleen cijfers, spaties en een + vooraan.' }"
   >
-    <input v-model="phone" type="tel" name="phone" autocomplete="tel" pattern="\+?[0-9 ]+">
+    <input type="tel" name="phone" autocomplete="tel" pattern="\+?[0-9 ]+">
   </Field>
 </template>
 ```
@@ -346,10 +353,12 @@ Every string can be set: the validation messages, the optional text, the mark re
 
 ### Disabled and read-only
 
-The field follows its control. A disabled control fades, while its label and hint stay readable; a read-only one is filled, so it doesn't look editable. Style the whole field with `artui-field:has(:disabled)` and `artui-field:has([readonly])`. A `<fieldset disabled>` around it counts too.
+The field follows the `disabled` or `readonly` state of its control.
 
-<Example title="Disabled and read-only" demo={<FieldDisabledDemo />}>
+<Example title="Disabled and read-only" demo="FieldDisabledDemo">
 
+<FrameworkExamples>
+<Only framework="html svelte angular">
 ```html
 <artui-field>
   <label for="account">Account number</label>
@@ -364,6 +373,42 @@ The field follows its control. A disabled control fades, while its label and hin
   <input id="customer" name="customer" value="C-20481" readonly>
 </artui-field>
 ```
+</Only>
+<Only framework="react">
+```tsx
+import { Field } from '@/components/ui/react/field';
+
+export function AccountFields() {
+  return (
+    <>
+      <Field label="Account number" hint="Set when the account was opened.">
+        <input name="account" defaultValue="BE68 5390 0754 7034" disabled />
+      </Field>
+      <Field label="Customer number" hint="Quote it when you call us.">
+        <input name="customer" defaultValue="C-20481" readOnly />
+      </Field>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Field from '@/components/ui/vue/field.vue';
+</script>
+
+<template>
+  <Field label="Account number" hint="Set when the account was opened.">
+    <input name="account" value="BE68 5390 0754 7034" disabled>
+  </Field>
+  <Field label="Customer number" hint="Quote it when you call us.">
+    <input name="customer" value="C-20481" readonly>
+  </Field>
+</template>
+```
+</Only>
+</FrameworkExamples>
 
 </Example>
 
@@ -378,7 +423,6 @@ The field follows its control. A disabled control fades, while its label and hin
 </fieldset>
 ```
 
-A set of radio buttons or checkboxes is a group, named by its `<legend>`; a field is for one control. A single checkbox can go in a field.
 </Do>
 
 <Dont title="Use a placeholder as the label">
@@ -388,7 +432,7 @@ A set of radio buttons or checkboxes is a group, named by its `<legend>`; a fiel
 </artui-field>
 ```
 
-The placeholder disappears once the user types, and is no label. A compile error in React and Vue (no `label`); in development the element reports it.
+The placeholder disappears once the user types.
 </Dont>
 
 <Dont title="Give a Password its own label inside a field">
@@ -422,7 +466,7 @@ The placeholder disappears once the user types, and is no label. A compile error
 </Only>
 </FrameworkExamples>
 
-The input is named twice. Pass the field's control props instead. In development the element reports it.
+The input is named twice.
 </Dont>
 
 </PageTab>
@@ -447,21 +491,21 @@ Everything but the count is light DOM. State comes from the control, so it is re
 | `artui-field:has(:required)` | A required field. |
 | `artui-field:has(:disabled)`, `artui-field:has([readonly])` | A disabled or read-only field. |
 | `--artui-field-required-mark`, `--artui-field-optional-text`, `--artui-field-error-label` | The wording of the marks, as CSS strings. Defaults `"*"`, `"(optional)"`, `"Error:"`. |
-| `--artui-field-gap` | The space between the label, hint and error message (4px). The control sits twice as far below them, so its focus ring clears the text. |
+| `--artui-field-gap` | The space between the label, hint and error message (4px). |
 | `--artui-field-label-weight`, `--artui-field-small-size`, `--artui-field-line-height` | Label weight, hint and error size, and the line height of the texts (1.5). |
 | `--artui-field-error-color` | The error message and the edge of an invalid control. Unset, it follows `--artui-color-error`. |
-| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` written directly in the field. Its edge is `--artui-control-border`, a read-only one is filled with `--artui-surface-2`, and any rule of your own wins over these defaults. A plain `<select>` draws its caret as a background image in `--artui-fg-muted`: recolour it with `background-color`, as the `background` shorthand removes the caret. |
+| `--artui-field-control-padding`, `--artui-field-control-min-height` | Padding and smallest height (44px) of a plain `<input>`, `<select>` or `<textarea>` in the field. |
 
 </PageTab>
 <PageTab label="Accessibility">
 
 ## Accessibility
 
-A native `<label for>` names the control. The field adds what HTML doesn't do by itself: the hint and error in `aria-describedby` (the error only while it shows, so a hidden message is never read), `aria-invalid` that is `"false"` until an error shows (Firefox and Safari would otherwise call an untouched required field invalid), messages at the moment the user is done with a field, focus on the first invalid control after a failed submit, and one polite announcement when an error appears while focus is elsewhere. The error message is not a live region: it would repeat itself on every keystroke while the user corrects the value. The required asterisk is hidden from screen readers, which hear "required" from the control; the field never adds `aria-required`.
+A native `<label for>` names the control, and the field puts the hint and error in `aria-describedby`.
 
 ### Keyboard
 
-The field adds no keys; the control keeps its own. After a failed submit, focus moves to the first invalid control.
+After a failed submit, focus moves to the first invalid control.
 
 ### WCAG
 

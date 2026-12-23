@@ -1,0 +1,1489 @@
+---
+title: Table
+description: A native data table that sorts by every column, selects rows and stays readable without script.
+---
+
+<PageTabs>
+<PageTab label="Usage">
+
+## Playground
+
+<TablePlayground />
+
+## Usage
+
+```bash
+npx @artui/cli@latest add table
+```
+
+<Only framework="html">
+
+Import `table-element.ts` once from a module [your bundler builds](/docs/how-to/framework-setup) and wrap one `<table>` with a `<caption>` and `<th scope>` headers in `<artui-table>`.
+
+</Only>
+
+<Only framework="react">
+
+Pass `Table` a `caption` or `aria-labelledby`, then `Table.Head` and `Table.Body` with rows of `Table.ColumnHeader`, `Table.RowHeader` and `Table.Cell`.
+
+</Only>
+
+<Only framework="vue">
+
+Import `Table` and its parts from their `.vue` files and pass `Table` a `caption` or `aria-labelledby`.
+
+</Only>
+
+<Only framework="svelte angular">
+
+Import `table-element.ts` once in your app's [entry file](/docs/how-to/framework-setup) and wrap one `<table>` in `<artui-table>`.
+
+</Only>
+
+<Example title="Usage" demo="TableUsageDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-table>
+  <table>
+    <caption>Moons per planet</caption>
+    <thead>
+      <tr><th scope="col">Planet</th><th scope="col" data-numeric>Moons</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Earth</th><td data-numeric>1</td></tr>
+      <tr><th scope="row">Mars</th><td data-numeric>2</td></tr>
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="react">
+```tsx title="moons-table.tsx"
+import { Table } from '@/components/ui/react/table';
+
+export function MoonsTable() {
+  return (
+    <Table caption="Moons per planet">
+      <Table.Head>
+        <Table.Row>
+          <Table.ColumnHeader>Planet</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        <Table.Row>
+          <Table.RowHeader>Earth</Table.RowHeader>
+          <Table.Cell numeric>1</Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.RowHeader>Mars</Table.RowHeader>
+          <Table.Cell numeric>2</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="MoonsTable.vue"
+<script setup lang="ts">
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+</script>
+
+<template>
+  <Table caption="Moons per planet">
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow>
+        <TableRowHeader>Earth</TableRowHeader>
+        <TableCell numeric>1</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableRowHeader>Mars</TableRowHeader>
+        <TableCell numeric>2</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Examples
+
+### Sort by every column
+
+Give a formatted cell such as "1,432 million km" its raw value in `sortValue`.
+
+<Example title="Sort by every column" demo="TableSortableDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-table sortable>
+  <table>
+    <caption>Planets</caption>
+    <thead>
+      <tr>
+        <th scope="col">Planet</th>
+        <th scope="col">Type</th>
+        <th scope="col" data-numeric>Moons</th>
+        <th scope="col" data-numeric>Distance from the Sun</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Mercury</th>
+        <td>Rocky</td>
+        <td data-numeric>0</td>
+        <td data-numeric data-sort-value="57.9">57.9 million km</td>
+      </tr>
+      <tr>
+        <th scope="row">Earth</th>
+        <td>Rocky</td>
+        <td data-numeric>1</td>
+        <td data-numeric data-sort-value="149.6">149.6 million km</td>
+      </tr>
+      <tr>
+        <th scope="row">Saturn</th>
+        <td>Gas giant</td>
+        <td data-numeric>146</td>
+        <td data-numeric data-sort-value="1432">1,432 million km</td>
+      </tr>
+      <tr>
+        <th scope="row">Neptune</th>
+        <td>Ice giant</td>
+        <td data-numeric>16</td>
+        <td data-numeric data-sort-value="4515">4,515 million km</td>
+      </tr>
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="react">
+```tsx title="planets.tsx"
+import { Table } from '@/components/ui/react/table';
+
+const PLANETS = [
+  { name: 'Mercury', type: 'Rocky', moons: 0, distance: 57.9 },
+  { name: 'Earth', type: 'Rocky', moons: 1, distance: 149.6 },
+  { name: 'Saturn', type: 'Gas giant', moons: 146, distance: 1432 },
+  { name: 'Neptune', type: 'Ice giant', moons: 16, distance: 4515 },
+];
+
+export function Planets() {
+  return (
+    <Table caption="Planets" sortable>
+      <Table.Head>
+        <Table.Row>
+          <Table.ColumnHeader>Planet</Table.ColumnHeader>
+          <Table.ColumnHeader>Type</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Distance from the Sun</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        {PLANETS.map((planet) => (
+          <Table.Row key={planet.name}>
+            <Table.RowHeader>{planet.name}</Table.RowHeader>
+            <Table.Cell>{planet.type}</Table.Cell>
+            <Table.Cell numeric>{planet.moons}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.distance}>
+              {planet.distance.toLocaleString('en')} million km
+            </Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="Planets.vue"
+<script setup lang="ts">
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+
+const PLANETS = [
+  { name: 'Mercury', type: 'Rocky', moons: 0, distance: 57.9 },
+  { name: 'Earth', type: 'Rocky', moons: 1, distance: 149.6 },
+  { name: 'Saturn', type: 'Gas giant', moons: 146, distance: 1432 },
+  { name: 'Neptune', type: 'Ice giant', moons: 16, distance: 4515 },
+];
+</script>
+
+<template>
+  <Table caption="Planets" sortable>
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader>Type</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+        <TableColumnHeader numeric>Distance from the Sun</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow v-for="planet in PLANETS" :key="planet.name">
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell>{{ planet.type }}</TableCell>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+        <TableCell numeric :sort-value="planet.distance">{{ planet.distance.toLocaleString('en') }} million km</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Sorted by your app, page by page
+
+Handle `onSortChange` (Vue: `@sort-change`, the element: `artui-sort-change`) and load the rows in that order.
+
+<Example title="Sorted by your app, page by page" demo="TableServerDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<h2 id="planets">Planets, page 1</h2>
+<artui-table sortable manual-sorting>
+  <table aria-labelledby="planets">
+    <thead>
+      <tr>
+        <th scope="col" data-column="name" aria-sort="ascending">Planet</th>
+        <th scope="col" data-column="moons" data-numeric>Moons</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Earth</th><td data-numeric>1</td></tr>
+      <tr><th scope="row">Jupiter</th><td data-numeric>95</td></tr>
+      <tr><th scope="row">Mars</th><td data-numeric>2</td></tr>
+    </tbody>
+  </table>
+</artui-table>
+<artui-pagination results="planets">
+  <nav aria-label="Planet pages">
+    <button type="button" aria-label="Previous page" aria-disabled="true"></button>
+    <ul>
+      <li><button type="button" aria-current="page">1</button></li>
+      <li><button type="button">2</button></li>
+    </ul>
+    <button type="button" aria-label="Next page"></button>
+  </nav>
+</artui-pagination>
+
+<script type="module">
+  const PLANETS = [
+    { name: 'Mercury', moons: 0 },
+    { name: 'Venus', moons: 0 },
+    { name: 'Earth', moons: 1 },
+    { name: 'Mars', moons: 2 },
+    { name: 'Jupiter', moons: 95 },
+    { name: 'Saturn', moons: 146 },
+  ];
+  const [previous, next] = document.querySelectorAll('artui-pagination nav > button');
+  let sort = { column: 'name', direction: 'ascending' };
+  let page = 1;
+
+  function render() {
+    const factor = sort.direction === 'ascending' ? 1 : -1;
+    const rows = [...PLANETS]
+      .sort((a, b) => factor * (sort.column === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+      .slice(page * 3 - 3, page * 3);
+    document.querySelector('tbody').innerHTML = rows
+      .map((planet) => `<tr><th scope="row">${planet.name}</th><td data-numeric>${planet.moons}</td></tr>`)
+      .join('');
+    for (const header of document.querySelectorAll('th[data-column]')) {
+      header.ariaSort = header.dataset.column === sort.column ? sort.direction : null;
+    }
+    for (const button of document.querySelectorAll('artui-pagination li button')) {
+      button.ariaCurrent = button.textContent === String(page) ? 'page' : null;
+    }
+    previous.ariaDisabled = page === 1 ? 'true' : null;
+    next.ariaDisabled = page === 2 ? 'true' : null;
+    document.getElementById('planets').textContent = `Planets, page ${page}`;
+  }
+
+  document.querySelector('artui-table').addEventListener('artui-sort-change', (event) => {
+    sort = event.detail;
+    render();
+  });
+  document.querySelector('artui-pagination').addEventListener('artui-page-change', (event) => {
+    page = event.detail.page;
+    render();
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="planet-pages.tsx"
+import { useState } from 'react';
+
+import { Pagination } from '@/components/ui/react/pagination';
+import { Table, type TableSort } from '@/components/ui/react/table';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+  { name: 'Saturn', moons: 146 },
+];
+
+export function PlanetPages() {
+  const [sort, setSort] = useState<TableSort>({ column: 'name', direction: 'ascending' });
+  const [page, setPage] = useState(1);
+  const factor = sort.direction === 'ascending' ? 1 : -1;
+  const rows = [...PLANETS]
+    .sort((a, b) => factor * (sort.column === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+    .slice(page * 3 - 3, page * 3);
+
+  return (
+    <>
+      <h2 id="planets">Planets, page {page}</h2>
+      <Table aria-labelledby="planets" sortable sort={sort} onSortChange={setSort}>
+        <Table.Head>
+          <Table.Row>
+            <Table.ColumnHeader column="name">Planet</Table.ColumnHeader>
+            <Table.ColumnHeader column="moons" numeric>Moons</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {rows.map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <Pagination
+        aria-label="Planet pages"
+        page={page}
+        pageCount={2}
+        onPageChange={setPage}
+        results="planets"
+      />
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PlanetPages.vue"
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import Pagination from '@/components/ui/vue/pagination.vue';
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+
+import type { TableSort } from '@/components/ui/vue/table.vue';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+  { name: 'Saturn', moons: 146 },
+];
+
+const sort = ref<TableSort>({ column: 'name', direction: 'ascending' });
+const page = ref(1);
+const rows = computed(() => {
+  const factor = sort.value.direction === 'ascending' ? 1 : -1;
+  return [...PLANETS]
+    .sort((a, b) => factor * (sort.value.column === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+    .slice(page.value * 3 - 3, page.value * 3);
+});
+</script>
+
+<template>
+  <h2 id="planets">Planets, page {{ page }}</h2>
+  <Table aria-labelledby="planets" sortable :sort="sort" @sort-change="sort = $event">
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader column="name">Planet</TableColumnHeader>
+        <TableColumnHeader column="moons" numeric>Moons</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow v-for="planet in rows" :key="planet.name">
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+  <Pagination
+    aria-label="Planet pages"
+    :page="page"
+    :page-count="2"
+    results="planets"
+    @page-change="page = $event"
+  />
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PlanetPages.svelte"
+<script lang="ts">
+  const PLANETS = [
+    { name: 'Mercury', moons: 0 },
+    { name: 'Venus', moons: 0 },
+    { name: 'Earth', moons: 1 },
+    { name: 'Mars', moons: 2 },
+    { name: 'Jupiter', moons: 95 },
+    { name: 'Saturn', moons: 146 },
+  ];
+
+  let sort = $state({ column: 'name', direction: 'ascending' });
+  let page = $state(1);
+  const factor = $derived(sort.direction === 'ascending' ? 1 : -1);
+  const rows = $derived(
+    [...PLANETS]
+      .sort((a, b) => factor * (sort.column === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+      .slice(page * 3 - 3, page * 3),
+  );
+</script>
+
+<h2 id="planets">Planets, page {page}</h2>
+<artui-table sortable manual-sorting onartui-sort-change={(event) => (sort = event.detail)}>
+  <table aria-labelledby="planets">
+    <thead>
+      <tr>
+        <th scope="col" data-column="name" aria-sort={sort.column === 'name' ? sort.direction : undefined}>Planet</th>
+        <th scope="col" data-column="moons" data-numeric aria-sort={sort.column === 'moons' ? sort.direction : undefined}>Moons</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each rows as planet (planet.name)}
+        <tr><th scope="row">{planet.name}</th><td data-numeric>{planet.moons}</td></tr>
+      {/each}
+    </tbody>
+  </table>
+</artui-table>
+<artui-pagination results="planets" onartui-page-change={(event) => (page = event.detail.page)}>
+  <nav aria-label="Planet pages">
+    <button type="button" aria-label="Previous page" aria-disabled={page === 1 ? 'true' : undefined}></button>
+    <ul>
+      <li><button type="button" aria-current={page === 1 ? 'page' : undefined}>1</button></li>
+      <li><button type="button" aria-current={page === 2 ? 'page' : undefined}>2</button></li>
+    </ul>
+    <button type="button" aria-label="Next page" aria-disabled={page === 2 ? 'true' : undefined}></button>
+  </nav>
+</artui-pagination>
+```
+</Only>
+<Only framework="angular">
+```ts title="planet-pages.ts"
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+  { name: 'Saturn', moons: 146 },
+];
+
+@Component({
+  selector: 'app-planet-pages',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <h2 id="planets">Planets, page {{ page() }}</h2>
+    <artui-table sortable manual-sorting (artui-sort-change)="sort.set($any($event).detail)">
+      <table aria-labelledby="planets">
+        <thead>
+          <tr>
+            <th scope="col" data-column="name" [attr.aria-sort]="sort().column === 'name' ? sort().direction : null">Planet</th>
+            <th scope="col" data-column="moons" data-numeric [attr.aria-sort]="sort().column === 'moons' ? sort().direction : null">Moons</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (planet of rows(); track planet.name) {
+            <tr><th scope="row">{{ planet.name }}</th><td data-numeric>{{ planet.moons }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </artui-table>
+    <artui-pagination results="planets" (artui-page-change)="page.set($any($event).detail.page)">
+      <nav aria-label="Planet pages">
+        <button type="button" aria-label="Previous page" [attr.aria-disabled]="page() === 1 ? 'true' : null"></button>
+        <ul>
+          <li><button type="button" [attr.aria-current]="page() === 1 ? 'page' : null">1</button></li>
+          <li><button type="button" [attr.aria-current]="page() === 2 ? 'page' : null">2</button></li>
+        </ul>
+        <button type="button" aria-label="Next page" [attr.aria-disabled]="page() === 2 ? 'true' : null"></button>
+      </nav>
+    </artui-pagination>
+  `,
+})
+export class PlanetPages {
+  sort = signal({ column: 'name', direction: 'ascending' });
+  page = signal(1);
+  rows = computed(() => {
+    const { column, direction } = this.sort();
+    const factor = direction === 'ascending' ? 1 : -1;
+    return [...PLANETS]
+      .sort((a, b) => factor * (column === 'moons' ? a.moons - b.moons : a.name.localeCompare(b.name)))
+      .slice(this.page() * 3 - 3, this.page() * 3);
+  });
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Row selection
+
+The selection is a list of row keys.
+
+<Example title="Row selection" demo="TableSelectionDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<artui-table>
+  <table>
+    <caption>Planets</caption>
+    <thead>
+      <tr>
+        <th scope="col"><label><input type="checkbox"></label></th>
+        <th scope="col">Planet</th>
+        <th scope="col" data-numeric>Moons</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><label><input type="checkbox" value="Earth"></label></td>
+        <th scope="row">Earth</th>
+        <td data-numeric>1</td>
+      </tr>
+      <tr>
+        <td><label><input type="checkbox" value="Mars"></label></td>
+        <th scope="row">Mars</th>
+        <td data-numeric>2</td>
+      </tr>
+      <tr>
+        <td><label><input type="checkbox" value="Jupiter"></label></td>
+        <th scope="row">Jupiter</th>
+        <td data-numeric>95</td>
+      </tr>
+    </tbody>
+  </table>
+</artui-table>
+<p id="selected">0 selected</p>
+
+<script type="module">
+  document.querySelector('artui-table').addEventListener('artui-selection-change', (event) => {
+    document.getElementById('selected').textContent = `${event.detail.selected.length} selected`;
+  });
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="planet-selection.tsx"
+import { useState } from 'react';
+
+import { Table } from '@/components/ui/react/table';
+
+const PLANETS = [
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+];
+
+export function PlanetSelection() {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <>
+      <Table caption="Planets" onSelectionChange={setSelected}>
+        <Table.Head>
+          <Table.Row>
+            <Table.SelectAllHeader />
+            <Table.ColumnHeader>Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {PLANETS.map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.SelectCell rowKey={planet.name} />
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <p>{selected.length} selected</p>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PlanetSelection.vue"
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+import TableSelectAllHeader from '@/components/ui/vue/table-select-all-header.vue';
+import TableSelectCell from '@/components/ui/vue/table-select-cell.vue';
+
+const PLANETS = [
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+];
+
+const selected = ref<string[]>([]);
+</script>
+
+<template>
+  <Table caption="Planets" @selection-change="selected = $event">
+    <TableHead>
+      <TableRow>
+        <TableSelectAllHeader />
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow v-for="planet in PLANETS" :key="planet.name">
+        <TableSelectCell :row-key="planet.name" />
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+  <p>{{ selected.length }} selected</p>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PlanetSelection.svelte"
+<script lang="ts">
+  let selected = $state<string[]>([]);
+</script>
+
+<artui-table onartui-selection-change={(event) => (selected = event.detail.selected)}>
+  <table>
+    <caption>Planets</caption>
+    <thead>
+      <tr>
+        <th scope="col"><label><input type="checkbox"></label></th>
+        <th scope="col">Planet</th>
+        <th scope="col" data-numeric>Moons</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><label><input type="checkbox" value="Earth"></label></td>
+        <th scope="row">Earth</th>
+        <td data-numeric>1</td>
+      </tr>
+      <tr>
+        <td><label><input type="checkbox" value="Mars"></label></td>
+        <th scope="row">Mars</th>
+        <td data-numeric>2</td>
+      </tr>
+      <tr>
+        <td><label><input type="checkbox" value="Jupiter"></label></td>
+        <th scope="row">Jupiter</th>
+        <td data-numeric>95</td>
+      </tr>
+    </tbody>
+  </table>
+</artui-table>
+<p>{selected.length} selected</p>
+```
+</Only>
+<Only framework="angular">
+```ts title="planet-selection.ts"
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-planet-selection',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <artui-table (artui-selection-change)="selected.set($any($event).detail.selected)">
+      <table>
+        <caption>Planets</caption>
+        <thead>
+          <tr>
+            <th scope="col"><label><input type="checkbox"></label></th>
+            <th scope="col">Planet</th>
+            <th scope="col" data-numeric>Moons</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><label><input type="checkbox" value="Earth"></label></td>
+            <th scope="row">Earth</th>
+            <td data-numeric>1</td>
+          </tr>
+          <tr>
+            <td><label><input type="checkbox" value="Mars"></label></td>
+            <th scope="row">Mars</th>
+            <td data-numeric>2</td>
+          </tr>
+          <tr>
+            <td><label><input type="checkbox" value="Jupiter"></label></td>
+            <th scope="row">Jupiter</th>
+            <td data-numeric>95</td>
+          </tr>
+        </tbody>
+      </table>
+    </artui-table>
+    <p>{{ selected().length }} selected</p>
+  `,
+})
+export class PlanetSelection {
+  selected = signal<string[]>([]);
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Row actions
+
+Name each button after its row, and in a sortable table set `sortable={false}` on its header (HTML: `data-sortable="false"`).
+
+<Example title="Row actions" demo="TableActionsDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-table>
+  <table>
+    <caption>Planets</caption>
+    <thead>
+      <tr>
+        <th scope="col">Planet</th>
+        <th scope="col" data-numeric>Moons</th>
+        <th scope="col"><span data-visually-hidden>Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Earth</th>
+        <td data-numeric>1</td>
+        <td><button type="button">Edit <span data-visually-hidden>Earth</span></button></td>
+      </tr>
+      <tr>
+        <th scope="row">Mars</th>
+        <td data-numeric>2</td>
+        <td><button type="button">Edit <span data-visually-hidden>Mars</span></button></td>
+      </tr>
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="react">
+```tsx title="planet-actions.tsx"
+import { Table } from '@/components/ui/react/table';
+
+export function PlanetActions() {
+  return (
+    <Table caption="Planets">
+      <Table.Head>
+        <Table.Row>
+          <Table.ColumnHeader>Planet</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          <Table.ColumnHeader>
+            <span data-visually-hidden="">Actions</span>
+          </Table.ColumnHeader>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        <Table.Row>
+          <Table.RowHeader>Earth</Table.RowHeader>
+          <Table.Cell numeric>1</Table.Cell>
+          <Table.Cell>
+            <button type="button">Edit <span data-visually-hidden="">Earth</span></button>
+          </Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.RowHeader>Mars</Table.RowHeader>
+          <Table.Cell numeric>2</Table.Cell>
+          <Table.Cell>
+            <button type="button">Edit <span data-visually-hidden="">Mars</span></button>
+          </Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PlanetActions.vue"
+<script setup lang="ts">
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+</script>
+
+<template>
+  <Table caption="Planets">
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+        <TableColumnHeader><span data-visually-hidden>Actions</span></TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow>
+        <TableRowHeader>Earth</TableRowHeader>
+        <TableCell numeric>1</TableCell>
+        <TableCell><button type="button">Edit <span data-visually-hidden>Earth</span></button></TableCell>
+      </TableRow>
+      <TableRow>
+        <TableRowHeader>Mars</TableRowHeader>
+        <TableCell numeric>2</TableCell>
+        <TableCell><button type="button">Edit <span data-visually-hidden>Mars</span></button></TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Filter, empty and loading
+
+Filter in your app and render only the rows that match.
+
+<Example title="Filter, empty and loading" demo="TableFilterDemo">
+
+<FrameworkExamples>
+<Only framework="html">
+```html
+<label for="filter">Filter planets</label>
+<input id="filter" type="search">
+
+<artui-table>
+  <table aria-busy="true">
+    <caption>Planets</caption>
+    <thead>
+      <tr><th scope="col">Planet</th><th scope="col" data-numeric>Moons</th></tr>
+    </thead>
+    <tbody>
+      <tr data-empty><td>Loading…</td></tr>
+    </tbody>
+  </table>
+</artui-table>
+
+<script type="module">
+  const PLANETS = [
+    { name: 'Mercury', moons: 0 },
+    { name: 'Venus', moons: 0 },
+    { name: 'Earth', moons: 1 },
+    { name: 'Mars', moons: 2 },
+    { name: 'Jupiter', moons: 95 },
+  ];
+  const filter = document.getElementById('filter');
+  const table = document.querySelector('table');
+
+  function render() {
+    const rows = PLANETS.filter((planet) => planet.name.toLowerCase().includes(filter.value.toLowerCase()));
+    table.tBodies[0].innerHTML = rows
+      .map((planet) => `<tr><th scope="row">${planet.name}</th><td data-numeric>${planet.moons}</td></tr>`)
+      .join('');
+    if (rows.length === 0) {
+      const empty = table.tBodies[0].insertRow();
+      empty.dataset.empty = '';
+      empty.insertCell().textContent = `No planet matches “${filter.value}”`;
+    }
+  }
+
+  setTimeout(() => {
+    table.removeAttribute('aria-busy');
+    render();
+    filter.addEventListener('input', render);
+  }, 1000);
+</script>
+```
+</Only>
+<Only framework="react">
+```tsx title="planet-filter.tsx"
+import { useEffect, useState } from 'react';
+
+import { Table } from '@/components/ui/react/table';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+];
+
+export function PlanetFilter() {
+  const [query, setQuery] = useState('');
+  const [planets, setPlanets] = useState<typeof PLANETS>([]);
+  const rows = planets.filter((planet) => planet.name.toLowerCase().includes(query.toLowerCase()));
+
+  useEffect(() => {
+    setTimeout(() => setPlanets(PLANETS), 1000);
+  }, []);
+
+  return (
+    <>
+      <label htmlFor="filter">Filter planets</label>
+      <input
+        id="filter"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+
+      <Table caption="Planets" busy={planets.length === 0}>
+        <Table.Head>
+          <Table.Row>
+            <Table.ColumnHeader>Planet</Table.ColumnHeader>
+            <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {rows.map((planet) => (
+            <Table.Row key={planet.name}>
+              <Table.RowHeader>{planet.name}</Table.RowHeader>
+              <Table.Cell numeric>{planet.moons}</Table.Cell>
+            </Table.Row>
+          ))}
+          {rows.length === 0 && (
+            <Table.Empty>{planets.length === 0 ? 'Loading…' : `No planet matches “${query}”`}</Table.Empty>
+          )}
+        </Table.Body>
+      </Table>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue title="PlanetFilter.vue"
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableEmpty from '@/components/ui/vue/table-empty.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+];
+
+const query = ref('');
+const planets = ref<typeof PLANETS>([]);
+const rows = computed(() =>
+  planets.value.filter((planet) => planet.name.toLowerCase().includes(query.value.toLowerCase())),
+);
+
+onMounted(() => setTimeout(() => (planets.value = PLANETS), 1000));
+</script>
+
+<template>
+  <label for="filter">Filter planets</label>
+  <input id="filter" v-model="query" type="search">
+
+  <Table caption="Planets" :busy="planets.length === 0">
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow v-for="planet in rows" :key="planet.name">
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+      </TableRow>
+      <TableEmpty v-if="rows.length === 0">
+        {{ planets.length === 0 ? 'Loading…' : `No planet matches “${query}”` }}
+      </TableEmpty>
+    </TableBody>
+  </Table>
+</template>
+```
+</Only>
+<Only framework="svelte">
+```svelte title="PlanetFilter.svelte"
+<script lang="ts">
+  const PLANETS = [
+    { name: 'Mercury', moons: 0 },
+    { name: 'Venus', moons: 0 },
+    { name: 'Earth', moons: 1 },
+    { name: 'Mars', moons: 2 },
+    { name: 'Jupiter', moons: 95 },
+  ];
+
+  let query = $state('');
+  let planets = $state<typeof PLANETS>([]);
+  const rows = $derived(planets.filter((planet) => planet.name.toLowerCase().includes(query.toLowerCase())));
+
+  setTimeout(() => (planets = PLANETS), 1000);
+</script>
+
+<label for="filter">Filter planets</label>
+<input id="filter" type="search" bind:value={query}>
+
+<artui-table>
+  <table aria-busy={planets.length === 0 ? 'true' : undefined}>
+    <caption>Planets</caption>
+    <thead>
+      <tr><th scope="col">Planet</th><th scope="col" data-numeric>Moons</th></tr>
+    </thead>
+    <tbody>
+      {#each rows as planet (planet.name)}
+        <tr><th scope="row">{planet.name}</th><td data-numeric>{planet.moons}</td></tr>
+      {:else}
+        <tr data-empty><td>{planets.length === 0 ? 'Loading…' : `No planet matches “${query}”`}</td></tr>
+      {/each}
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="angular">
+```ts title="planet-filter.ts"
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+const PLANETS = [
+  { name: 'Mercury', moons: 0 },
+  { name: 'Venus', moons: 0 },
+  { name: 'Earth', moons: 1 },
+  { name: 'Mars', moons: 2 },
+  { name: 'Jupiter', moons: 95 },
+];
+
+@Component({
+  selector: 'app-planet-filter',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <label for="filter">Filter planets</label>
+    <input
+      id="filter"
+      type="search"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    >
+
+    <artui-table>
+      <table [attr.aria-busy]="planets().length === 0 ? 'true' : null">
+        <caption>Planets</caption>
+        <thead>
+          <tr><th scope="col">Planet</th><th scope="col" data-numeric>Moons</th></tr>
+        </thead>
+        <tbody>
+          @for (planet of rows(); track planet.name) {
+            <tr><th scope="row">{{ planet.name }}</th><td data-numeric>{{ planet.moons }}</td></tr>
+          } @empty {
+            <tr data-empty><td>{{ planets().length === 0 ? 'Loading…' : 'No planet matches “' + query() + '”' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </artui-table>
+  `,
+})
+export class PlanetFilter {
+  query = signal('');
+  planets = signal<typeof PLANETS>([]);
+  rows = computed(() =>
+    this.planets().filter((planet) => planet.name.toLowerCase().includes(this.query().toLowerCase())),
+  );
+
+  constructor() {
+    setTimeout(() => this.planets.set(PLANETS), 1000);
+  }
+}
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+### Wide table
+
+`stickyHeader` and `stickyFirstColumn` keep the header row and the first column in view.
+
+<Example title="Wide table" demo="TableWideDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<artui-table sortable sticky-header sticky-first-column>
+  <table>
+    <caption>Planets in numbers</caption>
+    <thead>
+      <tr>
+        <th scope="col">Planet</th>
+        <th scope="col" data-numeric>Moons</th>
+        <th scope="col" data-numeric>Distance from the Sun (million km)</th>
+        <th scope="col" data-numeric>Diameter (km)</th>
+        <th scope="col" data-numeric>Day length (hours)</th>
+        <th scope="col" data-numeric>Year length (Earth days)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Mercury</th>
+        <td data-numeric>0</td>
+        <td data-numeric>57.9</td>
+        <td data-numeric data-sort-value="4879">4,879</td>
+        <td data-numeric data-sort-value="4222.6">4,222.6</td>
+        <td data-numeric>88</td>
+      </tr>
+      <tr>
+        <th scope="row">Venus</th>
+        <td data-numeric>0</td>
+        <td data-numeric>108.2</td>
+        <td data-numeric data-sort-value="12104">12,104</td>
+        <td data-numeric data-sort-value="2802">2,802</td>
+        <td data-numeric>224.7</td>
+      </tr>
+      <tr>
+        <th scope="row">Earth</th>
+        <td data-numeric>1</td>
+        <td data-numeric>149.6</td>
+        <td data-numeric data-sort-value="12756">12,756</td>
+        <td data-numeric>24</td>
+        <td data-numeric>365.2</td>
+      </tr>
+      <tr>
+        <th scope="row">Mars</th>
+        <td data-numeric>2</td>
+        <td data-numeric>227.9</td>
+        <td data-numeric data-sort-value="6792">6,792</td>
+        <td data-numeric>24.7</td>
+        <td data-numeric>687</td>
+      </tr>
+      <tr>
+        <th scope="row">Jupiter</th>
+        <td data-numeric>95</td>
+        <td data-numeric>778.5</td>
+        <td data-numeric data-sort-value="142984">142,984</td>
+        <td data-numeric>9.9</td>
+        <td data-numeric data-sort-value="4331">4,331</td>
+      </tr>
+      <tr>
+        <th scope="row">Saturn</th>
+        <td data-numeric>146</td>
+        <td data-numeric data-sort-value="1432">1,432</td>
+        <td data-numeric data-sort-value="120536">120,536</td>
+        <td data-numeric>10.7</td>
+        <td data-numeric data-sort-value="10747">10,747</td>
+      </tr>
+      <tr>
+        <th scope="row">Uranus</th>
+        <td data-numeric>28</td>
+        <td data-numeric data-sort-value="2867">2,867</td>
+        <td data-numeric data-sort-value="51118">51,118</td>
+        <td data-numeric>17.2</td>
+        <td data-numeric data-sort-value="30589">30,589</td>
+      </tr>
+      <tr>
+        <th scope="row">Neptune</th>
+        <td data-numeric>16</td>
+        <td data-numeric data-sort-value="4515">4,515</td>
+        <td data-numeric data-sort-value="49528">49,528</td>
+        <td data-numeric>16.1</td>
+        <td data-numeric data-sort-value="59800">59,800</td>
+      </tr>
+    </tbody>
+  </table>
+</artui-table>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { Table } from '@/components/ui/react/table';
+
+const planets = [
+  { name: 'Mercury', moons: 0, distance: 57.9, diameter: 4879, day: 4222.6, year: 88 },
+  { name: 'Venus', moons: 0, distance: 108.2, diameter: 12104, day: 2802, year: 224.7 },
+  { name: 'Earth', moons: 1, distance: 149.6, diameter: 12756, day: 24, year: 365.2 },
+  { name: 'Mars', moons: 2, distance: 227.9, diameter: 6792, day: 24.7, year: 687 },
+  { name: 'Jupiter', moons: 95, distance: 778.5, diameter: 142984, day: 9.9, year: 4331 },
+  { name: 'Saturn', moons: 146, distance: 1432, diameter: 120536, day: 10.7, year: 10747 },
+  { name: 'Uranus', moons: 28, distance: 2867, diameter: 51118, day: 17.2, year: 30589 },
+  { name: 'Neptune', moons: 16, distance: 4515, diameter: 49528, day: 16.1, year: 59800 },
+];
+
+const { format } = new Intl.NumberFormat('en');
+
+export function PlanetsInNumbers() {
+  return (
+    <Table caption="Planets in numbers" sortable stickyHeader stickyFirstColumn>
+      <Table.Head>
+        <Table.Row>
+          <Table.ColumnHeader>Planet</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Moons</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Distance from the Sun (million km)</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Diameter (km)</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Day length (hours)</Table.ColumnHeader>
+          <Table.ColumnHeader numeric>Year length (Earth days)</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        {planets.map((planet) => (
+          <Table.Row key={planet.name}>
+            <Table.RowHeader>{planet.name}</Table.RowHeader>
+            <Table.Cell numeric>{planet.moons}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.distance}>{format(planet.distance)}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.diameter}>{format(planet.diameter)}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.day}>{format(planet.day)}</Table.Cell>
+            <Table.Cell numeric sortValue={planet.year}>{format(planet.year)}</Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import Table from '@/components/ui/vue/table.vue';
+import TableBody from '@/components/ui/vue/table-body.vue';
+import TableCell from '@/components/ui/vue/table-cell.vue';
+import TableColumnHeader from '@/components/ui/vue/table-column-header.vue';
+import TableHead from '@/components/ui/vue/table-head.vue';
+import TableRow from '@/components/ui/vue/table-row.vue';
+import TableRowHeader from '@/components/ui/vue/table-row-header.vue';
+
+const planets = [
+  { name: 'Mercury', moons: 0, distance: 57.9, diameter: 4879, day: 4222.6, year: 88 },
+  { name: 'Venus', moons: 0, distance: 108.2, diameter: 12104, day: 2802, year: 224.7 },
+  { name: 'Earth', moons: 1, distance: 149.6, diameter: 12756, day: 24, year: 365.2 },
+  { name: 'Mars', moons: 2, distance: 227.9, diameter: 6792, day: 24.7, year: 687 },
+  { name: 'Jupiter', moons: 95, distance: 778.5, diameter: 142984, day: 9.9, year: 4331 },
+  { name: 'Saturn', moons: 146, distance: 1432, diameter: 120536, day: 10.7, year: 10747 },
+  { name: 'Uranus', moons: 28, distance: 2867, diameter: 51118, day: 17.2, year: 30589 },
+  { name: 'Neptune', moons: 16, distance: 4515, diameter: 49528, day: 16.1, year: 59800 },
+];
+
+const { format } = new Intl.NumberFormat('en');
+</script>
+
+<template>
+  <Table caption="Planets in numbers" sortable sticky-header sticky-first-column>
+    <TableHead>
+      <TableRow>
+        <TableColumnHeader>Planet</TableColumnHeader>
+        <TableColumnHeader numeric>Moons</TableColumnHeader>
+        <TableColumnHeader numeric>Distance from the Sun (million km)</TableColumnHeader>
+        <TableColumnHeader numeric>Diameter (km)</TableColumnHeader>
+        <TableColumnHeader numeric>Day length (hours)</TableColumnHeader>
+        <TableColumnHeader numeric>Year length (Earth days)</TableColumnHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow v-for="planet in planets" :key="planet.name">
+        <TableRowHeader>{{ planet.name }}</TableRowHeader>
+        <TableCell numeric>{{ planet.moons }}</TableCell>
+        <TableCell numeric :sort-value="planet.distance">{{ format(planet.distance) }}</TableCell>
+        <TableCell numeric :sort-value="planet.diameter">{{ format(planet.diameter) }}</TableCell>
+        <TableCell numeric :sort-value="planet.day">{{ format(planet.day) }}</TableCell>
+        <TableCell numeric :sort-value="planet.year">{{ format(planet.year) }}</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
+## Do and don't
+
+<Do title="Name each row's button after its row">
+```html
+<button type="button">Edit <span data-visually-hidden>Mars</span></button>
+```
+</Do>
+
+<Dont title="Make the header cell clickable">
+```html
+<th scope="col" onclick="sortBy('name')">Name</th>
+```
+
+Use `sortable`, which puts a `<button>` in the cell.
+</Dont>
+
+<Dont title="Use a table for layout">
+```html
+<table role="presentation">
+  <tr><td><img src="logo.svg" alt="Studio Noord"></td><td>Menu</td></tr>
+</table>
+```
+
+Lay out the page with CSS grid.
+</Dont>
+
+</PageTab>
+<PageTab label="API">
+
+## API
+
+<RegistryApi component="Table" />
+
+### Events and properties
+
+| Name | Type | When |
+| --- | --- | --- |
+| `artui-sort-change` | event, `detail: { column, direction }` | A sort button is pressed, from the `<th>`. `column` is its `data-column` or text. |
+| `artui-selection-change` | event, `detail: { selected: string[] }` | A row checkbox or select-all is pressed. Fired from `<artui-table>`. |
+| `selectedRows` | property, `string[]` | The values of the checked row checkboxes. Setting it checks those rows. |
+
+### Styling
+
+All of it is light DOM: plain selectors reach the table and its cells.
+
+| Selector or token | What it styles |
+| --- | --- |
+| `artui-table` | The scroll container. `[role="region"]` while it scrolls, `:focus-visible` for its focus ring. |
+| `artui-table th > button` | A sort button. Its `::after` draws the order: a diamond, or a triangle up or down. |
+| `th[aria-sort]` | The sorted column's header. |
+| `tr[data-empty] > td` | The empty state. |
+| `table[aria-busy="true"] > tbody` | The rows while they load. |
+| `[data-numeric]` | A cell aligned to the end. |
+| `[data-visually-hidden]` | A caption or header text hidden from sight. |
+| `--artui-table-cell-padding` | Cell padding. Default `10px 12px`. |
+| `--artui-table-row-rule`, `--artui-table-header-rule` | The line under each row and under the header row. |
+| `--artui-table-header-font-weight` | Header and caption weight. Default `600`. |
+| `--artui-table-stripe-bg` | Background of every other body row. Default `transparent`. |
+| `--artui-table-selected-bg` | Background of a selected row. Default `var(--artui-selected-bg)`. |
+| `--artui-table-select-size` | Width of the selection column, at least the 44px target. Default `44px`. |
+| `--artui-table-busy-opacity` | How far the rows fade while busy. Default `0.5`. |
+| `--artui-table-header-bg` | Background of the sticky header and first column. Default `var(--artui-bg)`. |
+| `--artui-table-max-block-size` | Height a sticky-header table scrolls within. Default `24rem`. |
+| `--artui-table-sort-gap` | Space between a sort button's text and its arrow. |
+
+</PageTab>
+<PageTab label="Accessibility">
+
+## Accessibility
+
+### Keyboard
+
+<KeyTable
+  rows={[
+    { keys: ['Tab'], action: 'Move to the next sort button or checkbox, and to the table itself while it is too wide to show' },
+    { keys: ['Enter', 'Space'], action: 'Sort by the focused column: ascending first, then descending' },
+    { keys: ['Space'], action: 'Select or clear the focused row; on select-all, every row' },
+    { keys: ['ArrowLeft', 'ArrowRight'], action: 'Scroll the focused table sideways' },
+    { keys: ['ArrowUp', 'ArrowDown'], action: 'Scroll a sticky-header table up and down' },
+  ]}
+/>
+
+### WCAG
+
+<RegistryAccessibility component="Table" />
+
+### Without JavaScript
+
+The table is complete in the HTML, but the sort buttons and select-all need script.
+
+### Development checks
+
+<Reference summary="Development checks: 28 messages">
+
+| Message | WCAG | When |
+| --- | --- | --- |
+| `Put one <table> directly inside <artui-table>.` | 1.3.1 | No `<table>` child. |
+| `It wraps one table. Give each <table> its own <artui-table>.` | 1.3.1 | Two tables. |
+| `The table has role="presentation", which hides its rows and columns from screen readers. …` | 1.3.1 | `role="presentation"` or `"none"`. |
+| `The table has role="grid", which promises arrow keys between cells that <artui-table> does not give. …` | 4.1.2 | `role="grid"` or `"treegrid"`; another role is reported too. |
+| `The table is named by aria-label, which nobody sees. …` | 1.3.1 | `aria-label` on the table. |
+| `The table has both a <caption> and aria-labelledby. …` | 1.3.1 | Both. |
+| `The table has aria-labelledby="title", but no element has that id. …` | 4.1.2 | The id does not exist. |
+| `The table has no name. Add a <caption> as its first child …` | 1.3.1 | No caption, or an empty one. |
+| `A table is nested in a cell. …` | 1.3.1 | A `<table>` inside a cell. |
+| `The table has no header cells. …` | 1.3.1 | No `<th>`. |
+| `The table has no <thead>. …` | 1.3.1 | Header cells, but no `<thead>`. |
+| `<thead> holds a <td> ("Name"). Make it a <th scope="col">: …` | 1.3.1 | A data cell in `<thead>`. |
+| `Header cell 2 of <thead> is empty. …` | 1.3.1 | A column header without text or a checkbox; a row header without text is reported too. |
+| `Header "Name" has role="button". …` | 4.1.2 | A role on a `<th>`. |
+| `Header cell "2" has no scope, and its place does not say whether it heads a row or a column. …` | 1.3.1 | A `<th>` in the middle of a body row, or spanning columns in `<thead>`, without `scope`. |
+| `Column 3 has no header cell in <thead>. …` | 1.3.1 | A body row wider than the header row. |
+| `The table has one column, which reads better as a list: …` | 1.3.1 | Every row has one cell. |
+| `ascending-message="Sorted" has no {column}. …` | 1.3.1 | A message pattern without `{column}`. |
+| `Header "Name" has aria-sort="none". …` | 4.1.2 | `aria-sort` other than `ascending` or `descending`. |
+| `Header "Discovered" has aria-sort but no sort button. …` | 4.1.2 | `aria-sort` on a column that cannot be sorted. |
+| `Two headers have aria-sort. …` | 4.1.2 | More than one sorted column. |
+| `The sort button "Name" has aria-sort. …` | 4.1.2 | `aria-sort` on the button, not the `<th>`. |
+| `Sort button 1 has aria-labelledby="nope", but no element has that id. …` | 4.1.2 | A sort button with a broken or meaningless name; the other name checks of buttons apply too. |
+| `The sort button "Name" has type="submit". …` | 4.1.2 | A sort button that submits a form. |
+| `Sortable header "Name" has no data-column. …` | None | `manual-sorting` and a sortable header without `data-column`. |
+| `The element sorts rows by cell position, which cells that span rows or columns and a second header row break. …` | None | `colspan`, `rowspan` or two header rows in a table the element sorts. |
+| `The checkbox of row 1 has no name. …` | 4.1.2 | A row checkbox without a name, in a row without a `<th scope="row">`. |
+| `The checkbox of row 1 has no value. …` | None | A row checkbox without `value`. |
+
+</Reference>
+
+</PageTab>
+</PageTabs>
