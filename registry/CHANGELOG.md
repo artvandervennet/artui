@@ -1,5 +1,162 @@
 # @artui/registry
 
+## 1.1.0
+
+### Minor Changes
+
+- b58b366: `registry.json` describes each component's API in more detail, and the docs' API tab is built from it. A prop can now say which group of props it belongs to when exactly one of them is required (`oneOf`), when it applies (`when`), its name and type in Vue (`vue`, `vueType`) and whether only one layer has it (`only`). A component lists its `parts` (which sub-component goes in which) and its `element`: the tag, its attributes and the markup it looks for.
+
+  Prop descriptions are shorter, and some rows were wrong or missing: the card link's `children` is typed `CardLinkText`, the image's `alt` is `SafeAlt` with `loading` defaulting to `"lazy"`, and `children` is listed for Select and the dropdown-menu items.
+
+- b58b366: Five new components, taking over the behaviour that lived in the Gesso design system:
+
+  - **Nav** (`<artui-nav>`): a navigation landmark of plain links that folds under a Menu toggle on narrow screens. The folded links are inert while closed and close on a link, Escape, an outside click or focus leaving. `data-fold` actions fold into the menu, and `spy` marks the section in view with `aria-current="location"`.
+  - **Password** (`<artui-password>`): a native password input with a show/hide button (`aria-pressed`). A mouse press keeps the caret in the field, and the password is hidden again on submit, on disable and on disconnect.
+  - **Share** (`<artui-share>`): a button that opens the share sheet, copies the link where there is none and says so, and shows the link to copy by hand where the clipboard refuses.
+  - **Scheme** (`<artui-scheme>`): a system, light and dark switch as one button or three radios. It writes `data-scheme` on `<html>`, keeps `<meta name="color-scheme">`, every switch and every tab in step, and ships the head script that applies a remembered scheme before the first paint.
+  - **Card** (`<artui-card>`): a card whose whole surface follows its one main link, in plain CSS, while links and buttons inside it keep their own clicks and keyboard users meet one link.
+
+  Each has React and Vue layers that reject a missing accessible name at compile time, and development checks in every framework.
+
+  Also:
+
+  - `artui-tokens.css` follows `data-scheme` next to the `.dark` class.
+  - Development warnings: something that works but should be better is logged with `console.warn` and does not turn the element red.
+  - A link or button whose only content is an image is named by the image's alt text.
+
+- b58b366: Datepicker: the error message sits above the input, between the label and the field, with the "!" mark the field's errors have (`--artui-dp-error-label` sets what a screen reader says for it). The React and Vue layers render it there; in hand-written markup, move the `[data-artui-error-message]` element before the input. One written after the input is reported in development (WCAG 1.3.2). No space is kept for an empty message any more.
+
+  The invalid edge is a real 2px border. In Firefox the browser's own picker button was painted over part of the inset shadow that drew it.
+
+- b58b366: A pass over every component's default look, in light, dark and forced colours. Components already copied into a project change when you run `artui update`.
+
+  **All text controls** (a plain control in a field, select, combobox, password, datepicker) share one look: 44px minimum height, `8px 12px` padding, `--artui-radius-sm`, a `--artui-control-border` edge, `--artui-bg` and `--artui-fg`, and a label of weight 500. An invalid control's edge is 2px, so the state does not depend on colour. A read-only input is filled with `--artui-surface-2`.
+
+  **Tokens**
+
+  - Dark mode applies to `[data-scheme='dark']` on `<html>` only. `<artui-scheme>` carries the same attribute and turned itself dark on a light page.
+  - `--artui-color-error` has a lighter value in dark mode (`oklch(0.7 0.16 25)`), so error text reaches 4.5:1.
+
+  **Field**
+
+  - The error message comes before the control: label, hint, error, control. A message written after the control is reported in development (WCAG 1.3.2).
+  - The control sits 8px below the texts, which stay 4px apart. Texts use line height 1.5 (`--artui-field-line-height`).
+  - A long error wraps under its first word, not under the "!" mark.
+  - A disabled field fades only its control. "(optional)" and the counter are muted.
+  - A plain `<select>` draws its own caret. A rule that sets the `background` shorthand on it removes the caret; set `background-color`.
+  - `--artui-field-error-color` is no longer declared; unset, it follows `--artui-color-error`.
+
+  **Select**: group names are no longer uppercase, the tag ×, clear-all and caret are 24px targets, and a standalone select shows the invalid edge.
+
+  **Combobox and password**: any `<label>` inside the host is stacked above the field, with or without the layers' class. Both get a disabled style.
+
+  **Datepicker**: disabled days are struck through, today's ring stays while the day has focus, the calendar button has a hover style, and a day is `max(44px, 3em)` so weekday names stay apart at large text.
+
+  **Slider**: with two thumbs, the start value sits below the track, so close values no longer overlap.
+
+  **Option-group and scheme**
+
+  - Options side by side are 1.25em apart (`--artui-option-group-inline-gap`, `--artui-scheme-choice-gap`).
+  - Radios are 1.15em, like checkboxes. Hints are small and muted. The legend has weight 500.
+  - An error has the field's "!" mark, read as "Error:" (`--artui-option-group-error-label`).
+  - A card's radio lines up with the first line of its title, and hover no longer replaces a checked card's tint.
+
+  **Toggle button**: a pressed toggle button has a 2px accent edge and stays visible in forced colours.
+
+  **Accordion, tabs, dropdown-menu and toggle buttons**: a disabled item that stays focusable dims its text, not its whole box, so its focus ring keeps full contrast.
+
+  **Tabs**: the panel's space is a margin and its focus ring sits 4px out. A vertical panel starts level with the first tab. Arrow keys scroll a focused tab into view.
+
+  **Nav**: the link row keeps 4px of room for focus rings (`--artui-nav-ring-room`), and a focused item in an overflowing row scrolls into view.
+
+  **Dialog**: children of the React and Vue body are 12px apart and buttons side by side 8px. A dialog without a title starts its content beside the close button, not under it.
+
+  **Popover**: the close button takes 24px of row height, and the panel keeps 4px from the viewport edge.
+
+  **Dropdown-menu**: the focused item and an open submenu's trigger use the system highlight in forced colours.
+
+  **Toast**: icon, title, action and close line up on the title's line. The focus ring also shows after Alt+T. The action has a border in forced colours.
+
+  Hover styles on disclosure, tabs, nav, option-group, scheme, combobox, password, popover and share apply only where the device can hover.
+
+- b58b366: Add twelve components. Each is a custom element with typed React and Vue layers, compile errors for the mistakes the types can see, and development errors on the page for the rest.
+
+  - **Button** (`<artui-button>`): a named button with a pending state and an option to stay focusable while disabled. An icon-only button without a name does not compile. With `pressed` and `onPressedChange` (or `defaultPressed`) in React, `v-model:pressed` in Vue, or `aria-pressed` on the `<button>` in HTML, it is a toggle button with a fixed name, an optional count and a rollback message. `ButtonGroup` (`<artui-button-group type="single|multiple">`) holds toggle buttons of which one or several are pressed.
+  - **Tooltip** (`<artui-tooltip>`): names or describes one control, on hover and on keyboard focus, never on touch. Escape closes it.
+  - **Number field** (`<artui-number-field>`): reads and writes numbers in the user's locale and submits a plain number. Arrow keys, Page Up and Page Down step the value; the mouse wheel does not. It goes inside a Field, which holds its label, hint and error.
+  - **Progress** (`<artui-progress>`) and **Meter** (`<artui-meter>`): the native elements with a required name and value text. Progress announces completion once.
+  - **Breadcrumb** (`<artui-breadcrumb>`): a named list of links with the current page marked.
+  - **Skip link** (`<artui-skip-link>`): hidden until it has focus, and moves focus to its target.
+  - **Pagination** (`<artui-pagination>`): links or buttons, always on one row, with Previous and Next in a fixed place. It shows fewer numbers when the row does not fit.
+  - **Table** (`<artui-table>`): a native table with a required caption and a scroll region that keyboard users can reach when it overflows. `sortable` makes every column sort: the table sorts numbers, dates and text itself, with `sortValue` (`data-sort-value`) for formatted cells, or hands sorting to the app with `sort` and `onSortChange`. It also has row selection with a select-all checkbox, an empty row, a `busy` state, a sticky header and a sticky first column.
+  - **File upload** (`<artui-file-upload>`): the native file input with a file list, a drop area and checks on type, size and count. It goes inside a Field, which holds its label, hint and error.
+  - **Error summary** (`<artui-error-summary>`): lists a form's errors after a failed submit, takes focus, and links to each field.
+  - **Tree** (`<artui-tree>`): a nested list as a tree view with one Tab stop, the arrow keys, typeahead and `*`. Items can be selected one or several at a time, or be links.
+
+  Changes to existing components:
+
+  - **Dialog** has an `alert` mode for confirmations: `role="alertdialog"`, focus starts on Cancel, and a click on the backdrop does not close it. In React and Vue it requires a description and a cancel label.
+  - **Dropdown menu** opens as a context menu from `ContextTrigger` (`[data-artui-context-trigger]`): on a right click at the pointer, or from the context-menu key below the focused element. Shift with a right click keeps the browser menu. `DropdownMenu.Bar` (`<artui-menubar>`) joins several menus into one menubar for application menus: one Tab stop, arrow keys between the menus, and switching on hover while a menu is open.
+  - **Field** leaves focus to an error summary after a failed submit when the form has one, shows the errors Number field and File upload find, and no longer asks a file input for `autocomplete`.
+  - **Popover**'s development messages point to Tooltip for hover text.
+  - `lib/roving-focus.ts` takes `isRtl` and mirrors the left and right arrow keys; Tabs uses it.
+
+  Docs: a new Which component? guide compares the components that look alike, and each of those pages links to it.
+
+- b58b366: Add seven components, each as a custom element with React and Vue layers.
+
+  - `tabs` (`<artui-tabs>`): a tab list of buttons and one panel per tab. Arrow keys follow orientation and writing direction, hidden panels stay findable with find-in-page, and every panel shows without script.
+  - `switch` (`<artui-switch>`): a native checkbox with `role="switch"`, optional on/off text and a pending state while a change saves.
+  - `option-group` (`<artui-option-group>`): native radios in a fieldset, or checkboxes with `multiple`, as a list or as clickable cards. One answer has a required message; several have select all, a minimum and a maximum. Both take a server error.
+  - `combobox` (`<artui-combobox>`): a text field with a list of suggestions from children, a `<datalist>` or results the app loads while the user types.
+  - `popover` (`<artui-popover>`): a panel anchored to the button that opens it, as plain content, a named group or a small non-modal dialog.
+  - `field` (`<artui-field>`): ties a label, a hint and an error message to one control, shows errors after the user leaves the field or submits, and focuses the first invalid control.
+  - `disclosure` (`<artui-disclosure>`): one show/hide region on `<details>` or on a heading with a button.
+
+  In React and Vue a missing name, legend or label is a compile error. In every framework the element reports wrong markup in development.
+
+- b58b366: A single `Select` can now be named with `label`, which renders a visible `<label>` inside `<artui-select>`, and it still needs exactly one of `label`, `aria-label` or `aria-labelledby`. A `<label for>` inside `<artui-select>`, hand-written or rendered from the multi-mode `Control` text, now shows above the select or field, and a click on it focuses the control.
+- b58b366: The accordion, datepicker, dialog, dropdown menu, select, slider and toast are easier to restyle, and the datepicker's calendar is no longer squeezed.
+
+  - **Datepicker calendar.** Opened from a field near the left edge of the page, or on a phone, the calendar was squeezed to about 30px per day and its close button was cut off. It now keeps its days 44px wide, flips to the side where it fits, and where it fits on neither side it is centred in the full width above or below the field. Down to a 320px-wide screen, the days stay 44px on a touch screen and shrink to about 37px with a mouse.
+  - **Two new shared tokens.** `--artui-fg-muted` is the colour of secondary text, which was drawn with opacity before. Several of those texts were below 4.5:1: days of other months (2.3:1), the select placeholder (3.7:1) and the slider bounds (4.4:1). `--artui-control-border` is the edge of a form control: the date input, the select field and the slider rail. Their old edge, `--artui-border`, reached only 1.35:1, so form controls now have a darker edge by default (3.7:1). `--artui-border` stays the colour of dividers and of the edges of dialogs, menus and toasts. If you set `--artui-border` to restyle your inputs, set `--artui-control-border` as well. If you set your own `--artui-fg` and `--artui-bg`, set `--artui-fg-muted` too.
+  - **Toast parts.** `artui-toaster::part(toast | icon | title | description | action | close)`, and tokens for its font sizes. Its buttons are at least 24px, and 44px on a touch screen.
+  - **Select parts.** In multiple mode an option carries `selected` and `disabled` as part names (`::part(option selected)`), and the caret, group label, tag remove button and clear-all button are parts. The host has `data-open` while the list is open. The single select's chevron follows `--artui-select-caret-color` and shows in forced-colours mode.
+  - **Colour tokens instead of the text colour.** `--artui-slider-rail-color`, `--artui-slider-fill-color`, `--artui-slider-thumb-ring-color`, `--artui-slider-thumb-ring-width` and `--artui-dp-hover-bg`.
+  - **Font weight tokens** for the accordion headings, the dialog title and the datepicker's month and weekdays.
+  - **Dropdown menu.** `--artui-dropdown-content-padding` and `--artui-dropdown-sub-offset` are read on the menu, so a section of the page can set them, in any length unit. A value of `0` now means 0.
+  - **Datepicker tokens** are declared on `:root`, like every other component's, so they can be set on any ancestor. New: `--artui-dp-padding`.
+  - **Slider value labels** are drawn in the text colour. They were in the accent colour, which reached 3.9:1 as text. `--artui-slider-value-color` sets another one.
+  - **The default accent is darker** in light mode: `oklch(0.5 0.13 200)`, from `0.58`. White text on the old accent reached 3.9:1; it is now 5.3:1, and the accent as text is at least 4.5:1 on every default surface. The dark-mode accent is unchanged.
+  - Hover colours only apply on devices that can hover, so a tap no longer leaves one behind.
+  - The development misuse overlay is a fixed red that a theme can't recolour.
+
+- b58b366: Slider: a thumb pushed past the other no longer stops there. The other thumb takes over the move and the focus, by pointer and by keyboard, so a range can be dragged through itself while the first input always holds the lower value. A disabled thumb still stops the other one.
+
+### Patch Changes
+
+- b58b366: Fixes three problems found when installing a component into a Nuxt 4 project.
+
+  - The accordion, dialog, dropdown menu and select files now type-check on TypeScript 5.9. The types for `CommandEvent` and the `source` option of `showPopover()` arrived in TypeScript's DOM types only after 5.9, so the new `lib/dom-types.ts` declares them. Nothing changes at runtime.
+  - `add` now installs the design tokens, `artui-tokens.css`, with the first component. Without them the components had no background or colours. The file goes to the new `paths.styles` in `components.json`, or next to the shared helpers when that is not set, and `add` says to import it once from your global stylesheet. A tokens file you edited is never replaced without asking.
+  - `init` now proposes `app/components/ui` and `app/lib/artui` in a Nuxt 4 project, and `src/components/ui` and `src/lib/artui` in a project with a `src/` folder.
+  - The tokens file is shared by every component, so `info` and `diff` report it once, on its own line: up to date, changed locally, or newer in the registry. `components.json` now records a hash of the tokens the CLI last wrote, so `update --yes` and `update --overwrite` still take newer tokens but keep a file you changed, and say so. Asked interactively, `update` treats it like any other file.
+  - A project that lists `nuxt` but not `vue` is now detected as a Vue project.
+  - New `components.json` files no longer contain `style`, which nothing read. Existing files with it keep working.
+  - The `$schema` URL in `components.json` now points at a real JSON Schema, so editors can check and complete the file.
+
+- b58b366: The dialog's close button lines up with the title and sits in the corner. It took a 44px row of its own before, which pushed the cross below the title and left a gap under it. The button is still 44px to press.
+- b58b366: **Error summary:** a summary that lists an error from the server above an `<artui-field>` no longer reports that no element has the id its link points at. The field gives its control that id a moment after the summary checks its links, which happened with the React and Vue `Field` when the input had no `id` of its own.
+- b58b366: Fixes for pages without a CSS reset, for menus on a phone, and for a table and a nav in a frame.
+
+  - **Dropdown menu:** an open menu no longer closes when only the height of the window changes, as it does on a phone when the address bar hides or the keyboard opens. It still closes when the width changes.
+  - **Dialog, datepicker calendar, menu, nav links, skip link:** their sizes now count padding and border (`box-sizing: border-box`). Before, a dialog was 50px wider than its maximum and ran off a 360px screen, and nav links and the skip link were 64px and 68px tall, not 44px.
+  - **Table:** a sortable table that scrolls inside its box no longer makes the page scroll past its end. Its hidden live region stood after the table, outside the box.
+  - **Nav:** `spy` measures the reading area in the nav's own document. Inside a frame it used the window of the page around the frame.
+  - **Tokens:** `artui-tokens.css` now sets `color-scheme` with the dark and light palettes, so the page canvas, scrollbars and native controls such as radios and checkboxes match a page that is dark or light through `.dark`, `.light` or `data-scheme`.
+
+- b58b366: Slider: in Firefox a thumb dragged into the other one stopped just past it. Firefox ends its own drag when a script sets the dragged input's value, which the hand-over does. From the first hand-over to the release the pointer now moves the thumb, so a range can be dragged through itself in Firefox as in Chrome and Safari.
+
 ## 1.0.0
 
 ### Major Changes
