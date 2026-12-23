@@ -322,14 +322,25 @@ function containsWords(text: string, words: string): boolean {
 }
 
 function getTarget(link: Element): HTMLElement | null {
+  const id = getTargetId(link);
+  return id ? (link.getRootNode() as Document | ShadowRoot).getElementById(id) : null;
+}
+
+function getTargetId(link: Element): string {
   const raw = (link.getAttribute('href') ?? '').slice(1);
-  let id = raw;
   try {
-    id = decodeURIComponent(raw);
+    return decodeURIComponent(raw);
   } catch {
     // A malformed escape: the browser looks the raw id up too.
+    return raw;
   }
-  return id ? (link.getRootNode() as Document | ShadowRoot).getElementById(id) : null;
+}
+
+// <artui-field> gives its control the id its label points at, and it updates
+// after a summary that stands above it.
+function isAwaitedByField(link: Element): boolean {
+  const labels = (link.getRootNode() as Document | ShadowRoot).querySelectorAll('artui-field label[for]');
+  return [...labels].some((label) => label.getAttribute('for') === getTargetId(link));
 }
 
 // As GOV.UK does: the label or legend comes into view with the control, so
@@ -404,7 +415,7 @@ function getItemsProblem(items: HTMLLIElement[]): Problem | null {
         message: `The item "${(item.textContent ?? '').trim()}" is not a link to the field it is about. Write <li><a href="#id-of-the-field">the error message</a></li>.`,
       };
     }
-    if (!getTarget(link)) {
+    if (!getTarget(link) && !isAwaitedByField(link)) {
       return {
         wcag: WCAG_ERROR_IDENTIFICATION,
         message: `The link "${(link.textContent ?? '').trim()}" points at ${href}, but no element has that id. Use the id of the field's control.`,
