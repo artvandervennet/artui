@@ -2,6 +2,7 @@ import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
 import Link from 'next/link';
 
 import { LandingHeader } from '@/components/landing-header';
+import { LandingSignature } from '@/components/landing-signature';
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 
 const JSON_LD = toJsonLd({
@@ -207,9 +208,7 @@ export default function HomePage() {
               .
             </p>
           </div>
-          <p className="signature" data-year="26" data-animate="">
-            <span>Signed: Art Van der Vennet, 2026</span>
-          </p>
+          <LandingSignature name="Art Van der Vennet" builtIn={new Date().getFullYear()} />
         </div>
       </footer>
     </div>
