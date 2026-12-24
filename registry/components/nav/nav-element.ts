@@ -28,7 +28,8 @@ const TOGGLE_COMMAND = '--toggle';
 const TOGGLE = `:scope > button[command="${TOGGLE_COMMAND}"]`;
 // The top quarter of the viewport: where people read, and where an in-page
 // link lands its section. The section crossing it is the current one.
-const READING_AREA = '0px 0px -75% 0px';
+const READING_LINE = 0.25;
+const READING_AREA = `0px 0px -${(1 - READING_LINE) * 100}% 0px`;
 // How long the page must stop scrolling before a scroll counts as done.
 // scrollend would say it exactly, but Safari before 26.2 never fires it.
 const SCROLL_SETTLE_MS = 120;
@@ -56,7 +57,8 @@ const SCROLL_SETTLE_MS = 120;
  * leaving the nav or the links unfolding close the menu again.
  *
  * With `spy`, the link to the section crossing the top quarter of the
- * viewport gets `aria-current="location"`. The element fires
+ * viewport gets `aria-current="location"`, and above the first section no
+ * link has it. The element fires
  * `artui-open-change` and `artui-current-change`.
  */
 export class ArtuiNavElement extends ArtuiElement {
@@ -374,12 +376,22 @@ export class ArtuiNavElement extends ArtuiElement {
   // first, which is the one already scrolled away. When none crosses it,
   // the current one stays, so a gap between sections keeps the last link.
   // At the end of the page a short last section can never reach the
-  // reading area, so there the last section in view wins.
+  // reading area, so there the last section in view wins. Above the first
+  // section, in a hero for example, the reader is in none of them and no
+  // link is current.
   #pickCurrent(): void {
     const inBand = this.#sections.filter((section) => this.#visibleSections.has(section));
     const inView = isAtPageEnd() ? this.#sections.filter((section) => this.#inViewSections.has(section)) : [];
     const next = this.#heldSection ?? inView[inView.length - 1] ?? inBand[inBand.length - 1];
-    if (!next || next === this.#currentSection) return;
+    if (!next) {
+      if (this.#currentSection && isAboveAll(this.#sections)) {
+        this.#currentSection = null;
+        this.#shouldAnnounceNoCurrent = true;
+        this.update();
+      }
+      return;
+    }
+    if (next === this.#currentSection) return;
 
     this.#currentSection = next;
     this.update();
@@ -441,6 +453,13 @@ function track(sections: Set<Element>, entries: IntersectionObserverEntry[]): vo
     if (entry.isIntersecting) sections.add(entry.target);
     else sections.delete(entry.target);
   }
+}
+
+// True when every section starts below the reading area: the reader has not
+// reached the first one yet.
+function isAboveAll(sections: Element[]): boolean {
+  const readingLine = window.innerHeight * READING_LINE;
+  return sections.every((section) => section.getBoundingClientRect().top > readingLine);
 }
 
 // Only a page that scrolls has an end: on one that fits the viewport, every
