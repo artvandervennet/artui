@@ -1,5 +1,15 @@
 # @artui/docs
 
+## 0.6.1
+
+### Patch Changes
+
+- dc186c5: Use Gesso 2.0.0. What changed: https://github.com/artvandervennet/gesso/blob/v2.0.0/CHANGELOG.md
+- 9f74040: The landing page's header is Artui's own nav now, painted by Gesso 2: Gesso no longer has custom elements of its own, so its header, buttons, strokes, drips and signature became Artui components and Gesso classes.
+- 5fa9c59: The year in the landing page's signature follows the calendar. It was written into the page as 26.
+- Updated dependencies [9f74040]
+  - @artui/registry@1.1.1
+
 ## 0.6.0
 
 ### Minor Changes
