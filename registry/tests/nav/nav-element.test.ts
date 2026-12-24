@@ -582,6 +582,21 @@ describe('<artui-nav>', () => {
       expect(byId('about-link')).toHaveAttribute('aria-current', 'location');
     });
 
+    it('marks no link once the reader is back above the first section', async () => {
+      const host = await mount(page({ host: 'spy' }), 'artui-nav');
+      const changes = recordEvents<{ link: HTMLAnchorElement | null }>(host, 'artui-current-change');
+      reportIntersections([[byId('about'), true]]);
+      for (const id of ['about', 'work']) {
+        byId(id).getBoundingClientRect = () => ({ top: window.innerHeight }) as DOMRect;
+      }
+
+      reportIntersections([[byId('about'), false]]);
+      await flush();
+
+      expect(byId('about-link')).not.toHaveAttribute('aria-current');
+      expect(changes.at(-1)).toEqual({ link: null });
+    });
+
     it('leaves a link the app marked aria-current="page" alone', async () => {
       const list = LIST.replace('id="work-link"', 'id="work-link" aria-current="page"');
       await mount(page({ host: 'spy', list }), 'artui-nav');
