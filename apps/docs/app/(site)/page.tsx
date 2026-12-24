@@ -1,7 +1,7 @@
 import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
 import Link from 'next/link';
 
-import { GessoElements } from '@/components/gesso-elements';
+import { LandingHeader } from '@/components/landing-header';
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 
 const JSON_LD = toJsonLd({
@@ -14,42 +14,38 @@ const JSON_LD = toJsonLd({
   license: 'https://opensource.org/license/mit',
 });
 
-/* The landing page, built on Gesso's page anatomy: a sticky <art-header>, then a stack of
-   painted bands (hero, one section per topic, footer). The classes come from Gesso's
-   layout.css; the art-* tags are its custom elements. See app/global.css. */
+/* The landing page, built on Gesso's page anatomy: a sticky header, then a stack of painted
+   bands (hero, one section per topic, footer). The classes come from Gesso's layout.css and
+   decor.css; the header's navigation and the buttons are Artui's own. See app/global.css. */
 export default function HomePage() {
   return (
     <div className="landing">
-      <GessoElements />
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: fixed structured data from lib/site.ts, escaped by toJsonLd */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
-      {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: art-header is a custom element with no role of its own; it is the page's banner */}
-      <art-header role="banner" label="On this page" data-paint="deep">
-        <a slot="wordmark" href="#top">
-          Artui
-        </a>
-        <a href="#contract">The contract</a>
-        <a href="#distribution">Your code</a>
-        <a href="#limits">What it is not</a>
-        <span slot="actions" className="header-switch">
-          <ThemeSwitch />
-        </span>
-        <art-button slot="actions" size="s">
-          <Link href="/docs/getting-started">Docs</Link>
-        </art-button>
-      </art-header>
+      <LandingHeader
+        actions={
+          <>
+            <span className="header-switch">
+              <ThemeSwitch />
+            </span>
+            <Link className="button" data-size="s" href="/docs/getting-started">
+              Docs
+            </Link>
+          </>
+        }
+      />
 
       <main>
         <div id="top" className="band hero" data-paint="deep">
           <div className="inner">
-            {/* The site's name, and the wordmark: <art-header> flies it up into its place as you
-                scroll. */}
+            {/* The site's name, and the wordmark: Gesso's paintHeader flies it up into its place
+                as you scroll. */}
             <h1 data-wordmark="">Artui</h1>
             <p className="tagline">
               Inaccessibility is a{' '}
-              <art-stroke pigment="stroke" seed="artui" animate>
+              <span className="stroke" data-pigment="stroke" data-animate="">
                 compile&nbsp;error
-              </art-stroke>
+              </span>
               .
             </p>
             <p className="lead">
@@ -57,22 +53,20 @@ export default function HomePage() {
               repo.
             </p>
             <div className="actions">
-              <art-button size="l">
-                <Link href="/docs/getting-started">Get started</Link>
-              </art-button>
-              <art-button size="l" variant="secondary">
-                <Link href="/docs/components">Browse components</Link>
-              </art-button>
+              <Link className="button" data-size="l" href="/docs/getting-started">
+                Get started
+              </Link>
+              <Link
+                className="button"
+                data-size="l"
+                data-variant="secondary"
+                href="/docs/components"
+              >
+                Browse components
+              </Link>
             </div>
           </div>
-          <art-drip
-            className="band-drip"
-            pigment="--surface"
-            seed="artui"
-            count="9"
-            stagger=""
-            flush=""
-          />
+          <span className="drip band-drip" data-pigment="surface" />
         </div>
 
         <div className="band" data-paint="1">
@@ -82,9 +76,9 @@ export default function HomePage() {
                 WebAIM Million 2026
               </a>{' '}
               found WCAG violations on{' '}
-              <art-stroke variant="highlight" seed="million">
+              <span className="stroke" data-variant="highlight">
                 95.9%
-              </art-stroke>{' '}
+              </span>{' '}
               of the top one million homepages.
             </p>
           </div>
@@ -213,9 +207,9 @@ export default function HomePage() {
               .
             </p>
           </div>
-          <art-signature year="2026" animate>
-            Art Van der Vennet
-          </art-signature>
+          <p className="signature" data-year="26" data-animate="">
+            <span>Signed: Art Van der Vennet, 2026</span>
+          </p>
         </div>
       </footer>
     </div>

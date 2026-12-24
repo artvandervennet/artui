@@ -17,6 +17,11 @@
 @import "@vandervennet/gesso/core.css" layer(gesso.tokens);
 @import "../gesso-theme.css" layer(gesso.tokens);
 @import "@vandervennet/gesso/layout.css" layer(gesso-layout);
+@import "@vandervennet/gesso/decor.css" layer(gesso-layout);
+/* Gesso's look for Artui's own components where the site itself uses them (the landing page's
+   header and buttons). In no layer, as Artui's stylesheets are in none. The previews load
+   none of this: they show Artui as it ships. */
+@import "@vandervennet/gesso/artui.css";
 
 @source "../node_modules/fumadocs-ui/dist/**/*.js";
 
@@ -171,7 +176,7 @@ artui-toaster {
 }
 
 /* Gesso's buttons and header draw their own focus ring. :where() keeps this rule as weak as it was. */
-*:focus-visible:where(:not(art-button > *, art-header > *)) {
+*:focus-visible:where(:not(.button, .header *)) {
   outline: 2px dotted var(--color-fd-ring);
   outline-offset: 2px;
   border-radius: 4px;
@@ -548,22 +553,10 @@ artui-toaster {
 
 /* A link to a section lands its top edge right under the sticky header. */
 html:has(.landing) {
-  scroll-padding-block-start: var(--art-header-height, 3.5rem);
+  scroll-padding-block-start: var(--header-height, 3.5rem);
 }
 
-/* Until the header's script has loaded, it is a plain row of links. */
-.landing art-header:not(:defined) {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-  padding: var(--space-3) var(--gutter);
-}
-
-.landing :focus-visible:where(:not(art-button > *, art-header > *)) {
+.landing :focus-visible:where(:not(.button, .header *)) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 2px;
@@ -603,14 +596,14 @@ html:has(.landing) {
   text-wrap: pretty;
 }
 
-.landing :is(p, li) > a {
+.landing :is(p, :not(.header *) > li) > a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.22em;
 }
 
-.landing :is(p, li) > a:hover {
+.landing :is(p, :not(.header *) > li) > a:hover {
   text-decoration-thickness: 0.18em;
 }
 
