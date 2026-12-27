@@ -1,5 +1,16 @@
 # @artui/registry
 
+## 1.2.0
+
+### Minor Changes
+
+- bc8771d: Add `drawer` to Dialog. On a screen up to `40rem` wide the dialog is then a panel that comes up from the bottom edge; on a wider one it stays centred. A press outside it closes it, as with any dialog.
+- 72186a3: Show how long a toast stays. A toast that goes by itself has a bar along its bottom edge that shrinks until the toast leaves, and stands still while the timer is paused. Style it with `artui-toaster::part(timer)`; `display: none` there leaves it out. `--artui-toast-max-inline-size` sets how wide a toast can get.
+
+### Patch Changes
+
+- 72186a3: Pause a toast while the pointer is over it in Chrome too. Chrome sent the toaster no hover events, so there the toast went while someone was still reading it.
+
 ## 1.1.1
 
 ### Patch Changes

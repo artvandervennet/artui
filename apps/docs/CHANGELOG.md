@@ -1,5 +1,20 @@
 # @artui/docs
 
+## 0.7.0
+
+### Minor Changes
+
+- bc8771d: Add `drawer` to Dialog. On a screen up to `40rem` wide the dialog is then a panel that comes up from the bottom edge; on a wider one it stays centred. A press outside it closes it, as with any dialog.
+- 72186a3: Show how long a toast stays. A toast that goes by itself has a bar along its bottom edge that shrinks until the toast leaves, and stands still while the timer is paused. Style it with `artui-toaster::part(timer)`; `display: none` there leaves it out. `--artui-toast-max-inline-size` sets how wide a toast can get.
+
+### Patch Changes
+
+- 9920dfb: Use Gesso 2.1.0. What changed: https://github.com/artvandervennet/gesso/blob/v2.1.0/CHANGELOG.md
+- Updated dependencies [bc8771d]
+- Updated dependencies [72186a3]
+- Updated dependencies [72186a3]
+  - @artui/registry@1.2.0
+
 ## 0.6.1
 
 ### Patch Changes
