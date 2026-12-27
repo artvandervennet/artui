@@ -169,6 +169,29 @@ export function DialogAlertDemo() {
   );
 }
 
+export function DialogDrawerDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger
+        className={TRIGGER_CLASS}
+        controls="share-list"
+        open={open}
+        onClick={() => setOpen(true)}
+      >
+        Share list
+      </DialogTrigger>
+      <Dialog drawer id="share-list" open={open} onClose={() => setOpen(false)} title="Share list">
+        <p>Anyone with the link can open this list.</p>
+        <button type="button" className={BUTTON_CLASS} onClick={() => setOpen(false)}>
+          Copy link
+        </button>
+      </Dialog>
+    </>
+  );
+}
+
 export function DialogNoBackdropDismissDemo() {
   const [open, setOpen] = useState(false);
 

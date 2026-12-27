@@ -444,6 +444,76 @@ const open = ref(false);
 
 </Example>
 
+### Drawer
+
+On a screen up to `40rem` wide the dialog is a panel that comes up from the bottom edge, near the thumb. On a wider one it is centred. A press outside it closes it, unless `alert` or `close-on-backdrop="false"` says otherwise.
+
+<Example title="Drawer" demo="DialogDrawerDemo">
+
+<FrameworkExamples>
+<Only framework="html svelte angular">
+```html
+<button type="button" commandfor="share-list" command="show-modal">Share list</button>
+
+<artui-dialog drawer>
+  <dialog id="share-list">
+    <h2>Share list</h2>
+    <button type="button" commandfor="share-list" command="close" aria-label="Close">×</button>
+    <p>Anyone with the link can open this list.</p>
+    <form method="dialog">
+      <button>Copy link</button>
+    </form>
+  </dialog>
+</artui-dialog>
+```
+</Only>
+<Only framework="react">
+```tsx
+import { useState } from 'react';
+
+import { Dialog, DialogTrigger } from '@/components/ui/react/dialog';
+
+export function ShareList() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <DialogTrigger controls="share-list" open={open} onClick={() => setOpen(true)}>
+        Share list
+      </DialogTrigger>
+      <Dialog drawer id="share-list" open={open} onClose={() => setOpen(false)} title="Share list">
+        <p>Anyone with the link can open this list.</p>
+        <button type="button" onClick={() => setOpen(false)}>Copy link</button>
+      </Dialog>
+    </>
+  );
+}
+```
+</Only>
+<Only framework="vue">
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import Dialog from '@/components/ui/vue/dialog.vue';
+import DialogTrigger from '@/components/ui/vue/dialog-trigger.vue';
+
+const open = ref(false);
+</script>
+
+<template>
+  <DialogTrigger controls="share-list" :open="open" @click="open = true">Share list</DialogTrigger>
+  <Dialog drawer id="share-list" :open="open" title="Share list" @close="open = false">
+    <p>Anyone with the link can open this list.</p>
+    <button type="button" @click="open = false">Copy link</button>
+  </Dialog>
+</template>
+```
+</Only>
+</FrameworkExamples>
+
+</Example>
+
 ### Confirm a destructive action
 
 Set `alert`, a description and `cancelLabel` (the element: `data-artui-cancel` on the cancel button).

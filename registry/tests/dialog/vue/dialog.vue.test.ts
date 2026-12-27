@@ -149,6 +149,12 @@ describe('Dialog (Vue)', () => {
     expect(handleClose).toHaveBeenCalledOnce();
   });
 
+  it('marks the host as a drawer', async () => {
+    mountVue(() => h(Dialog, { drawer: true, open: false, onClose: noop, title: 'Drawer test' }, actionButton));
+    await flush();
+    expect(document.querySelector('artui-dialog')).toHaveAttribute('drawer', '');
+  });
+
   it('closes on a backdrop click when closeOnBackdropClick is left out', async () => {
     const handleClose = vi.fn();
     await mountVue(() => h(Dialog, { open: true, onClose: handleClose, title: 'Backdrop default' }, () => h('p', 'Content')));

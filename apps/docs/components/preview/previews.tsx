@@ -50,6 +50,7 @@ import {
   DialogDescriptionDemo,
   DialogExternalLabelDemo,
   DialogInitialFocusDemo,
+  DialogDrawerDemo,
   DialogNoBackdropDismissDemo,
   DialogUsageDemo,
 } from '@/components/demos/dialog-demos';
@@ -252,6 +253,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   DialogDescriptionDemo,
   DialogExternalLabelDemo,
   DialogInitialFocusDemo,
+  DialogDrawerDemo,
   DialogNoBackdropDismissDemo,
   DialogPlayground,
   DialogUsageDemo,

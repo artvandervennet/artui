@@ -41,6 +41,8 @@ type DialogBaseProps = {
   onClose: () => void;
   /** Element to focus after the dialog closes. In a template, pass its template ref. */
   returnFocusRef?: HTMLElement | null;
+  /** On a narrow screen, a panel that comes up from the bottom edge. */
+  drawer?: boolean;
   /** Applied to the <dialog>. Pass the same value to DialogTrigger's controls prop. */
   id?: string;
 };
@@ -91,6 +93,7 @@ function handleClose(): void {
     :is="'artui-dialog'"
     :open="props.open ? '' : undefined"
     :alert="props.alert ? '' : undefined"
+    :drawer="props.drawer ? '' : undefined"
     :close-on-backdrop="props.closeOnBackdropClick ? undefined : 'false'"
   >
     <dialog
