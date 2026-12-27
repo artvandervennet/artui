@@ -19,6 +19,7 @@ import {
   TOAST_ID_ATTRIBUTE,
   TOAST_STATE_ATTRIBUTE,
   createToastItem,
+  updateTimerBar,
 } from './toast-item';
 import { TOASTER_TAG, getDefaultDuration, getMaxVisible, getToasterProblem, resolveToast } from './toast-rules';
 import { TOAST_STYLES } from './toast-styles';
@@ -80,7 +81,8 @@ interface ToastRecord {
  * (`role="status"`) and an assertive (`role="alert"`) live region and the
  * list of toasts. Timers pause while a toast is hovered or holds focus,
  * while the page is hidden and when the user prefers reduced motion. Esc
- * dismisses the focused toast; Alt+T moves focus to the newest toast.
+ * dismisses the focused toast; Alt+T moves focus to the newest toast. A toast
+ * that goes by itself shows the time it has left as a shrinking bar.
  */
 export class ArtuiToasterElement extends ArtuiElement {
   readonly #root: ShadowRoot;
@@ -89,7 +91,10 @@ export class ArtuiToasterElement extends ArtuiElement {
   readonly #politeRegion: LiveRegion;
   readonly #assertiveRegion: LiveRegion;
   readonly #records = new Map<string, ToastRecord>();
-  readonly #timers = new ToastTimers<ToastRecord>((record) => this.#dismiss(record));
+  readonly #timers = new ToastTimers<ToastRecord>(
+    (record) => this.#dismiss(record),
+    (record, state) => updateTimerBar(record.item, state),
+  );
   #toastCount = 0;
   #isPopoverOpen = false;
   #isListening = false;
@@ -148,6 +153,7 @@ export class ArtuiToasterElement extends ArtuiElement {
       title: resolved.title,
       description: resolved.description,
       actionLabel: resolved.action?.label ?? null,
+      hasTimer: resolved.duration !== null,
     });
     setAttribute(item, MISUSE_ATTRIBUTE, resolved.problem !== null);
 
@@ -196,10 +202,12 @@ export class ArtuiToasterElement extends ArtuiElement {
     root.addEventListener('keydown', (event) => this.#handleKeydown(event as KeyboardEvent), { signal });
     root.addEventListener('focusin', (event) => this.#handleFocus(event, true), { signal });
     root.addEventListener('focusout', (event) => this.#handleFocus(event, false), { signal });
-    // pointerenter and pointerleave do not bubble, but their capture phase still passes the root.
-    root.addEventListener('pointerenter', (event) => this.#handleHover(event, true), { capture: true, signal });
-    root.addEventListener('pointerleave', (event) => this.#handleHover(event, false), { capture: true, signal });
-    this.#container.addEventListener(
+    // pointerenter and pointerleave do not bubble, but their capture phase still passes the
+    // container. Not the root: Chrome sends neither event when only a shadow root listens.
+    const container = this.#container;
+    container.addEventListener('pointerenter', (event) => this.#handleHover(event, true), { capture: true, signal });
+    container.addEventListener('pointerleave', (event) => this.#handleHover(event, false), { capture: true, signal });
+    container.addEventListener(
       'toggle',
       (event) => {
         this.#isPopoverOpen = (event as ToggleEvent).newState === 'open';
