@@ -46,6 +46,8 @@ type DialogBaseProps = {
   onClose: () => void;
   children: ReactNode;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  /** On a narrow screen, a panel that comes up from the bottom edge. */
+  drawer?: boolean;
   className?: string;
   /**
    * Applied to the <dialog> element. Pass the same value to DialogTrigger's
@@ -78,6 +80,7 @@ export function Dialog(props: DialogProps): ReactElement {
     closeOnBackdropClick = true,
     alert: isAlert = false,
     cancelLabel,
+    drawer: isDrawer = false,
     className,
     id,
     ...labelProps
@@ -184,6 +187,7 @@ export function Dialog(props: DialogProps): ReactElement {
     {
       open: open ? '' : undefined,
       alert: isAlert ? '' : undefined,
+      drawer: isDrawer ? '' : undefined,
       'close-on-backdrop': closeOnBackdropClick ? undefined : 'false',
     },
     dialog,

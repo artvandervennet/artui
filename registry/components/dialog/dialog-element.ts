@@ -32,6 +32,9 @@ const CONTENT = `${FOCUSABLE}, img, svg, video, audio, canvas, iframe, object, p
  *
  * With `alert` on the host it is an alert dialog: role="alertdialog", no
  * backdrop dismiss, and focus on the button marked `data-artui-cancel`.
+ *
+ * With `drawer` it is a panel from the bottom edge on a narrow screen and
+ * the same centred dialog on a wide one. dialog.css does all of that.
  */
 export class ArtuiDialogElement extends ArtuiElement {
   /** Values this element wrote, so a value the page set itself is never overwritten. */

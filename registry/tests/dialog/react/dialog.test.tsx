@@ -206,6 +206,33 @@ describe("Dialog", () => {
     expect(handleClose).toHaveBeenCalledOnce();
   });
 
+  it("closes a drawer when the backdrop is clicked", async () => {
+    const handleClose = vi.fn();
+    render(
+      <Dialog drawer open onClose={handleClose} title="Drawer test">
+        <button type="button">Action</button>
+      </Dialog>,
+    );
+    await flush();
+    clickBackdrop(screen.getByRole("dialog"));
+    expect(handleClose).toHaveBeenCalledOnce();
+  });
+
+  it("marks the host as a drawer only when asked", () => {
+    const { container, rerender } = render(
+      <Dialog drawer open={false} onClose={() => {}} title="Drawer test">
+        <button type="button">Action</button>
+      </Dialog>,
+    );
+    expect(container.querySelector("artui-dialog")).toHaveAttribute("drawer", "");
+    rerender(
+      <Dialog open={false} onClose={() => {}} title="Drawer test">
+        <button type="button">Action</button>
+      </Dialog>,
+    );
+    expect(container.querySelector("artui-dialog")).not.toHaveAttribute("drawer");
+  });
+
   it("does not call onClose when backdrop is clicked and closeOnBackdropClick is false", async () => {
     const handleClose = vi.fn();
     render(

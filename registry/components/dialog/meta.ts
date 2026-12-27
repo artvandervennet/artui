@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Dialog",
   description:
-    "The <artui-dialog> custom element enhances a native <dialog> that buttons open with commandfor and command=\"show-modal\", so triggers and the close button work before any script runs. The browser handles the focus trap, top layer and Escape. The element names the dialog after its heading and description, closes it on a backdrop press, moves focus to the content on open and back to the trigger on close, and keeps aria-expanded on the triggers in step. With alert it is an alert dialog: role=\"alertdialog\", a required description, no close button, no backdrop dismiss, and focus on the cancel button. In React and Vue a missing title, or an alert without description or cancel label, is a compile error; in development the element reports a missing title, close button, content, description or cancel button in every framework.",
+    "The <artui-dialog> custom element enhances a native <dialog> that buttons open with commandfor and command=\"show-modal\", so triggers and the close button work before any script runs. The browser handles the focus trap, top layer and Escape. The element names the dialog after its heading and description, closes it on a backdrop press, moves focus to the content on open and back to the trigger on close, and keeps aria-expanded on the triggers in step. With alert it is an alert dialog: role=\"alertdialog\", a required description, no close button, no backdrop dismiss, and focus on the cancel button. With drawer it is a panel from the bottom edge on a narrow screen and a centred dialog on a wide one. In React and Vue a missing title, or an alert without description or cancel label, is a compile error; in development the element reports a missing title, close button, content, description or cancel button in every framework.",
   status: "stable",
   files: ["dialog-element.ts", "dialog.css"],
   frameworks: {
@@ -88,6 +88,13 @@ export const meta: ComponentMeta = {
       description: "Whether a backdrop press closes it; Escape always does.",
     },
     {
+      name: "drawer",
+      type: "boolean",
+      required: false,
+      defaultValue: "false",
+      description: "On a screen up to 40rem wide, a panel from the bottom edge; centred on a wider one.",
+    },
+    {
       name: "id",
       type: "string",
       required: false,
@@ -164,6 +171,12 @@ export const meta: ComponentMeta = {
         required: false,
         when: "without alert",
         description: "\"false\" keeps the dialog open on a backdrop press.",
+      },
+      {
+        name: "drawer",
+        type: "boolean",
+        required: false,
+        description: "On a screen up to 40rem wide, a panel from the bottom edge; centred on a wider one.",
       },
     ],
     markup: [
