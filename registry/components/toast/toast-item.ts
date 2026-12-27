@@ -2,12 +2,14 @@
 
 import { cloneTemplate, createElement } from '../../lib/dom';
 
+import type { TimerState } from './toast-timers';
 import type { ToastType } from './toast-types';
 
 export const TOAST_ID_ATTRIBUTE = 'data-artui-toast-id';
 export const TOAST_STATE_ATTRIBUTE = 'data-artui-toast-state';
 export const ACTION_CLASS = 'artui-toast__action';
 export const CLOSE_CLASS = 'artui-toast__close';
+const TIMER_CLASS = 'artui-toast__timer';
 
 export interface ToastContent {
   id: string;
@@ -15,6 +17,8 @@ export interface ToastContent {
   title: string;
   description: string;
   actionLabel: string | null;
+  /** Whether the toast goes by itself, and so shows how long it stays. */
+  hasTimer: boolean;
 }
 
 const ICON_ATTRIBUTES =
@@ -58,7 +62,25 @@ export function createToastItem(content: ToastContent): HTMLLIElement {
     item.append(createElement('button', { class: ACTION_CLASS, part: 'action', type: 'button' }, content.actionLabel));
   }
   item.append(createCloseButton());
+  if (content.hasTimer) item.append(createTimerBar());
   return item;
+}
+
+/**
+ * Draws the time a toast has left: the bar shrinks to nothing while the timer
+ * runs and stands still while it is paused. Every change starts from what the
+ * timer itself says, so the two cannot drift apart.
+ */
+export function updateTimerBar(item: HTMLElement, state: TimerState): void {
+  const bar = item.querySelector<HTMLElement>(`.${TIMER_CLASS}`);
+  // Without the Web Animations API, as in jsdom, there is no bar to move; the timer runs all the same.
+  if (!bar || typeof bar.animate !== 'function') return;
+  for (const animation of bar.getAnimations()) animation.cancel();
+  const scale = `${state.share} 1`;
+  bar.style.scale = scale;
+  if (state.isRunning) {
+    bar.animate([{ scale }, { scale: '0 1' }], { duration: state.remaining, fill: 'forwards' });
+  }
 }
 
 function createBody(content: ToastContent): HTMLElement {
@@ -70,6 +92,13 @@ function createBody(content: ToastContent): HTMLElement {
     body.append(createElement('p', { class: 'artui-toast__description', part: 'description' }, content.description));
   }
   return body;
+}
+
+// Hidden from assistive technology: a countdown read aloud would talk over the message.
+function createTimerBar(): HTMLElement {
+  const track = createElement('span', { class: 'artui-toast__timer-track', 'aria-hidden': 'true' });
+  track.append(createElement('span', { class: TIMER_CLASS, part: 'timer' }));
+  return track;
 }
 
 function createCloseButton(): HTMLButtonElement {

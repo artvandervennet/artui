@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta-types";
 export const meta: ComponentMeta = {
   name: "Toast",
   description:
-    "Toast notifications shown through a framework-neutral `toast` API and rendered by the page's one <artui-toaster> element in a top-layer popover. Info and success toasts are announced politely, warning and error toasts assertively. Timers pause on hover, on focus and while the page is hidden, and do not run when the user prefers reduced motion. Alt+T moves focus to the newest toast. An empty or placeholder title or action label is a compile error in TypeScript, Vue templates included; in development the toaster reports it on any page. React's ToastProvider and Vue's Toaster render the toaster for you.",
+    "Toast notifications shown through a framework-neutral `toast` API and rendered by the page's one <artui-toaster> element in a top-layer popover. Info and success toasts are announced politely, warning and error toasts assertively. A toast that goes by itself shows the time it has left as a shrinking bar. Timers pause on hover, on focus and while the page is hidden, and do not run when the user prefers reduced motion. Alt+T moves focus to the newest toast. An empty or placeholder title or action label is a compile error in TypeScript, Vue templates included; in development the toaster reports it on any page. React's ToastProvider and Vue's Toaster render the toaster for you.",
   status: "stable",
   files: ["toast-element.ts", "toast-item.ts", "toast-rules.ts", "toast-styles.ts", "toast-timers.ts", "toast-types.ts", "toast.css"],
   frameworks: {
@@ -204,7 +204,7 @@ export const meta: ComponentMeta = {
     {
       wcag: "2.2.1",
       description:
-        "Timers pause on hover, on focus and while the page is hidden. Under reduced motion they do not run. A toast with an action stays at least 10000 ms.",
+        "Timers pause on hover, on focus and while the page is hidden. Under reduced motion they do not run. The bar that shows the time left stands still while its timer is paused, and is hidden from assistive technology and under reduced motion. A toast with an action stays at least 10000 ms.",
     },
     {
       wcag: "2.1.1",

@@ -601,6 +601,101 @@ describe('<artui-toaster>', () => {
     });
   });
 
+  describe('time left', () => {
+    interface BarAnimation {
+      from: string;
+      duration: number;
+      isCancelled: boolean;
+    }
+
+    let animations: BarAnimation[];
+
+    // jsdom has no Web Animations API; this records what the bar is asked to do.
+    beforeEach(() => {
+      animations = [];
+      Object.assign(HTMLElement.prototype, {
+        animate(frames: Array<{ scale: string }>, options: { duration: number }) {
+          animations.push({ from: frames[0]!.scale, duration: options.duration, isCancelled: false });
+        },
+        getAnimations: () =>
+          animations
+            .filter((animation) => !animation.isCancelled)
+            .map((animation) => ({
+              cancel: () => {
+                animation.isCancelled = true;
+              },
+            })),
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    });
+
+    function getBar(): HTMLElement | null {
+      return getRoot().querySelector<HTMLElement>('[part="timer"]');
+    }
+
+    it('shrinks a bar over the duration of the toast', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.', { duration: 5_000 });
+
+      expect(animations).toEqual([{ from: '1 1', duration: 5_000, isCancelled: false }]);
+    });
+
+    it('shows no bar on a toast that stays', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.', { duration: null });
+
+      expect(getBar()).toBeNull();
+    });
+
+    it('hides the bar from assistive technology', async () => {
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(getBar()!.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it('stops the bar where it is while the timer is paused', async () => {
+      await mount(TOASTER, 'artui-toaster');
+      vi.useFakeTimers();
+      toast.info('Saved.', { duration: 10_000 });
+      vi.advanceTimersByTime(4_000);
+
+      getToast()!.dispatchEvent(new PointerEvent('pointerenter'));
+
+      expect(animations[0]!.isCancelled).toBe(true);
+      expect(getBar()!.style.scale).toBe('0.6 1');
+    });
+
+    it('goes on from there when the timer resumes', async () => {
+      await mount(TOASTER, 'artui-toaster');
+      vi.useFakeTimers();
+      toast.info('Saved.', { duration: 10_000 });
+      vi.advanceTimersByTime(4_000);
+      getToast()!.dispatchEvent(new PointerEvent('pointerenter'));
+      vi.advanceTimersByTime(30_000);
+
+      getToast()!.dispatchEvent(new PointerEvent('pointerleave'));
+
+      expect(animations.at(-1)).toEqual({ from: '0.6 1', duration: 6_000, isCancelled: false });
+    });
+
+    it('does not move the bar when the user prefers reduced motion', async () => {
+      stubReducedMotion(true);
+      await mount(TOASTER, 'artui-toaster');
+
+      toast.info('Saved.');
+
+      expect(animations).toEqual([]);
+    });
+  });
+
   describe('max-visible', () => {
     it('collapses the oldest toast when max-visible is exceeded', async () => {
       await mount('<artui-toaster max-visible="2"></artui-toaster>', 'artui-toaster');

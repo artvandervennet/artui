@@ -3,9 +3,9 @@
  * a shadow root, so the element adopts this sheet itself; the `--artui-*`
  * tokens still apply because custom properties inherit across the boundary.
  * Page CSS reaches the toasts through `artui-toaster::part(toast | icon |
- * title | description | action | close)`.
+ * title | description | action | close | timer)`.
  *
- * The font sizes are tokens with their default at the point of use, so they
+ * The font sizes and the greatest width are tokens with their default at the point of use, so they
  * can be set on any ancestor of the toaster.
  */
 
@@ -70,7 +70,7 @@ export const TOAST_STYLES = `
   flex-direction: column-reverse;
   gap: 0.375rem;
   min-inline-size: min(18rem, 100vw - 1.5rem);
-  max-inline-size: min(22rem, 100vw - 1.5rem);
+  max-inline-size: min(var(--artui-toast-max-inline-size, 22rem), 100vw - 1.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -85,6 +85,7 @@ export const TOAST_STYLES = `
    --_row is the height of a button, and the icon and title centre on it. */
 .artui-toast {
   --_row: 24px;
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -196,6 +197,29 @@ export const TOAST_STYLES = `
   padding: 0.375rem;
 }
 
+/* The bar along the bottom edge that shows the time left. The track clips it to
+   the corners, so the toast itself need not clip the focus rings. */
+.artui-toast__timer-track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.artui-toast__timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--_accent, currentColor);
+  transform-origin: left;
+}
+
+.artui-toast__timer:dir(rtl) {
+  transform-origin: right;
+}
+
 @media (hover: hover) {
   .artui-toast__action:hover {
     color: inherit;
@@ -211,6 +235,10 @@ export const TOAST_STYLES = `
 @media (forced-colors: active) {
   .artui-toast__action {
     border: 1px solid ButtonText;
+  }
+
+  .artui-toast__timer {
+    background: CanvasText;
   }
 }
 
@@ -228,6 +256,11 @@ export const TOAST_STYLES = `
   }
 
   .artui-toast[data-artui-toast-state="leaving"] {
+    display: none;
+  }
+
+  /* Timers do not run here, so there is no time left to show. */
+  .artui-toast__timer {
     display: none;
   }
 }

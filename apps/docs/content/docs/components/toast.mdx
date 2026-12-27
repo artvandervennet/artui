@@ -367,6 +367,16 @@ export class App {
 
 </Example>
 
+### Time left
+
+A toast that goes by itself has a bar along its bottom edge that shrinks until the toast leaves. It stands still while the timer is paused: on hover, on focus and while the page is hidden. A toast with `duration: null` has no bar, and nor does any toast when the user prefers reduced motion, because timers do not run then. To leave it out everywhere:
+
+```css
+artui-toaster::part(timer) {
+  display: none;
+}
+```
+
 ### Awaiting dismissal
 
 <Example title="Awaiting dismissal" demo="ToastAwaitingDismissalDemo">
@@ -569,9 +579,11 @@ The toasts are in the toaster's shadow root and are styled with `artui-toaster::
 | `icon` | The type icon |
 | `title`, `description` | The title and the optional description |
 | `action`, `close` | The action button and the dismiss button |
+| `timer` | The shrinking bar that shows the time left; only on a toast that goes by itself |
 
 | Token | Default | Styles |
 | --- | --- | --- |
+| `--artui-toast-max-inline-size` | unset: `22rem` | The greatest width of a toast |
 | `--artui-toast-font-size` | unset: `0.8125rem` | Text of a toast |
 | `--artui-toast-description-font-size` | unset: `0.75rem` | The description |
 | `--artui-toast-button-font-size` | unset: `0.75rem` | The action and dismiss buttons |

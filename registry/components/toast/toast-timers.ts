@@ -7,7 +7,17 @@
 
 type PauseReason = 'hover' | 'focus';
 
+/** Where a timer stands each time it starts, pauses, resumes or stops. */
+export interface TimerState {
+  /** The part of the duration that is left, from 1 to 0. */
+  share: number;
+  /** Milliseconds left before the toast expires. */
+  remaining: number;
+  isRunning: boolean;
+}
+
 interface Timer {
+  duration: number;
   /** Milliseconds left before the toast expires. */
   remaining: number;
   startedAt: number;
@@ -21,11 +31,13 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export class ToastTimers<K> {
   readonly #timers = new Map<K, Timer>();
   readonly #onExpire: (key: K) => void;
+  readonly #onChange: (key: K, state: TimerState) => void;
   #isPageHidden = false;
   #prefersReducedMotion = false;
 
-  constructor(onExpire: (key: K) => void) {
+  constructor(onExpire: (key: K) => void, onChange: (key: K, state: TimerState) => void) {
     this.#onExpire = onExpire;
+    this.#onChange = onChange;
   }
 
   /** Follows page visibility and the reduced-motion preference until `signal` aborts. */
@@ -55,7 +67,7 @@ export class ToastTimers<K> {
   /** Starts the timer of a new toast. A null duration never expires. */
   start(key: K, duration: number | null): void {
     if (duration === null) return;
-    const timer: Timer = { remaining: duration, startedAt: 0, timeout: null, pauseReasons: new Set() };
+    const timer: Timer = { duration, remaining: duration, startedAt: 0, timeout: null, pauseReasons: new Set() };
     this.#timers.set(key, timer);
     this.#run(key, timer);
   }
@@ -72,7 +84,7 @@ export class ToastTimers<K> {
   /** Stops the timer of a toast for good, because the toast is going. */
   cancel(key: K): void {
     const timer = this.#timers.get(key);
-    if (timer) this.#stop(timer);
+    if (timer) this.#stop(key, timer);
     this.#timers.delete(key);
   }
 
@@ -81,7 +93,7 @@ export class ToastTimers<K> {
   }
 
   #refresh(key: K, timer: Timer): void {
-    if (this.#isPaused(timer)) this.#stop(timer);
+    if (this.#isPaused(timer)) this.#stop(key, timer);
     else this.#run(key, timer);
   }
 
@@ -89,11 +101,12 @@ export class ToastTimers<K> {
     return timer.pauseReasons.size > 0 || this.#isPageHidden || this.#prefersReducedMotion;
   }
 
-  #stop(timer: Timer): void {
+  #stop(key: K, timer: Timer): void {
     if (timer.timeout === null) return;
     clearTimeout(timer.timeout);
     timer.timeout = null;
     timer.remaining = Math.max(0, timer.remaining - (performance.now() - timer.startedAt));
+    this.#report(key, timer);
   }
 
   #run(key: K, timer: Timer): void {
@@ -103,5 +116,14 @@ export class ToastTimers<K> {
       timer.timeout = null;
       this.#onExpire(key);
     }, timer.remaining);
+    this.#report(key, timer);
+  }
+
+  #report(key: K, timer: Timer): void {
+    this.#onChange(key, {
+      share: timer.duration > 0 ? timer.remaining / timer.duration : 0,
+      remaining: timer.remaining,
+      isRunning: timer.timeout !== null,
+    });
   }
 }
