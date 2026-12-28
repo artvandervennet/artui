@@ -1,7 +1,7 @@
 {
   "$schema": "https://artui.vandervennet.art/registry-schema.json",
   "version": "1.2.0",
-  "generatedAt": "2026-12-27T23:34:54.715Z",
+  "generatedAt": "2026-12-28T16:04:47.666Z",
   "components": [
     {
       "name": "Accordion",

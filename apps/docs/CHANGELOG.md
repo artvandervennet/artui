@@ -1,5 +1,11 @@
 # @artui/docs
 
+## 0.7.1
+
+### Patch Changes
+
+- dd18867: Use Gesso 2.1.1. What changed: https://github.com/artvandervennet/gesso/blob/v2.1.1/CHANGELOG.md
+
 ## 0.7.0
 
 ### Minor Changes
