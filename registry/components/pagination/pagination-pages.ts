@@ -34,6 +34,9 @@ export interface ItemDrop {
 
 export const DEFAULT_PAGE_LABEL = 'Page {page}';
 
+/** Name of a "…" button and of the field it opens. */
+export const DEFAULT_JUMP_LABEL = 'Go to page';
+
 /**
  * The items between Previous and Next: the first and last pages, the pages
  * around the current one, and a gap for each run of pages left out. Every

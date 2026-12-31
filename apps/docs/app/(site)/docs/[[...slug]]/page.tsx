@@ -20,7 +20,7 @@ import { getMDXComponents } from '@/mdx-components';
 
 const FOLDER_REDIRECTS: Record<string, string> = {
   '': '/docs/getting-started',
-  components: '/docs/components/accordion',
+  components: '/docs/components/button',
 };
 
 const REPO_BLOB_BASE = 'https://github.com/artvandervennet/artui/blob/main';

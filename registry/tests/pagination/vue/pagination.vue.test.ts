@@ -47,6 +47,7 @@ describe('Pagination (Vue)', () => {
 
   afterEach(() => {
     errorSpy.mockRestore();
+    history.replaceState(null, '', location.pathname);
     document.body.innerHTML = '';
   });
 
@@ -174,6 +175,64 @@ describe('Pagination (Vue)', () => {
       await flush();
 
       expect(screen.getByRole('heading', { name: 'Results, page 5' })).toHaveFocus();
+    });
+  });
+
+  describe('going to a typed page', () => {
+    function getJump(): HTMLElement {
+      return screen.getAllByRole('button', { name: 'Go to page' })[0] as HTMLElement;
+    }
+
+    /** The "…" of the gap before the last page; the first one, on page 4, shows only in a compact row. */
+    function getLastJump(): HTMLElement {
+      return screen.getAllByRole('button', { name: 'Go to page' }).at(-1) as HTMLElement;
+    }
+
+    it('renders each gap as a button named "Go to page"', async () => {
+      await mountVue(links({ page: 6 }));
+
+      expect(screen.getAllByRole('button', { name: 'Go to page' })).toHaveLength(2);
+    });
+
+    it('names the "…" buttons from jump-label', async () => {
+      await mountVue(links({ page: 6, jumpLabel: 'Ga naar pagina' }));
+
+      expect(screen.getAllByRole('button', { name: 'Ga naar pagina' })).toHaveLength(2);
+    });
+
+    it('gives a page that stands for hidden pages in a compact row a "…" button', async () => {
+      await mountVue(links({ page: 4 }));
+
+      expect(screen.getByRole('link', { name: 'Page 2' }).parentElement).toContainElement(getJump());
+    });
+
+    it('calls the @page-change listener with the page typed', async () => {
+      const handlePageChange = vi.fn();
+      await mountVue(() => h(Pagination, { 'aria-label': 'Pagination', page: 6, pageCount: 12, onPageChange: handlePageChange }));
+
+      await userEvent.click(getJump());
+      await userEvent.keyboard('9{Enter}');
+
+      expect(handlePageChange).toHaveBeenCalledWith(9);
+    });
+
+    it('moves focus to the typed page once the app shows it', async () => {
+      await mountVue(ResultsPages);
+
+      await userEvent.click(getLastJump());
+      await userEvent.keyboard('9{Enter}');
+      await flush();
+
+      expect(screen.getByRole('button', { name: 'Page 9' })).toHaveFocus();
+    });
+
+    it('goes to the URL get-href gives for the page typed between links', async () => {
+      await mountVue(links({ page: 6, getHref: (page: number) => `#page-${page}` }));
+
+      await userEvent.click(getJump());
+      await userEvent.keyboard('9{Enter}');
+
+      expect(location.hash).toBe('#page-9');
     });
   });
 

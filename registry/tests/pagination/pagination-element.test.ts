@@ -90,6 +90,7 @@ describe('<artui-pagination>', () => {
     errorSpy.mockRestore();
     warnSpy.mockRestore();
     vi.unstubAllGlobals();
+    history.replaceState(null, '', location.pathname);
     document.body.innerHTML = '';
   });
 
@@ -368,6 +369,257 @@ describe('<artui-pagination>', () => {
     });
   });
 
+  describe('going to a typed page', () => {
+    function getJump(): HTMLElement {
+      return screen.getAllByRole('button', { name: 'Go to page' })[0] as HTMLElement;
+    }
+
+    /** Presses the first "…" and types into the field it opens. */
+    async function typePage(keys: string): Promise<void> {
+      await userEvent.click(getJump());
+      await userEvent.keyboard(keys);
+    }
+
+    /** The app's part: the page asked for becomes the current one. */
+    function takePageChanges(): void {
+      getHost().addEventListener('artui-page-change', (event) => {
+        const target = String((event as CustomEvent<{ page: number }>).detail.page);
+        screen.getByRole('button', { current: 'page' }).removeAttribute('aria-current');
+        screen.getByText(target, { selector: 'button' }).setAttribute('aria-current', 'page');
+      });
+    }
+
+    it('makes each gap between buttons a button named "Go to page"', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      expect(screen.getAllByRole('button', { name: 'Go to page' })).toHaveLength(2);
+    });
+
+    it('keeps the "…" of the gap as the text of its button', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      expect(getJump()).toHaveTextContent('…');
+    });
+
+    it('names the "…" button from jump-label', async () => {
+      await mount(page({ host: 'jump-label="Ga naar pagina"', list: BUTTONS }), 'artui-pagination');
+
+      expect(screen.getAllByRole('button', { name: 'Ga naar pagina' })).toHaveLength(2);
+    });
+
+    it('leaves a gap between links as text, for want of the URL of a page it does not show', async () => {
+      await mount(page(), 'artui-pagination');
+
+      expect(screen.queryByRole('button', { name: 'Go to page' })).toBeNull();
+    });
+
+    it('makes a gap between links a button when page-href gives the URL of any page', async () => {
+      await mount(page({ host: 'page-href="?page={page}"' }), 'artui-pagination');
+
+      expect(screen.getAllByRole('button', { name: 'Go to page' })).toHaveLength(2);
+    });
+
+    it('gives a page that stands for hidden pages in a compact row a "…" button', async () => {
+      const list = BUTTONS.replace('<li>…</li>', '<li><button type="button">2</button></li>');
+      await mount(page({ list }), 'artui-pagination');
+
+      expect(getItem('2')).toContainElement(getJump());
+    });
+
+    it('puts a field in the place of the "…" pressed, and focuses it', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await userEvent.click(getJump());
+
+      expect(screen.getByRole('textbox', { name: 'Go to page' })).toHaveFocus();
+    });
+
+    it('shows the range of pages in the field', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await userEvent.click(getJump());
+
+      expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', '1–12');
+    });
+
+    it('takes digits only', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('a7-');
+
+      expect(screen.getByRole('textbox')).toHaveValue('7');
+    });
+
+    it('fires artui-page-change with the page typed on Enter', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('9{Enter}');
+
+      expect(pages).toEqual([9]);
+    });
+
+    it('goes to the last page for a number past it', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('40{Enter}');
+
+      expect(pages).toEqual([12]);
+    });
+
+    it('goes to the first page for 0', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('0{Enter}');
+
+      expect(pages).toEqual([1]);
+    });
+
+    it('fires nothing for the current page', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('4{Enter}');
+
+      expect(pages).toEqual([]);
+    });
+
+    it('fires nothing for an empty field', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('{Enter}');
+
+      expect(pages).toEqual([]);
+    });
+
+    it('takes the field away on Enter', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('9{Enter}');
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('takes the field away on Escape', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('9{Escape}');
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('returns focus to the "…" on Escape', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('9{Escape}');
+
+      expect(getJump()).toHaveFocus();
+    });
+
+    it('fires nothing on Escape', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      const pages = recordPages();
+
+      await typePage('9{Escape}');
+
+      expect(pages).toEqual([]);
+    });
+
+    it('takes the field away when focus leaves it', async () => {
+      await mount(`${page({ list: BUTTONS })}${RESULTS}`, 'artui-pagination');
+      await typePage('9');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('fires nothing when focus leaves the field', async () => {
+      await mount(`${page({ list: BUTTONS })}${RESULTS}`, 'artui-pagination');
+      const pages = recordPages();
+      await typePage('9');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+
+      expect(pages).toEqual([]);
+    });
+
+    it('leaves focus where the reader put it after leaving the field', async () => {
+      await mount(`${page({ list: BUTTONS })}${RESULTS}`, 'artui-pagination');
+      await typePage('9');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+      await flush();
+
+      expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+    });
+
+    it('moves focus to the typed page once the list shows it as current', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      takePageChanges();
+
+      await typePage('5{Enter}');
+      await flush();
+
+      expect(screen.getByRole('button', { name: 'Page 5' })).toHaveFocus();
+    });
+
+    it('moves focus to the current page when that is the page typed', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('4{Enter}');
+      await flush();
+
+      expect(screen.getByRole('button', { name: 'Page 4' })).toHaveFocus();
+    });
+
+    it('keeps focus on the "…" while the list has not taken the typed page', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+
+      await typePage('5{Enter}');
+      await flush();
+
+      expect(getJump()).toHaveFocus();
+    });
+
+    it('moves focus to the results once they change after a typed page', async () => {
+      await mount(`${page({ host: 'results="results"', list: BUTTONS })}${RESULTS}`, 'artui-pagination');
+      takePageChanges();
+      getHost().addEventListener('artui-page-change', () => {
+        setTimeout(() => (document.getElementById('results')!.textContent = 'Results, page 5'));
+      });
+
+      await typePage('5{Enter}');
+      await flush();
+
+      expect(document.getElementById('results')).toHaveFocus();
+    });
+
+    it('goes to the URL page-href gives for the page typed between links', async () => {
+      await mount(page({ host: 'page-href="#page-{page}"' }), 'artui-pagination');
+
+      await typePage('9{Enter}');
+
+      expect(location.hash).toBe('#page-9');
+    });
+
+    it('takes the field away when the row gets too narrow to show its "…"', async () => {
+      await mount(page({ list: BUTTONS }), 'artui-pagination');
+      await userEvent.click(getJump());
+      const list = getHost().querySelector('ul') as HTMLElement;
+      Object.defineProperty(list, 'scrollWidth', { configurable: true, get: () => 340 });
+      Object.defineProperty(list, 'clientWidth', { configurable: true, get: () => 40 });
+
+      getHost().setAttribute('page-count', '12');
+      await flush();
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+  });
+
   describe('development checks', () => {
     it('reports nothing for links written as documented', async () => {
       const host = await mount(page(), 'artui-pagination');
@@ -481,6 +733,25 @@ describe('<artui-pagination>', () => {
       const host = await mount(page({ host: 'page-count="3"', list }), 'artui-pagination');
 
       expect(host.getAttribute(ERROR)).toContain('Page 0 is current, but pages start at 1');
+    });
+
+    it('reports nothing for links with a page-href, whose gaps become buttons', async () => {
+      const host = await mount(page({ host: 'page-href="?page={page}"' }), 'artui-pagination');
+
+      expect(host).not.toHaveAttribute(ERROR);
+    });
+
+    it('reports a page-href without {page}', async () => {
+      const host = await mount(page({ host: 'page-href="?page=1"' }), 'artui-pagination');
+
+      expect(host.getAttribute(ERROR)).toContain('page-href="?page=1" has no {page}');
+    });
+
+    it('reports a "…" button with an empty aria-label', async () => {
+      const list = BUTTONS.replace('<li>…</li>', '<li><button type="button" data-jump aria-label="">…</button></li>');
+      const host = await mount(page({ list }), 'artui-pagination');
+
+      expect(host.getAttribute(ERROR)).toContain('A "…" button has an empty aria-label');
     });
 
     it('reports a page-label without {page}', async () => {

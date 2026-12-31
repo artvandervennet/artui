@@ -43,6 +43,7 @@ describe('Pagination (React)', () => {
 
   afterEach(() => {
     errorSpy.mockRestore();
+    history.replaceState(null, '', location.pathname);
     document.body.innerHTML = '';
   });
 
@@ -224,6 +225,78 @@ describe('Pagination (React)', () => {
       await flush();
 
       expect(screen.getByRole('heading', { name: 'Results, page 5' })).toHaveFocus();
+    });
+  });
+
+  describe('going to a typed page', () => {
+    function getJump(): HTMLElement {
+      return screen.getAllByRole('button', { name: 'Go to page' })[0] as HTMLElement;
+    }
+
+    /** The "…" of the gap before the last page; the first one, on page 4, shows only in a compact row. */
+    function getLastJump(): HTMLElement {
+      return screen.getAllByRole('button', { name: 'Go to page' }).at(-1) as HTMLElement;
+    }
+
+    it('renders each gap as a button named "Go to page"', () => {
+      render(<Pagination aria-label="Pagination" page={6} pageCount={12} getHref={getHref} />);
+
+      expect(screen.getAllByRole('button', { name: 'Go to page' })).toHaveLength(2);
+    });
+
+    it('names the "…" buttons from jumpLabel', () => {
+      render(<Pagination aria-label="Paginering" page={6} pageCount={12} getHref={getHref} jumpLabel="Ga naar pagina" />);
+
+      expect(screen.getAllByRole('button', { name: 'Ga naar pagina' })).toHaveLength(2);
+    });
+
+    it('gives a page that stands for hidden pages in a compact row a "…" button', () => {
+      render(<Pagination aria-label="Pagination" page={4} pageCount={12} getHref={getHref} />);
+
+      expect(screen.getByRole('link', { name: 'Page 2' }).parentElement).toContainElement(getJump());
+    });
+
+    it('calls onPageChange with the page typed', async () => {
+      const handlePageChange = vi.fn();
+      render(<Pagination aria-label="Pagination" page={6} pageCount={12} onPageChange={handlePageChange} />);
+      await flush();
+
+      await userEvent.click(getJump());
+      await userEvent.keyboard('9{Enter}');
+
+      expect(handlePageChange).toHaveBeenCalledWith(9);
+    });
+
+    it('moves focus to the typed page once the app shows it', async () => {
+      render(<ResultsPages />);
+      await flush();
+
+      await userEvent.click(getLastJump());
+      await userEvent.keyboard('9{Enter}');
+      await flush();
+
+      expect(screen.getByRole('button', { name: 'Page 9' })).toHaveFocus();
+    });
+
+    it('goes to the URL getHref gives for the page typed between links', async () => {
+      render(<Pagination aria-label="Pagination" page={6} pageCount={12} getHref={(page) => `#page-${page}`} />);
+      await flush();
+
+      await userEvent.click(getJump());
+      await userEvent.keyboard('9{Enter}');
+
+      expect(location.hash).toBe('#page-9');
+    });
+
+    it('keeps the field while the list re-renders around it', async () => {
+      const { rerender } = render(<Pagination aria-label="Pagination" page={6} pageCount={12} onPageChange={() => {}} />);
+      await flush();
+      await userEvent.click(getJump());
+
+      rerender(<Pagination aria-label="Pagination" page={6} pageCount={13} onPageChange={() => {}} />);
+      await flush();
+
+      expect(screen.getByRole('textbox', { name: 'Go to page' })).toHaveFocus();
     });
   });
 

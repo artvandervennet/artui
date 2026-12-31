@@ -65,6 +65,7 @@ export function PaginationTranslatedDemo() {
       previousLabel="Vorige pagina"
       nextLabel="Volgende pagina"
       pageLabel="Pagina {page}"
+      jumpLabel="Ga naar pagina"
     />
   );
 }

@@ -28,6 +28,7 @@ const translated: string = 'Pagina {page}';
     previous-label="Vorige"
     next-label="Volgende"
     page-label="Pagina {page}"
+    jump-label="Ga naar pagina"
   />
   <Pagination aria-label="Paginering" :page="4" :page-count="12" :get-href="getHref" :page-label="translated" />
 
@@ -57,4 +58,7 @@ const translated: string = 'Pagina {page}';
 
   <!-- @vue-expect-error Previous is an icon: an empty previous-label leaves it without a name -->
   <Pagination aria-label="Pagination" :page="4" :page-count="12" :get-href="getHref" previous-label="" />
+
+  <!-- @vue-expect-error "…" says nothing: an empty jump-label leaves its button without a name -->
+  <Pagination aria-label="Pagination" :page="4" :page-count="12" :get-href="getHref" jump-label="" />
 </template>
