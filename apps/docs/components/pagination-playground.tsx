@@ -15,6 +15,8 @@ type Mode = 'links' | 'buttons';
 
 const MODES: Mode[] = ['links', 'buttons'];
 const HASH_PREFIX = 'playground-page-';
+/** The URL of any page, for a page typed after pressing "…" between links. */
+const PAGE_HREF = '?page={page}';
 
 interface Settings {
   mode: Mode;
@@ -48,7 +50,8 @@ export function PaginationPlayground() {
     html: markup,
     react: getReactCode(settings),
     vue: getVueCode(settings),
-    svelte: markup,
+    // Svelte reads braces in an attribute as an expression.
+    svelte: markup.replace(`"${PAGE_HREF}"`, `{'${PAGE_HREF}'}`),
     angular: getAngularCode(markup),
   };
   const shared = {
@@ -173,7 +176,7 @@ function getMarkup(settings: Settings): string {
     return control(target, '', ` aria-label="${name}"${isOutside ? ' aria-disabled="true"' : ''}`);
   };
   const lines = [
-    `<artui-pagination page-count="${pageCount}">`,
+    `<artui-pagination page-count="${pageCount}"${isLinks ? ` page-href="${PAGE_HREF}"` : ''}>`,
     '  <nav aria-label="Pagination">',
     `    ${step(page - 1, 'prev', 'Previous page')}`,
     '    <ul>',

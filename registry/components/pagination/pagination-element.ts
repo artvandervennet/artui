@@ -1,14 +1,14 @@
 import { getAccessibleName, getNameProblem } from '../../lib/accessible-name';
 import { ArtuiElement, defineElement } from '../../lib/artui-element';
 import { isDev, reportWarning } from '../../lib/dev-report';
-import { setAttribute } from '../../lib/dom';
+import { createElement, setAttribute } from '../../lib/dom';
 import {
   WCAG_INFO_AND_RELATIONSHIPS,
   WCAG_KEYBOARD,
   WCAG_LABEL_IN_NAME,
   WCAG_NAME_ROLE_VALUE,
 } from '../../lib/wcag';
-import { DEFAULT_PAGE_LABEL, fillPagePattern, getItemDrops } from './pagination-pages';
+import { DEFAULT_JUMP_LABEL, DEFAULT_PAGE_LABEL, fillPagePattern, getItemDrops } from './pagination-pages';
 
 import './pagination.css';
 
@@ -33,9 +33,20 @@ interface Item {
   kind: 'page' | 'previous' | 'next' | 'gap' | 'misplaced';
   /** The page number it shows, for a page. */
   page: number | null;
+  /** The "…" button of a gap, or of a page that stands for hidden pages in a compact row. */
+  jump: HTMLButtonElement | null;
+}
+
+/** The "…" button and the field open in its place. */
+interface Jump {
+  button: HTMLButtonElement;
+  input: HTMLInputElement;
 }
 
 const PAGE_NUMBER = /^\d+$/;
+const NOT_A_DIGIT = /\D/g;
+/** Marks a "…" button, so no language is needed to tell it from a page. */
+const JUMP = 'data-jump';
 
 /**
  * `<artui-pagination>` around a `<nav>` of the pages of a long list:
@@ -68,8 +79,16 @@ const PAGE_NUMBER = /^\d+$/;
  * `data-fit="compact"` (the pages around the current one give way, as
  * marked by `data-drop` and `data-gap` on the items) or `data-fit="minimal"`
  * (the current page alone). It names each page link "Page 4"
- * (`page-label`) and marks the items with `data-page`. In development it
- * reports broken markup.
+ * (`page-label`) and marks the items with `data-page`.
+ *
+ * Each "…" is a button named "Go to page" (`jump-label`). A press puts a
+ * field in its place; Enter goes to the page typed, and a number past the
+ * last page goes to the last page. The typed page fires `artui-page-change`
+ * too. A list of links has no URL for a page it does not show, so there the
+ * element makes the "…" a button only with `page-href="?page={page}"`, and
+ * goes to that URL.
+ *
+ * In development it reports broken markup.
  */
 export class ArtuiPaginationElement extends ArtuiElement {
   /** Names this element wrote, so a name the author wrote is never touched. */
@@ -77,6 +96,9 @@ export class ArtuiPaginationElement extends ArtuiElement {
   #focusedControl: Element | null = null;
   #resultsObserver: MutationObserver | null = null;
   #resizeObserver: ResizeObserver | null = null;
+  #jump: Jump | null = null;
+  /** The page typed, until the list shows it as current and focus can move to it. */
+  #landing: { page: number; from: HTMLButtonElement } | null = null;
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -97,9 +119,27 @@ export class ArtuiPaginationElement extends ArtuiElement {
     }
     const current = getCurrentItems(items)[0];
     markDrops(items, current?.page ?? null, count);
+    this.#syncJumps(items);
 
     this.#rescueFocus(current?.control ?? null);
+    this.#land(current);
     this.#fit();
+    this.#closeHiddenJump(current?.control ?? null);
+  }
+
+  // React and Vue render the "…" buttons; in hand-written markup the element
+  // adds them, where it can go to a typed page.
+  #syncJumps(items: Item[]): void {
+    const label = this.getAttribute('jump-label') ?? DEFAULT_JUMP_LABEL;
+    const canJump = canGoToTypedPage(this, items);
+    for (const item of items) {
+      if (!item.li || item.kind === 'misplaced') continue;
+      const isMark = item.kind === 'gap' || item.li.hasAttribute('data-gap');
+      const jump = item.jump ?? (isMark && canJump ? addJump(item.li, item.kind === 'gap') : null);
+      if (!jump) continue;
+      setAttribute(jump, 'type', 'button');
+      this.#name(jump, label);
+    }
   }
 
   // The widest row that fits, tried from full to minimal. Nothing paints in
@@ -144,6 +184,8 @@ export class ArtuiPaginationElement extends ArtuiElement {
     this.addEventListener('click', (event) => this.#handleClick(event), { capture: true, signal });
     this.addEventListener('focusin', (event) => (this.#focusedControl = event.target as Element), { signal });
     this.addEventListener('focusout', (event) => this.#handleFocusOut(event), { signal });
+    this.addEventListener('input', (event) => this.#handleInput(event), { signal });
+    this.addEventListener('keydown', (event) => this.#handleKeyDown(event), { signal });
     document.addEventListener('focusin', (event) => this.#handleDocumentFocusIn(event), { signal });
   }
 
@@ -157,6 +199,12 @@ export class ArtuiPaginationElement extends ArtuiElement {
   #handleClick(event: MouseEvent): void {
     const button = event.target instanceof Element ? event.target.closest('button') : null;
     const items = getItems(this);
+    if (button && items.some((candidate) => candidate.jump === button)) {
+      this.#openJump(button, getPageCount(this, items));
+      return;
+    }
+    // Any other press ends the wait for a typed page.
+    this.#landing = null;
     const item = items.find((candidate) => candidate.control === button);
     if (!button || !item) return;
     if (button.getAttribute('aria-disabled') === 'true') {
@@ -203,6 +251,8 @@ export class ArtuiPaginationElement extends ArtuiElement {
   // it; only a control that was removed leaves focus to rescue.
   #handleFocusOut(event: FocusEvent): void {
     const control = event.target as Element;
+    // Leaving the field without Enter cancels it.
+    if (control === this.#jump?.input) this.#closeJump();
     queueMicrotask(() => {
       if (control.isConnected && this.#focusedControl === control) this.#focusedControl = null;
     });
@@ -216,6 +266,101 @@ export class ArtuiPaginationElement extends ArtuiElement {
     this.#focusedControl = null;
     const active = document.activeElement;
     if (current instanceof HTMLElement && (active === null || active === document.body)) current.focus();
+  }
+
+  // The field takes the slot of its "…", so the row does not move. Text, not
+  // type="number", which hides what is not a number; digits only, and no
+  // more of them than the last page has. The placeholder shows the range.
+  // No inputmode="numeric": an iPhone's digits-only keypad has no Enter key,
+  // and leaving the field cancels, so a page typed there could not be sent.
+  #openJump(button: HTMLButtonElement, count: number): void {
+    if (!Number.isInteger(count) || count < 1) return;
+    const input = createElement('input', {
+      type: 'text',
+      autocomplete: 'off',
+      enterkeyhint: 'go',
+      maxlength: String(String(count).length),
+      placeholder: `1–${count}`,
+      'aria-label': getAccessibleName(button),
+    });
+    button.after(input);
+    this.#jump = { button, input };
+    input.focus();
+  }
+
+  // The field goes first: the button is hidden while it is there, and a
+  // hidden button cannot take focus.
+  #closeJump(shouldFocusButton = false): void {
+    const jump = this.#jump;
+    if (!jump) return;
+    this.#jump = null;
+    if (this.#focusedControl === jump.input) this.#focusedControl = null;
+    jump.input.remove();
+    if (shouldFocusButton) jump.button.focus();
+  }
+
+  #handleInput(event: Event): void {
+    const input = this.#jump?.input;
+    if (!input || event.target !== input) return;
+    const digits = input.value.replace(NOT_A_DIGIT, '');
+    if (digits !== input.value) input.value = digits;
+  }
+
+  #handleKeyDown(event: KeyboardEvent): void {
+    if (!this.#jump || event.target !== this.#jump.input || event.isComposing) return;
+    if (event.key === 'Escape') {
+      // Escape closes the field only, not a dialog around the pagination.
+      event.preventDefault();
+      this.#closeJump(true);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      this.#goToTypedPage(this.#jump);
+    }
+  }
+
+  // A number past the last page goes to the last page, and 0 to the first:
+  // the reader lands on the nearest page that exists, with no error to read.
+  #goToTypedPage({ button, input }: Jump): void {
+    const typed = input.value === '' ? null : Number(input.value);
+    this.#closeJump(true);
+    if (typed === null) return;
+
+    const items = getItems(this);
+    const count = getPageCount(this, items);
+    const page = Math.min(Math.max(typed, 1), count);
+    this.#landing = { page, from: button };
+    if (page === getCurrentItems(items)[0]?.page) return;
+
+    this.#waitForResults();
+    this.emit<PaginationPageChangeDetail>('artui-page-change', { page });
+    const pattern = this.getAttribute('page-href');
+    if (pattern !== null && isLinks(items)) location.assign(fillPagePattern(pattern, page, count));
+  }
+
+  // Focus waits on the "…" until the list shows the typed page as current,
+  // then moves to it, so a screen reader says where the reader landed. Focus
+  // the reader moved elsewhere is theirs.
+  #land(current: Item | undefined): void {
+    const landing = this.#landing;
+    if (!landing) return;
+    const active = document.activeElement;
+    if (active !== landing.from && active !== null && active !== document.body) {
+      this.#landing = null;
+      return;
+    }
+    if (current?.page !== landing.page || !(current.control instanceof HTMLElement)) return;
+    this.#landing = null;
+    current.control.focus();
+  }
+
+  // A row that got narrower or wider can hide the "…" being typed in.
+  #closeHiddenJump(current: Element | null): void {
+    const jump = this.#jump;
+    if (!jump) return;
+    const li = jump.input.closest('li');
+    if (li && jump.input.isConnected && isJumpShown(li, this.getAttribute('data-fit'))) return;
+    this.#closeJump();
+    if (current instanceof HTMLElement && current.isConnected) current.focus();
   }
 }
 
@@ -246,7 +391,7 @@ function getItems(host: HTMLElement): Item[] {
       hasSeenList = true;
       items.push(...[...list.querySelectorAll<HTMLLIElement>(':scope > li')].map(getListItem));
     } else if (child instanceof HTMLAnchorElement || child instanceof HTMLButtonElement) {
-      items.push({ li: null, control: child, kind: hasSeenList ? 'next' : 'previous', page: null });
+      items.push({ li: null, control: child, kind: hasSeenList ? 'next' : 'previous', page: null, jump: null });
     }
   }
   return items;
@@ -265,11 +410,40 @@ function markDrops(items: Item[], page: number | null, count: number): void {
 }
 
 function getListItem(li: HTMLLIElement): Item {
-  const control = li.querySelector<HTMLAnchorElement | HTMLButtonElement>(':scope > a, :scope > button');
-  if (!control) return { li, control, kind: 'gap', page: null };
+  const control = li.querySelector<HTMLAnchorElement | HTMLButtonElement>(`:scope > a, :scope > button:not([${JUMP}])`);
+  const jump = li.querySelector<HTMLButtonElement>(`:scope > button[${JUMP}]`);
+  if (!control) return { li, control, kind: 'gap', page: null, jump };
   const text = control.textContent?.trim() ?? '';
-  if (!PAGE_NUMBER.test(text)) return { li, control, kind: 'misplaced', page: null };
-  return { li, control, kind: 'page', page: Number(text) };
+  if (!PAGE_NUMBER.test(text)) return { li, control, kind: 'misplaced', page: null, jump };
+  return { li, control, kind: 'page', page: Number(text), jump };
+}
+
+function isLinks(items: Item[]): boolean {
+  return items.some((item) => item.control?.localName === 'a');
+}
+
+/** Buttons fire an event for any page. Links need the URL of a page the list does not show. */
+function canGoToTypedPage(host: HTMLElement, items: Item[]): boolean {
+  if (isLinks(items)) return host.hasAttribute('page-href');
+  return items.some((item) => item.control !== null);
+}
+
+// A gap's "…" moves into its button, so the author's own text stays. A page
+// that stands for hidden pages keeps its link and gets a button beside it.
+function addJump(li: HTMLLIElement, isGap: boolean): HTMLButtonElement {
+  const button = createElement('button', { type: 'button', [JUMP]: '' });
+  if (isGap) button.append(...Array.from(li.childNodes));
+  if (button.textContent?.trim() === '') button.textContent = '…';
+  li.append(button);
+  return button;
+}
+
+/** Whether the row shows the "…" of this item: the CSS hides it with the item, and in a page's item unless the page stands for hidden ones. */
+function isJumpShown(li: HTMLLIElement, fit: string | null): boolean {
+  if (fit === 'minimal') return false;
+  const isPage = li.hasAttribute('data-page');
+  if (fit === 'compact') return li.getAttribute('data-drop') !== 'compact' && (!isPage || li.hasAttribute('data-gap'));
+  return !isPage;
 }
 
 function getCurrentItems(items: Item[]): Item[] {
@@ -319,7 +493,7 @@ function getMarkupMisuse(host: HTMLElement, nav: HTMLElement): Problem | null {
     };
   }
   const items = getItems(host);
-  return getPlacementMisuse(items) ?? getControlMisuse(items) ?? getStepNameMisuse(items) ?? getPatternMisuse(host) ?? getCurrentMisuse(host, items) ?? getNumberNameMisuse(items) ?? getEndMisuse(host, items) ?? getResultsMisuse(host, items);
+  return getPlacementMisuse(items) ?? getControlMisuse(items) ?? getStepNameMisuse(items) ?? getJumpNameMisuse(items) ?? getPatternMisuse(host) ?? getHrefPatternMisuse(host) ?? getCurrentMisuse(host, items) ?? getNumberNameMisuse(items) ?? getEndMisuse(host, items) ?? getResultsMisuse(host, items);
 }
 
 // Previous and Next belong outside the list: only there can the CSS keep
@@ -373,6 +547,25 @@ function getStepNameMisuse(items: Item[]): Problem | null {
     };
   }
   return null;
+}
+
+// The element names a "…" button that has no aria-label; an empty one the
+// author wrote stays, and leaves "…" as the whole name.
+function getJumpNameMisuse(items: Item[]): Problem | null {
+  const unnamed = items.find((item) => item.jump && item.jump.getAttribute('aria-label')?.trim() === '');
+  if (!unnamed) return null;
+  return {
+    wcag: WCAG_NAME_ROLE_VALUE,
+    message: `A "…" button has an empty aria-label, so a screen reader says "button" and nothing else. Name it for what it does, such as "${DEFAULT_JUMP_LABEL}".`,
+  };
+}
+
+function getHrefPatternMisuse(host: HTMLElement): Problem | null {
+  const pattern = host.getAttribute('page-href');
+  if (pattern === null || pattern.includes('{page}')) return null;
+  return {
+    message: `page-href="${pattern}" has no {page}, so every typed page would lead to the same URL. Write it like "?page={page}".`,
+  };
 }
 
 function getPatternMisuse(host: HTMLElement): Problem | null {

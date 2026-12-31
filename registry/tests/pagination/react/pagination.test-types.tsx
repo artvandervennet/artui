@@ -29,6 +29,7 @@ export function ValidUses(): ReactNode {
         previousLabel="Vorige"
         nextLabel="Volgende"
         pageLabel="Pagina {page}"
+        jumpLabel="Ga naar pagina"
         className="results-pages"
       />
       <Pagination aria-label="Paginering" page={4} pageCount={12} getHref={getHref} pageLabel={translated} />
@@ -74,6 +75,9 @@ export function InvalidUses(): ReactNode {
 
       {/* @ts-expect-error Previous is an icon: an empty previousLabel leaves it without a name */}
       <Pagination aria-label="Pagination" page={4} pageCount={12} getHref={getHref} previousLabel="" />
+
+      {/* @ts-expect-error "…" says nothing: an empty jumpLabel leaves its button without a name */}
+      <Pagination aria-label="Pagination" page={4} pageCount={12} getHref={getHref} jumpLabel="" />
     </>
   );
 }

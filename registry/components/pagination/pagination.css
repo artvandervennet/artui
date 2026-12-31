@@ -86,15 +86,30 @@ artui-pagination[data-fit="minimal"] > nav > :is(ul, ol) > li[data-drop] {
 }
 
 artui-pagination[data-fit="compact"] > nav > :is(ul, ol) > li[data-gap] {
-  color: var(--artui-fg-muted);
-
-  & > * {
+  & > :is(a, button:not([data-jump])) {
     display: none;
   }
 
-  &::before {
-    content: "…";
+  /* No button to go to a typed page: the "…" is plain text. */
+  &:not(:has(> [data-jump])) {
+    color: var(--artui-fg-muted);
+
+    &::before {
+      content: "…";
+    }
   }
+}
+
+/* The "…" button of a page, and the field it opens, show only while the page
+ * stands for hidden pages in a compact row. */
+artui-pagination:not([data-fit="compact"]) > nav > :is(ul, ol) > li[data-page] > :is([data-jump], input),
+artui-pagination > nav > :is(ul, ol) > li[data-page]:not([data-gap]) > :is([data-jump], input) {
+  display: none;
+}
+
+/* The field takes the slot of its "…" button, so the row does not move. */
+artui-pagination > nav > :is(ul, ol) > li:has(> input) > [data-jump] {
+  display: none;
 }
 
 /* Previous is whatever comes before the list, Next whatever comes after it:
@@ -111,7 +126,7 @@ artui-pagination > nav > :is(ul, ol) ~ * {
 
 artui-pagination > nav > :is(ul, ol) > li,
 artui-pagination > nav > :is(a, button, span),
-artui-pagination > nav > :is(ul, ol) > li > :is(a, button) {
+artui-pagination > nav > :is(ul, ol) > li > :is(a, button, input) {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -121,9 +136,32 @@ artui-pagination > nav > :is(ul, ol) > li > :is(a, button) {
   min-block-size: var(--artui-pagination-target-size);
 }
 
-/* A gap: plain text, read as "…" so the reader knows pages are left out. */
+/* A gap: plain text, read as "…" so the reader knows pages are left out.
+ * With a button in it, the "…" goes to a typed page and looks like a page. */
 artui-pagination > nav > :is(ul, ol) > li:not(:has(> a, > button)) {
   color: var(--artui-fg-muted);
+}
+
+/* The field for the page to go to. Its placeholder shows the range. */
+artui-pagination > nav > :is(ul, ol) > li > input {
+  padding: 0;
+  border: 1px solid var(--artui-control-border);
+  border-radius: var(--artui-radius-sm);
+  background: var(--artui-bg);
+  color: var(--artui-fg);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &::placeholder {
+    color: var(--artui-fg-muted);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: var(--artui-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 artui-pagination > nav :is(a, button) {
@@ -221,7 +259,7 @@ artui-pagination:dir(rtl) > nav > :is(ul, ol) ~ ::before {
     background-color: GrayText;
   }
 
-  artui-pagination > nav :is(a, button):focus-visible {
+  artui-pagination > nav :is(a, button, input):focus-visible {
     outline-color: CanvasText;
   }
 }
